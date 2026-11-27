@@ -1,0 +1,102 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "name": "file: specs/reference-v0.md",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (9387 bytes)"
+    },
+    {
+      "name": "file: docs/elci/registry.md",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (9205 bytes)"
+    },
+    {
+      "name": "file: docs/evidence/benchmark-002.json",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (16657 bytes)"
+    },
+    {
+      "name": "file: .pamper/project.json",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (143 bytes)"
+    },
+    {
+      "name": "file: docs/evidence/sbom.cdx.json",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (2807 bytes)"
+    },
+    {
+      "name": "file: specs/reference-v2.md",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (3633 bytes)"
+    },
+    {
+      "name": "file: docs/evidence/ablation-002.json",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (100458 bytes)"
+    },
+    {
+      "name": "file: specs/reference-v3.md",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (5592 bytes)"
+    },
+    {
+      "name": "file: crates/vvf-core/src/chroma.rs",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (5229 bytes)"
+    },
+    {
+      "name": "file: crates/vvf-verify/tests/subspacing.rs",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (10729 bytes)"
+    },
+    {
+      "name": "file: specs/reference-v4.md",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (6495 bytes)"
+    },
+    {
+      "name": "file: crates/vvf-verify/tests/modulation.rs",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (12108 bytes)"
+    },
+    {
+      "name": "test suite",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 149892 ms)"
+    },
+    {
+      "name": "format",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 151 ms)"
+    },
+    {
+      "name": "clippy",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 302 ms)"
+    },
+    {
+      "name": "canonical documentation sync",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 51 ms)"
+    }
+  ],
+  "duration_ms": 150398
+}

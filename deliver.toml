@@ -1,0 +1,71 @@
+[[file]]
+path = "specs/reference-v0.md"
+min_size_bytes = 1000
+[[file]]
+path = "docs/elci/registry.md"
+min_size_bytes = 1000
+[[command]]
+name = "test suite"
+cmd = ["cargo", "test", "--workspace", "--offline"]
+timeout_secs = 300
+[[command]]
+name = "format"
+cmd = ["cargo", "fmt", "--all", "--check"]
+timeout_secs = 30
+[[command]]
+name = "clippy"
+cmd = ["cargo", "clippy", "--workspace", "--all-targets", "--offline", "--", "-D", "warnings"]
+timeout_secs = 120
+
+[[file]]
+path = "docs/evidence/benchmark-002.json"
+min_size_bytes = 1000
+[[file]]
+path = ".pamper/project.json"
+min_size_bytes = 100
+[[file]]
+path = "docs/evidence/sbom.cdx.json"
+min_size_bytes = 1000
+
+[[file]]
+path = "specs/reference-v2.md"
+min_size_bytes = 1000
+[[file]]
+path = "docs/evidence/ablation-002.json"
+min_size_bytes = 1000
+[[command]]
+name = "canonical documentation sync"
+cmd = ["python3", "tools/sync_docs.py"]
+timeout_secs = 30
+
+[[file]]
+path = "specs/reference-v3.md"
+min_size_bytes = 1000
+[[file]]
+path = "crates/vvf-core/src/chroma.rs"
+forbid_regex = ["TODO", "unimplemented!"]
+[[file]]
+path = "crates/vvf-verify/tests/subspacing.rs"
+min_size_bytes = 1000
+
+[[file]]
+path = "specs/reference-v4.md"
+min_size_bytes = 1000
+[[file]]
+path = "crates/vvf-verify/tests/modulation.rs"
+min_size_bytes = 1000
+
+[[file]]
+path = "crates/vvf-compiler/src/curve_fit.rs"
+min_size_bytes = 1000
+forbid_regex = ["TODO", "unimplemented!"]
+[[file]]
+path = "docs/curve-fitting.md"
+min_size_bytes = 1000
+
+[[file]]
+path = "specs/reference-v5.md"
+min_size_bytes = 1000
+[[file]]
+path = "crates/vvf-verify/tests/gain.rs"
+min_size_bytes = 1000

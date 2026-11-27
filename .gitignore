@@ -1,0 +1,7 @@
+/target/
+/bin/
+/artifacts/
+__pycache__/
+/.uni/
+/.kaptaind/
+/.pamper/

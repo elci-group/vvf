@@ -1,0 +1,38 @@
+
+running 5 tests
+test modulation_expansion_queries_and_out_of_gamut_are_bounded ... ok
+test v4_hierarchy_signed_rounding_composition_and_direct_seeking ... ok
+test v4_rejects_corruption_recursive_containers_and_invalid_graphs ... ok
+fixture=illumination max_error=0 depth=1 baseline_bytes=22308 candidate_bytes=3860 curves=1
+fixture=illumination max_error=0 depth=2 baseline_bytes=22308 candidate_bytes=3860 curves=1
+test unsampled_exception_is_verified_and_curve_limit_retains_baseline ... ok
+fixture=illumination max_error=3 depth=1 baseline_bytes=22308 candidate_bytes=3860 curves=1
+fixture=illumination max_error=3 depth=2 baseline_bytes=22308 candidate_bytes=3860 curves=1
+fixture=exceptions max_error=0 depth=1 baseline_bytes=22308 candidate_bytes=4186 curves=2
+fixture=exceptions max_error=0 depth=2 baseline_bytes=22308 candidate_bytes=4186 curves=2
+fixture=exceptions max_error=3 depth=1 baseline_bytes=22308 candidate_bytes=4186 curves=2
+fixture=exceptions max_error=3 depth=2 baseline_bytes=22308 candidate_bytes=4186 curves=2
+fixture=static max_error=0 depth=1 baseline_bytes=2852 candidate_bytes=2852 curves=0
+fixture=static max_error=0 depth=2 baseline_bytes=2852 candidate_bytes=2852 curves=0
+fixture=static max_error=3 depth=1 baseline_bytes=2852 candidate_bytes=2852 curves=0
+fixture=static max_error=3 depth=2 baseline_bytes=2852 candidate_bytes=2852 curves=0
+fixture=noise max_error=0 depth=1 baseline_bytes=22308 candidate_bytes=22308 curves=0
+fixture=noise max_error=0 depth=2 baseline_bytes=22308 candidate_bytes=22308 curves=0
+fixture=noise max_error=3 depth=1 baseline_bytes=22308 candidate_bytes=22308 curves=0
+fixture=noise max_error=3 depth=2 baseline_bytes=22308 candidate_bytes=22308 curves=0
+fixture=cut max_error=0 depth=1 baseline_bytes=3764 candidate_bytes=3764 curves=0
+fixture=cut max_error=0 depth=2 baseline_bytes=3764 candidate_bytes=3764 curves=0
+fixture=cut max_error=3 depth=1 baseline_bytes=3764 candidate_bytes=3764 curves=0
+fixture=cut max_error=3 depth=2 baseline_bytes=3764 candidate_bytes=3764 curves=0
+fixture=moving max_error=0 depth=1 baseline_bytes=3168 candidate_bytes=3168 curves=0
+fixture=moving max_error=0 depth=2 baseline_bytes=3168 candidate_bytes=3168 curves=0
+fixture=moving max_error=3 depth=1 baseline_bytes=3168 candidate_bytes=3168 curves=0
+fixture=moving max_error=3 depth=2 baseline_bytes=3168 candidate_bytes=3168 curves=0
+fixture=repeat max_error=0 depth=1 baseline_bytes=3700 candidate_bytes=3700 curves=0
+fixture=repeat max_error=0 depth=2 baseline_bytes=3700 candidate_bytes=3700 curves=0
+fixture=repeat max_error=3 depth=1 baseline_bytes=3700 candidate_bytes=3700 curves=0
+fixture=repeat max_error=3 depth=2 baseline_bytes=3700 candidate_bytes=3700 curves=0
+test compiler_ablation_keeps_fidelity_and_selects_only_smaller_files ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.51s
+

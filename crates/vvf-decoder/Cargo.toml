@@ -1,0 +1,8 @@
+[package]
+name = "vvf-decoder"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+vvf-core = { path = "../vvf-core" }

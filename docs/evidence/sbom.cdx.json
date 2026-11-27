@@ -1,0 +1,140 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-11-06T11:03:06.364655+00:00",
+    "component": {
+      "type": "application",
+      "name": "vvf",
+      "version": "0.0.1"
+    },
+    "properties": [
+      {
+        "name": "vvf:evidence:scope",
+        "value": "Workspace Cargo packages only; no third-party Cargo runtime dependencies. Optional benchmark/system tool dependencies excluded."
+      },
+      {
+        "name": "vvf:cargo-lock:sha256",
+        "value": "3f5985e1ebe9e85ef3034f336a99bc64e06f871f6ac5664433a5df8f1c9d6f79"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "vvf-core",
+      "name": "vvf-core",
+      "version": "0.0.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "purl": "pkg:cargo/vvf-core@0.0.1"
+    },
+    {
+      "type": "library",
+      "bom-ref": "vvf-compiler",
+      "name": "vvf-compiler",
+      "version": "0.0.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "purl": "pkg:cargo/vvf-compiler@0.0.1"
+    },
+    {
+      "type": "library",
+      "bom-ref": "vvf-container",
+      "name": "vvf-container",
+      "version": "0.0.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "purl": "pkg:cargo/vvf-container@0.0.1"
+    },
+    {
+      "type": "library",
+      "bom-ref": "vvf-decoder",
+      "name": "vvf-decoder",
+      "version": "0.0.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "purl": "pkg:cargo/vvf-decoder@0.0.1"
+    },
+    {
+      "type": "library",
+      "bom-ref": "vvf-verify",
+      "name": "vvf-verify",
+      "version": "0.0.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "purl": "pkg:cargo/vvf-verify@0.0.1"
+    },
+    {
+      "type": "application",
+      "bom-ref": "vvf-cli",
+      "name": "vvf-cli",
+      "version": "0.0.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "purl": "pkg:cargo/vvf-cli@0.0.1"
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "vvf-core",
+      "dependsOn": []
+    },
+    {
+      "ref": "vvf-compiler",
+      "dependsOn": [
+        "vvf-core"
+      ]
+    },
+    {
+      "ref": "vvf-container",
+      "dependsOn": [
+        "vvf-core"
+      ]
+    },
+    {
+      "ref": "vvf-decoder",
+      "dependsOn": [
+        "vvf-core"
+      ]
+    },
+    {
+      "ref": "vvf-verify",
+      "dependsOn": [
+        "vvf-compiler",
+        "vvf-container",
+        "vvf-core",
+        "vvf-decoder"
+      ]
+    },
+    {
+      "ref": "vvf-cli",
+      "dependsOn": [
+        "vvf-compiler",
+        "vvf-container",
+        "vvf-core",
+        "vvf-decoder",
+        "vvf-verify"
+      ]
+    }
+  ]
+}

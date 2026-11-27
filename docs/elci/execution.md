@@ -1,0 +1,10 @@
+# Execution
+
+Build and test commands are in the root README and deliver.toml. cargo test checks the deterministic synthetic corpus, raw roundtrip, asynchronous schedules, integer arithmetic, invalid metadata, truncation/mutations, count limits and seek/region/sequence bounds. CI declares Ubuntu/Windows jobs (only Linux has been executed locally) and runs rustfmt, strict Clippy, debug and release tests offline using Cargo.lock. These are local/CI test gates, not a security audit or continuous fuzz service.
+
+Before any release: run deliver with --allow-commands --strict, run uni --fail-under80 and review every tool finding; reproduce the retained benchmark with pinned tools; reconcile normative changes with a format-version review; generate an SBOM from cargo metadata and archive source/toolchain/executable digests. No external Cargo packages are currently present. Source files use MIT. Release tags, publishing, signing and production qualification require their own authorised release task.
+
+Production release remains blocked on independent interoperability, continuous coverage-guided parser/gate/numeric fuzzing, cross-platform determinism, memory/security review, dependency-graph validation once introduced, pinned supply chain and relevant benchmark/ablation evidence. Future performance CI must report regressions even if advisory. Performance figures in evidence are one-run exploratory measurements including process startup, not throughput guarantees.
+
+
+Sprint VVF-002 adds version1 compatibility, dictionary-reference validation, asynchronous shared-function gates, sprite bounds, offscreen coordinates, overlap tie-breaking, reveal semantics, and exact/lossy scene integration tests. `python3 tools/ablation.py --vvf bin/vvf --output NEW_DIRECTORY` measures A/B/C and motion alone; all reconstructed RGB must match and repeated encode bytes must be identical. `python3 tools/sync_docs.py` checks canonical supporting content against maintained sources; --write updates it. CI and deliver include this consistency check. The older AV1/FFV1 experiment remains retained alongside the new feature ablation.

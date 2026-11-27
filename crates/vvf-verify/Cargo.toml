@@ -1,0 +1,15 @@
+[package]
+name = "vvf-verify"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+vvf-core = { path = "../vvf-core" }
+vvf-compiler = { path = "../vvf-compiler" }
+vvf-container = { path = "../vvf-container" }
+vvf-decoder = { path = "../vvf-decoder" }
+
+[lints]
+workspace = true

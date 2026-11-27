@@ -1,0 +1,20 @@
+[package]
+name = "vvf-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "vvf"
+path = "src/main.rs"
+
+[dependencies]
+vvf-core = { path = "../../crates/vvf-core" }
+vvf-compiler = { path = "../../crates/vvf-compiler" }
+vvf-container = { path = "../../crates/vvf-container" }
+vvf-decoder = { path = "../../crates/vvf-decoder" }
+vvf-verify = { path = "../../crates/vvf-verify" }
+
+[lints]
+workspace = true

@@ -1,0 +1,151 @@
+//! Exact SS-1 primitive over RGB8 code values; no implicit colour conversion.
+use crate::{Error, Rgb};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ChromaticLine {
+    baseline: Rgb,
+    direction: [i16; 3],
+}
+
+fn gcd(mut a: i16, mut b: i16) -> i16 {
+    while b != 0 {
+        (a, b) = (b, a % b);
+    }
+    a.abs()
+}
+
+impl ChromaticLine {
+    /// Directions are primitive integer vectors with a positive first nonzero
+    /// component. Scalars are unsigned bytes; out-of-gamut values are errors.
+    pub fn new(baseline: Rgb, direction: [i16; 3]) -> Result<Self, Error> {
+        if direction.iter().any(|d| !(-255..=255).contains(d))
+            || direction.iter().copied().fold(0, gcd) != 1
+            || !direction.iter().find(|&&d| d != 0).is_some_and(|&d| d > 0)
+        {
+            return Err(Error::Invalid("chromatic direction"));
+        }
+        Ok(Self {
+            baseline,
+            direction,
+        })
+    }
+
+    pub fn baseline(self) -> Rgb {
+        self.baseline
+    }
+
+    pub fn direction(self) -> [i16; 3] {
+        self.direction
+    }
+
+    pub fn reconstruct(self, scalar: u8) -> Result<Rgb, Error> {
+        let mut rgb = [0; 3];
+        for (c, value) in rgb.iter_mut().enumerate() {
+            *value = u8::try_from(
+                i32::from(self.baseline[c]) + i32::from(scalar) * i32::from(self.direction[c]),
+            )
+            .map_err(|_| Error::Invalid("chromatic reconstruction range"))?;
+        }
+        Ok(rgb)
+    }
+
+    fn signed_scalar(self, rgb: Rgb) -> Option<i16> {
+        let axis = self.direction.iter().position(|&d| d != 0)?;
+        let delta = i16::from(rgb[axis]) - i16::from(self.baseline[axis]);
+        if delta % self.direction[axis] != 0 {
+            return None;
+        }
+        let scalar = delta / self.direction[axis];
+        (0..3)
+            .all(|c| {
+                i32::from(rgb[c])
+                    == i32::from(self.baseline[c])
+                        + i32::from(scalar) * i32::from(self.direction[c])
+            })
+            .then_some(scalar)
+    }
+
+    pub fn scalar(self, rgb: Rgb) -> Result<u8, Error> {
+        self.signed_scalar(rgb)
+            .and_then(|s| u8::try_from(s).ok())
+            .ok_or(Error::Invalid("colour outside chromatic line"))
+    }
+
+    /// Fit an exact integer line in at most three passes, without allocation.
+    /// Constant sets return None: SS-0 is outside this restricted experiment.
+    pub fn fit<I>(points: I) -> Option<Self>
+    where
+        I: Iterator<Item = Rgb> + Clone,
+    {
+        let baseline = points.clone().next()?;
+        let other = points.clone().find(|&rgb| rgb != baseline)?;
+        let mut direction = std::array::from_fn(|c| i16::from(other[c]) - i16::from(baseline[c]));
+        let divisor = direction.iter().copied().fold(0, gcd);
+        for d in &mut direction {
+            *d /= divisor;
+        }
+        if direction.iter().find(|&&d| d != 0)? < &0 {
+            for d in &mut direction {
+                *d = -*d;
+            }
+        }
+        let mut line = Self::new(baseline, direction).ok()?;
+        let mut minimum = 0;
+        let mut maximum = 0;
+        for rgb in points {
+            let scalar = line.signed_scalar(rgb)?;
+            minimum = minimum.min(scalar);
+            maximum = maximum.max(scalar);
+        }
+        if maximum - minimum > 255 {
+            return None;
+        }
+        for (c, value) in line.baseline.iter_mut().enumerate() {
+            *value = u8::try_from(i32::from(*value) + i32::from(minimum) * i32::from(direction[c]))
+                .ok()?;
+        }
+        Some(line)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn five_pixels_and_signed_deviations_are_exact() {
+        let points = [
+            [20, 100, 240],
+            [24, 110, 240],
+            [28, 120, 240],
+            [32, 130, 240],
+            [36, 140, 240],
+        ];
+        let line = ChromaticLine::fit(points.into_iter()).unwrap();
+        assert_eq!(line.baseline(), points[0]);
+        assert_eq!(line.direction(), [2, 5, 0]);
+        for (rgb, s) in points.into_iter().zip([0, 2, 4, 6, 8]) {
+            assert_eq!(line.scalar(rgb).unwrap(), s);
+            assert_eq!(line.reconstruct(s).unwrap(), rgb);
+        }
+        let centred = ChromaticLine::fit([points[2], points[4], points[0]].into_iter()).unwrap();
+        assert_eq!(centred, line);
+        assert!(line.scalar([28, 120, 241]).is_err());
+    }
+
+    #[test]
+    fn rejects_non_lines_constants_and_out_of_gamut() {
+        assert!(ChromaticLine::fit([[0; 3], [1, 2, 0], [2, 3, 0]].into_iter()).is_none());
+        assert!(ChromaticLine::fit([[1; 3]; 3].into_iter()).is_none());
+        assert!(ChromaticLine::new([0; 3], [0; 3]).is_err());
+        assert!(ChromaticLine::new([0; 3], [2, 4, 0]).is_err());
+        assert!(ChromaticLine::new([0; 3], [i16::MIN, 1, 0]).is_err());
+        let line = ChromaticLine::fit([[255, 0, 10], [0, 255, 10]].into_iter()).unwrap();
+        assert_eq!(line.direction(), [1, -1, 0]);
+        assert_eq!(line.reconstruct(255).unwrap(), [255, 0, 10]);
+        assert!(ChromaticLine::new([255; 3], [1, 0, 0])
+            .unwrap()
+            .reconstruct(1)
+            .is_err());
+    }
+}

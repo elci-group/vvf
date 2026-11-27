@@ -1,0 +1,14 @@
+
+running 2 tests
+fixture=illumination max_error=0 dense_bytes=3860 fitted_bytes=3840
+fixture=illumination max_error=3 dense_bytes=3860 fitted_bytes=3840
+correlated dense_bytes=4186 flat_fit_bytes=4146 grouped_fit_bytes=3866 dense_knots=64 fitted_knots=32
+test fitted_parent_differential_beats_flat_and_dense_curves_exactly ... ok
+fixture=exceptions max_error=0 dense_bytes=4186 fitted_bytes=4156
+fixture=exceptions max_error=3 dense_bytes=4186 fitted_bytes=4156
+fixture=noise max_error=0 dense_bytes=22308 fitted_bytes=22308
+fixture=noise max_error=3 dense_bytes=22308 fitted_bytes=22308
+test fitting_preserves_fidelity_and_never_increases_selected_file_size ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.45s
+

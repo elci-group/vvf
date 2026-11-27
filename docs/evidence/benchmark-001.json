@@ -1,0 +1,351 @@
+{
+  "classification": "Benchmarked synthetic lossless experiment; not production qualification",
+  "platform": "Linux-6.18.7-76061807-generic-x86_64-with-glibc2.39",
+  "processor": "x86_64",
+  "ffmpeg_version": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers\nbuilt with gcc 13 (Ubuntu 13.2.0-23ubuntu3)\nconfiguration: --prefix=/usr --extra-version=3ubuntu5 --toolchain=hardened --libdir=/usr/lib/x86_64-linux-gnu --incdir=/usr/include/x86_64-linux-gnu --arch=amd64 --enable-gpl --disable-stripping --disable-omx --enable-gnutls --enable-libaom --enable-libass --enable-libbs2b --enable-libcaca --enable-libcdio --enable-libcodec2 --enable-libdav1d --enable-libflite --enable-libfontconfig --enable-libfreetype --enable-libfribidi --enable-libglslang --enable-libgme --enable-libgsm --enable-libharfbuzz --enable-libmp3lame --enable-libmysofa --enable-libopenjpeg --enable-libopenmpt --enable-libopus --enable-librubberband --enable-libshine --enable-libsnappy --enable-libsoxr --enable-libspeex --enable-libtheora --enable-libtwolame --enable-libvidstab --enable-libvorbis --enable-libvpx --enable-libwebp --enable-libx265 --enable-libxml2 --enable-libxvid --enable-libzimg --enable-openal --enable-opencl --enable-opengl --disable-sndio --enable-libvpl --disable-libmfx --enable-libdc1394 --enable-libdrm --enable-libiec61883 --enable-chromaprint --enable-frei0r --enable-ladspa --enable-libbluray --enable-libjack --enable-libpulse --enable-librabbitmq --enable-librist --enable-libsrt --enable-libssh --enable-libsvtav1 --enable-libx264 --enable-libzmq --enable-libzvbi --enable-lv2 --enable-sdl2 --enable-libplacebo --enable-librav1e --enable-pocketsphinx --enable-librsvg --enable-libjxl --enable-shared\nlibavutil      58. 29.100 / 58. 29.100\nlibavcodec     60. 31.102 / 60. 31.102\nlibavformat    60. 16.100 / 60. 16.100\nlibavdevice    60.  3.100 / 60.  3.100\nlibavfilter     9. 12.100 /  9. 12.100\nlibswscale      7.  5.100 /  7.  5.100\nlibswresample   4. 12.100 /  4. 12.100\nlibpostproc    57.  3.100 / 57.  3.100\n",
+  "ffmpeg_sha256": "ed16af623947494a72e284b6eb8ff225f2da22b38b5d5069c2fd4b4ba3384e41",
+  "vvf_sha256": "0c42ac2b10161cacffe99e328038ef50e15d90738a12d3b6cdbe3b4165fb469f",
+  "baseline": "FFV1 level3 coder1 context1 g1 bgr0, Matroska container",
+  "results": [
+    {
+      "name": "static",
+      "dimensions": [
+        16,
+        12
+      ],
+      "frames": 32,
+      "source_rgb_bytes": 18432,
+      "source_sha256": "544c044367f52822616ec2f0053da5f1468f82d2eaa5a48ff811b990aa2103df",
+      "vvf_bytes": 3108,
+      "ffv1_bytes": 9291,
+      "vvf_vs_ffv1_percent": -66.5482725217953,
+      "max_error": 0,
+      "mse": 0,
+      "psnr": "infinity",
+      "vvf_encode": {
+        "elapsed_ns": 14446980,
+        "peak_rss_kib": 2364,
+        "stdout": "dimensions=16x12 frames=32 gates=192 constant=192 linear=0 piecewise=0 raw=0 gate_bytes=2304 coefficient_payload_bytes=0 container_bytes=3108\n"
+      },
+      "vvf_decode": {
+        "elapsed_ns": 1833860,
+        "peak_rss_kib": 2556,
+        "stdout": ""
+      },
+      "ffv1_encode": {
+        "elapsed_ns": 355698028,
+        "peak_rss_kib": 48744,
+        "stdout": ""
+      },
+      "ffv1_decode": {
+        "elapsed_ns": 188716396,
+        "peak_rss_kib": 78896,
+        "stdout": ""
+      },
+      "baseline_command": [
+        "/usr/bin/ffmpeg",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-f",
+        "rawvideo",
+        "-pixel_format",
+        "rgb24",
+        "-video_size",
+        "16x12",
+        "-framerate",
+        "24",
+        "-i",
+        "/tmp/vvf-benchmark-001/static.rgb",
+        "-c:v",
+        "ffv1",
+        "-level",
+        "3",
+        "-coder",
+        "1",
+        "-context",
+        "1",
+        "-g",
+        "1",
+        "-pix_fmt",
+        "bgr0",
+        "-threads",
+        "1",
+        "/tmp/vvf-benchmark-001/static.mkv"
+      ],
+      "vvf_metrics": "dimensions=16x12 frames=32 gates=192 constant=192 linear=0 piecewise=0 raw=0 gate_bytes=2304 coefficient_payload_bytes=0 container_bytes=3108\nsource_rgb_bytes=18432 encode_ns=11410043 decode_ns=70242 seek_ns=1369 max_error=0 mse=0 psnr=inf\n"
+    },
+    {
+      "name": "gradient",
+      "dimensions": [
+        16,
+        12
+      ],
+      "frames": 32,
+      "source_rgb_bytes": 18432,
+      "source_sha256": "2a15c4782221658f00a0ff97734d55a5c0cc1e0245d77e909ba74609e9144385",
+      "vvf_bytes": 3684,
+      "ffv1_bytes": 8724,
+      "vvf_vs_ffv1_percent": -57.7716643741403,
+      "max_error": 0,
+      "mse": 0,
+      "psnr": "infinity",
+      "vvf_encode": {
+        "elapsed_ns": 18665124,
+        "peak_rss_kib": 2392,
+        "stdout": "dimensions=16x12 frames=32 gates=192 constant=0 linear=192 piecewise=0 raw=0 gate_bytes=2304 coefficient_payload_bytes=576 container_bytes=3684\n"
+      },
+      "vvf_decode": {
+        "elapsed_ns": 2240052,
+        "peak_rss_kib": 2488,
+        "stdout": ""
+      },
+      "ffv1_encode": {
+        "elapsed_ns": 41117539,
+        "peak_rss_kib": 49296,
+        "stdout": ""
+      },
+      "ffv1_decode": {
+        "elapsed_ns": 53994878,
+        "peak_rss_kib": 78704,
+        "stdout": ""
+      },
+      "baseline_command": [
+        "/usr/bin/ffmpeg",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-f",
+        "rawvideo",
+        "-pixel_format",
+        "rgb24",
+        "-video_size",
+        "16x12",
+        "-framerate",
+        "24",
+        "-i",
+        "/tmp/vvf-benchmark-001/gradient.rgb",
+        "-c:v",
+        "ffv1",
+        "-level",
+        "3",
+        "-coder",
+        "1",
+        "-context",
+        "1",
+        "-g",
+        "1",
+        "-pix_fmt",
+        "bgr0",
+        "-threads",
+        "1",
+        "/tmp/vvf-benchmark-001/gradient.mkv"
+      ],
+      "vvf_metrics": "dimensions=16x12 frames=32 gates=192 constant=0 linear=192 piecewise=0 raw=0 gate_bytes=2304 coefficient_payload_bytes=576 container_bytes=3684\nsource_rgb_bytes=18432 encode_ns=15031848 decode_ns=150266 seek_ns=3332 max_error=0 mse=0 psnr=inf\n"
+    },
+    {
+      "name": "flash",
+      "dimensions": [
+        16,
+        12
+      ],
+      "frames": 32,
+      "source_rgb_bytes": 18432,
+      "source_sha256": "a3127292a4303d9d030a9eff5b320110c598507ab42d1b1bc80008096839555d",
+      "vvf_bytes": 4452,
+      "ffv1_bytes": 9467,
+      "vvf_vs_ffv1_percent": -52.97348684905461,
+      "max_error": 0,
+      "mse": 0,
+      "psnr": "infinity",
+      "vvf_encode": {
+        "elapsed_ns": 21918108,
+        "peak_rss_kib": 2408,
+        "stdout": "dimensions=16x12 frames=32 gates=304 constant=304 linear=0 piecewise=0 raw=0 gate_bytes=3648 coefficient_payload_bytes=0 container_bytes=4452\n"
+      },
+      "vvf_decode": {
+        "elapsed_ns": 1923627,
+        "peak_rss_kib": 2500,
+        "stdout": ""
+      },
+      "ffv1_encode": {
+        "elapsed_ns": 47978688,
+        "peak_rss_kib": 49232,
+        "stdout": ""
+      },
+      "ffv1_decode": {
+        "elapsed_ns": 55459848,
+        "peak_rss_kib": 78712,
+        "stdout": ""
+      },
+      "baseline_command": [
+        "/usr/bin/ffmpeg",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-f",
+        "rawvideo",
+        "-pixel_format",
+        "rgb24",
+        "-video_size",
+        "16x12",
+        "-framerate",
+        "24",
+        "-i",
+        "/tmp/vvf-benchmark-001/flash.rgb",
+        "-c:v",
+        "ffv1",
+        "-level",
+        "3",
+        "-coder",
+        "1",
+        "-context",
+        "1",
+        "-g",
+        "1",
+        "-pix_fmt",
+        "bgr0",
+        "-threads",
+        "1",
+        "/tmp/vvf-benchmark-001/flash.mkv"
+      ],
+      "vvf_metrics": "dimensions=16x12 frames=32 gates=304 constant=304 linear=0 piecewise=0 raw=0 gate_bytes=3648 coefficient_payload_bytes=0 container_bytes=4452\nsource_rgb_bytes=18432 encode_ns=18740352 decode_ns=72798 seek_ns=2005 max_error=0 mse=0 psnr=inf\n"
+    },
+    {
+      "name": "cut",
+      "dimensions": [
+        16,
+        12
+      ],
+      "frames": 32,
+      "source_rgb_bytes": 18432,
+      "source_sha256": "c49433220bdeaf3c95af234ca043399f7c0b37cdb82dfb8c11bf2a4b8d722773",
+      "vvf_bytes": 5412,
+      "ffv1_bytes": 7069,
+      "vvf_vs_ffv1_percent": -23.440373461592866,
+      "max_error": 0,
+      "mse": 0,
+      "psnr": "infinity",
+      "vvf_encode": {
+        "elapsed_ns": 6926065,
+        "peak_rss_kib": 2424,
+        "stdout": "dimensions=16x12 frames=32 gates=384 constant=384 linear=0 piecewise=0 raw=0 gate_bytes=4608 coefficient_payload_bytes=0 container_bytes=5412\n"
+      },
+      "vvf_decode": {
+        "elapsed_ns": 15964174,
+        "peak_rss_kib": 2424,
+        "stdout": ""
+      },
+      "ffv1_encode": {
+        "elapsed_ns": 58322858,
+        "peak_rss_kib": 48744,
+        "stdout": ""
+      },
+      "ffv1_decode": {
+        "elapsed_ns": 47066739,
+        "peak_rss_kib": 78912,
+        "stdout": ""
+      },
+      "baseline_command": [
+        "/usr/bin/ffmpeg",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-f",
+        "rawvideo",
+        "-pixel_format",
+        "rgb24",
+        "-video_size",
+        "16x12",
+        "-framerate",
+        "24",
+        "-i",
+        "/tmp/vvf-benchmark-001/cut.rgb",
+        "-c:v",
+        "ffv1",
+        "-level",
+        "3",
+        "-coder",
+        "1",
+        "-context",
+        "1",
+        "-g",
+        "1",
+        "-pix_fmt",
+        "bgr0",
+        "-threads",
+        "1",
+        "/tmp/vvf-benchmark-001/cut.mkv"
+      ],
+      "vvf_metrics": "dimensions=16x12 frames=32 gates=384 constant=384 linear=0 piecewise=0 raw=0 gate_bytes=4608 coefficient_payload_bytes=0 container_bytes=5412\nsource_rgb_bytes=18432 encode_ns=7538392 decode_ns=125691 seek_ns=2163 max_error=0 mse=0 psnr=inf\n"
+    },
+    {
+      "name": "noise",
+      "dimensions": [
+        16,
+        12
+      ],
+      "frames": 32,
+      "source_rgb_bytes": 18432,
+      "source_sha256": "a222ef367e1b1781eec0321382085994e583be08013e40c3361fd3e37f64bafe",
+      "vvf_bytes": 22308,
+      "ffv1_bytes": 33311,
+      "vvf_vs_ffv1_percent": -33.03113085767464,
+      "max_error": 0,
+      "mse": 0,
+      "psnr": "infinity",
+      "vvf_encode": {
+        "elapsed_ns": 118852018,
+        "peak_rss_kib": 2684,
+        "stdout": "dimensions=16x12 frames=32 gates=192 constant=0 linear=0 piecewise=0 raw=192 gate_bytes=2304 coefficient_payload_bytes=19200 container_bytes=22308\n"
+      },
+      "vvf_decode": {
+        "elapsed_ns": 2158228,
+        "peak_rss_kib": 2584,
+        "stdout": ""
+      },
+      "ffv1_encode": {
+        "elapsed_ns": 33281638,
+        "peak_rss_kib": 49384,
+        "stdout": ""
+      },
+      "ffv1_decode": {
+        "elapsed_ns": 57708740,
+        "peak_rss_kib": 78656,
+        "stdout": ""
+      },
+      "baseline_command": [
+        "/usr/bin/ffmpeg",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-f",
+        "rawvideo",
+        "-pixel_format",
+        "rgb24",
+        "-video_size",
+        "16x12",
+        "-framerate",
+        "24",
+        "-i",
+        "/tmp/vvf-benchmark-001/noise.rgb",
+        "-c:v",
+        "ffv1",
+        "-level",
+        "3",
+        "-coder",
+        "1",
+        "-context",
+        "1",
+        "-g",
+        "1",
+        "-pix_fmt",
+        "bgr0",
+        "-threads",
+        "1",
+        "/tmp/vvf-benchmark-001/noise.mkv"
+      ],
+      "vvf_metrics": "dimensions=16x12 frames=32 gates=192 constant=0 linear=0 piecewise=0 raw=192 gate_bytes=2304 coefficient_payload_bytes=19200 container_bytes=22308\nsource_rgb_bytes=18432 encode_ns=123371425 decode_ns=248305 seek_ns=2448 max_error=0 mse=0 psnr=inf\n"
+    }
+  ]
+}

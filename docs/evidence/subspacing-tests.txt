@@ -1,0 +1,28 @@
+
+running 5 tests
+mixed_modes shared_functions=false baseline_bytes=2520 subspace_bytes=2113
+test five_pixel_example_fits_but_whole_file_overhead_rejects_it ... ok
+mixed_modes shared_functions=true baseline_bytes=2178 subspace_bytes=1899
+test all_gate_modes_mixed_rows_dictionary_motion_and_direct_seeks ... ok
+test resource_limits_bound_expansion_and_optional_search_falls_back ... ok
+fixture=static max_error=0 baseline_bytes=3108 subspace_bytes=2852 rows=12
+fixture=static max_error=3 baseline_bytes=3108 subspace_bytes=2852 rows=12
+fixture=gradient max_error=0 baseline_bytes=3507 subspace_bytes=3507 rows=0
+fixture=gradient max_error=3 baseline_bytes=3507 subspace_bytes=3507 rows=0
+fixture=flash max_error=0 baseline_bytes=4452 subspace_bytes=4288 rows=8
+fixture=flash max_error=3 baseline_bytes=4452 subspace_bytes=4288 rows=8
+test malformed_v3_models_counts_and_checksums_are_rejected_without_panics ... ok
+fixture=cut max_error=0 baseline_bytes=4028 subspace_bytes=3764 rows=12
+fixture=cut max_error=3 baseline_bytes=4028 subspace_bytes=3764 rows=12
+fixture=noise max_error=0 baseline_bytes=22308 subspace_bytes=22308 rows=0
+fixture=noise max_error=3 baseline_bytes=22308 subspace_bytes=22308 rows=0
+fixture=repeat max_error=0 baseline_bytes=3700 subspace_bytes=3700 rows=0
+fixture=repeat max_error=3 baseline_bytes=3700 subspace_bytes=3700 rows=0
+fixture=moving max_error=0 baseline_bytes=3432 subspace_bytes=3168 rows=12
+fixture=moving max_error=3 baseline_bytes=3432 subspace_bytes=3168 rows=12
+fixture=overlap max_error=0 baseline_bytes=7572 subspace_bytes=7408 rows=8
+fixture=overlap max_error=3 baseline_bytes=7572 subspace_bytes=7408 rows=8
+test compiler_corpus_is_exact_or_error_bounded_and_never_larger_per_scene ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s
+

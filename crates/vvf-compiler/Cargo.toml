@@ -1,0 +1,14 @@
+[package]
+name = "vvf-compiler"
+version = "0.0.1"
+edition = "2021"
+license.workspace = true
+description = "Bounded deterministic independent-pixel temporal compiler for VVF"
+
+[dependencies]
+vvf-core = { path = "../vvf-core" }
+vvf-container = { path = "../vvf-container" }
+vvf-decoder = { path = "../vvf-decoder" }
+
+[lints]
+workspace = true
