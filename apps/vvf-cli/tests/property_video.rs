@@ -126,7 +126,8 @@ fn serialized_properties_and_local_breaks_decode_inspect_and_verify() -> TestRes
     );
     success(command(&["decode"], &input, Some(&output)))?;
     let decoded = vvf_verify::source_parse(&std::fs::read(&output)?, &Limits::default())?;
-    for t in 0..4 {
+    assert_eq!(decoded.frames.len(), 4);
+    for (t, frame) in decoded.frames.iter().enumerate() {
         for y in 0..2 {
             for x in 0..4 {
                 let red = if x >= 2 && (1..3).contains(&t) {
@@ -134,7 +135,7 @@ fn serialized_properties_and_local_breaks_decode_inspect_and_verify() -> TestRes
                 } else {
                     10 + t as u8 * 10
                 };
-                assert_eq!(decoded.frames[t][y * 4 + x], [red, 20, 30]);
+                assert_eq!(frame[y * 4 + x], [red, 20, 30]);
             }
         }
     }
