@@ -4,6 +4,7 @@
 #![forbid(unsafe_code)]
 
 pub mod property_video;
+pub mod temporal;
 pub mod zonal_cache;
 
 use std::mem::size_of;

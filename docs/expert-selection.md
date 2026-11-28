@@ -2,8 +2,9 @@
 
 The compiler exposes a deterministic selector over an already compiled VVF
 `Scene`. The current versioned registry contains `native-reference` (v1–v6)
-`zonal-sharing` (v7), and `property-video` (v9). Selection measures encoded complete-file sizes and
-chooses zonal sharing only when the resulting bytes are strictly smaller.
+`zonal-sharing` (v7), `property-video` (v9) and `temporal-breaks` (v8).
+Selection measures encoded complete-file sizes and chooses an optional expert
+only when its resulting bytes are strictly smaller than the current selection.
 Every result therefore remains no larger than its native reference.
 
 `lossless`, `storage`, and `balanced` profiles (also `L`/`VVF-L`, `S`/`VVF-S`,
@@ -28,4 +29,11 @@ latency or energy use.
 experts for capability constraints and ablation. The native reference must
 remain enabled; unknown or duplicate descriptors are rejected before encoding.
 Property-video records are rendered by their own decoder; callers must dispatch
-v9 bytes to the property-video parser instead of `parse_scene`.
+v9 bytes to the property-video parser instead of `parse_scene`. Likewise,
+v8 temporal scenes are parsed with `vvf_container::parse_temporal_scene` and
+rendered by `vvf_decoder::temporal::TemporalDecoder`; the CLI dispatches both by
+the header version. The `temporal-breaks` expert accepts field-only scenes and
+admits a candidate only after checking exact reconstruction of every pixel and
+tick; see [temporal scenes](temporal.md). The CLI's `--no-property-video` and
+`--no-temporal-breaks` flags each disable one expert for ablation, and
+`--cache-zones` restricts selection to the native and zonal layouts.

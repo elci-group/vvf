@@ -9,6 +9,7 @@ pub type Rgb = [u8; 3];
 
 pub mod properties;
 pub mod property_video;
+pub mod temporal;
 
 mod chroma;
 pub use chroma::{ChromaticLine, ColourSpace};

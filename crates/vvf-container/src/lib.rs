@@ -14,6 +14,10 @@ mod gain;
 mod scene;
 mod subspace;
 pub use scene::{encode_scene, inspect_scene, parse_scene, ContainerStats, EncodeOptions};
+pub mod temporal;
+pub use temporal::{
+    encode_temporal_scene, inspect_temporal_scene, parse_temporal_scene, TemporalStats,
+};
 
 const MAGIC: &[u8; 4] = b"VVF0";
 const VERSION: u16 = 1;

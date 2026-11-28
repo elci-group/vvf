@@ -83,7 +83,12 @@ pub const PROPERTY_VIDEO: ExpertDescriptor = ExpertDescriptor {
     version: "v9",
     fidelity: FidelityRequirement::ExactInputScene,
 };
-pub const EXPERT_REGISTRY: &[ExpertDescriptor] = &[NATIVE_REFERENCE, ZONAL_SHARING, PROPERTY_VIDEO];
+pub const EXPERT_REGISTRY: &[ExpertDescriptor] = &[
+    NATIVE_REFERENCE,
+    ZONAL_SHARING,
+    PROPERTY_VIDEO,
+    TEMPORAL_BREAKS,
+];
 
 /// Result for one registered candidate. `bytes` is populated only when that
 /// candidate completed within its assigned resource budget.
@@ -202,6 +207,7 @@ pub fn select_encoding_with_experts(
     for (expert, work, version) in [
         (ZONAL_SHARING, stage_work, 7u16),
         (PROPERTY_VIDEO, stage_work, 9u16),
+        (TEMPORAL_BREAKS, stage_work, 8u16),
     ] {
         if !enabled.contains(&expert) {
             measurements.push(CandidateMeasurement {
@@ -237,13 +243,28 @@ pub fn select_encoding_with_experts(
             max_output_bytes: available,
             ..*limits
         };
+        // `Ok(None)`: the expert ran within budget and found no exact
+        // representation smaller than the measured reference.
         let candidate = if expert == ZONAL_SHARING {
-            encode_zonal_scene(scene, options, &candidate_limits)
+            encode_zonal_scene(scene, options, &candidate_limits).map(Some)
+        } else if expert == PROPERTY_VIDEO {
+            crate::property_video::encode_property_candidate(scene, &candidate_limits).map(Some)
         } else {
-            crate::property_video::encode_property_candidate(scene, &candidate_limits)
+            crate::temporal::encode_temporal_candidate(
+                scene,
+                options,
+                &candidate_limits,
+                reference_bytes,
+            )
         };
         match candidate {
-            Ok(bytes) => {
+            Ok(None) => measurements.push(CandidateMeasurement {
+                expert,
+                eligible: true,
+                bytes: None,
+                reason: Some("expert found no exact representation smaller than the reference"),
+            }),
+            Ok(Some(bytes)) => {
                 let actual_version = bytes.get(4..6);
                 let eligible_version = actual_version == Some(&version.to_le_bytes());
                 let improves = eligible_version && bytes.len() < chosen.len();
@@ -292,6 +313,15 @@ pub fn select_encoding_with_experts(
         candidates: measurements,
     })
 }
+
+/// Version-eight break rules and zonal promotion over a simplified base
+/// ([`crate::temporal`]). Defined after the selector, appended last to
+/// [`EXPERT_REGISTRY`].
+pub const TEMPORAL_BREAKS: ExpertDescriptor = ExpertDescriptor {
+    id: "temporal-breaks",
+    version: "v8",
+    fidelity: FidelityRequirement::ExactInputScene,
+};
 
 #[cfg(test)]
 mod tests {
@@ -461,5 +491,121 @@ mod tests {
             }
         )
         .is_err());
+    }
+
+    /// 8x8 textured field, 24 ticks; a 4x4 block flashes white at 4..8 and
+    /// 14..18. Every flashing pixel carries three constant gates.
+    fn flash_scene() -> Scene {
+        let pixels = (0..64u32)
+            .map(|pixel| {
+                let (x, y) = (pixel % 8, pixel / 8);
+                let base = [x as u8 * 20, y as u8 * 25, 90 + (x + y) as u8];
+                let gate = |start, end, reference| Gate {
+                    start,
+                    end,
+                    reference,
+                    kind: GateKind::Constant,
+                };
+                if x < 4 && y < 4 {
+                    vec![
+                        gate(0, 4, base),
+                        gate(4, 8, [255; 3]),
+                        gate(8, 14, base),
+                        gate(14, 18, [255; 3]),
+                        gate(18, 24, base),
+                    ]
+                } else {
+                    vec![gate(0, 24, base)]
+                }
+            })
+            .collect();
+        Scene {
+            field: Programme {
+                width: 8,
+                height: 8,
+                timebase_num: 1,
+                timebase_den: 24,
+                frame_count: 24,
+                pixels,
+            },
+            modulation: None,
+            gain: None,
+            motion: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn temporal_breaks_are_selected_only_when_strictly_smaller() {
+        let limits = Limits::default();
+        let options = EncodeOptions::default();
+        let scene = flash_scene();
+        let selected = select_encoding(&scene, &options, &ExpertProfile::Storage, &limits).unwrap();
+        assert_eq!(selected.candidates.len(), EXPERT_REGISTRY.len());
+        let temporal = &selected.candidates[3];
+        assert_eq!(temporal.expert, TEMPORAL_BREAKS);
+        assert_eq!(selected.expert, TEMPORAL_BREAKS);
+        assert_eq!(selected.bytes.get(4..6), Some(&8u16.to_le_bytes()[..]));
+        for other in &selected.candidates[..3] {
+            if let Some(bytes) = other.bytes {
+                assert!(selected.bytes.len() < bytes, "{other:?}");
+            }
+        }
+        let parsed = vvf_container::parse_temporal_scene(&selected.bytes, &limits).unwrap();
+        let decoded = vvf_decoder::temporal::TemporalDecoder::new(parsed, limits)
+            .unwrap()
+            .decode_sequence(0, 24)
+            .unwrap();
+        let expected = Decoder::new_scene(scene.clone(), limits)
+            .unwrap()
+            .decode_sequence(0, 24)
+            .unwrap();
+        assert_eq!(decoded.frames, expected.frames);
+
+        // Without exceptions the expert measures nothing smaller and the
+        // selection keeps another representation.
+        let constant = select_encoding(
+            &repeated_scene(),
+            &options,
+            &ExpertProfile::Storage,
+            &limits,
+        )
+        .unwrap();
+        assert_ne!(constant.expert, TEMPORAL_BREAKS);
+        assert!(constant.candidates[3].eligible);
+        assert!(constant.candidates[3].bytes.is_none());
+        assert!(constant.candidates[3].reason.is_some());
+
+        // Disabled by capabilities: reported, never selected.
+        let disabled = select_encoding_with_experts(
+            &scene,
+            &options,
+            &ExpertProfile::Storage,
+            &limits,
+            &EXPERT_REGISTRY[..3],
+        )
+        .unwrap();
+        assert_ne!(disabled.expert, TEMPORAL_BREAKS);
+        assert!(!disabled.candidates[3].eligible);
+        assert!(disabled.bytes.len() <= disabled.reference_bytes);
+    }
+
+    #[test]
+    fn temporal_selection_under_tight_work_never_panics() {
+        let scene = flash_scene();
+        let options = EncodeOptions::default();
+        for shift in 0..36 {
+            let limits = Limits {
+                max_work: Limits::default().max_work >> shift,
+                ..Limits::default()
+            };
+            match select_encoding(&scene, &options, &ExpertProfile::Storage, &limits) {
+                Ok(selected) => {
+                    assert!(selected.bytes.len() <= selected.reference_bytes);
+                    assert_eq!(selected.candidates.len(), EXPERT_REGISTRY.len());
+                }
+                Err(Error::Limit(_)) => {}
+                Err(error) => panic!("unexpected error {error:?}"),
+            }
+        }
     }
 }
