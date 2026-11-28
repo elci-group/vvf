@@ -357,7 +357,9 @@ fn fitted_curves_reproduce_every_sample() -> TestResult {
         vec![[5, -5, 0]],
         vec![[1, 2, 3]; 9],
         (0..40).map(|t| [t * 3, -t, 255 - t * 6]).collect(),
-        (0..300).map(|t| [t % 7, (t * t) % 11 - 5, t / 3]).collect(),
+        (0..300)
+            .map(|t| [t % 7, (t % 11) * (t % 11) % 11 - 5, t / 3])
+            .collect(),
         (0..17).map(|t| [t / 2, t / 3, -(t / 4)]).collect(),
     ];
     for values in sequences {
