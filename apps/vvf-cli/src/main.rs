@@ -9,12 +9,16 @@ use std::{
     process::ExitCode,
     time::Instant,
 };
-use vvf_compiler::experts::{select_encoding_with_experts, ExpertProfile, EXPERT_REGISTRY};
+use vvf_compiler::experts::{
+    select_encoding_with_experts, ExpertProfile, EXPERT_REGISTRY, PROPERTY_VIDEO, TEMPORAL_BREAKS,
+};
 use vvf_compiler::{compile_scene, CompileOptions, SceneCompileOptions};
 use vvf_container::property_video::parse_property_video;
+use vvf_container::temporal::{inspect_temporal_scene, parse_temporal_scene};
 use vvf_container::{encode_scene, encode_zonal_scene, inspect_scene, parse_scene, EncodeOptions};
 use vvf_core::{Error, GateKind, Limits, Programme, Scene};
 use vvf_decoder::property_video::PropertyDecoder;
+use vvf_decoder::temporal::TemporalDecoder;
 use vvf_decoder::zonal_cache::ZonalDecoder;
 use vvf_decoder::Decoder;
 use vvf_verify::{quality, source_encode, source_parse, synthetic};
@@ -171,15 +175,22 @@ fn encode_selected(
     };
     let profile = requested_profile(args)?;
     if let Some(profile) = profile {
-        let enabled = if args
-            .iter()
-            .any(|arg| arg == "--no-property-video" || arg == "--cache-zones")
-        {
-            &EXPERT_REGISTRY[..2]
+        let has = |flag: &str| args.iter().any(|arg| arg == flag);
+        // Cached decoding only accelerates the native and zonal layouts, so it
+        // restricts selection to them; the ablation flags drop one expert each.
+        let enabled: Vec<_> = if has("--cache-zones") {
+            EXPERT_REGISTRY[..2].to_vec()
         } else {
             EXPERT_REGISTRY
+                .iter()
+                .copied()
+                .filter(|expert| {
+                    !(expert.id == PROPERTY_VIDEO.id && has("--no-property-video")
+                        || expert.id == TEMPORAL_BREAKS.id && has("--no-temporal-breaks"))
+                })
+                .collect()
         };
-        let selected = select_encoding_with_experts(scene, &encoding, &profile, limits, enabled)?;
+        let selected = select_encoding_with_experts(scene, &encoding, &profile, limits, &enabled)?;
         println!(
             "expert={} expert_version={} reference_bytes={} selected_bytes={}",
             selected.expert.id,
@@ -205,6 +216,7 @@ enum Playback {
     Standard(Decoder),
     Cached(ZonalDecoder),
     Properties(PropertyDecoder),
+    Temporal(TemporalDecoder),
 }
 
 impl Playback {
@@ -217,6 +229,17 @@ impl Playback {
             }
             return Ok(Self::Properties(PropertyDecoder::new(
                 parse_property_video(bytes, &limits)?,
+                limits,
+            )?));
+        }
+        if bytes.get(4..6) == Some(&8u16.to_le_bytes()) {
+            if cached {
+                eprintln!(
+                    "vvf: --cache-zones ignored; temporal scenes decode with their temporal decoder"
+                );
+            }
+            return Ok(Self::Temporal(TemporalDecoder::new(
+                parse_temporal_scene(bytes, &limits)?,
                 limits,
             )?));
         }
@@ -251,6 +274,7 @@ impl Playback {
             Self::Standard(decoder) => decoder.programme().frame_count,
             Self::Cached(decoder) => decoder.programme().frame_count,
             Self::Properties(decoder) => decoder.video().frame_count,
+            Self::Temporal(decoder) => decoder.scene().base.field.frame_count,
         }
     }
 
@@ -259,6 +283,7 @@ impl Playback {
             Self::Standard(decoder) => decoder.decode_sequence(start, end),
             Self::Cached(decoder) => decoder.decode_sequence(start, end),
             Self::Properties(decoder) => decoder.decode_sequence(start, end),
+            Self::Temporal(decoder) => decoder.decode_sequence(start, end),
         }
     }
 
@@ -267,6 +292,7 @@ impl Playback {
             Self::Standard(decoder) => decoder.decode_frame(timestamp),
             Self::Cached(decoder) => decoder.decode_frame(timestamp),
             Self::Properties(decoder) => decoder.decode_frame(timestamp),
+            Self::Temporal(decoder) => decoder.decode_frame(timestamp),
         }
     }
 
@@ -290,6 +316,9 @@ fn report_scene(
             &parse_property_video(bytes, &Limits::default())?,
             bytes.len(),
         );
+    }
+    if bytes.get(4..6) == Some(&8u16.to_le_bytes()) {
+        return report_temporal(bytes);
     }
     report(&scene.field, bytes.len());
     let stats = inspect_scene(bytes, &Limits::default())?;
@@ -341,6 +370,22 @@ fn report_scene(
     Ok(())
 }
 
+fn report_temporal(bytes: &[u8]) -> Result<(), Error> {
+    let stats = inspect_temporal_scene(bytes, &Limits::default())?;
+    println!(
+        "wire_version=8 container_bytes={} base_wire_version={} curv_bytes={} brks_bytes={} root_knots={} zones={} populations={} break_rules={}",
+        bytes.len(),
+        stats.base.wire_version,
+        stats.curv_bytes,
+        stats.brks_bytes,
+        stats.root_knots,
+        stats.zones,
+        stats.populations,
+        stats.rules
+    );
+    Ok(())
+}
+
 fn report_properties(
     video: &vvf_core::property_video::PropertyVideo,
     bytes: usize,
@@ -360,7 +405,7 @@ fn run() -> Result<(), Error> {
         return Ok(());
     }
     if args.is_empty() || args[0] == "--help" {
-        println!("VVF 0.0.1 experimental Sprint002 + SS-1 + modulation + DCSS/nulls\nvvf generate static|gradient|flash|cut|noise|repeat|moving|overlap|illumination|exceptions|correlated|exposure|colour-gain -o input.rgbv\nvvf encode input.rgbv -o output.vvf [--max-error 0..255] [--profile balanced|lossless|storage] [--no-shared-functions] [--no-motion] [--no-subspacing] [--no-curve-fitting] [--no-gain-curves] [--zones] [--no-property-video] [--no-dcss] [--no-null-classing] [--max-break-diff-depth 0..2]\nvvf decode input.vvf -o reconstructed.rgbv [--cache-zones]\nvvf inspect input.vvf [--gates] [--functions] [--motion]\nvvf verify input.vvf [--conformance]\nvvf benchmark input.rgbv [--profile balanced|lossless|storage] [--cache-zones] [--max-error 0..255] [--no-shared-functions] [--no-motion] [--no-subspacing] [--no-curve-fitting] [--no-gain-curves] [--zones] [--no-property-video] [--no-dcss] [--no-null-classing] [--max-break-diff-depth 0..2]\nConventional lossless comparison: python3 tools/benchmark.py --vvf PATH --output DIR");
+        println!("VVF 0.0.1 experimental Sprint002 + SS-1 + modulation + DCSS/nulls\nvvf generate static|gradient|flash|cut|noise|repeat|moving|overlap|illumination|exceptions|correlated|exposure|colour-gain -o input.rgbv\nvvf encode input.rgbv -o output.vvf [--max-error 0..255] [--profile balanced|lossless|storage] [--no-shared-functions] [--no-motion] [--no-subspacing] [--no-curve-fitting] [--no-gain-curves] [--zones] [--no-property-video] [--no-temporal-breaks] [--no-dcss] [--no-null-classing] [--max-break-diff-depth 0..2]\nvvf decode input.vvf -o reconstructed.rgbv [--cache-zones]\nvvf inspect input.vvf [--gates] [--functions] [--motion]\nvvf verify input.vvf [--conformance]\nvvf benchmark input.rgbv [--profile balanced|lossless|storage] [--cache-zones] [--max-error 0..255] [--no-shared-functions] [--no-motion] [--no-subspacing] [--no-curve-fitting] [--no-gain-curves] [--zones] [--no-property-video] [--no-temporal-breaks] [--no-dcss] [--no-null-classing] [--max-break-diff-depth 0..2]\nConventional lossless comparison: python3 tools/benchmark.py --vvf PATH --output DIR");
         return Ok(());
     }
     if args.len() < 2 {
@@ -389,6 +434,7 @@ fn run() -> Result<(), Error> {
                     ("--no-motion", false),
                     ("--zones", false),
                     ("--no-property-video", false),
+                    ("--no-temporal-breaks", false),
                     ("--no-dcss", false),
                     ("--no-null-classing", false),
                     ("--max-break-diff-depth", true),
@@ -441,6 +487,17 @@ fn run() -> Result<(), Error> {
                 }
                 return Ok(());
             }
+            if bytes.get(4..6) == Some(&8u16.to_le_bytes()) {
+                let scene = parse_temporal_scene(&bytes, &limits)?;
+                if args[0] == "verify" {
+                    let count = scene.base.field.frame_count;
+                    TemporalDecoder::new(scene, limits)?.decode_sequence(0, count)?;
+                    println!("valid experimental temporal scene; all frames reconstructed");
+                } else {
+                    report(&scene.base.field, bytes.len());
+                }
+                return report_temporal(&bytes);
+            }
             let p = parse_scene(&bytes, &limits)?;
             if args[0] == "verify" {
                 let count = p.field.frame_count;
@@ -466,6 +523,7 @@ fn run() -> Result<(), Error> {
                     ("--no-motion", false),
                     ("--zones", false),
                     ("--no-property-video", false),
+                    ("--no-temporal-breaks", false),
                     ("--no-dcss", false),
                     ("--no-null-classing", false),
                     ("--max-break-diff-depth", true),

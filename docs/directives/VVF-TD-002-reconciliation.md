@@ -7,7 +7,9 @@ The next Luna swarm increment adds measured native/zonal expert selection,
 opt-in persistent field caching, and a general scalar property/break runtime
 API. A subsequent increment serializes those records as [property-video
 v9](../property-video.md), adds a direct property decoder and a measured
-compiler expert. V8 is reserved by the separate temporal-format proposal.
+compiler expert. A further increment implements the [v8 temporal curve and
+break-rule profile](../temporal.md) end to end (core semantics, container,
+decoder, measured compiler expert).
 See [the first swarm scope](../luna-swarm.md).
 All enterprise acceptance gates remain unverified at release scope.
 Directive: [docs/directives/VVF-TD-002.md](VVF-TD-002.md).

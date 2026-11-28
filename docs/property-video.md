@@ -6,8 +6,8 @@ version-9 file stores generic scope, definition, curve and break records in
 channels. Definitions persist across the clip, so shared channel trajectories
 are stored once and referenced by their visual domains.
 
-Version 8 is reserved by a separate temporal-format design in this working
-tree. Property video uses version 9 to avoid reusing that proposed ABI. The
+Version 8 is the separate [temporal-scene format](temporal.md). Property
+video uses version 9 so the two ABIs never overlap. The
 existing version-1–7 byte layouts and readers remain unchanged. See the
 [v9 wire specification](../specs/reference-v9.md).
 

@@ -19,6 +19,7 @@ mod gain_opt;
 
 pub mod experts;
 pub mod property_video;
+pub mod temporal;
 
 /// Compiler controls. `max_error` bounds the absolute error of every channel.
 #[derive(Clone, Debug)]

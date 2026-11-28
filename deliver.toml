@@ -121,3 +121,28 @@ min_size_bytes = 1000
 [[file]]
 path = "apps/vvf-cli/tests/property_video.rs"
 min_size_bytes = 1000
+
+[[file]]
+path = "specs/reference-v8.md"
+min_size_bytes = 1000
+[[file]]
+path = "docs/temporal.md"
+min_size_bytes = 1000
+[[file]]
+path = "crates/vvf-core/src/temporal.rs"
+forbid_regex = ["TODO", "unimplemented!"]
+[[file]]
+path = "crates/vvf-container/src/temporal.rs"
+forbid_regex = ["TODO", "unimplemented!"]
+[[file]]
+path = "crates/vvf-decoder/src/temporal.rs"
+forbid_regex = ["TODO", "unimplemented!"]
+[[file]]
+path = "crates/vvf-compiler/src/temporal.rs"
+forbid_regex = ["TODO", "unimplemented!"]
+[[file]]
+path = "crates/vvf-verify/tests/temporal_decode.rs"
+min_size_bytes = 1000
+[[file]]
+path = "apps/vvf-cli/tests/temporal.rs"
+min_size_bytes = 1000

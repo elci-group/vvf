@@ -123,7 +123,10 @@ pub fn inspect_scene(bytes: &[u8], limits: &Limits) -> Result<ContainerStats, Er
     parse_with_stats(bytes, limits).map(|(_, stats)| stats)
 }
 
-fn parse_with_stats(bytes: &[u8], limits: &Limits) -> Result<(Scene, ContainerStats), Error> {
+pub(crate) fn parse_with_stats(
+    bytes: &[u8],
+    limits: &Limits,
+) -> Result<(Scene, ContainerStats), Error> {
     if bytes.get(4..6) == Some(&7u16.to_le_bytes()) {
         return super::zonal::parse_zonal(bytes, limits);
     }

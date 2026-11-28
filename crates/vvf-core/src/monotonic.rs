@@ -1,8 +1,10 @@
 // Copyright (c) 2026 VVF contributors
 // SPDX-License-Identifier: MIT
-//! Validated strictly monotonic value trajectories (VVF-TD-002 §9.4-§9.5):
-//! compact knot lists, deterministic floor interpolation, and direction
-//! changes encoded by splitting into single-direction vectors.
+//! Validated strictly monotonic value trajectories (VVF-TD-002 §9.4-§9.5;
+//! `specs/reference-v8.md`, "Monotonic vectors"): compact knot lists,
+//! integer piecewise-linear sampling with the house signed rounding (nearest,
+//! ties away from zero), and direction changes encoded by splitting into
+//! single-direction vectors that share the turning knot.
 use crate::{bounded, mul, Error};
 
 /// Upper bound on knots accepted in one [`MonotonicVector`]; enforced before
@@ -65,36 +67,51 @@ impl MonotonicVector {
     }
 
     /// Sample the trajectory at `tick` within the caller-supplied enclosing
-    /// duration `span`. Exact at every knot offset; between knots the value is
-    /// `v0 + (v1 - v0) * (tick - t0) / (t1 - t0)` with i64 intermediates,
-    /// where the divisor is the bracketing knot distance. The division floors
-    /// toward negative infinity for BOTH directions (`div_euclid` with a
-    /// positive divisor), so the interpolation is deterministic and
-    /// direction-symmetric (§9.5): Increasing segments stop one step short of
-    /// the next knot and Decreasing segments reach one step past it. The
-    /// vector stores no duration of its own, so `span` arrives per call and
-    /// bounds the sample: `span == 0` is invalid, and ticks before the first
-    /// knot, at/after the last knot, or at/after `span` are invalid. By
-    /// construction the result always lies within the bracketing knot values.
+    /// duration `span` (reference-v8 "Monotonic vectors").
+    ///
+    /// The vector domain is the closed knot range `[0, last]`: knot ticks,
+    /// including the final one, return the exact knot value. Between knots
+    /// the value is `v0 + round(dv * (tick - t0) / (t1 - t0))` over checked
+    /// i64 intermediates, where the signed delta is rounded to nearest with
+    /// ties away from zero, identical to `GainCurve::sample` and gate
+    /// interpolation. Ticks outside the domain are errors; nothing is
+    /// extrapolated. An intermediate that does not fit i64, or a result that
+    /// does not fit i32, is an error; nothing is wrapped or clamped.
+    ///
+    /// The vector stores no duration of its own, so `span` is the enclosing
+    /// gate or segment length, whose ticks are `[0, span)`: `span == 0` is
+    /// invalid and `tick >= span` is outside. Expanding into a
+    /// `GateKind::PiecewiseLinear` gate of length `last + 1` therefore makes
+    /// every knot, including the final one, sampleable.
     pub fn sample(&self, tick: u32, span: u32) -> Result<i32, Error> {
         if span == 0 {
             return Err(Error::Invalid("zero monotonic span"));
         }
         let knots = &self.knots;
-        let first = knots[0].0;
-        let last = knots[knots.len() - 1].0;
-        if tick < first || tick >= last || tick >= span {
+        let last = knots
+            .last()
+            .ok_or(Error::Invalid("monotonic knot topology"))?
+            .0;
+        if tick > last || tick >= span {
             return Err(Error::Invalid("tick outside monotonic vector"));
         }
-        if let Ok(index) = knots.binary_search_by_key(&tick, |knot| knot.0) {
-            return Ok(knots[index].1);
-        }
-        let right = knots.partition_point(|knot| knot.0 <= tick);
-        let (t0, v0) = knots[right - 1];
-        let (t1, v1) = knots[right];
-        let numerator = (i64::from(v1) - i64::from(v0)) * i64::from(tick - t0);
-        let step = numerator.div_euclid(i64::from(t1 - t0));
-        Ok((i64::from(v0) + step) as i32)
+        let right = match knots.binary_search_by_key(&tick, |knot| knot.0) {
+            Ok(index) => return Ok(knots[index].1),
+            Err(right) => right,
+        };
+        let (t0, v0) = *knots
+            .get(right.wrapping_sub(1))
+            .ok_or(Error::Invalid("monotonic left knot"))?;
+        let (t1, v1) = *knots
+            .get(right)
+            .ok_or(Error::Invalid("monotonic right knot"))?;
+        let overflow = Error::Invalid("monotonic interpolation overflow");
+        let numerator = (i64::from(v1) - i64::from(v0))
+            .checked_mul(i64::from(tick - t0))
+            .ok_or(overflow.clone())?;
+        let delta = round_away(numerator, i64::from(t1 - t0))?;
+        let value = i64::from(v0).checked_add(delta).ok_or(overflow.clone())?;
+        i32::try_from(value).map_err(|_| overflow)
     }
 
     /// A strictly monotonic vector never changes direction, so it contains no
@@ -151,6 +168,24 @@ impl MonotonicVector {
     }
 }
 
+/// Signed `numerator / denominator` rounded to nearest, ties away from zero,
+/// with checked intermediates; `denominator` must be positive. This is the
+/// house rounding shared with `GainCurve::sample`, gate interpolation and
+/// `temporal::round_away`.
+fn round_away(numerator: i64, denominator: i64) -> Result<i64, Error> {
+    if denominator <= 0 {
+        return Err(Error::Invalid("monotonic rounding denominator"));
+    }
+    let overflow = Error::Invalid("monotonic interpolation overflow");
+    let half = denominator / 2;
+    if numerator >= 0 {
+        Ok(numerator.checked_add(half).ok_or(overflow)? / denominator)
+    } else {
+        let magnitude = numerator.checked_neg().ok_or(overflow.clone())?;
+        Ok(-(magnitude.checked_add(half).ok_or(overflow)? / denominator))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -197,6 +232,27 @@ mod tests {
         rejects(MonotonicDirection::Increasing, &[(0, 5), (1, 4)]);
         rejects(MonotonicDirection::Decreasing, &[(0, 5), (1, 5)]);
         rejects(MonotonicDirection::Decreasing, &[(0, 5), (1, 6)]);
+        let values = Err(Error::Invalid("monotonic knot values"));
+        for direction in [
+            MonotonicDirection::Increasing,
+            MonotonicDirection::Decreasing,
+        ] {
+            let flat = MonotonicVector::new(direction, vec![(0, 3), (2, 3)]);
+            assert_eq!(flat, values, "equal consecutive values are invalid");
+            let mid_flat = MonotonicVector::new(direction, vec![(0, 0), (1, 4), (2, 4), (3, 9)]);
+            assert_eq!(mid_flat, values);
+        }
+        let wrong_way = MonotonicVector::new(MonotonicDirection::Decreasing, vec![(0, 0), (3, 9)]);
+        assert_eq!(
+            wrong_way, values,
+            "first pair must match the declared direction"
+        );
+        let late_turn =
+            MonotonicVector::new(MonotonicDirection::Decreasing, vec![(0, 9), (1, 4), (2, 6)]);
+        assert_eq!(
+            late_turn, values,
+            "a direction change cannot live in one vector"
+        );
     }
 
     #[test]
@@ -215,43 +271,121 @@ mod tests {
         assert!(accepted.is_ok(), "exactly MAX_MONOTONIC_KNOTS knots pass");
     }
 
+    fn falling(knots: &[(u32, i32)]) -> MonotonicVector {
+        MonotonicVector::new(MonotonicDirection::Decreasing, knots.to_vec()).unwrap()
+    }
+
+    const OUTSIDE: Error = Error::Invalid("tick outside monotonic vector");
+    const OVERFLOW: Error = Error::Invalid("monotonic interpolation overflow");
+
     #[test]
-    fn sampling_is_exact_at_knots_and_floors_between_them() {
-        let simple = rising(&[(0, 0), (4, 8)]);
-        assert_eq!(simple.sample(0, 8), Ok(0));
-        assert_eq!(
-            simple.sample(4, 8),
-            Err(Error::Invalid("tick outside monotonic vector"))
-        );
-        assert_eq!(simple.sample(1, 8), Ok(2));
-        assert_eq!(simple.sample(3, 8), Ok(6));
-        assert!(simple.sample(5, 8).is_err());
+    fn sampling_rounds_signed_deltas_to_nearest_ties_away_from_zero() {
+        // Positive ties round up; floor would give 0 and 8.
+        assert_eq!(rising(&[(0, 0), (2, 1)]).sample(1, 3), Ok(1));
+        assert_eq!(rising(&[(0, 7), (2, 10)]).sample(1, 3), Ok(9));
+        // Negative ties round away from zero.
+        assert_eq!(falling(&[(0, 0), (2, -1)]).sample(1, 3), Ok(-1));
+        assert_eq!(falling(&[(0, 10), (2, 7)]).sample(1, 3), Ok(8));
+        // Non-ties round to nearest in both signs.
+        let up = rising(&[(0, 0), (3, 2)]);
+        assert_eq!(up.sample(1, 4), Ok(1));
+        assert_eq!(up.sample(2, 4), Ok(1));
+        let down = falling(&[(0, 0), (3, -2)]);
+        assert_eq!(down.sample(1, 4), Ok(-1));
+        assert_eq!(down.sample(2, 4), Ok(-1));
+        // Rounding applies to the delta, so it is symmetric about the base.
+        let negative_rising = rising(&[(0, -7), (3, 0)]);
+        assert_eq!(negative_rising.sample(1, 4), Ok(-5));
+        assert_eq!(negative_rising.sample(2, 4), Ok(-2));
+        let negative_falling = falling(&[(0, 0), (3, -7)]);
+        assert_eq!(negative_falling.sample(1, 4), Ok(-2));
+        assert_eq!(negative_falling.sample(2, 4), Ok(-5));
+    }
+
+    #[test]
+    fn rounding_matches_the_house_temporal_rounding() {
+        for denominator in 1..=7 {
+            for numerator in -40..=40 {
+                assert_eq!(
+                    round_away(numerator, denominator).ok(),
+                    crate::temporal::round_away(numerator, denominator).ok(),
+                    "{numerator}/{denominator}"
+                );
+            }
+        }
+        assert!(round_away(1, 0).is_err());
+        assert_eq!(round_away(i64::MIN, 3), Err(OVERFLOW));
+        assert_eq!(round_away(i64::MAX, 3), Err(OVERFLOW));
+    }
+
+    #[test]
+    fn knot_ticks_return_exact_values_including_the_final_knot() {
         let multi = rising(&[(0, 0), (2, 10), (6, 14)]);
-        assert_eq!(multi.sample(1, 8), Ok(5));
-        assert_eq!(multi.sample(2, 8), Ok(10));
-        assert_eq!(multi.sample(3, 8), Ok(11));
-        assert_eq!(multi.sample(5, 8), Ok(13));
-        let falling =
-            MonotonicVector::new(MonotonicDirection::Decreasing, vec![(0, 10), (4, 2)]).unwrap();
-        assert_eq!(falling.sample(1, 8), Ok(8));
-        assert_eq!(falling.sample(3, 8), Ok(4));
-        let negative =
-            MonotonicVector::new(MonotonicDirection::Decreasing, vec![(0, 0), (3, -7)]).unwrap();
-        assert_eq!(negative.sample(1, 8), Ok(-3));
-        assert_eq!(negative.sample(2, 8), Ok(-5));
-        let negative_rising =
-            MonotonicVector::new(MonotonicDirection::Increasing, vec![(0, -7), (3, 0)]).unwrap();
-        assert_eq!(negative_rising.sample(1, 8), Ok(-5));
-        assert_eq!(negative_rising.sample(2, 8), Ok(-3));
+        for (tick, value) in multi.knots().to_vec() {
+            assert_eq!(multi.sample(tick, 7), Ok(value), "knot {tick}");
+        }
+        assert_eq!(multi.sample(1, 7), Ok(5));
+        assert_eq!(multi.sample(3, 7), Ok(11));
+        assert_eq!(multi.sample(5, 7), Ok(13));
+        let down = falling(&[(0, 9), (3, 4), (8, -1)]);
+        assert_eq!(down.sample(8, 9), Ok(-1));
+        assert_eq!(down.sample(3, 9), Ok(4));
+        assert_eq!(down.sample(0, 9), Ok(9));
+    }
+
+    #[test]
+    fn ticks_outside_the_domain_or_span_are_errors() {
+        let simple = rising(&[(0, 0), (4, 8)]);
+        assert_eq!(simple.sample(4, 5), Ok(8));
+        assert_eq!(simple.sample(5, 8), Err(OUTSIDE), "no extrapolation");
+        assert_eq!(simple.sample(u32::MAX, u32::MAX), Err(OUTSIDE));
+        assert_eq!(simple.sample(4, 4), Err(OUTSIDE), "tick must be < span");
+        assert_eq!(simple.sample(3, 2), Err(OUTSIDE));
+        assert_eq!(simple.sample(0, 1), Ok(0));
         assert_eq!(
-            simple.sample(2, 0),
+            simple.sample(0, 0),
             Err(Error::Invalid("zero monotonic span"))
         );
-        assert_eq!(
-            simple.sample(3, 2),
-            Err(Error::Invalid("tick outside monotonic vector"))
-        );
-        assert_eq!(simple.sample(0, 4), Ok(0));
+    }
+
+    #[test]
+    fn turning_knot_is_evaluated_identically_by_both_segments() {
+        // A rise to 10 then a fall: the turning knot (4, 10) closes the
+        // increasing segment and opens the decreasing one.
+        let rise = rising(&[(0, 0), (4, 10)]);
+        let fall = falling(&[(0, 10), (3, 1)]);
+        assert_eq!(rise.sample(4, 5), Ok(10));
+        assert_eq!(fall.sample(0, 4), Ok(10));
+        assert!(MonotonicVector::new(
+            MonotonicDirection::Increasing,
+            vec![(0, 0), (4, 10), (7, 1)]
+        )
+        .is_err());
+        // Splitting a single-direction vector shares the knot the same way.
+        let whole = rising(&[(0, -5), (3, 2), (9, 20)]);
+        let (left, right) = whole.split_at(3).unwrap();
+        assert_eq!(left.sample(3, 4), Ok(2));
+        assert_eq!(right.sample(0, 7), Ok(2));
+        for tick in 3..=9 {
+            assert_eq!(right.sample(tick - 3, 7), whole.sample(tick, 10));
+        }
+        for tick in 0..=3 {
+            assert_eq!(left.sample(tick, 4), whole.sample(tick, 10));
+        }
+    }
+
+    #[test]
+    fn unrepresentable_intermediates_are_errors_not_wrapped() {
+        let extreme = rising(&[(0, i32::MIN), (u32::MAX, i32::MAX)]);
+        assert_eq!(extreme.sample(u32::MAX - 1, u32::MAX), Err(OVERFLOW));
+        assert_eq!(extreme.sample(1, u32::MAX), Ok(i32::MIN + 1));
+        assert_eq!(extreme.sample(0, u32::MAX), Ok(i32::MIN));
+        let extreme_down = falling(&[(0, i32::MAX), (u32::MAX, i32::MIN)]);
+        assert_eq!(extreme_down.sample(u32::MAX - 1, u32::MAX), Err(OVERFLOW));
+        assert_eq!(extreme_down.sample(1, u32::MAX), Ok(i32::MAX - 1));
+        let wide = rising(&[(0, i32::MIN), (2, i32::MAX)]);
+        assert_eq!(wide.sample(1, 3), Ok(0));
+        assert_eq!(wide.sample(2, 3), Ok(i32::MAX));
     }
 
     #[test]

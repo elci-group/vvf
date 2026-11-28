@@ -67,7 +67,16 @@ additive breaks, with a rectangular RGB patch map. The property decoder handles
 frames, regions and direct seeks without replay. Explicit profiles consider
 this expert alongside native and zonal encodings; `--no-property-video` disables
 it for ablation. See the [scope and wire contract](docs/property-video.md).
-Version 8 remains reserved by a separate design proposal in this working tree.
+
+## Temporal scenes
+
+Version 8 wraps an unchanged v1–v7 base with a root offset curve, rectangular
+zonal delta curves, and bounded break rules and populations that have explicit
+precedence and structural expiry. The `temporal-breaks` expert lifts sparse
+exceptions in field-only scenes and admits a candidate only after exact
+reconstruction and a strictly smaller complete file. `--no-temporal-breaks`
+disables it for ablation. See [temporal scenes](docs/temporal.md) and the
+[v8 profile](specs/reference-v8.md).
 
 ## Feature ablation
 
