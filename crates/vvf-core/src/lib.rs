@@ -1,3 +1,5 @@
+// Copyright (c) 2026 VVF contributors
+// SPDX-License-Identifier: MIT
 //! Validated, pixel-owned temporal programmes and integer reference arithmetic.
 #![forbid(unsafe_code)]
 
@@ -5,8 +7,20 @@ use std::{fmt, mem::size_of};
 
 pub type Rgb = [u8; 3];
 
+pub mod properties;
+pub mod property_video;
+
 mod chroma;
-pub use chroma::ChromaticLine;
+pub use chroma::{ChromaticLine, ColourSpace};
+
+mod zones;
+pub use zones::*;
+
+mod monotonic;
+pub use monotonic::*;
+
+mod palette;
+pub use palette::*;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Error {
@@ -291,8 +305,8 @@ impl Scene {
         if self.field.frame_count == 0 {
             return Err(Error::Invalid("zero scene frame count"));
         }
-        let frame_count = usize::try_from(self.field.frame_count)
-            .map_err(|_| Error::Limit("frames"))?;
+        let frame_count =
+            usize::try_from(self.field.frame_count).map_err(|_| Error::Limit("frames"))?;
         bounded(frame_count, limits.max_frames, "frames")?;
         if let Some(modulation) = &self.modulation {
             if modulation.curves.len() > 256
@@ -410,7 +424,12 @@ impl GainCurve {
         {
             return Err(Error::Invalid("gain knot topology"));
         }
-        if self.knots.iter().flat_map(|knot| knot.1).any(|value| value > 1024) {
+        if self
+            .knots
+            .iter()
+            .flat_map(|knot| knot.1)
+            .any(|value| value > 1024)
+        {
             return Err(Error::Invalid("gain coefficient range"));
         }
         Ok(())
@@ -422,7 +441,10 @@ impl GainCurve {
         if knots.is_empty()
             || knots.first().map(|knot| knot.0) != Some(0)
             || knots.windows(2).any(|pair| pair[0].0 >= pair[1].0)
-            || knots.iter().flat_map(|knot| knot.1).any(|value| value > 1024)
+            || knots
+                .iter()
+                .flat_map(|knot| knot.1)
+                .any(|value| value > 1024)
         {
             return Err(Error::Invalid("gain knot topology"));
         }
@@ -838,18 +860,27 @@ mod tests {
         descending.validate(5, &Limits::default()).unwrap();
         assert_eq!(descending.sample(1).unwrap(), [1, 192, 768]);
         assert_eq!(descending.sample(3).unwrap(), [3, 64, 256]);
-        assert_eq!(descending.sample(5), Err(Error::Invalid("tick outside gain curve")));
+        assert_eq!(
+            descending.sample(5),
+            Err(Error::Invalid("tick outside gain curve"))
+        );
 
-        let one_frame = GainCurve { knots: vec![(0, [256; 3])] };
+        let one_frame = GainCurve {
+            knots: vec![(0, [256; 3])],
+        };
         one_frame.validate(1, &Limits::default()).unwrap();
         assert_eq!(one_frame.sample(0).unwrap(), [256; 3]);
         assert!(one_frame.validate(2, &Limits::default()).is_err());
-        assert!(GainCurve { knots: vec![(0, [1025, 0, 0]), (1, [0; 3])] }
-            .validate(2, &Limits::default())
-            .is_err());
-        assert!(GainCurve { knots: vec![(0, [0; 3]), (1, [0; 3]), (1, [0; 3])] }
-            .validate(2, &Limits::default())
-            .is_err());
+        assert!(GainCurve {
+            knots: vec![(0, [1025, 0, 0]), (1, [0; 3])]
+        }
+        .validate(2, &Limits::default())
+        .is_err());
+        assert!(GainCurve {
+            knots: vec![(0, [0; 3]), (1, [0; 3]), (1, [0; 3])]
+        }
+        .validate(2, &Limits::default())
+        .is_err());
     }
 
     #[test]
@@ -866,14 +897,27 @@ mod tests {
             vec![constant(0, 5, [1; 3])],
         ]);
         let modulation = modulation(
-            vec![ModulationCurve { parent: None, knots: vec![(0, [0; 3]), (4, [0; 3])] }],
+            vec![ModulationCurve {
+                parent: None,
+                knots: vec![(0, [0; 3]), (4, [0; 3])],
+            }],
             vec![NO_MODULATION; 2],
         );
-        let gain = GainCurve { knots: vec![(0, [256; 3]), (4, [256; 3])] };
-        let limits = Limits { max_knots: 5, ..Limits::default() };
+        let gain = GainCurve {
+            knots: vec![(0, [256; 3]), (4, [256; 3])],
+        };
+        let limits = Limits {
+            max_knots: 5,
+            ..Limits::default()
+        };
         assert!(matches!(
-            Scene { field, modulation: Some(modulation), gain: Some(gain), motion: Vec::new() }
-                .validate(&limits),
+            Scene {
+                field,
+                modulation: Some(modulation),
+                gain: Some(gain),
+                motion: Vec::new()
+            }
+            .validate(&limits),
             Err(Error::Limit("scene knots"))
         ));
     }

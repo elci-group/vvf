@@ -1,0 +1,95 @@
+================ VVF-G12 fuzz report ================
+seed A-contract: 198 bytes, outer v6 , round trip + reparse verified
+seed B-motion: 270 bytes, outer v6 , round trip + reparse verified
+seed C-ss1: 554 bytes, outer v6 , round trip + reparse verified
+seed D-dict-degenerate: 199 bytes, outer v6 , round trip + reparse verified
+seed E-v4-over-v6: 283 bytes, outer v4, embedded base v6 , round trip + reparse verified
+seed F-v5-over-v6: 263 bytes, outer v5, embedded base v6 , round trip + reparse verified
+
+random fuzz: 24000 iterations over 6 valid-v6 seeds (lengths 0..512, 50% CRC-repaired), hung=false
+
+parses: 34533 rejected, 2562 accepted (of which 2562 valid-alternative encodings, findings below), 1766 no-op mutations skipped
+
+-- rejection reasons (Error debug -> count):
+  Invalid("checksum"): 12125
+  Invalid("chromatic direction"): 61
+  Invalid("chromatic reconstruction range"): 188
+  Invalid("colour residual outside space"): 684
+  Invalid("colour space bounds"): 238
+  Invalid("dictionary coefficient range"): 9
+  Invalid("dictionary delta"): 184
+  Invalid("dictionary exceeds input"): 104
+  Invalid("dictionary knot count"): 35
+  Invalid("dictionary knot topology"): 148
+  Invalid("dictionary reference"): 264
+  Invalid("embedded base metadata mismatch"): 1082
+  Invalid("gain coefficient range"): 102
+  Invalid("gain knot count"): 51
+  Invalid("gain knot table"): 2
+  Invalid("gain knot topology"): 148
+  Invalid("incomplete pixel timeline"): 125
+  Invalid("magic"): 405
+  Invalid("modulation assignment index"): 249
+  Invalid("modulation assignment table"): 21
+  Invalid("modulation component range"): 90
+  Invalid("modulation curve table"): 16
+  Invalid("modulation knot table"): 37
+  Invalid("modulation knot topology"): 155
+  Invalid("modulation parent topology"): 16
+  Invalid("motion descriptors exceed input"): 12
+  Invalid("motion dimensions/interval"): 347
+  Invalid("motion mask value"): 96
+  Invalid("motion payload exceeds input"): 52
+  Invalid("nulled gate operator"): 1321
+  Invalid("piecewise knot topology"): 827
+  Invalid("pixel count"): 300
+  Invalid("raw sample count"): 86
+  Invalid("raw sample topology"): 14
+  Invalid("scene dimensions/timebase"): 210
+  Invalid("scene gate count"): 2085
+  Invalid("scene gate interval"): 5884
+  Invalid("scene knot count"): 88
+  Invalid("trailing scene bytes"): 25
+  Invalid("truncated container"): 121
+  Invalid("truncated embedded base"): 2
+  Limit("dictionary entries"): 242
+  Limit("dictionary knots"): 49
+  Limit("gain knots"): 42
+  Limit("modulation dictionary entries"): 31
+  Limit("modulation knots"): 42
+  Limit("motion cache count"): 242
+  Limit("motion dimensions"): 173
+  Limit("scene dimensions"): 1181
+  Limit("scene dimensions") [count-inflation]: 3
+  Limit("scene gates"): 1774
+  Limit("scene knots"): 104
+  Limit(dictionary entries) [limits-phase]: 1
+  Limit(motion cache count) [limits-phase]: 1
+  Limit(parsed allocation bytes) [limits-phase]: 1
+  Limit(scene dimensions) [limits-phase]: 4
+  Limit(scene gates) [limits-phase]: 1
+  Limit(scene input bytes/work) [limits-phase]: 2
+  Limit(scene knots) [limits-phase]: 1
+  Unsupported("chromatic row mode"): 90
+  Unsupported("container version"): 182
+  Unsupported("dictionary function"): 27
+  Unsupported("embedded base version"): 129
+  Unsupported("gate operator"): 240
+  Unsupported("mandatory feature flags"): 191
+  Unsupported("zonal section"): 4
+
+NO FINDINGS: no panics, no hangs, no Ok-on-corrupted, no over-allocation.
+
+-- valid alternative encodings (CRC-repaired Ok, canonical fixed point) count=2562 examples:
+  A-contract flip idx=17 xor=0x01 repair=true: accepted as valid alternative encoding (semantics change), canonical fixed point
+  A-contract flip idx=18 xor=0x01 repair=true: accepted as valid alternative encoding (semantics change), canonical fixed point
+  A-contract flip idx=19 xor=0x01 repair=true: accepted as valid alternative encoding (semantics change), canonical fixed point
+  A-contract flip idx=20 xor=0x01 repair=true: accepted as valid alternative encoding (semantics change), canonical fixed point
+  A-contract flip idx=21 xor=0x01 repair=true: accepted as valid alternative encoding (semantics change), canonical fixed point
+  A-contract flip idx=22 xor=0x01 repair=true: accepted as valid alternative encoding (semantics change), canonical fixed point
+  A-contract flip idx=23 xor=0x01 repair=true: accepted as valid alternative encoding (semantics change), canonical fixed point
+  A-contract flip idx=39 xor=0x01 repair=true: accepted as valid alternative encoding (semantics change), canonical fixed point
+  A-contract flip idx=40 xor=0x01 repair=true: accepted as valid alternative encoding (semantics change), canonical fixed point
+  A-contract flip idx=41 xor=0x01 repair=true: accepted as valid alternative encoding (semantics change), canonical fixed point
+  A-contract flip idx=111 xor=0x01 repair=true: accepted as valid alternative encoding (semantics change), canonical fixed point
+  A-contract flip idx=112 xor=0x01 repair=true: accepted as valid alternative encoding (semantics change), canonical fixed point

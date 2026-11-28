@@ -1,3 +1,5 @@
+// Copyright (c) 2026 VVF contributors
+// SPDX-License-Identifier: MIT
 use vvf_compiler::{compile_scene, CompileOptions, SceneCompileOptions};
 use vvf_container::{encode_scene, parse_scene, EncodeOptions};
 use vvf_core::{Gate, GateKind, Limits, MotionCache, Programme, Scene};
@@ -20,6 +22,8 @@ fn feature_ablations_preserve_source_quality_and_byte_determinism() {
                 max_break_diff_depth: 0,
                 curve_fitting: false,
                 gain_curves: false,
+                dcss: false,
+                null_classing: false,
             };
             let scene = compile_scene(&video, &options, &limits).unwrap();
             if !motion_cache {
@@ -28,6 +32,8 @@ fn feature_ablations_preserve_source_quality_and_byte_determinism() {
             let wire = EncodeOptions {
                 shared_functions,
                 subspacing: false,
+                dcss: false,
+                null_classing: false,
             };
             let bytes = encode_scene(&scene, &wire, &limits).unwrap();
             assert_eq!(
@@ -79,10 +85,22 @@ fn lossy_scene_compilation_obeys_hard_channel_error_limit() {
                 max_error: 3,
                 ..CompileOptions::default()
             },
+            dcss: false,
+            null_classing: false,
             ..SceneCompileOptions::default()
         };
         let scene = compile_scene(&video, &options, &limits).unwrap();
-        let bytes = encode_scene(&scene, &EncodeOptions::default(), &limits).unwrap();
+        let bytes = encode_scene(
+            &scene,
+            &EncodeOptions {
+                shared_functions: true,
+                subspacing: true,
+                dcss: false,
+                null_classing: false,
+            },
+            &limits,
+        )
+        .unwrap();
         let decoded = Decoder::new_scene(parse_scene(&bytes, &limits).unwrap(), limits)
             .unwrap()
             .decode_sequence(0, 32)
@@ -131,7 +149,17 @@ fn cache_reveals_persistent_field_and_overlap_tie_breaks_by_identifier() {
             cache(1, [200, 0, 0], vec![(0, 0), (2, 0)]),
         ],
     };
-    let bytes = encode_scene(&scene, &EncodeOptions::default(), &limits).unwrap();
+    let bytes = encode_scene(
+        &scene,
+        &EncodeOptions {
+            shared_functions: true,
+            subspacing: true,
+            dcss: false,
+            null_classing: false,
+        },
+        &limits,
+    )
+    .unwrap();
     let decoder = Decoder::new_scene(parse_scene(&bytes, &limits).unwrap(), limits).unwrap();
     assert_eq!(
         decoder.decode_frame(1).unwrap(),
@@ -157,7 +185,17 @@ fn v2_scene_parser_rejects_truncation_and_mutation_without_panics() {
         !scene.motion.is_empty(),
         "moving fixture should exercise motion resource parsing"
     );
-    let bytes = encode_scene(&scene, &EncodeOptions::default(), &limits).unwrap();
+    let bytes = encode_scene(
+        &scene,
+        &EncodeOptions {
+            shared_functions: true,
+            subspacing: true,
+            dcss: false,
+            null_classing: false,
+        },
+        &limits,
+    )
+    .unwrap();
     for len in 0..bytes.len() {
         assert!(parse_scene(&bytes[..len], &limits).is_err());
     }
@@ -228,6 +266,8 @@ fn normalized_dictionary_preserves_different_gate_boundaries_and_durations() {
         &EncodeOptions {
             shared_functions: false,
             subspacing: false,
+            dcss: false,
+            null_classing: false,
         },
         &limits,
     )
@@ -237,6 +277,8 @@ fn normalized_dictionary_preserves_different_gate_boundaries_and_durations() {
         &EncodeOptions {
             shared_functions: true,
             subspacing: false,
+            dcss: false,
+            null_classing: false,
         },
         &limits,
     )

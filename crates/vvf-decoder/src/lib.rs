@@ -1,5 +1,10 @@
+// Copyright (c) 2026 VVF contributors
+// SPDX-License-Identifier: MIT
 //! Portable deterministic random-access reconstruction without compiler machinery.
 #![forbid(unsafe_code)]
+
+pub mod property_video;
+pub mod zonal_cache;
 
 use std::mem::size_of;
 use vvf_core::{
@@ -221,8 +226,7 @@ impl Decoder {
                 for channel in 0..3 {
                     composed[channel] = if let Some(coefficients) = gain {
                         let product = i32::from(source[channel]) * i32::from(coefficients[channel]);
-                        (product + i32::from(GAIN_DENOMINATOR) / 2)
-                            / i32::from(GAIN_DENOMINATOR)
+                        (product + i32::from(GAIN_DENOMINATOR) / 2) / i32::from(GAIN_DENOMINATOR)
                     } else {
                         i32::from(source[channel])
                     };
@@ -356,7 +360,7 @@ fn sample_modulation(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use vvf_core::{Gate, GainCurve, ModulationCurve};
+    use vvf_core::{GainCurve, Gate, ModulationCurve};
 
     fn fixture() -> Programme {
         Programme {
@@ -605,7 +609,10 @@ mod tests {
         .unwrap();
         assert_eq!(decoder.decode_frame(2).unwrap()[0], [1, 128, 64]);
         assert_eq!(decoder.decode_frame(0).unwrap()[0], [1, 128, 64]);
-        assert_eq!(decoder.decode_sequence(1, 4).unwrap().frames[0][0], [1, 128, 64]);
+        assert_eq!(
+            decoder.decode_sequence(1, 4).unwrap().frames[0][0],
+            [1, 128, 64]
+        );
 
         let mut field = fixture();
         field.pixels[0] = vec![Gate {
@@ -640,7 +647,13 @@ mod tests {
             Limits::default(),
         )
         .unwrap();
-        assert_eq!(unity.decode_frame(3).unwrap(), Decoder::new(fixture(), Limits::default()).unwrap().decode_frame(3).unwrap());
+        assert_eq!(
+            unity.decode_frame(3).unwrap(),
+            Decoder::new(fixture(), Limits::default())
+                .unwrap()
+                .decode_frame(3)
+                .unwrap()
+        );
 
         let zero = Decoder::new_scene(
             Scene {

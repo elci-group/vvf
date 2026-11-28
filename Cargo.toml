@@ -8,6 +8,13 @@ edition = "2021"
 license = "MIT"
 rust-version = "1.75"
 
+[workspace.dependencies]
+vvf-core = { path = "crates/vvf-core" }
+vvf-compiler = { path = "crates/vvf-compiler" }
+vvf-container = { path = "crates/vvf-container" }
+vvf-decoder = { path = "crates/vvf-decoder" }
+vvf-verify = { path = "crates/vvf-verify" }
+
 [workspace.lints.rust]
 unsafe_code = "forbid"
 

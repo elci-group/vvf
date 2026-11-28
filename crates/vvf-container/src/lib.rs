@@ -1,9 +1,15 @@
+// Copyright (c) 2026 VVF contributors
+// SPDX-License-Identifier: MIT
 //! Experimental, bounded little-endian VVF reference container.
 #![forbid(unsafe_code)]
 
 use std::mem::size_of;
 use vvf_core::{Error, Gate, GateKind, Limits, Programme, Rgb};
 
+mod dcss;
+pub mod property_video;
+mod zonal;
+pub use zonal::encode_zonal_scene;
 mod gain;
 mod scene;
 mod subspace;

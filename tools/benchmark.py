@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 VVF contributors
+# SPDX-License-Identifier: MIT
 """Local lossless RGB8 experiment. Preserve every result, including regressions."""
 import argparse
 import hashlib
@@ -14,9 +16,9 @@ PINNED_AOM = "3.8.2-2ubuntu0.1"
 PINNED_FFMPEG = "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers"
 
 
-def run(command, peak_file):
+def run(command, peak_file, gnu_time):
     start = time.perf_counter_ns()
-    process = subprocess.run(["/usr/bin/time", "-f", "%M", "-o", str(peak_file), *map(str, command)], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    process = subprocess.run([gnu_time, "-f", "%M", "-o", str(peak_file), *map(str, command)], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     return {"elapsed_ns": time.perf_counter_ns() - start, "peak_rss_kib": int(peak_file.read_text().strip()), "stdout": process.stdout.decode()}
 
 
@@ -29,10 +31,17 @@ def main():
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
         parser.error("ffmpeg is required; install the pinned baseline locally")
+    # Peak RSS is measured with GNU time, resolved from PATH rather than a fixed install location.
+    gnu_time = shutil.which("time")
+    if not gnu_time:
+        parser.error("GNU time is required to measure peak RSS; this benchmark harness is Linux-specific")
+    dpkg_query = shutil.which("dpkg-query")
+    if not dpkg_query:
+        parser.error("dpkg-query is required to verify the pinned Debian/Ubuntu libaom baseline")
     version = subprocess.check_output([ffmpeg, "-version"], text=True)
     if version.splitlines()[0] != PINNED_FFMPEG:
         parser.error("baseline version mismatch: expected " + PINNED_FFMPEG)
-    aom_version = subprocess.check_output(["dpkg-query", "-W", "-f=${Version}", "libaom3:amd64"], text=True).strip()
+    aom_version = subprocess.check_output([dpkg_query, "-W", "-f=${Version}", "libaom3:amd64"], text=True).strip()
     if aom_version != PINNED_AOM:
         parser.error("libaom baseline mismatch: expected " + PINNED_AOM)
     # Exclusive output directory prevents stale evidence from being mixed into a run.
@@ -50,20 +59,20 @@ def main():
         subprocess.run([str(vvf), "generate", name, "-o", str(source)], check=True, capture_output=True)
         source_bytes = source.read_bytes()
         raw.write_bytes(source_bytes[24:])
-        enc = run([vvf, "encode", source, "-o", encoded], peak)
-        dec = run([vvf, "decode", encoded, "-o", reconstructed], peak)
+        enc = run([vvf, "encode", source, "-o", encoded], peak, gnu_time)
+        dec = run([vvf, "decode", encoded, "-o", reconstructed], peak, gnu_time)
         if reconstructed.read_bytes() != source_bytes:
             raise RuntimeError(name + ": VVF reconstruction mismatch")
         baseline_command = [ffmpeg, "-hide_banner", "-loglevel", "error", "-f", "rawvideo", "-pixel_format", "rgb24", "-video_size", "16x12", "-framerate", "24", "-i", raw, "-c:v", "ffv1", "-level", "3", "-coder", "1", "-context", "1", "-g", "1", "-pix_fmt", "bgr0", "-threads", "1", baseline]
-        conventional = run(baseline_command, peak)
-        conventional_dec = run([ffmpeg, "-hide_banner", "-loglevel", "error", "-i", baseline, "-f", "rawvideo", "-pix_fmt", "rgb24", "-threads", "1", baseline_raw], peak)
+        conventional = run(baseline_command, peak, gnu_time)
+        conventional_dec = run([ffmpeg, "-hide_banner", "-loglevel", "error", "-i", baseline, "-f", "rawvideo", "-pix_fmt", "rgb24", "-threads", "1", baseline_raw], peak, gnu_time)
         if baseline_raw.read_bytes() != raw.read_bytes():
             raise RuntimeError(name + ": conventional baseline is not lossless")
         av1 = args.output / (name + ".av1.mkv")
         av1_raw = args.output / (name + ".av1.rgb")
         av1_command = [ffmpeg, "-hide_banner", "-loglevel", "error", "-f", "rawvideo", "-pixel_format", "rgb24", "-video_size", "16x12", "-framerate", "24", "-i", raw, "-c:v", "libaom-av1", "-crf", "0", "-b:v", "0", "-cpu-used", "6", "-row-mt", "0", "-threads", "1", "-pix_fmt", "gbrp", "-colorspace", "rgb", av1]
-        av1_enc = run(av1_command, peak)
-        av1_dec = run([ffmpeg, "-hide_banner", "-loglevel", "error", "-i", av1, "-f", "rawvideo", "-pix_fmt", "rgb24", "-threads", "1", av1_raw], peak)
+        av1_enc = run(av1_command, peak, gnu_time)
+        av1_dec = run([ffmpeg, "-hide_banner", "-loglevel", "error", "-i", av1, "-f", "rawvideo", "-pix_fmt", "rgb24", "-threads", "1", av1_raw], peak, gnu_time)
         if av1_raw.read_bytes() != raw.read_bytes():
             raise RuntimeError(name + ": AV1 baseline is not lossless")
         metrics = subprocess.check_output([str(vvf), "benchmark", str(source)], text=True)

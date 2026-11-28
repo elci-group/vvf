@@ -5,4 +5,4 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
-vvf-core = { path = "../vvf-core" }
+vvf-core = { workspace = true }

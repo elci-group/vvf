@@ -1,0 +1,8 @@
+test shared_raw_and_piecewise_payload_expansion_is_bounded ... ok
+test aggregate_expansion_budgets_apply_before_clone ... ok
+test complete_file_win_exact_roundtrip_and_direct_seek ... ok
+test malformed_rectangles_counts_versions_and_timeline_fail_closed ... ok
+test raw_piecewise_mixed_rows_and_single_frame_are_exact ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+

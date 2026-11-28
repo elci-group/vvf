@@ -1,0 +1,316 @@
+{
+  "generated_at": "2026-11-28T11:39:49.065125+00:00",
+  "status": "experimental increment; full VVF-TD-002 remains incomplete",
+  "swarm": {
+    "model": "gpt-6-luna",
+    "agents": [
+      "luna_properties",
+      "luna_cache",
+      "luna_experts"
+    ],
+    "integration": "primary agent"
+  },
+  "deliver": {
+    "pass": true,
+    "checks": [
+      {
+        "name": "file: specs/reference-v0.md",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (9387 bytes)"
+      },
+      {
+        "name": "file: docs/elci/registry.md",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (9205 bytes)"
+      },
+      {
+        "name": "file: docs/evidence/benchmark-002.json",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (16657 bytes)"
+      },
+      {
+        "name": "file: .pamper/project.json",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (143 bytes)"
+      },
+      {
+        "name": "file: docs/evidence/sbom.cdx.json",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (2807 bytes)"
+      },
+      {
+        "name": "file: specs/reference-v2.md",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (3633 bytes)"
+      },
+      {
+        "name": "file: docs/evidence/ablation-002.json",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (100458 bytes)"
+      },
+      {
+        "name": "file: specs/reference-v3.md",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (5592 bytes)"
+      },
+      {
+        "name": "file: crates/vvf-core/src/chroma.rs",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (8289 bytes)"
+      },
+      {
+        "name": "file: crates/vvf-verify/tests/subspacing.rs",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (11543 bytes)"
+      },
+      {
+        "name": "file: specs/reference-v4.md",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (6783 bytes)"
+      },
+      {
+        "name": "file: crates/vvf-verify/tests/modulation.rs",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (13403 bytes)"
+      },
+      {
+        "name": "file: crates/vvf-compiler/src/curve_fit.rs",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (10294 bytes)"
+      },
+      {
+        "name": "file: docs/curve-fitting.md",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (4646 bytes)"
+      },
+      {
+        "name": "file: specs/reference-v5.md",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (5426 bytes)"
+      },
+      {
+        "name": "file: crates/vvf-verify/tests/gain.rs",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (10719 bytes)"
+      },
+      {
+        "name": "file: specs/reference-v7.md",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (5722 bytes)"
+      },
+      {
+        "name": "file: crates/vvf-container/src/zonal.rs",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (13754 bytes)"
+      },
+      {
+        "name": "file: crates/vvf-verify/tests/zonal.rs",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (8179 bytes)"
+      },
+      {
+        "name": "file: docs/zonalism.md",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (2523 bytes)"
+      },
+      {
+        "name": "file: crates/vvf-core/src/properties.rs",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (32351 bytes)"
+      },
+      {
+        "name": "file: crates/vvf-decoder/src/zonal_cache.rs",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (26021 bytes)"
+      },
+      {
+        "name": "file: crates/vvf-compiler/src/experts.rs",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (14000 bytes)"
+      },
+      {
+        "name": "file: apps/vvf-cli/tests/directive_profiles.rs",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (4879 bytes)"
+      },
+      {
+        "name": "file: docs/luna-swarm.md",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (3516 bytes)"
+      },
+      {
+        "name": "test suite",
+        "pass": true,
+        "kind": "command",
+        "message": "OK (exit 0, 29430 ms)"
+      },
+      {
+        "name": "format",
+        "pass": true,
+        "kind": "command",
+        "message": "OK (exit 0, 451 ms)"
+      },
+      {
+        "name": "clippy",
+        "pass": true,
+        "kind": "command",
+        "message": "OK (exit 0, 152 ms)"
+      },
+      {
+        "name": "canonical documentation sync",
+        "pass": true,
+        "kind": "command",
+        "message": "OK (exit 0, 100 ms)"
+      }
+    ],
+    "duration_ms": 30143
+  },
+  "commands": [
+    {
+      "args": [
+        "encode",
+        "/tmp/vvf-luna-smoke/input.rgbv",
+        "-o",
+        "/tmp/vvf-luna-smoke/reference.vvf",
+        "--no-motion",
+        "--no-gain-curves",
+        "--max-break-diff-depth",
+        "0"
+      ],
+      "exit_code": 0,
+      "stdout": "dimensions=32x8 frames=8 gates=256 constant=128 linear=128 piecewise=0 raw=0 gate_bytes=3072 logical_coefficient_payload_bytes=384 container_bytes=3816\nzones=0 zone_bytes=0\nwire_version=6 motion_caches=0 motion_visual_samples=0\ndictionary_entries=1 dictionary_bytes=11 dictionary_references=128 motion_bytes=4\nsubspace_rows=4 subspace_bytes=44\nmodulation_curves=0 modulation_bytes=0\nmodulation_knots=0 modulation_parents=0\ngain_knots=0 gain_bytes=0\ndcss_bytes=9 null_references=128\nshared_functions_enabled=true motion_enabled=false subspacing_enabled=true max_break_diff_depth=0 curve_fitting_enabled=true gain_curves_enabled=false dcss_enabled=true null_classing_enabled=true\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "encode",
+        "/tmp/vvf-luna-smoke/input.rgbv",
+        "-o",
+        "/tmp/vvf-luna-smoke/storage.vvf",
+        "--profile",
+        "storage",
+        "--no-motion",
+        "--no-gain-curves",
+        "--max-break-diff-depth",
+        "0"
+      ],
+      "exit_code": 0,
+      "stdout": "expert=zonal-sharing expert_version=v7 reference_bytes=3816 selected_bytes=191\ncandidate=native-reference eligible=true measured_bytes=Some(3816) reason=Some(\"measured reference encoding\")\ncandidate=zonal-sharing eligible=true measured_bytes=Some(191) reason=None\ndimensions=32x8 frames=8 gates=256 constant=128 linear=128 piecewise=0 raw=0 gate_bytes=3072 logical_coefficient_payload_bytes=384 container_bytes=191\nzones=2 zone_bytes=155\nwire_version=7 motion_caches=0 motion_visual_samples=0\ndictionary_entries=0 dictionary_bytes=0 dictionary_references=0 motion_bytes=0\nsubspace_rows=0 subspace_bytes=0\nmodulation_curves=0 modulation_bytes=0\nmodulation_knots=0 modulation_parents=0\ngain_knots=0 gain_bytes=0\ndcss_bytes=0 null_references=0\nshared_functions_enabled=true motion_enabled=false subspacing_enabled=true max_break_diff_depth=0 curve_fitting_enabled=true gain_curves_enabled=false dcss_enabled=true null_classing_enabled=true\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "encode",
+        "/tmp/vvf-luna-smoke/input.rgbv",
+        "-o",
+        "/tmp/vvf-luna-smoke/lossless.vvf",
+        "--profile",
+        "lossless",
+        "--no-motion",
+        "--no-gain-curves",
+        "--max-break-diff-depth",
+        "0"
+      ],
+      "exit_code": 0,
+      "stdout": "expert=zonal-sharing expert_version=v7 reference_bytes=3816 selected_bytes=191\ncandidate=native-reference eligible=true measured_bytes=Some(3816) reason=Some(\"measured reference encoding\")\ncandidate=zonal-sharing eligible=true measured_bytes=Some(191) reason=None\ndimensions=32x8 frames=8 gates=256 constant=128 linear=128 piecewise=0 raw=0 gate_bytes=3072 logical_coefficient_payload_bytes=384 container_bytes=191\nzones=2 zone_bytes=155\nwire_version=7 motion_caches=0 motion_visual_samples=0\ndictionary_entries=0 dictionary_bytes=0 dictionary_references=0 motion_bytes=0\nsubspace_rows=0 subspace_bytes=0\nmodulation_curves=0 modulation_bytes=0\nmodulation_knots=0 modulation_parents=0\ngain_knots=0 gain_bytes=0\ndcss_bytes=0 null_references=0\nshared_functions_enabled=true motion_enabled=false subspacing_enabled=true max_break_diff_depth=0 curve_fitting_enabled=true gain_curves_enabled=false dcss_enabled=true null_classing_enabled=true\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "decode",
+        "/tmp/vvf-luna-smoke/storage.vvf",
+        "-o",
+        "/tmp/vvf-luna-smoke/decoded.rgbv",
+        "--cache-zones"
+      ],
+      "exit_code": 0,
+      "stdout": "cache_operation=sequence gate_evaluations=9 cache_hits=7 pixel_writes=2048\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "benchmark",
+        "/tmp/vvf-luna-smoke/input.rgbv",
+        "--profile",
+        "storage",
+        "--cache-zones",
+        "--no-motion",
+        "--no-gain-curves",
+        "--max-break-diff-depth",
+        "0"
+      ],
+      "exit_code": 0,
+      "stdout": "expert=zonal-sharing expert_version=v7 reference_bytes=3816 selected_bytes=191\ncandidate=native-reference eligible=true measured_bytes=Some(3816) reason=Some(\"measured reference encoding\")\ncandidate=zonal-sharing eligible=true measured_bytes=Some(191) reason=None\ncache_operation=sequence gate_evaluations=9 cache_hits=7 pixel_writes=2048\ncache_operation=seek gate_evaluations=1 cache_hits=1 pixel_writes=256\ndimensions=32x8 frames=8 gates=256 constant=128 linear=128 piecewise=0 raw=0 gate_bytes=3072 logical_coefficient_payload_bytes=384 container_bytes=191\nzones=2 zone_bytes=155\nwire_version=7 motion_caches=0 motion_visual_samples=0\ndictionary_entries=0 dictionary_bytes=0 dictionary_references=0 motion_bytes=0\nsubspace_rows=0 subspace_bytes=0\nmodulation_curves=0 modulation_bytes=0\nmodulation_knots=0 modulation_parents=0\ngain_knots=0 gain_bytes=0\ndcss_bytes=0 null_references=0\nshared_functions_enabled=true motion_enabled=false subspacing_enabled=true max_break_diff_depth=0 curve_fitting_enabled=true gain_curves_enabled=false dcss_enabled=true null_classing_enabled=true\nsource_rgb_bytes=6144 encode_ns=1048674 decode_ns=46632 seek_ns=881 max_error=0 mse=0 psnr=inf\n",
+      "stderr": ""
+    }
+  ],
+  "synthetic_fixture": {
+    "width": 32,
+    "height": 8,
+    "frames": 8,
+    "source_sha256": "1889efaca186f7f0c1ebe7e0bd27047e5b13d922e7d4aee787ffceb699f594e6",
+    "reference_bytes": 3816,
+    "storage_bytes": 191,
+    "exact_sample_equality": true,
+    "cache_sequence": {
+      "cache_operation": "sequence",
+      "gate_evaluations": "9",
+      "cache_hits": "7",
+      "pixel_writes": "2048"
+    },
+    "codec_comparison": false
+  },
+  "source_sha256": {
+    "crates/vvf-core/src/properties.rs": "29ad9d9eefe979afdcd8d439412a8c0bf776b4ce721d84666c66a6dedfda50fa",
+    "crates/vvf-decoder/src/zonal_cache.rs": "e0fb36ca5f557c0dc11900d6bf7ccb182369fbacbe72c5c11d742cee5e198051",
+    "crates/vvf-compiler/src/experts.rs": "e2f96cdb577922d2dbdaa067b3ca2e57cb8ac8e2f2ac7be8fd517e83dbf1a5d0",
+    "apps/vvf-cli/src/main.rs": "8b9bbe08c9247155a3ba462a022c5a5f89bd13e50744981993e20fe41b481825",
+    "apps/vvf-cli/tests/directive_profiles.rs": "7d02117e360325640a9b0dfe24241cf526c5d1d62eb7967af73b4541eec2e732"
+  },
+  "enterprise_gates_qualified": false,
+  "remaining": [
+    "property/break bitstream integration",
+    "arbitrary masks and nested zonal execution",
+    "external codec payloads",
+    "advanced chromatic validation",
+    "distributed reconstruction",
+    "release qualification"
+  ],
+  "analysis": {
+    "command": "uni --fail-under 80 --timeout 60 --out docs/evidence/luna-swarm-uni.json .",
+    "exit_code": 1,
+    "score": 73.0,
+    "provisional": true,
+    "required_score": 80,
+    "review_notes": [
+      "Poka prerequisite rejects lwoodz tool identifier; lwoodz timed out after 60 seconds.",
+      "Ferret major panic/unwrap findings are integration-test assertions in apps/vvf-cli/tests; these are not runtime decoder paths.",
+      "Existing container module structure, Windows readiness, governance and logging qualifications remain open; no thresholds or analyzer filters were changed."
+    ]
+  }
+}

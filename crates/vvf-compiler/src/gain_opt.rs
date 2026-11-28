@@ -1,3 +1,5 @@
+// Copyright (c) 2026 VVF contributors
+// SPDX-License-Identifier: MIT
 //! Exact bounded global per-channel gain candidate selection.
 
 use vvf_core::{Error, GainCurve, Gate, GateKind, Limits, Programme, Scene, Video};
@@ -182,6 +184,8 @@ fn try_candidate(
     let encoding = vvf_container::EncodeOptions {
         shared_functions: options.shared_functions,
         subspacing: options.subspacing,
+        dcss: options.dcss,
+        null_classing: options.null_classing,
     };
     let baseline_cost = crate::container_work_bound(baseline, work)?;
     let candidate_cost = crate::container_work_bound(&candidate, work)?;

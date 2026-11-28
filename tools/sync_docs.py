@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 VVF contributors
+# SPDX-License-Identifier: MIT
 """Keep canonical PAMPER supporting content aligned with its maintained evidence."""
 import argparse
 import json

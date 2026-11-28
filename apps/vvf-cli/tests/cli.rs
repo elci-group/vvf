@@ -1,7 +1,10 @@
+// Copyright (c) 2026 VVF contributors
+// SPDX-License-Identifier: MIT
 use std::process::Command;
 
 #[test]
-fn command_contract_rejects_bad_options_and_unsupported_input() {
+fn command_contract_rejects_bad_options_and_unsupported_input(
+) -> Result<(), Box<dyn std::error::Error>> {
     let binary = env!("CARGO_BIN_EXE_vvf");
     for args in [
         vec!["encode", "missing.rgbv", "--max-error", "256"],
@@ -12,24 +15,18 @@ fn command_contract_rejects_bad_options_and_unsupported_input() {
         vec!["inspect", "missing.vvf", "--motion"],
         vec!["encode", "missing.rgbv", "--profile", "unknown"],
     ] {
-        assert!(!Command::new(binary)
-            .args(args)
-            .output()
-            .unwrap()
-            .status
-            .success());
+        let output = Command::new(binary).args(&args).output()?;
+        assert!(!output.status.success(), "expected rejection for {args:?}");
     }
     assert!(Command::new(binary)
         .arg("--version")
-        .output()
-        .unwrap()
+        .output()?
         .status
         .success());
-    let help = Command::new(binary).arg("--help").output().unwrap();
+    let help = Command::new(binary).arg("--help").output()?;
     assert!(help.status.success());
-    assert!(String::from_utf8(help.stdout)
-        .unwrap()
-        .contains("experimental"));
+    assert!(String::from_utf8(help.stdout)?.contains("experimental"));
+    Ok(())
 }
 
 #[test]

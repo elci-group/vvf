@@ -1,0 +1,64 @@
+# lwoodz configuration for VVF.
+# Scopes lwoodz to this repository. Without this file lwoodz walks up the
+# directory tree, picks up an unrelated parent lwoodz.toml, and audits that
+# parent directory instead of this workspace.
+
+[project]
+# Matches LICENSE and `license = "MIT"` in [workspace.package] (Cargo.toml).
+license = "MIT"
+copyright_holder = "VVF contributors"
+copyright_year = 2026
+project_name = "vvf"
+
+[operation]
+# Report only. Never rewrite files on audit.
+mode = "observe"
+
+[watch]
+path = "."
+recursive = true
+ignore_file = ".lwoodignore"
+
+[generate]
+license_file = "LICENSE"
+notice_file = "NOTICE"
+copyright_file = "COPYRIGHT"
+attribution_file = "THIRD_PARTY_NOTICES"
+# Never overwrite the hand-maintained LICENSE or notice files.
+overwrite = false
+
+[headers]
+enabled = true
+insert_spdx = true
+# Build output and tool state only. All tracked and untracked source is
+# still sampled; target/ is also gitignored.
+exclude = [
+    "target/**",
+    ".git/**",
+    ".lwoodz/**",
+    ".uni/**",
+    ".kaptaind/**",
+    ".pamper/**",
+    "artifacts/**",
+    "__pycache__/**",
+]
+
+[compatibility]
+enforce = true
+policy = "permissive"
+
+[inference]
+# No network inference for licensing advice.
+enabled = false
+
+[spdx]
+produce_manifest = true
+manifest_path = ".lwoodz/manifest.json"
+include_transitive = true
+
+[audit]
+enabled = true
+# Keep the append-only audit log in gitignored build output so audits do
+# not leave untracked files in the working tree.
+log_path = "target/lwoodz/audit.jsonl"
+fail_on_incompatible = true

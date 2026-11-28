@@ -1,3 +1,5 @@
+// Copyright (c) 2026 VVF contributors
+// SPDX-License-Identifier: MIT
 use vvf_compiler::{compile, CompileOptions};
 use vvf_container::{encode, parse};
 use vvf_core::Limits;

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 VVF contributors
+// SPDX-License-Identifier: MIT
 //! Synthetic conformance sources and canonical RGB8 input. No decoder analysis is required.
 #![forbid(unsafe_code)]
 use vvf_core::{Error, Limits, Rgb, Video};
@@ -81,12 +83,20 @@ pub fn synthetic(name: &str) -> Result<Video, Error> {
                         std::array::from_fn(|c| (detail[c] + root[c] + extra[c]) as u8)
                     }
                     "exposure" | "colour-gain" => {
-                        let mono = 192 + ((t*37)%129) as u32;
-                        let gains = if t == 0 { [256;3] }
-                            else if name == "exposure" { [mono;3] }
-                            else { [mono,208+((t*29)%97) as u32,224+((t*19)%65) as u32] };
-                        let detail = [40+x*7,60+y*5,70+((x+y)%9)*5];
-                        std::array::from_fn(|c| ((detail[c]*gains[c]+128)/256) as u8)
+                        let mono = 192 + ((t * 37) % 129) as u32;
+                        let gains = if t == 0 {
+                            [256; 3]
+                        } else if name == "exposure" {
+                            [mono; 3]
+                        } else {
+                            [
+                                mono,
+                                208 + ((t * 29) % 97) as u32,
+                                224 + ((t * 19) % 65) as u32,
+                            ]
+                        };
+                        let detail = [40 + x * 7, 60 + y * 5, 70 + ((x + y) % 9) * 5];
+                        std::array::from_fn(|c| ((detail[c] * gains[c] + 128) / 256) as u8)
                     }
                     "noise" => {
                         let v = (t as u32 * 192 + y * 16 + x)

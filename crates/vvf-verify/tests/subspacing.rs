@@ -1,3 +1,5 @@
+// Copyright (c) 2026 VVF contributors
+// SPDX-License-Identifier: MIT
 use vvf_compiler::{compile_scene, CompileOptions, SceneCompileOptions};
 use vvf_container::{encode_scene, inspect_scene, parse_scene, EncodeOptions};
 use vvf_core::{Error, Gate, GateKind, Limits, MotionCache, Programme, Rgb, Scene, Video};
@@ -75,6 +77,8 @@ fn all_gate_modes_mixed_rows_dictionary_motion_and_direct_seeks() {
         let options = EncodeOptions {
             shared_functions,
             subspacing: true,
+            dcss: false,
+            null_classing: false,
         };
         let baseline = encode_scene(
             &scene,
@@ -143,12 +147,24 @@ fn five_pixel_example_fits_but_whole_file_overhead_rejects_it() {
         &scene,
         &EncodeOptions {
             subspacing: false,
+            dcss: false,
+            null_classing: false,
             ..EncodeOptions::default()
         },
         &limits,
     )
     .unwrap();
-    let bytes = encode_scene(&scene, &EncodeOptions::default(), &limits).unwrap();
+    let bytes = encode_scene(
+        &scene,
+        &EncodeOptions {
+            shared_functions: true,
+            subspacing: true,
+            dcss: false,
+            null_classing: false,
+        },
+        &limits,
+    )
+    .unwrap();
     assert_eq!(bytes, base);
     assert_eq!(
         Decoder::new_scene(parse_scene(&bytes, &limits).unwrap(), limits)
@@ -179,6 +195,8 @@ fn malformed_v3_models_counts_and_checksums_are_rejected_without_panics() {
         &EncodeOptions {
             shared_functions: false,
             subspacing: true,
+            dcss: false,
+            null_classing: false,
         },
         &limits,
     )
@@ -217,6 +235,8 @@ fn resource_limits_bound_expansion_and_optional_search_falls_back() {
     let enabled = EncodeOptions {
         shared_functions: false,
         subspacing: true,
+        dcss: false,
+        null_classing: false,
     };
     let disabled = EncodeOptions {
         subspacing: false,
@@ -300,6 +320,8 @@ fn compiler_corpus_is_exact_or_error_bounded_and_never_larger_per_scene() {
                     max_error,
                     ..CompileOptions::default()
                 },
+                dcss: false,
+                null_classing: false,
                 ..SceneCompileOptions::default()
             };
             let scene = compile_scene(&source, &options, &limits).unwrap();
@@ -307,12 +329,24 @@ fn compiler_corpus_is_exact_or_error_bounded_and_never_larger_per_scene() {
                 &scene,
                 &EncodeOptions {
                     subspacing: false,
+                    dcss: false,
+                    null_classing: false,
                     ..EncodeOptions::default()
                 },
                 &limits,
             )
             .unwrap();
-            let bytes = encode_scene(&scene, &EncodeOptions::default(), &limits).unwrap();
+            let bytes = encode_scene(
+                &scene,
+                &EncodeOptions {
+                    shared_functions: true,
+                    subspacing: true,
+                    dcss: false,
+                    null_classing: false,
+                },
+                &limits,
+            )
+            .unwrap();
             println!(
                 "fixture={name} max_error={max_error} baseline_bytes={} subspace_bytes={} rows={}",
                 old.len(),

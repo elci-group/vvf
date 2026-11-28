@@ -1,3 +1,5 @@
+// Copyright (c) 2026 VVF contributors
+// SPDX-License-Identifier: MIT
 //! Exact signed modulation curve fitting with a bounded 64-tick path search.
 
 use std::mem::size_of;

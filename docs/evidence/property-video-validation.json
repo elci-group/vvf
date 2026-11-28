@@ -1,0 +1,411 @@
+{
+  "generated_at": "2026-11-28T12:05:58.005211+00:00",
+  "status": "experimental property-video increment; full directive remains incomplete",
+  "swarm": {
+    "model": "gpt-6-luna",
+    "roles": [
+      "wire contract",
+      "decoder",
+      "compiler"
+    ],
+    "integration": "primary agent"
+  },
+  "abi_version": 9,
+  "version8": "reserved by a separate temporal-format design, preserved",
+  "deliver": {
+    "pass": true,
+    "checks": [
+      {
+        "name": "file: specs/reference-v0.md",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (9387 bytes)"
+      },
+      {
+        "name": "file: docs/elci/registry.md",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (9205 bytes)"
+      },
+      {
+        "name": "file: docs/evidence/benchmark-002.json",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (16657 bytes)"
+      },
+      {
+        "name": "file: .pamper/project.json",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (143 bytes)"
+      },
+      {
+        "name": "file: docs/evidence/sbom.cdx.json",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (2807 bytes)"
+      },
+      {
+        "name": "file: specs/reference-v2.md",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (3633 bytes)"
+      },
+      {
+        "name": "file: docs/evidence/ablation-002.json",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (100458 bytes)"
+      },
+      {
+        "name": "file: specs/reference-v3.md",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (5592 bytes)"
+      },
+      {
+        "name": "file: crates/vvf-core/src/chroma.rs",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (8289 bytes)"
+      },
+      {
+        "name": "file: crates/vvf-verify/tests/subspacing.rs",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (11543 bytes)"
+      },
+      {
+        "name": "file: specs/reference-v4.md",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (6783 bytes)"
+      },
+      {
+        "name": "file: crates/vvf-verify/tests/modulation.rs",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (13403 bytes)"
+      },
+      {
+        "name": "file: crates/vvf-compiler/src/curve_fit.rs",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (10294 bytes)"
+      },
+      {
+        "name": "file: docs/curve-fitting.md",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (4646 bytes)"
+      },
+      {
+        "name": "file: specs/reference-v5.md",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (5426 bytes)"
+      },
+      {
+        "name": "file: crates/vvf-verify/tests/gain.rs",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (10719 bytes)"
+      },
+      {
+        "name": "file: specs/reference-v7.md",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (5722 bytes)"
+      },
+      {
+        "name": "file: crates/vvf-container/src/zonal.rs",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (13754 bytes)"
+      },
+      {
+        "name": "file: crates/vvf-verify/tests/zonal.rs",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (8179 bytes)"
+      },
+      {
+        "name": "file: docs/zonalism.md",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (2523 bytes)"
+      },
+      {
+        "name": "file: crates/vvf-core/src/properties.rs",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (32943 bytes)"
+      },
+      {
+        "name": "file: crates/vvf-decoder/src/zonal_cache.rs",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (26021 bytes)"
+      },
+      {
+        "name": "file: crates/vvf-compiler/src/experts.rs",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (16707 bytes)"
+      },
+      {
+        "name": "file: apps/vvf-cli/tests/directive_profiles.rs",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (5088 bytes)"
+      },
+      {
+        "name": "file: docs/luna-swarm.md",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (4390 bytes)"
+      },
+      {
+        "name": "file: crates/vvf-core/src/property_video.rs",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (12979 bytes)"
+      },
+      {
+        "name": "file: crates/vvf-container/src/property_video.rs",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (27798 bytes)"
+      },
+      {
+        "name": "file: crates/vvf-decoder/src/property_video.rs",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (15534 bytes)"
+      },
+      {
+        "name": "file: crates/vvf-compiler/src/property_video.rs",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (23350 bytes)"
+      },
+      {
+        "name": "file: specs/reference-v9.md",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (3049 bytes)"
+      },
+      {
+        "name": "file: docs/property-video.md",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (4718 bytes)"
+      },
+      {
+        "name": "file: apps/vvf-cli/tests/property_video.rs",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (6873 bytes)"
+      },
+      {
+        "name": "test suite",
+        "pass": true,
+        "kind": "command",
+        "message": "OK (exit 0, 21857 ms)"
+      },
+      {
+        "name": "format",
+        "pass": true,
+        "kind": "command",
+        "message": "OK (exit 0, 302 ms)"
+      },
+      {
+        "name": "clippy",
+        "pass": true,
+        "kind": "command",
+        "message": "OK (exit 0, 753 ms)"
+      },
+      {
+        "name": "canonical documentation sync",
+        "pass": true,
+        "kind": "command",
+        "message": "OK (exit 0, 101 ms)"
+      }
+    ],
+    "duration_ms": 23021
+  },
+  "commands": [
+    {
+      "args": [
+        "encode",
+        "/tmp/vvf-property-video/source.rgbv",
+        "-o",
+        "/tmp/vvf-property-video/native.vvf",
+        "--no-motion",
+        "--no-gain-curves",
+        "--max-break-diff-depth",
+        "0"
+      ],
+      "exit_code": 0,
+      "stdout": "dimensions=8x1 frames=64 gates=8 constant=0 linear=0 piecewise=0 raw=8 gate_bytes=96 logical_coefficient_payload_bytes=1568 container_bytes=1732\nzones=0 zone_bytes=0\nwire_version=1 motion_caches=0 motion_visual_samples=0\ndictionary_entries=0 dictionary_bytes=0 dictionary_references=0 motion_bytes=0\nsubspace_rows=0 subspace_bytes=0\nmodulation_curves=0 modulation_bytes=0\nmodulation_knots=0 modulation_parents=0\ngain_knots=0 gain_bytes=0\ndcss_bytes=0 null_references=0\nshared_functions_enabled=true motion_enabled=false subspacing_enabled=true max_break_diff_depth=0 curve_fitting_enabled=true gain_curves_enabled=false dcss_enabled=true null_classing_enabled=true\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "encode",
+        "/tmp/vvf-property-video/source.rgbv",
+        "-o",
+        "/tmp/vvf-property-video/selected.vvf",
+        "--profile",
+        "storage",
+        "--no-motion",
+        "--no-gain-curves",
+        "--max-break-diff-depth",
+        "0"
+      ],
+      "exit_code": 0,
+      "stdout": "expert=property-video expert_version=v9 reference_bytes=1732 selected_bytes=439\ncandidate=native-reference eligible=true measured_bytes=Some(1732) reason=Some(\"measured reference encoding\")\ncandidate=zonal-sharing eligible=true measured_bytes=Some(1732) reason=Some(\"expert retained another representation\")\ncandidate=property-video eligible=true measured_bytes=Some(439) reason=None\nwire_version=9 dimensions=8x1 frames=64 container_bytes=439 property_scopes=1 property_definitions=17 break_rules=0 property_patches=8\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "encode",
+        "/tmp/vvf-property-video/source.rgbv",
+        "-o",
+        "/tmp/vvf-property-video/disabled.vvf",
+        "--profile",
+        "storage",
+        "--no-property-video",
+        "--no-motion",
+        "--no-gain-curves",
+        "--max-break-diff-depth",
+        "0"
+      ],
+      "exit_code": 0,
+      "stdout": "expert=native-reference expert_version=v1-v6 reference_bytes=1732 selected_bytes=1732\ncandidate=native-reference eligible=true measured_bytes=Some(1732) reason=Some(\"measured reference encoding\")\ncandidate=zonal-sharing eligible=true measured_bytes=Some(1732) reason=Some(\"expert retained another representation\")\ncandidate=property-video eligible=false measured_bytes=None reason=Some(\"expert is disabled by caller capabilities\")\ndimensions=8x1 frames=64 gates=8 constant=0 linear=0 piecewise=0 raw=8 gate_bytes=96 logical_coefficient_payload_bytes=1568 container_bytes=1732\nzones=0 zone_bytes=0\nwire_version=1 motion_caches=0 motion_visual_samples=0\ndictionary_entries=0 dictionary_bytes=0 dictionary_references=0 motion_bytes=0\nsubspace_rows=0 subspace_bytes=0\nmodulation_curves=0 modulation_bytes=0\nmodulation_knots=0 modulation_parents=0\ngain_knots=0 gain_bytes=0\ndcss_bytes=0 null_references=0\nshared_functions_enabled=true motion_enabled=false subspacing_enabled=true max_break_diff_depth=0 curve_fitting_enabled=true gain_curves_enabled=false dcss_enabled=true null_classing_enabled=true\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "inspect",
+        "/tmp/vvf-property-video/selected.vvf"
+      ],
+      "exit_code": 0,
+      "stdout": "wire_version=9 dimensions=8x1 frames=64 container_bytes=439 property_scopes=1 property_definitions=17 break_rules=0 property_patches=8\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "verify",
+        "/tmp/vvf-property-video/selected.vvf",
+        "--conformance"
+      ],
+      "exit_code": 0,
+      "stdout": "valid experimental property video; all frames reconstructed\nwire_version=9 dimensions=8x1 frames=64 container_bytes=439 property_scopes=1 property_definitions=17 break_rules=0 property_patches=8\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "decode",
+        "/tmp/vvf-property-video/selected.vvf",
+        "-o",
+        "/tmp/vvf-property-video/decoded.rgbv"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "benchmark",
+        "/tmp/vvf-property-video/source.rgbv",
+        "--profile",
+        "storage",
+        "--no-motion",
+        "--no-gain-curves",
+        "--max-break-diff-depth",
+        "0"
+      ],
+      "exit_code": 0,
+      "stdout": "expert=property-video expert_version=v9 reference_bytes=1732 selected_bytes=439\ncandidate=native-reference eligible=true measured_bytes=Some(1732) reason=Some(\"measured reference encoding\")\ncandidate=zonal-sharing eligible=true measured_bytes=Some(1732) reason=Some(\"expert retained another representation\")\ncandidate=property-video eligible=true measured_bytes=Some(439) reason=None\nwire_version=9 dimensions=8x1 frames=64 container_bytes=439 property_scopes=1 property_definitions=17 break_rules=0 property_patches=8\nsource_rgb_bytes=1536 encode_ns=109966308 decode_ns=62076 seek_ns=1052 max_error=0 mse=0 psnr=inf\n",
+      "stderr": ""
+    }
+  ],
+  "fixture": {
+    "width": 8,
+    "height": 1,
+    "frames": 64,
+    "source_sha256": "b60fcca5296e4eb1db6ed337eb6994d3e910af00388038dff9bab8107a90f8ef",
+    "native_bytes": 1732,
+    "selected_bytes": 439,
+    "disabled_bytes": 1732,
+    "wire_version": 9,
+    "exact_rgbv_equality": true,
+    "codec_comparison": false,
+    "inspection": "wire_version=9 dimensions=8x1 frames=64 container_bytes=439 property_scopes=1 property_definitions=17 break_rules=0 property_patches=8"
+  },
+  "source_sha256": {
+    "Cargo.toml": "353ccd72a4e9d2fdeb03cdc1b69192ad00f66a8fecf5ea447b960aa9b9182352",
+    "Cargo.lock": "726ab20853b67ee7fc7016ca5ffa04b26036e4898f4ad9eb94d315b945d422bd",
+    "crates/vvf-verify/tests/zonal.rs": "d0ee68f4b190ca6e839992d6a4e9c5fc48f7128c3884f7589906fa221f42afc9",
+    "crates/vvf-verify/tests/conformance.rs": "f1290a3676ce0235c59b4c9f32084525098781da1703da03f778eaa1658c882c",
+    "crates/vvf-verify/tests/subspacing.rs": "f46df88f93abed9ff3c850facacc34231f1213c9eb65d2ca8a005ad85e5d1ec0",
+    "crates/vvf-verify/tests/dcss.rs": "f3c494eff0238f57adf86ecb6dd43fa8acfc02e854cb9f7688453d982004d942",
+    "crates/vvf-verify/tests/gain.rs": "4dfbcd0df0972c34e94bb4d7ecd49fa22425d2fbd7ead5eb715b708a4829fe88",
+    "crates/vvf-verify/tests/sprint002.rs": "458e63ca97b36e0abb6fc662fbff3e0396375b0c110e2685dd0283f75ea8bc12",
+    "crates/vvf-verify/tests/modulation.rs": "f17d884fd73553d6b81ab62d94483367a326c7c33a17f418bb2b27ee5fa64d6e",
+    "crates/vvf-verify/tests/curve_fitting.rs": "7780f7926d825fde74ee8e69ea7aed8608f2047e3f9d75ad3a3b4006cd32ea3d",
+    "crates/vvf-verify/src/lib.rs": "46c10cdd12578128fa62e7affcb24719fcc3ed6a6c5d412f36b0658241833809",
+    "crates/vvf-container/src/zonal.rs": "f20d770a53bdab8dd0dcf5771b41cf1d03eca060aef7ebd6cfa87d7334b5d33a",
+    "crates/vvf-container/src/lib.rs": "705e988ee43a486c2a67b225a6d50516d391357b245102faaacd7d838ec1fb7e",
+    "crates/vvf-container/src/property_video.rs": "0ba9ffe53a02957ef6feb1ab8913c13f04b314612e07056b866748442e710009",
+    "crates/vvf-container/src/dcss.rs": "cdd71cd0a78e1fe715d4d574ea5e39261a2e61c5d852909237fc2da5cba8f6e7",
+    "crates/vvf-container/src/gain.rs": "d8919a2514d4ef7fbb51bf593a1deea0645c327682af968b253249d9446b6c7a",
+    "crates/vvf-container/src/subspace.rs": "8dc3206e3b044dbd604618915ebc734d9261d37d755505ff3d0d697fd5d30a6c",
+    "crates/vvf-container/src/scene.rs": "5c84c6a3dbf3c9b766f99ea8c312526de593d556a82c11c04c763461ebb7ccff",
+    "crates/vvf-compiler/src/lib.rs": "cb1e1543a27c8abb2f9adf8890aacceff2a31a5f183b288834d5d15f9d89546d",
+    "crates/vvf-compiler/src/property_video.rs": "10770c6f52e387958e0a292e304292b4a74caad2a02cca40d04cdbdf59e05742",
+    "crates/vvf-compiler/src/curve_fit.rs": "a7492ea552e81af62a21a737d5b0d2b1e0350b13bc9f77dd1c2d9982ceb83ff7",
+    "crates/vvf-compiler/src/gain_opt.rs": "7ead4d1d6e1d78d663c6d4b687171d11d4c81159652ae3815e8badcd23fd23c2",
+    "crates/vvf-compiler/src/curve_opt.rs": "7110ceea39c39cd022835de5d6c7e4384f396cee05f9caedda5b7031ec8a7a63",
+    "crates/vvf-compiler/src/experts.rs": "30210b2ca398a046b48a58a7ec36c94b755a54dfa59d7f708fd1d7f330fb7979",
+    "crates/vvf-decoder/src/lib.rs": "d848b25ed370641876e79a372e02efdf746ade6bd93c20763f4303f047ee5db8",
+    "crates/vvf-decoder/src/property_video.rs": "3e616759388e31412d5370afe2ca273b94f5a19e432160155093df5ff8fdeee8",
+    "crates/vvf-decoder/src/zonal_cache.rs": "e0fb36ca5f557c0dc11900d6bf7ccb182369fbacbe72c5c11d742cee5e198051",
+    "crates/vvf-core/src/lib.rs": "97eb52ae47ed293f0a530a2a584c82c1df229acd03833c50e7d746495145812f",
+    "crates/vvf-core/src/monotonic.rs": "e35c3cdb694fb8bbb54fad079227d17226d7e702c9b00402519b467efc704194",
+    "crates/vvf-core/src/property_video.rs": "ae54ad73fa9ec61cad184f4522e4f448bb5780b65503f074c1aee7f7560cdfe1",
+    "crates/vvf-core/src/chroma.rs": "63215a42df902222b232cec84449b6b792d3b277e832cee1149e1e7f0da889e3",
+    "crates/vvf-core/src/properties.rs": "55f91def9e9990538edddd31a9a8610d95ccef6f3d8d80cd44a13c6d590ebf11",
+    "crates/vvf-core/src/zones.rs": "cf2f3cd9b9df2c88c59611cc062199a831e81277a923ae336b31aee4c2e46a23",
+    "apps/vvf-cli/tests/property_video.rs": "4e69881c216c4c83dccbe1f0e357e26fabda6bb510d36a53a481b6a1efef1ff6",
+    "apps/vvf-cli/tests/directive_profiles.rs": "6457550f1b030b92cfa3fa68de0c974c329eec095a5e41a99ed7526f7b3ec6ae",
+    "apps/vvf-cli/tests/cli.rs": "a46fc0f9c13c9e906b676b66726c89a41b137eea0b4a23e33cfaa3f7d3f26af7",
+    "apps/vvf-cli/src/main.rs": "10c21052f97d018e0b4bec387dcabfef4c2872b5033641715f57a8546bf2b86e"
+  },
+  "source_unchanged_during_qualification": true,
+  "enterprise_gates_qualified": false,
+  "limitations": [
+    "RGB8 rectangular non-overlapping patches",
+    "field-only automatic compiler candidate",
+    "missing or invalidated/out-of-gamut properties rejected at query time",
+    "no nested composition, advanced chromatic validation, external codecs or distributed reconstruction"
+  ],
+  "analysis": {
+    "command": "uni --fail-under 80 --timeout 60 --out docs/evidence/property-video-uni.json .",
+    "exit_code": 1,
+    "score": 73.0,
+    "provisional": true,
+    "required_score": 80,
+    "review_notes": [
+      "Ferret major unwrap diagnostics target integration-test assertions, including the new property-video CLI test, rather than runtime decoder paths.",
+      "The lwoodz report counts dependencies and files beyond this dependency-free workspace; compare the retained Cargo graph. Analyzer scope needs investigation before treating that report as a VVF license inventory.",
+      "Structure, platform readiness, logging and governance findings remain open; no grade threshold or tool filter was lowered."
+    ]
+  },
+  "dependency_graph": {
+    "command": "cargo tree --workspace --locked --offline",
+    "exit_code": 0,
+    "stdout": "vvf-cli v0.0.1 (/home/sal/vvf/apps/vvf-cli)\n\u251c\u2500\u2500 vvf-compiler v0.0.1 (/home/sal/vvf/crates/vvf-compiler)\n\u2502   \u251c\u2500\u2500 vvf-container v0.0.1 (/home/sal/vvf/crates/vvf-container)\n\u2502   \u2502   \u2514\u2500\u2500 vvf-core v0.0.1 (/home/sal/vvf/crates/vvf-core)\n\u2502   \u251c\u2500\u2500 vvf-core v0.0.1 (/home/sal/vvf/crates/vvf-core)\n\u2502   \u2514\u2500\u2500 vvf-decoder v0.0.1 (/home/sal/vvf/crates/vvf-decoder)\n\u2502       \u2514\u2500\u2500 vvf-core v0.0.1 (/home/sal/vvf/crates/vvf-core)\n\u251c\u2500\u2500 vvf-container v0.0.1 (/home/sal/vvf/crates/vvf-container) (*)\n\u251c\u2500\u2500 vvf-core v0.0.1 (/home/sal/vvf/crates/vvf-core)\n\u251c\u2500\u2500 vvf-decoder v0.0.1 (/home/sal/vvf/crates/vvf-decoder) (*)\n\u2514\u2500\u2500 vvf-verify v0.0.1 (/home/sal/vvf/crates/vvf-verify)\n    \u251c\u2500\u2500 vvf-compiler v0.0.1 (/home/sal/vvf/crates/vvf-compiler) (*)\n    \u251c\u2500\u2500 vvf-container v0.0.1 (/home/sal/vvf/crates/vvf-container) (*)\n    \u251c\u2500\u2500 vvf-core v0.0.1 (/home/sal/vvf/crates/vvf-core)\n    \u2514\u2500\u2500 vvf-decoder v0.0.1 (/home/sal/vvf/crates/vvf-decoder) (*)\n\nvvf-compiler v0.0.1 (/home/sal/vvf/crates/vvf-compiler) (*)\n\nvvf-container v0.0.1 (/home/sal/vvf/crates/vvf-container) (*)\n\nvvf-core v0.0.1 (/home/sal/vvf/crates/vvf-core)\n\nvvf-decoder v0.0.1 (/home/sal/vvf/crates/vvf-decoder) (*)\n\nvvf-verify v0.0.1 (/home/sal/vvf/crates/vvf-verify) (*)\n"
+  }
+}

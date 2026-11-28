@@ -1,5 +1,69 @@
-//! Exact SS-1 primitive over RGB8 code values; no implicit colour conversion.
+// Copyright (c) 2026 VVF contributors
+// SPDX-License-Identifier: MIT
+//! Exact chromatic primitives over RGB8 code values; no implicit colour conversion.
 use crate::{Error, Rgb};
+
+/// Axis-aligned bounded colour space: per-channel inclusive observed ranges
+/// (DCSS contraction). Channels whose range is a single value transmit zero
+/// bits; every other channel transmits a one-byte residual.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ColourSpace {
+    min: Rgb,
+    max: Rgb,
+}
+
+impl ColourSpace {
+    pub fn new(min: Rgb, max: Rgb) -> Result<Self, Error> {
+        if (0..3).any(|c| min[c] > max[c]) {
+            return Err(Error::Invalid("colour space bounds"));
+        }
+        Ok(Self { min, max })
+    }
+
+    pub fn min(&self) -> Rgb {
+        self.min
+    }
+
+    pub fn max(&self) -> Rgb {
+        self.max
+    }
+
+    /// Channels with a single persistent value contract to zero bits.
+    pub fn constants(&self) -> [bool; 3] {
+        std::array::from_fn(|c| self.min[c] == self.max[c])
+    }
+
+    /// Transmitted bytes per colour triple in this space.
+    pub fn residual_bytes(&self) -> usize {
+        self.constants().iter().filter(|&&c| !c).count()
+    }
+
+    /// Per-channel residuals for non-constant channels; constant channels are
+    /// omitted on the wire. Out-of-space colours are errors, never clamped.
+    pub fn contract(&self, rgb: Rgb) -> Result<Rgb, Error> {
+        let mut residual = [0; 3];
+        for c in 0..3 {
+            if rgb[c] < self.min[c] || rgb[c] > self.max[c] {
+                return Err(Error::Invalid("colour outside scene colour space"));
+            }
+            residual[c] = rgb[c] - self.min[c];
+        }
+        Ok(residual)
+    }
+
+    /// Inverse of [`Self::contract`]: exact reconstruction by construction.
+    pub fn expand(&self, residual: Rgb) -> Result<Rgb, Error> {
+        let mut rgb = [0; 3];
+        for c in 0..3 {
+            let span = u16::from(self.max[c]) - u16::from(self.min[c]);
+            if u16::from(residual[c]) > span && !self.constants()[c] {
+                return Err(Error::Invalid("colour residual outside space"));
+            }
+            rgb[c] = self.min[c].saturating_add(if self.constants()[c] { 0 } else { residual[c] });
+        }
+        Ok(rgb)
+    }
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ChromaticLine {
@@ -111,6 +175,28 @@ impl ChromaticLine {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn contraction_is_exact_and_rejects_out_of_space() {
+        let space = ColourSpace::new([120, 200, 7], [140, 200, 9]).unwrap();
+        assert_eq!(space.constants(), [false, true, false]);
+        assert_eq!(space.residual_bytes(), 2);
+        let residual = space.contract([128, 200, 9]).unwrap();
+        assert_eq!(residual, [8, 0, 2]);
+        assert_eq!(space.expand(residual).unwrap(), [128, 200, 9]);
+        assert_eq!(space.expand([0, 200, 0]).unwrap(), [120, 200, 7]);
+        assert!(space.contract([119, 200, 7]).is_err());
+        assert!(space.expand([21, 200, 3]).is_err());
+        assert!(ColourSpace::new([5, 0, 0], [4, 0, 0]).is_err());
+        let degenerate = ColourSpace::new([9; 3], [9; 3]).unwrap();
+        assert_eq!(degenerate.residual_bytes(), 0);
+        assert_eq!(
+            degenerate
+                .expand(degenerate.contract([9; 3]).unwrap())
+                .unwrap(),
+            [9; 3]
+        );
+    }
 
     #[test]
     fn five_pixels_and_signed_deviations_are_exact() {

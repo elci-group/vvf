@@ -1,3 +1,5 @@
+// Copyright (c) 2026 VVF contributors
+// SPDX-License-Identifier: MIT
 //! Optional exact fitting for the already selected dense modulation curves.
 
 use vvf_core::{Error, Limits, Modulation, ModulationCurve, Scene, Video};
@@ -169,6 +171,8 @@ pub(super) fn optimise(
     let encoding = vvf_container::EncodeOptions {
         shared_functions: options.shared_functions,
         subspacing: options.subspacing,
+        dcss: options.dcss,
+        null_classing: options.null_classing,
     };
     drop(samples);
     drop(effective);

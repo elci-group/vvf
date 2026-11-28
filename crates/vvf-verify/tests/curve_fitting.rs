@@ -1,3 +1,5 @@
+// Copyright (c) 2026 VVF contributors
+// SPDX-License-Identifier: MIT
 use vvf_compiler::{compile_scene, CompileOptions, SceneCompileOptions};
 use vvf_container::{encode_scene, inspect_scene, parse_scene, EncodeOptions};
 use vvf_core::{Limits, Scene};
@@ -18,6 +20,8 @@ fn fitted_parent_differential_beats_flat_and_dense_curves_exactly() {
     let wire = EncodeOptions::default();
     let options = SceneCompileOptions {
         curve_fitting: false,
+        dcss: false,
+        null_classing: false,
         ..SceneCompileOptions::default()
     };
     let dense = compile_scene(&source, &options, &limits).unwrap();
@@ -102,6 +106,8 @@ fn fitting_preserves_fidelity_and_never_increases_selected_file_size() {
                     ..CompileOptions::default()
                 },
                 curve_fitting: false,
+                dcss: false,
+                null_classing: false,
                 ..SceneCompileOptions::default()
             };
             let dense = compile_scene(&source, &options, &limits).unwrap();

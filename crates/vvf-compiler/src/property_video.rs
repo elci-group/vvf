@@ -1,0 +1,670 @@
+// Copyright (c) 2026 VVF contributors
+// SPDX-License-Identifier: MIT
+//! Exact, bounded lowering of a field-only scene to version-nine properties.
+
+use std::mem::size_of;
+
+use vvf_core::properties::{
+    BreakOperation, BreakRule, DefinitionValue, Interval, PropertyDefinition, Scope,
+};
+use vvf_core::{Error, Gate, GateKind, Limits, Scene};
+
+use vvf_core::property_video::{PropertyPatch, PropertyVideo as PropertyDocument};
+
+#[derive(Debug)]
+struct Trajectory {
+    samples: Vec<u8>,
+    key: u64,
+}
+
+fn ceil_log2(value: usize) -> usize {
+    if value <= 1 {
+        0
+    } else {
+        usize::BITS as usize - (value - 1).leading_zeros() as usize
+    }
+}
+
+fn add(a: usize, b: usize) -> Result<usize, Error> {
+    a.checked_add(b)
+        .ok_or(Error::Limit("property compiler size"))
+}
+
+fn mul(a: usize, b: usize) -> Result<usize, Error> {
+    a.checked_mul(b)
+        .ok_or(Error::Limit("property compiler size"))
+}
+
+fn reserve<T>(capacity: usize) -> Result<Vec<T>, Error> {
+    let mut out = Vec::new();
+    out.try_reserve_exact(capacity)
+        .map_err(|_| Error::Limit("property compiler allocation"))?;
+    Ok(out)
+}
+
+fn interpolation(a: u8, b: u8, offset: u32, span: u32) -> u8 {
+    if span == 0 {
+        return a;
+    }
+    let numerator = (i64::from(b) - i64::from(a)) * i64::from(offset);
+    let denominator = i64::from(span);
+    let delta = if numerator >= 0 {
+        (numerator + denominator / 2) / denominator
+    } else {
+        -((-numerator + denominator / 2) / denominator)
+    };
+    (i64::from(a) + delta).clamp(0, 255) as u8
+}
+
+/// Sample a gate that has already passed `Scene::validate`, avoiding the gate's
+/// repeated whole-payload validation on every integer tick.
+fn sample_gate(gate: &Gate, tick: u32, channel: usize) -> Result<u8, Error> {
+    if tick < gate.start || tick >= gate.end {
+        return Err(Error::Invalid("tick outside gate"));
+    }
+    let offset = tick - gate.start;
+    let len = gate.end - gate.start;
+    match &gate.kind {
+        GateKind::Constant => Ok(gate.reference[channel]),
+        GateKind::Linear { end } => Ok(interpolation(
+            gate.reference[channel],
+            end[channel],
+            offset,
+            len - 1,
+        )),
+        GateKind::Raw { samples } => samples
+            .get(offset as usize)
+            .map(|rgb| rgb[channel])
+            .ok_or(Error::Invalid("raw sample")),
+        GateKind::PiecewiseLinear { knots } => {
+            let i = knots.partition_point(|(at, _)| *at < offset);
+            if knots.get(i).is_some_and(|(at, _)| *at == offset) {
+                return Ok(knots[i].1[channel]);
+            }
+            let left = knots
+                .get(i.wrapping_sub(1))
+                .ok_or(Error::Invalid("piecewise left knot"))?;
+            let right = knots.get(i).ok_or(Error::Invalid("piecewise right knot"))?;
+            Ok(interpolation(
+                left.1[channel],
+                right.1[channel],
+                offset - left.0,
+                right.0 - left.0,
+            ))
+        }
+    }
+}
+
+fn sample_pixel_channel(schedule: &[Gate], tick: u32, channel: usize) -> Result<u8, Error> {
+    let index = schedule.partition_point(|gate| gate.end <= tick);
+    let gate = schedule.get(index).ok_or(Error::Invalid("gate coverage"))?;
+    sample_gate(gate, tick, channel)
+}
+
+fn is_exact_line(samples: &[u8]) -> bool {
+    match samples.len() {
+        0 | 1 => true,
+        n => (1..n - 1).all(|i| {
+            interpolation(samples[0], samples[n - 1], i as u32, (n - 1) as u32) == samples[i]
+        }),
+    }
+}
+
+fn curve_value(samples: &[u8]) -> Result<DefinitionValue, Error> {
+    if samples.iter().all(|value| *value == samples[0]) {
+        return Ok(DefinitionValue::Constant(i64::from(samples[0])));
+    }
+    if is_exact_line(samples) {
+        let mut knots = reserve(2)?;
+        knots.push((0, i64::from(samples[0])));
+        knots.push((
+            (samples.len() - 1) as u64,
+            i64::from(samples[samples.len() - 1]),
+        ));
+        return Ok(DefinitionValue::Curve(knots));
+    }
+    let mut knots = reserve(samples.len())?;
+    knots.extend(
+        samples
+            .iter()
+            .enumerate()
+            .map(|(tick, value)| (tick as u64, i64::from(*value))),
+    );
+    Ok(DefinitionValue::Curve(knots))
+}
+
+fn mode_and_breaks(samples: &[u8]) -> (u8, usize) {
+    let mut counts = [0usize; 256];
+    for value in samples {
+        counts[*value as usize] += 1;
+    }
+    let mut mode = 0u8;
+    for value in 1..=255u16 {
+        if counts[value as usize] > counts[mode as usize] {
+            mode = value as u8;
+        }
+    }
+    let mut run_count = 0usize;
+    let mut tick = 0;
+    while tick < samples.len() {
+        if samples[tick] == mode {
+            tick += 1;
+            continue;
+        }
+        let value = samples[tick];
+        tick += 1;
+        while tick < samples.len() && samples[tick] == value {
+            tick += 1;
+        }
+        let _ = value;
+        run_count += 1;
+    }
+    (mode, run_count)
+}
+
+/// Per-trajectory sparse-mode decision, computed once and reused so the
+/// histogram and run scans run a bounded number of times per candidate.
+struct SparseDecision {
+    mode: u8,
+    runs: usize,
+    sparse_enough: bool,
+}
+
+fn sparse_decision(samples: &[u8]) -> SparseDecision {
+    let (mode, runs) = mode_and_breaks(samples);
+    // Dense exceptions are more expensive and more costly to resolve than the
+    // exact curve representation.
+    SparseDecision {
+        mode,
+        runs,
+        sparse_enough: runs <= samples.len() / 8 && runs < samples.len(),
+    }
+}
+
+fn make_document(
+    scene: &Scene,
+    trajectories: &[Trajectory],
+    patches: Vec<PropertyPatch>,
+    sparse: bool,
+) -> Result<PropertyDocument, Error> {
+    let decisions = if sparse {
+        let mut decisions = reserve(trajectories.len())?;
+        decisions.extend(
+            trajectories
+                .iter()
+                .map(|trajectory| sparse_decision(&trajectory.samples)),
+        );
+        decisions
+    } else {
+        Vec::new()
+    };
+    let mut definitions = reserve(trajectories.len())?;
+    let mut breaks = Vec::new();
+    for (index, trajectory) in trajectories.iter().enumerate() {
+        let (value, replacement) = if sparse {
+            let decision = &decisions[index];
+            if decision.sparse_enough {
+                (
+                    DefinitionValue::Constant(i64::from(decision.mode)),
+                    Some((decision.mode, decision.runs)),
+                )
+            } else {
+                (curve_value(&trajectory.samples)?, None)
+            }
+        } else {
+            (curve_value(&trajectory.samples)?, None)
+        };
+        definitions.push(PropertyDefinition {
+            id: trajectory.key,
+            scope: 0,
+            key: trajectory.key,
+            validity: Interval::new(0, u64::from(scene.field.frame_count))?,
+            precedence: 0,
+            value,
+        });
+        if let Some((mode, runs)) = replacement {
+            let samples = &trajectory.samples;
+            breaks
+                .try_reserve_exact(runs)
+                .map_err(|_| Error::Limit("property compiler allocation"))?;
+            let mut tick = 0usize;
+            while tick < samples.len() {
+                if samples[tick] == mode {
+                    tick += 1;
+                    continue;
+                }
+                let start = tick;
+                let value = samples[tick];
+                tick += 1;
+                while tick < samples.len() && samples[tick] == value {
+                    tick += 1;
+                }
+                breaks.push(BreakRule {
+                    id: breaks.len() as u64,
+                    scope: 0,
+                    key: trajectory.key,
+                    validity: Interval::new(start as u64, tick as u64)?,
+                    precedence: 0,
+                    operation: BreakOperation::Replace(i64::from(value)),
+                });
+            }
+        }
+    }
+    let mut scopes = reserve(1)?;
+    scopes.push(Scope {
+        id: 0,
+        parent: None,
+        lifetime: Interval::new(0, u64::from(scene.field.frame_count))?,
+    });
+    let document = PropertyDocument {
+        width: scene.field.width,
+        height: scene.field.height,
+        timebase_num: scene.field.timebase_num,
+        timebase_den: scene.field.timebase_den,
+        frame_count: scene.field.frame_count,
+        scopes,
+        definitions,
+        breaks,
+        patches,
+    };
+    Ok(document)
+}
+
+/// Encode an exact version-nine property candidate for a pure field scene.
+///
+/// Every channel is sampled at every integer frame tick, then identical scalar
+/// trajectories share one property definition across all pixels. Unsupported
+/// scene-wide gain, modulation, and motion require different semantics.
+pub fn encode_property_candidate(scene: &Scene, limits: &Limits) -> Result<Vec<u8>, Error> {
+    if scene.modulation.is_some() || scene.gain.is_some() || !scene.motion.is_empty() {
+        return Err(Error::Unsupported(
+            "property-video requires a pure field scene",
+        ));
+    }
+
+    let field = &scene.field;
+    let pixels = field
+        .width
+        .checked_mul(field.height)
+        .and_then(|n| usize::try_from(n).ok())
+        .ok_or(Error::Limit("property compiler pixels"))?;
+    let frames =
+        usize::try_from(field.frame_count).map_err(|_| Error::Limit("property compiler frames"))?;
+    if frames == 0 || frames > limits.max_frames || pixels > limits.max_pixels {
+        return Err(Error::Limit("property compiler dimensions"));
+    }
+    let validation_budget = limits.max_work / 8;
+    let programme_validation_budget = validation_budget / 2;
+    let metadata_budget = validation_budget - programme_validation_budget;
+    let build_budget = (limits.max_work / 8) * 3;
+    let encode_budget = limits.max_work / 4;
+    let candidate_count = mul(pixels, 3)?;
+    let trajectory_bytes = mul(candidate_count, frames)?;
+    let patch_bytes = mul(pixels, size_of::<PropertyPatch>())?;
+    let trajectory_headers = mul(candidate_count, size_of::<Trajectory>())?;
+    let pixel_key_bytes = mul(pixels, size_of::<[u64; 3]>())?;
+    let scratch_bytes = add(
+        add(
+            add(trajectory_bytes, trajectory_headers)?,
+            add(mul(patch_bytes, 2)?, pixel_key_bytes)?,
+        )?,
+        // One temporary sample row: `frames` bytes plus the Vec header.
+        add(mul(frames, size_of::<u8>())?, size_of::<Vec<u8>>())?,
+    )?;
+    if scratch_bytes > limits.max_output_bytes {
+        return Err(Error::Limit("property compiler allocation"));
+    }
+    let validation_limits = Limits {
+        max_work: programme_validation_budget,
+        max_output_bytes: limits.max_output_bytes.saturating_sub(scratch_bytes),
+        ..*limits
+    };
+    field.validate(&validation_limits)?;
+
+    // Prepay the per-pixel schedule-count pass before walking any schedule.
+    if pixels > metadata_budget {
+        return Err(Error::Limit("property compiler metadata work"));
+    }
+    let gate_count = field
+        .pixels
+        .iter()
+        .try_fold(0usize, |sum, schedule| add(sum, schedule.len()))?;
+    let metadata_work = add(mul(pixels, 2)?, gate_count)?;
+    if metadata_work > metadata_budget || gate_count > limits.max_gates {
+        return Err(Error::Limit("property compiler metadata work"));
+    }
+    let mut max_gate_count = 1usize;
+    let mut max_gate_knots = 1usize;
+    let mut source_allocation = mul(field.pixels.capacity(), size_of::<Vec<Gate>>())?;
+    for schedule in &field.pixels {
+        max_gate_count = max_gate_count.max(schedule.len());
+        source_allocation = add(
+            source_allocation,
+            mul(schedule.capacity(), size_of::<Gate>())?,
+        )?;
+        for gate in schedule {
+            match &gate.kind {
+                GateKind::PiecewiseLinear { knots } => {
+                    max_gate_knots = max_gate_knots.max(knots.len());
+                    source_allocation = add(
+                        source_allocation,
+                        mul(knots.capacity(), size_of::<(u32, [u8; 3])>())?,
+                    )?;
+                }
+                GateKind::Raw { samples } => {
+                    source_allocation = add(
+                        source_allocation,
+                        mul(samples.capacity(), size_of::<[u8; 3]>())?,
+                    )?;
+                }
+                _ => {}
+            }
+        }
+    }
+    let resident_with_source = add(source_allocation, scratch_bytes)?;
+    if resident_with_source > limits.max_output_bytes {
+        return Err(Error::Limit("property compiler allocation"));
+    }
+    let binary_steps = ceil_log2(add(candidate_count, 1)?);
+    let lookup_steps = add(
+        ceil_log2(add(max_gate_count, 1)?),
+        ceil_log2(add(max_gate_knots, 1)?),
+    )?;
+    // Sampling, gate/knot lookup, binary dedup comparisons and worst-case
+    // sorted-header shifts are prepaid per sample. The trailing constant is
+    // per-sample headroom for small fixed work.
+    let units_per_sample = add(add(3, lookup_steps)?, add(binary_steps, 12)?)?;
+    let sampling_cost = mul(mul(candidate_count, frames)?, units_per_sample)?;
+    let insertion_shifts = mul(candidate_count, candidate_count.saturating_sub(1))? / 2;
+    // Every candidate trajectory undergoes bounded whole-trajectory scans:
+    // a pre-accounting mode/run/line pass, the dense candidate's constant
+    // and exact-line decisions, and the sparse candidate's mode/run decision.
+    // Budget the histogram (256) and run/line (frames) costs explicitly so no
+    // pass is uncharged regardless of trajectory length.
+    let scan_cost = mul(candidate_count, add(mul(256, 2)?, mul(frames, 6)?)?)?;
+    let sample_cost = add(add(sampling_cost, insertion_shifts)?, scan_cost)?;
+    if sample_cost > build_budget {
+        return Err(Error::Limit("property compiler work"));
+    }
+
+    let mut trajectories = Vec::<Trajectory>::new();
+    trajectories
+        .try_reserve_exact(candidate_count)
+        .map_err(|_| Error::Limit("property compiler allocation"))?;
+    let mut pixel_keys = reserve(pixels)?;
+    for schedule in &field.pixels {
+        let mut keys = [0u64; 3];
+        for (channel, key_slot) in keys.iter_mut().enumerate() {
+            let mut samples = reserve(frames)?;
+            for tick in 0..frames {
+                samples.push(sample_pixel_channel(schedule, tick as u32, channel)?);
+            }
+            let found = trajectories
+                .binary_search_by(|candidate| candidate.samples.as_slice().cmp(samples.as_slice()));
+            match found {
+                Ok(index) => *key_slot = trajectories[index].key,
+                Err(index) => {
+                    let key = u64::try_from(trajectories.len())
+                        .map_err(|_| Error::Limit("property compiler definitions"))?;
+                    let mut owned_samples = reserve(samples.len())?;
+                    owned_samples.extend_from_slice(&samples);
+                    trajectories.insert(
+                        index,
+                        Trajectory {
+                            samples: owned_samples,
+                            key,
+                        },
+                    );
+                    *key_slot = key;
+                }
+            }
+        }
+        pixel_keys.push(keys);
+    }
+
+    // Consecutive equal RGB key triples form one horizontal patch; each row
+    // remains a separate rectangle so patches are strictly row-major ordered.
+    let mut patches = reserve(pixels)?;
+    for y in 0..field.height as usize {
+        let row = y * field.width as usize;
+        let mut x = 0usize;
+        while x < field.width as usize {
+            let keys = pixel_keys[row + x];
+            let start = x;
+            x += 1;
+            while x < field.width as usize && pixel_keys[row + x] == keys {
+                x += 1;
+            }
+            patches.push(PropertyPatch {
+                x: start as u32,
+                y: y as u32,
+                width: (x - start) as u32,
+                height: 1,
+                scope: 0,
+                keys,
+            });
+        }
+    }
+    let trajectory_storage = trajectories
+        .iter()
+        .try_fold(0usize, |sum, t| add(sum, t.samples.len()))?;
+    let construction_peak = add(
+        add(trajectory_storage, trajectory_headers)?,
+        add(
+            add(pixel_key_bytes, mul(patch_bytes, 2)?)?,
+            mul(trajectories.len(), size_of::<PropertyDefinition>())?,
+        )?,
+    )?;
+    if construction_peak > limits.max_output_bytes {
+        return Err(Error::Limit("property compiler allocation"));
+    }
+
+    let mut curve_knots = 0usize;
+    let mut sparse_breaks = 0usize;
+    let mut sparse_curve_knots = 0usize;
+    for trajectory in &trajectories {
+        let samples = &trajectory.samples;
+        let constant = samples.iter().all(|value| *value == samples[0]);
+        let knots = if constant {
+            0
+        } else if is_exact_line(samples) {
+            2
+        } else {
+            samples.len()
+        };
+        curve_knots = add(curve_knots, knots)?;
+        let (_, run_count) = mode_and_breaks(samples);
+        if run_count <= samples.len() / 8 && run_count < samples.len() {
+            sparse_breaks = add(sparse_breaks, run_count)?;
+        } else {
+            sparse_curve_knots = add(sparse_curve_knots, knots)?;
+        }
+    }
+    let common_doc_bytes = add(
+        add(
+            size_of::<Scope>(),
+            mul(trajectories.len(), size_of::<PropertyDefinition>())?,
+        )?,
+        patch_bytes,
+    )?;
+    let curve_doc_bytes = add(common_doc_bytes, mul(curve_knots, size_of::<(u64, i64)>())?)?;
+    let sparse_doc_bytes = add(
+        add(
+            common_doc_bytes,
+            mul(sparse_curve_knots, size_of::<(u64, i64)>())?,
+        )?,
+        mul(sparse_breaks, size_of::<BreakRule>())?,
+    )?;
+
+    let mut patches_for_sparse = reserve(patches.len())?;
+    patches_for_sparse.extend_from_slice(&patches);
+    let retained = add(
+        add(
+            source_allocation,
+            add(trajectory_bytes, trajectory_headers)?,
+        )?,
+        add(pixel_key_bytes, mul(patch_bytes, 2)?)?,
+    )?;
+    let mut curve_limits = Limits {
+        max_work: encode_budget,
+        max_output_bytes: limits.max_output_bytes.saturating_sub(retained),
+        ..*limits
+    };
+    let curve_bytes = if curve_knots <= limits.max_knots
+        && curve_doc_bytes <= curve_limits.max_output_bytes
+    {
+        match make_document(scene, &trajectories, patches, false) {
+            Ok(curve) => {
+                match vvf_container::property_video::encode_property_video(&curve, &curve_limits) {
+                    Ok(bytes) => Some(bytes),
+                    Err(Error::Limit(_)) => None,
+                    Err(error) => return Err(error),
+                }
+            }
+            Err(Error::Limit(_)) => None,
+            Err(error) => return Err(error),
+        }
+    } else {
+        None
+    };
+    curve_limits.max_output_bytes = curve_limits
+        .max_output_bytes
+        .saturating_sub(curve_bytes.as_ref().map_or(0, Vec::len));
+    let sparse_bytes = if sparse_breaks <= limits.max_gates
+        && sparse_curve_knots <= limits.max_knots
+        && sparse_doc_bytes <= curve_limits.max_output_bytes
+    {
+        match make_document(scene, &trajectories, patches_for_sparse, true) {
+            Ok(sparse) => {
+                match vvf_container::property_video::encode_property_video(&sparse, &curve_limits) {
+                    Ok(bytes) => Some(bytes),
+                    Err(Error::Limit(_)) => None,
+                    Err(error) => return Err(error),
+                }
+            }
+            Err(Error::Limit(_)) => None,
+            Err(error) => return Err(error),
+        }
+    } else {
+        None
+    };
+    match (curve_bytes, sparse_bytes) {
+        (Some(curve), Some(sparse)) if sparse.len() < curve.len() => Ok(sparse),
+        (Some(curve), _) => Ok(curve),
+        (None, Some(sparse)) => Ok(sparse),
+        (None, None) => Err(Error::Limit("property compiler candidate")),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use vvf_core::{Gate, GateKind, Programme};
+
+    fn scene(frames: Vec<Vec<[u8; 3]>>, width: u32, height: u32) -> Scene {
+        let frame_count = frames.len() as u32;
+        let pixels = (width * height) as usize;
+        let mut schedules = Vec::with_capacity(pixels);
+        for pixel in 0..pixels {
+            let samples: Vec<_> = frames.iter().map(|frame| frame[pixel]).collect();
+            let first = samples[0];
+            let kind = if samples.iter().all(|sample| *sample == first) {
+                GateKind::Constant
+            } else {
+                GateKind::Raw { samples }
+            };
+            schedules.push(vec![Gate {
+                start: 0,
+                end: frame_count,
+                reference: first,
+                kind,
+            }]);
+        }
+        Scene {
+            field: Programme {
+                width,
+                height,
+                timebase_num: 24,
+                timebase_den: 1,
+                frame_count,
+                pixels: schedules,
+            },
+            modulation: None,
+            gain: None,
+            motion: Vec::new(),
+        }
+    }
+
+    fn decode(scene: &Scene, limits: Limits) -> (Vec<u8>, vvf_core::property_video::PropertyVideo) {
+        let bytes = encode_property_candidate(scene, &limits).unwrap();
+        let document =
+            vvf_container::property_video::parse_property_video(&bytes, &limits).unwrap();
+        let decoder =
+            vvf_decoder::property_video::PropertyDecoder::new(document.clone(), limits).unwrap();
+        for tick in 0..scene.field.frame_count {
+            let expected: Vec<_> = scene
+                .field
+                .pixels
+                .iter()
+                .map(|schedule| sample_pixel_channel_rgb(schedule, tick).unwrap())
+                .collect();
+            assert_eq!(decoder.decode_frame(tick).unwrap(), expected);
+        }
+        (bytes, document)
+    }
+
+    fn sample_pixel_channel_rgb(schedule: &[Gate], tick: u32) -> Result<[u8; 3], Error> {
+        Ok([
+            sample_pixel_channel(schedule, tick, 0)?,
+            sample_pixel_channel(schedule, tick, 1)?,
+            sample_pixel_channel(schedule, tick, 2)?,
+        ])
+    }
+
+    #[test]
+    fn round_trips_shared_channel_trajectories() {
+        let frames: Vec<_> = (0..12)
+            .map(|tick| {
+                vec![
+                    [(tick * 7) as u8, 10, 40],
+                    [(tick * 7) as u8, 20, 50],
+                    [(tick * 7) as u8, 30, 60],
+                ]
+            })
+            .collect();
+        let source = scene(frames, 3, 1);
+        let (_, document) = decode(&source, Limits::default());
+        assert_eq!(document.definitions.len(), 7);
+        assert_eq!(document.patches.len(), 3);
+    }
+
+    #[test]
+    fn sparse_flash_break_expires_to_constant_baseline() {
+        let mut frames = vec![vec![[17, 80, 140]]; 32];
+        frames[15] = vec![[240, 80, 140]];
+        let source = scene(frames, 1, 1);
+        let (_, document) = decode(&source, Limits::default());
+        assert!(!document.breaks.is_empty());
+        assert_eq!(document.breaks[0].validity.end, 16);
+    }
+
+    #[test]
+    fn noisy_source_is_exact_and_tight_budgets_fail_boundedly() {
+        let frames: Vec<_> = (0..24)
+            .map(|tick| vec![[((tick * 73 + 19) % 256) as u8, (tick * 11) as u8, 3]])
+            .collect();
+        let source = scene(frames, 1, 1);
+        let (_, document) = decode(&source, Limits::default());
+        assert!(document.breaks.is_empty());
+        assert!(matches!(
+            encode_property_candidate(
+                &source,
+                &Limits {
+                    max_work: 10,
+                    ..Limits::default()
+                }
+            ),
+            Err(Error::Limit(_))
+        ));
+    }
+}

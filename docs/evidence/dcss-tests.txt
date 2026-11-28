@@ -1,0 +1,15 @@
+
+running 6 tests
+test malformed_property_blocks_and_nulled_operators_are_invalid ... ok
+test wrappers_admit_version_six_bases_with_exact_reconstruction ... ok
+test contraction_and_nulls_round_trip_smaller_with_exact_seeks ... ok
+test full_span_scenes_and_disabled_flags_retain_legacy_encodings ... ok
+test rejects_every_truncation_and_single_byte_corruption ... ok
+test compiled_scenes_round_trip_through_version_six_when_admitted ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.08s
+
+test tests::video_shape_and_timebase_validation ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 VVF contributors
+# SPDX-License-Identifier: MIT
 """Reproducible lossless feature ablations; no external codec or network required."""
 import argparse
 import hashlib

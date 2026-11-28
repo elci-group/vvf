@@ -1,0 +1,76 @@
+================ VVF-G12 fuzz report (wire v7 zonal) ================
+seed A-rows-16x4: 141 bytes, outer v7, zones=1 (expected), zone_bytes=105, round trip + reparse verified
+seed B-mixed-8x8: 933 bytes, outer v7, zones=10 (expected), zone_bytes=897, round trip + reparse verified
+
+random fuzz: 24000 iterations over 2 valid-v7 seeds (lengths 0..seed+64, substitute/insert/delete, 50% CRC-repaired), hung=false
+
+-- case counts per phase:
+  limits: 26
+  sys:A-rows-16x4: 2203
+  sys:B-mixed-8x8: 14412
+
+parses: 15801 rejected, 31 accepted (of which 31 valid-alternative encodings), 809 no-op mutations skipped
+timing: 0 cases over the 100ms in-process budget; slowest case 417us (B-mixed-8x8 zone9 child-payload-flip-repaired at=63)
+
+-- rejection reasons TOP 10:
+  Invalid("checksum"): 13120
+  Invalid("zonal rectangle"): 1186
+  Unsupported("zonal child version"): 264
+  Invalid("truncated container"): 247
+  Invalid("zonal metadata"): 198
+  Invalid("zonal child timeline"): 146
+  Invalid("zonal order"): 123
+  Unsupported("zonal section"): 96
+  Invalid("truncated zonal header"): 77
+  Invalid("zonal header"): 58
+
+-- rejection reasons (full):
+  Invalid("checksum"): 13120
+  Invalid("empty zones"): 7
+  Invalid("incomplete pixel timeline"): 11
+  Invalid("piecewise knot topology"): 8
+  Invalid("pixel table exceeds file"): 2
+  Invalid("raw sample topology"): 18
+  Invalid("truncated container"): 247
+  Invalid("truncated header"): 9
+  Invalid("truncated scene header"): 12
+  Invalid("truncated zonal header"): 77
+  Invalid("zonal child timeline"): 146
+  Invalid("zonal coverage/trailing bytes"): 31
+  Invalid("zonal directory length"): 25
+  Invalid("zonal header"): 58
+  Invalid("zonal metadata"): 198
+  Invalid("zonal order"): 123
+  Invalid("zonal overlap"): 23
+  Invalid("zonal rectangle"): 1186
+  Limit("frames"): 26
+  Limit("gate count"): 2
+  Limit("height"): 2
+  Limit("knot count"): 2
+  Limit("pixels"): 2
+  Limit("width"): 2
+  Limit("zonal expansion allocation"): 2
+  Limit("zonal file bytes"): 2
+  Limit("zonal input work"): 2
+  Limit("zones"): 46
+  Unsupported("chromatic row mode"): 2
+  Unsupported("container version"): 28
+  Unsupported("mandatory feature flags"): 22
+  Unsupported("zonal child version"): 264
+  Unsupported("zonal section"): 96
+
+NO FINDINGS: no panics, no hangs, no Ok-on-corrupted, no over-allocation, limits enforced.
+
+-- valid alternative encodings (CRC-repaired Ok, canonical fixed point) count=31 examples (full list in alternatives.jsonl):
+  A-rows-16x4 zone0 child-payload-flip-repaired at=63: accepted as valid alternative encoding (semantics change), canonical fixed point (scene+zonal re-encode round trip)
+  A-rows-16x4 zone0 child-payload-flip-repaired at=64: accepted as valid alternative encoding (semantics change), canonical fixed point (scene+zonal re-encode round trip)
+  B-mixed-8x8 zone0 child-payload-flip-repaired at=63: accepted as valid alternative encoding (semantics change), canonical fixed point (scene+zonal re-encode round trip)
+  B-mixed-8x8 zone0 child-payload-flip-repaired at=64: accepted as valid alternative encoding (semantics change), canonical fixed point (scene+zonal re-encode round trip)
+  B-mixed-8x8 zone1 child-payload-flip-repaired at=56: accepted as valid alternative encoding (semantics change), canonical fixed point (scene+zonal re-encode round trip)
+  B-mixed-8x8 zone1 child-payload-flip-repaired at=57: accepted as valid alternative encoding (semantics change), canonical fixed point (scene+zonal re-encode round trip)
+  B-mixed-8x8 zone1 child-payload-flip-repaired at=63: accepted as valid alternative encoding (semantics change), canonical fixed point (scene+zonal re-encode round trip)
+  B-mixed-8x8 zone2 child-payload-flip-repaired at=56: accepted as valid alternative encoding (semantics change), canonical fixed point (scene+zonal re-encode round trip)
+  B-mixed-8x8 zone2 child-payload-flip-repaired at=57: accepted as valid alternative encoding (semantics change), canonical fixed point (scene+zonal re-encode round trip)
+  B-mixed-8x8 zone2 child-payload-flip-repaired at=63: accepted as valid alternative encoding (semantics change), canonical fixed point (scene+zonal re-encode round trip)
+  B-mixed-8x8 zone3 child-payload-flip-repaired at=56: accepted as valid alternative encoding (semantics change), canonical fixed point (scene+zonal re-encode round trip)
+  B-mixed-8x8 zone3 child-payload-flip-repaired at=57: accepted as valid alternative encoding (semantics change), canonical fixed point (scene+zonal re-encode round trip)

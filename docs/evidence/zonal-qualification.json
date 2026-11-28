@@ -1,0 +1,233 @@
+{
+  "status": "restricted experimental implementation; directive incomplete",
+  "scope": "v7 rectangular schedule sharing; logical registry cycle rejection",
+  "synthetic_fixture": {
+    "dimensions": [
+      32,
+      8
+    ],
+    "frames": 8,
+    "baseline_bytes": 3816,
+    "zonal_bytes": 191,
+    "zones": 2,
+    "source_sha256": "1889efaca186f7f0c1ebe7e0bd27047e5b13d922e7d4aee787ffceb699f594e6",
+    "exact_rgbv_roundtrip": true,
+    "codec_comparison": false
+  },
+  "observed_checks": [
+    {
+      "command": "cargo test --workspace --release --locked --offline",
+      "exit_code": 0
+    },
+    {
+      "command": "cargo test -p vvf-verify --release --test zonal --locked --offline -- --nocapture",
+      "exit_code": 0,
+      "passed": 7
+    },
+    {
+      "command": "cargo clippy --workspace --all-targets --locked --offline -- -D warnings",
+      "exit_code": 0
+    },
+    {
+      "command": "python3 tools/sync_docs.py",
+      "exit_code": 0
+    },
+    {
+      "command": "uni --fail-under 80 --timeout 60 --json .",
+      "exit_code": 1,
+      "score": 73,
+      "provisional": true,
+      "limitations": [
+        "Poka rejects unknown lwoodz tool identifier",
+        "Analysis threshold remains unmet; see existing docs/evidence/analysis-notes.md"
+      ]
+    },
+    {
+      "command": "deliver --spec deliver.toml --allow-commands --strict --format json (initial debug test contract)",
+      "exit_code": 1,
+      "failure": "debug workspace tests exceeded the 300-second command timeout; file checks, formatting, Clippy and documentation sync passed",
+      "resolution": "test contract now runs all workspace tests in release mode, with the same 300-second limit and no tests omitted"
+    }
+  ],
+  "release_gates": {
+    "VVF-G01": "unverified at enterprise release scope",
+    "VVF-G02": "unverified at enterprise release scope",
+    "VVF-G03": "unverified at enterprise release scope",
+    "VVF-G04": "unverified at enterprise release scope",
+    "VVF-G05": "unverified at enterprise release scope",
+    "VVF-G06": "unverified at enterprise release scope",
+    "VVF-G07": "unverified at enterprise release scope",
+    "VVF-G08": "unverified at enterprise release scope",
+    "VVF-G09": "unverified at enterprise release scope",
+    "VVF-G10": "unverified at enterprise release scope",
+    "VVF-G11": "unverified at enterprise release scope",
+    "VVF-G12": "unverified at enterprise release scope",
+    "VVF-G13": "unverified at enterprise release scope",
+    "VVF-G14": "unverified at enterprise release scope",
+    "VVF-G15": "unverified at enterprise release scope"
+  },
+  "remaining": [
+    "runtime zonal caching and general composition",
+    "general null scopes and break records",
+    "heterogeneous expert contracts and external codecs",
+    "advanced chromatic validation",
+    "distributed execution",
+    "matched-quality codec benchmarks and release conformance"
+  ],
+  "final_deliver_report": {
+    "pass": true,
+    "checks": [
+      {
+        "name": "file: specs/reference-v0.md",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (9387 bytes)"
+      },
+      {
+        "name": "file: docs/elci/registry.md",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (9205 bytes)"
+      },
+      {
+        "name": "file: docs/evidence/benchmark-002.json",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (16657 bytes)"
+      },
+      {
+        "name": "file: .pamper/project.json",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (143 bytes)"
+      },
+      {
+        "name": "file: docs/evidence/sbom.cdx.json",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (2807 bytes)"
+      },
+      {
+        "name": "file: specs/reference-v2.md",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (3633 bytes)"
+      },
+      {
+        "name": "file: docs/evidence/ablation-002.json",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (100458 bytes)"
+      },
+      {
+        "name": "file: specs/reference-v3.md",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (5592 bytes)"
+      },
+      {
+        "name": "file: crates/vvf-core/src/chroma.rs",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (8289 bytes)"
+      },
+      {
+        "name": "file: crates/vvf-verify/tests/subspacing.rs",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (11543 bytes)"
+      },
+      {
+        "name": "file: specs/reference-v4.md",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (6783 bytes)"
+      },
+      {
+        "name": "file: crates/vvf-verify/tests/modulation.rs",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (13403 bytes)"
+      },
+      {
+        "name": "file: crates/vvf-compiler/src/curve_fit.rs",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (10294 bytes)"
+      },
+      {
+        "name": "file: docs/curve-fitting.md",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (4646 bytes)"
+      },
+      {
+        "name": "file: specs/reference-v5.md",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (5426 bytes)"
+      },
+      {
+        "name": "file: crates/vvf-verify/tests/gain.rs",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (10719 bytes)"
+      },
+      {
+        "name": "file: specs/reference-v7.md",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (5584 bytes)"
+      },
+      {
+        "name": "file: crates/vvf-container/src/zonal.rs",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (13754 bytes)"
+      },
+      {
+        "name": "file: crates/vvf-verify/tests/zonal.rs",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (8179 bytes)"
+      },
+      {
+        "name": "file: docs/zonalism.md",
+        "pass": true,
+        "kind": "file",
+        "message": "OK (2311 bytes)"
+      },
+      {
+        "name": "test suite",
+        "pass": true,
+        "kind": "command",
+        "message": "OK (exit 0, 14831 ms)"
+      },
+      {
+        "name": "format",
+        "pass": true,
+        "kind": "command",
+        "message": "OK (exit 0, 201 ms)"
+      },
+      {
+        "name": "clippy",
+        "pass": true,
+        "kind": "command",
+        "message": "OK (exit 0, 151 ms)"
+      },
+      {
+        "name": "canonical documentation sync",
+        "pass": true,
+        "kind": "command",
+        "message": "OK (exit 0, 50 ms)"
+      }
+    ],
+    "duration_ms": 15242
+  },
+  "source_sha256": {
+    "crates/vvf-container/src/zonal.rs": "f20d770a53bdab8dd0dcf5771b41cf1d03eca060aef7ebd6cfa87d7334b5d33a",
+    "crates/vvf-core/src/zones.rs": "cf2f3cd9b9df2c88c59611cc062199a831e81277a923ae336b31aee4c2e46a23",
+    "crates/vvf-verify/tests/zonal.rs": "d0ee68f4b190ca6e839992d6a4e9c5fc48f7128c3884f7589906fa221f42afc9",
+    "specs/reference-v7.md": "3aef518d2b16467e718e45eb2ef97622df0f387422534ac206d48f2810ab2d82"
+  }
+}

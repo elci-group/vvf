@@ -1,3 +1,5 @@
+// Copyright (c) 2026 VVF contributors
+// SPDX-License-Identifier: MIT
 //! Version-five scene-wide multiplicative gain wrapper.
 use crate::scene::{encode_scene_unvalidated, ContainerStats, EncodeOptions};
 use crate::{add, count, crc32, reserve, Reader, HEADER_BYTES, MAGIC};
@@ -146,7 +148,7 @@ pub(super) fn parse(
     if base_bytes.get(4..6) == Some(&5u16.to_le_bytes()) {
         return Err(Error::Invalid("recursive gain base"));
     }
-    if !matches!(base_bytes.get(4..6), Some(v) if v == 1u16.to_le_bytes() || v == 2u16.to_le_bytes() || v == 3u16.to_le_bytes() || v == 4u16.to_le_bytes())
+    if !matches!(base_bytes.get(4..6), Some(v) if v == 1u16.to_le_bytes() || v == 2u16.to_le_bytes() || v == 3u16.to_le_bytes() || v == 4u16.to_le_bytes() || v == 6u16.to_le_bytes())
     {
         return Err(Error::Unsupported("embedded base version"));
     }

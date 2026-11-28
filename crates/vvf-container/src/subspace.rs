@@ -1,3 +1,5 @@
+// Copyright (c) 2026 VVF contributors
+// SPDX-License-Identifier: MIT
 //! Restricted row-scoped, clip-persistent SS-1 storage candidates.
 use super::{add, mul, reserve, Reader};
 use crate::scene::Work;

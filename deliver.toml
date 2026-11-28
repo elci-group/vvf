@@ -6,7 +6,7 @@ path = "docs/elci/registry.md"
 min_size_bytes = 1000
 [[command]]
 name = "test suite"
-cmd = ["cargo", "test", "--workspace", "--offline"]
+cmd = ["cargo", "test", "--workspace", "--release", "--locked", "--offline"]
 timeout_secs = 300
 [[command]]
 name = "format"
@@ -68,4 +68,56 @@ path = "specs/reference-v5.md"
 min_size_bytes = 1000
 [[file]]
 path = "crates/vvf-verify/tests/gain.rs"
+min_size_bytes = 1000
+
+
+[[file]]
+path = "specs/reference-v7.md"
+min_size_bytes = 1000
+[[file]]
+path = "crates/vvf-container/src/zonal.rs"
+forbid_regex = ["TODO", "unimplemented!"]
+[[file]]
+path = "crates/vvf-verify/tests/zonal.rs"
+min_size_bytes = 1000
+[[file]]
+path = "docs/zonalism.md"
+min_size_bytes = 1000
+
+[[file]]
+path = "crates/vvf-core/src/properties.rs"
+forbid_regex = ["TODO", "unimplemented!"]
+[[file]]
+path = "crates/vvf-decoder/src/zonal_cache.rs"
+forbid_regex = ["TODO", "unimplemented!"]
+[[file]]
+path = "crates/vvf-compiler/src/experts.rs"
+forbid_regex = ["TODO", "unimplemented!"]
+[[file]]
+path = "apps/vvf-cli/tests/directive_profiles.rs"
+min_size_bytes = 1000
+[[file]]
+path = "docs/luna-swarm.md"
+min_size_bytes = 1000
+
+[[file]]
+path = "crates/vvf-core/src/property_video.rs"
+forbid_regex = ["TODO", "unimplemented!"]
+[[file]]
+path = "crates/vvf-container/src/property_video.rs"
+forbid_regex = ["TODO", "unimplemented!"]
+[[file]]
+path = "crates/vvf-decoder/src/property_video.rs"
+forbid_regex = ["TODO", "unimplemented!"]
+[[file]]
+path = "crates/vvf-compiler/src/property_video.rs"
+forbid_regex = ["TODO", "unimplemented!"]
+[[file]]
+path = "specs/reference-v9.md"
+min_size_bytes = 1000
+[[file]]
+path = "docs/property-video.md"
+min_size_bytes = 1000
+[[file]]
+path = "apps/vvf-cli/tests/property_video.rs"
 min_size_bytes = 1000

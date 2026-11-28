@@ -1,3 +1,5 @@
+// Copyright (c) 2026 VVF contributors
+// SPDX-License-Identifier: MIT
 //! End-to-end common-cause modulation and bounded differential inheritance.
 use vvf_compiler::{compile_scene, CompileOptions, SceneCompileOptions};
 use vvf_container::{encode_scene, inspect_scene, parse_scene, EncodeOptions};
@@ -165,7 +167,17 @@ fn repair_crc(bytes: &mut [u8]) {
 #[test]
 fn v4_rejects_corruption_recursive_containers_and_invalid_graphs() {
     let limits = Limits::default();
-    let bytes = encode_scene(&fixture(), &EncodeOptions::default(), &limits).unwrap();
+    let bytes = encode_scene(
+        &fixture(),
+        &EncodeOptions {
+            shared_functions: true,
+            subspacing: true,
+            dcss: false,
+            null_classing: false,
+        },
+        &limits,
+    )
+    .unwrap();
     for n in 0..bytes.len() {
         assert!(parse_scene(&bytes[..n], &limits).is_err());
     }
@@ -203,14 +215,34 @@ fn v4_rejects_corruption_recursive_containers_and_invalid_graphs() {
             parent: Some(1),
             knots: vec![(0, [0; 3]), (5, [0; 3])],
         });
-    assert!(encode_scene(&invalid, &EncodeOptions::default(), &limits).is_err());
+    assert!(encode_scene(
+        &invalid,
+        &EncodeOptions {
+            shared_functions: true,
+            subspacing: true,
+            dcss: false,
+            null_classing: false
+        },
+        &limits
+    )
+    .is_err());
 }
 
 #[test]
 fn modulation_expansion_queries_and_out_of_gamut_are_bounded() {
     let scene = fixture();
     let limits = Limits::default();
-    let bytes = encode_scene(&scene, &EncodeOptions::default(), &limits).unwrap();
+    let bytes = encode_scene(
+        &scene,
+        &EncodeOptions {
+            shared_functions: true,
+            subspacing: true,
+            dcss: false,
+            null_classing: false,
+        },
+        &limits,
+    )
+    .unwrap();
     for bounded in [
         Limits {
             max_output_bytes: 1,
@@ -243,7 +275,17 @@ fn modulation_expansion_queries_and_out_of_gamut_are_bounded() {
     combined.field.pixels[0][0].kind = GateKind::PiecewiseLinear {
         knots: vec![(0, reference), (5, reference)],
     };
-    let bytes = encode_scene(&combined, &EncodeOptions::default(), &limits).unwrap();
+    let bytes = encode_scene(
+        &combined,
+        &EncodeOptions {
+            shared_functions: true,
+            subspacing: true,
+            dcss: false,
+            null_classing: false,
+        },
+        &limits,
+    )
+    .unwrap();
     let bounded = Limits {
         max_knots: 6,
         ..limits
@@ -283,6 +325,8 @@ fn compiler_ablation_keeps_fidelity_and_selects_only_smaller_files() {
                     ..CompileOptions::default()
                 },
                 max_break_diff_depth: 0,
+                dcss: false,
+                null_classing: false,
                 ..SceneCompileOptions::default()
             };
             let baseline = compile_scene(&source, &base_options, &limits).unwrap();
@@ -332,7 +376,17 @@ fn unsampled_exception_is_verified_and_curve_limit_retains_baseline() {
     let options = SceneCompileOptions::default();
     let scene = compile_scene(&source, &options, &limits).unwrap();
     assert!(scene.modulation.is_some());
-    let bytes = encode_scene(&scene, &EncodeOptions::default(), &limits).unwrap();
+    let bytes = encode_scene(
+        &scene,
+        &EncodeOptions {
+            shared_functions: true,
+            subspacing: true,
+            dcss: false,
+            null_classing: false,
+        },
+        &limits,
+    )
+    .unwrap();
     let decoded = Decoder::new_scene(parse_scene(&bytes, &limits).unwrap(), limits)
         .unwrap()
         .decode_sequence(0, 32)
@@ -355,7 +409,27 @@ fn unsampled_exception_is_verified_and_curve_limit_retains_baseline() {
     .unwrap();
     assert!(scene.modulation.is_none());
     assert_eq!(
-        encode_scene(&scene, &EncodeOptions::default(), &limits).unwrap(),
-        encode_scene(&baseline, &EncodeOptions::default(), &limits).unwrap()
+        encode_scene(
+            &scene,
+            &EncodeOptions {
+                shared_functions: true,
+                subspacing: true,
+                dcss: false,
+                null_classing: false
+            },
+            &limits
+        )
+        .unwrap(),
+        encode_scene(
+            &baseline,
+            &EncodeOptions {
+                shared_functions: true,
+                subspacing: true,
+                dcss: false,
+                null_classing: false
+            },
+            &limits
+        )
+        .unwrap()
     );
 }

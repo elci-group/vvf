@@ -6,9 +6,9 @@ license.workspace = true
 description = "Bounded deterministic independent-pixel temporal compiler for VVF"
 
 [dependencies]
-vvf-core = { path = "../vvf-core" }
-vvf-container = { path = "../vvf-container" }
-vvf-decoder = { path = "../vvf-decoder" }
+vvf-core = { workspace = true }
+vvf-container = { workspace = true }
+vvf-decoder = { workspace = true }
 
 [lints]
 workspace = true

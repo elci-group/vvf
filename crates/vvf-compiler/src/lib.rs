@@ -1,5 +1,7 @@
-#![forbid(unsafe_code)]
+// Copyright (c) 2026 VVF contributors
+// SPDX-License-Identifier: MIT
 //! Deterministic, bounded candidate fitting and byte-cost gate planning.
+#![forbid(unsafe_code)]
 //!
 //! The dynamic programme finds the cheapest partition among generated constant,
 //! endpoint-linear, greedy piecewise-linear and raw candidates. It does not
@@ -14,6 +16,9 @@ use vvf_core::{
 mod curve_fit;
 mod curve_opt;
 mod gain_opt;
+
+pub mod experts;
+pub mod property_video;
 
 /// Compiler controls. `max_error` bounds the absolute error of every channel.
 #[derive(Clone, Debug)]
@@ -48,6 +53,10 @@ pub struct SceneCompileOptions {
     pub curve_fitting: bool,
     /// Attempt an exact, global per-channel RGB gain representation.
     pub gain_curves: bool,
+    /// Attempt exact scene colour-space contraction (DCSS, version 6).
+    pub dcss: bool,
+    /// Attempt exact scene-scope null reference omission (version 6).
+    pub null_classing: bool,
 }
 
 impl Default for SceneCompileOptions {
@@ -60,6 +69,8 @@ impl Default for SceneCompileOptions {
             max_break_diff_depth: 2,
             curve_fitting: true,
             gain_curves: true,
+            dcss: true,
+            null_classing: true,
         }
     }
 }
@@ -284,6 +295,8 @@ fn compile_scene_dense(
     let encode_options = vvf_container::EncodeOptions {
         shared_functions: options.shared_functions,
         subspacing: options.subspacing,
+        dcss: options.dcss,
+        null_classing: options.null_classing,
     };
     let verification_cost = match modulation_verification_work(
         &baseline,
@@ -385,6 +398,8 @@ fn compile_scene_baseline(
     let encoding = vvf_container::EncodeOptions {
         shared_functions: options.shared_functions,
         subspacing: options.subspacing,
+        dcss: options.dcss,
+        null_classing: options.null_classing,
     };
     // Subordinate container/decoder APIs also enforce their own limits. This
     // envelope charges all optional invocations against the shared compiler
@@ -1817,6 +1832,8 @@ mod tests {
         let encoding = vvf_container::EncodeOptions {
             shared_functions: options.shared_functions,
             subspacing: options.subspacing,
+            dcss: options.dcss,
+            null_classing: options.null_classing,
         };
         let original_bytes = vvf_container::encode_scene(&independent, &encoding, &limits).unwrap();
         let cached_bytes = vvf_container::encode_scene(&scene, &encoding, &limits).unwrap();
