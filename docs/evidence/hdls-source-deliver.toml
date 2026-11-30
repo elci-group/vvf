@@ -1,0 +1,21 @@
+[[file]]
+path = "crates/vvf-compiler/src/hdls_source.rs"
+forbid_regex = ["TODO", "unimplemented!"]
+[[file]]
+path = "apps/vvf-cli/src/hdls_source.rs"
+forbid_regex = ["TODO", "unimplemented!"]
+[[file]]
+path = "crates/vvf-verify/tests/hdls_source.rs"
+min_size_bytes = 2000
+[[command]]
+name = "release workspace tests"
+cmd = ["bash", "-o", "pipefail", "-c", "cargo test --workspace --release --locked --offline 2>&1 | tee docs/evidence/hdls-source-tests.txt"]
+timeout_secs = 300
+[[command]]
+name = "source HDLS formatting"
+cmd = ["rustfmt", "--edition", "2021", "--check", "crates/vvf-compiler/src/hdls_source.rs", "apps/vvf-cli/src/hdls_source.rs", "crates/vvf-verify/tests/hdls_source.rs", "apps/vvf-cli/tests/hdls.rs"]
+timeout_secs = 30
+[[command]]
+name = "workspace clippy"
+cmd = ["cargo", "clippy", "--workspace", "--all-targets", "--locked", "--offline", "--", "-D", "warnings"]
+timeout_secs = 120

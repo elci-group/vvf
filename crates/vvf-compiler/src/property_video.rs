@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 //! Exact, bounded lowering of a field-only scene to version-nine properties.
 
+use std::collections::BTreeMap;
 use std::mem::size_of;
 
 use vvf_core::properties::{
@@ -15,6 +16,152 @@ use vvf_core::property_video::{PropertyPatch, PropertyVideo as PropertyDocument}
 struct Trajectory {
     samples: Vec<u8>,
     key: u64,
+}
+
+/// Patch-count cap applied by `PropertyVideo::runtime` and the v9 encoder.
+const MAX_PATCHES: usize = 65_536;
+
+/// Conservative heap envelope of one ordered-dictionary entry: B-tree nodes
+/// hold at most eleven entries, are at least about half full apart from the
+/// root, and internal nodes also carry child edges, so four entry slots per
+/// entry bound the node storage. One full node is charged up front.
+const MAP_ENTRY_BYTES: usize = 4 * size_of::<(Vec<u8>, u64)>();
+const MAP_NODE_BYTES: usize = 16 * size_of::<(Vec<u8>, u64)>();
+
+/// Running work or allocation counter that fails with its own limit name.
+struct Budget {
+    used: usize,
+    limit: usize,
+    name: &'static str,
+}
+
+impl Budget {
+    fn new(limit: usize, name: &'static str) -> Self {
+        Self {
+            used: 0,
+            limit,
+            name,
+        }
+    }
+
+    fn charge(&mut self, amount: usize) -> Result<(), Error> {
+        self.used = add(self.used, amount)?;
+        if self.used > self.limit {
+            Err(Error::Limit(self.name))
+        } else {
+            Ok(())
+        }
+    }
+}
+
+/// A rectangle still growing downwards while the patch partition is built.
+#[derive(Clone, Copy)]
+struct OpenPatch {
+    x: u32,
+    width: u32,
+    y: u32,
+    keys: [u32; 3],
+}
+
+/// Gates plus per-gate payload, bounding one schedule equality comparison.
+fn schedule_units(schedule: &[Gate]) -> Result<usize, Error> {
+    schedule.iter().try_fold(1usize, |sum, gate| {
+        let payload = match &gate.kind {
+            GateKind::PiecewiseLinear { knots } => knots.len(),
+            GateKind::Raw { samples } => samples.len(),
+            GateKind::Constant | GateKind::Linear { .. } => 0,
+        };
+        add(sum, add(payload, 1)?)
+    })
+}
+
+fn close_patch(
+    open: OpenPatch,
+    bottom: u32,
+    patches: &mut Vec<PropertyPatch>,
+    cap: usize,
+) -> Result<(), Error> {
+    if patches.len() >= cap {
+        return Err(Error::Limit("property compiler patches"));
+    }
+    patches.push(PropertyPatch {
+        x: open.x,
+        y: open.y,
+        width: open.width,
+        height: bottom - open.y,
+        scope: 0,
+        keys: open.keys.map(u64::from),
+    });
+    Ok(())
+}
+
+/// Partition the frame into rectangles of equal channel keys. Each row is
+/// split into maximal horizontal runs; a run with the same column span and
+/// keys as a rectangle open in the row above extends that rectangle
+/// downwards. The result is an exact, non-overlapping partition ordered by
+/// top-left corner (row-major), as the v9 runtime requires. Work is one
+/// visit per pixel plus one per open rectangle per row and the final sort.
+fn merge_patches(
+    pixel_keys: &[[u32; 3]],
+    width: u32,
+    height: u32,
+    cap: usize,
+    work: &mut Budget,
+) -> Result<Vec<PropertyPatch>, Error> {
+    let w = width as usize;
+    let mut patches = reserve(cap)?;
+    let mut open = reserve::<OpenPatch>(w)?;
+    let mut next = reserve::<OpenPatch>(w)?;
+    for y in 0..height {
+        work.charge(add(w, open.len())?)?;
+        let row = pixel_keys
+            .get(y as usize * w..(y as usize + 1) * w)
+            .ok_or(Error::Invalid("property patch keys"))?;
+        let mut cursor = 0usize;
+        let mut x = 0usize;
+        while x < w {
+            let keys = row[x];
+            let start = x;
+            x += 1;
+            while x < w && row[x] == keys {
+                x += 1;
+            }
+            let (start, run) = (start as u32, (x - start) as u32);
+            while cursor < open.len() && open[cursor].x < start {
+                close_patch(open[cursor], y, &mut patches, cap)?;
+                cursor += 1;
+            }
+            match open.get(cursor) {
+                Some(above) if above.x == start && above.width == run && above.keys == keys => {
+                    next.push(*above);
+                    cursor += 1;
+                }
+                _ => next.push(OpenPatch {
+                    x: start,
+                    width: run,
+                    y,
+                    keys,
+                }),
+            }
+        }
+        for above in &open[cursor..] {
+            close_patch(*above, y, &mut patches, cap)?;
+        }
+        std::mem::swap(&mut open, &mut next);
+        next.clear();
+    }
+    for above in &open {
+        close_patch(*above, height, &mut patches, cap)?;
+    }
+    work.charge(mul(
+        patches.len(),
+        add(ceil_log2(add(patches.len(), 1)?), 1)?,
+    )?)?;
+    patches.sort_unstable_by_key(|patch| (patch.y, patch.x));
+    // Release the cap-sized reservation so document residency is measured
+    // from the actual partition (both fit the fixed patch scratch).
+    patches.shrink_to_fit();
+    Ok(patches)
 }
 
 fn ceil_log2(value: usize) -> usize {
@@ -298,25 +445,26 @@ pub fn encode_property_candidate(scene: &Scene, limits: &Limits) -> Result<Vec<u
     let metadata_budget = validation_budget - programme_validation_budget;
     let build_budget = (limits.max_work / 8) * 3;
     let encode_budget = limits.max_work / 4;
-    let candidate_count = mul(pixels, 3)?;
-    let trajectory_bytes = mul(candidate_count, frames)?;
-    let patch_bytes = mul(pixels, size_of::<PropertyPatch>())?;
-    let trajectory_headers = mul(candidate_count, size_of::<Trajectory>())?;
-    let pixel_key_bytes = mul(pixels, size_of::<[u64; 3]>())?;
-    let scratch_bytes = add(
+    let width = field.width as usize;
+    let patch_cap = limits.max_dictionary_entries.min(MAX_PATCHES).min(pixels);
+    // Fixed scratch, reserved below: three channel keys per pixel, one
+    // sample row, the open/next rectangle rows of the patch merge, and the
+    // patch list plus its copy for the sparse document.
+    let pixel_key_bytes = mul(pixels, size_of::<[u32; 3]>())?;
+    let patch_bytes = mul(patch_cap, size_of::<PropertyPatch>())?;
+    let fixed_scratch = add(
+        add(pixel_key_bytes, add(frames, size_of::<Vec<u8>>())?)?,
         add(
-            add(trajectory_bytes, trajectory_headers)?,
-            add(mul(patch_bytes, 2)?, pixel_key_bytes)?,
+            mul(mul(width, 2)?, size_of::<OpenPatch>())?,
+            mul(patch_bytes, 2)?,
         )?,
-        // One temporary sample row: `frames` bytes plus the Vec header.
-        add(mul(frames, size_of::<u8>())?, size_of::<Vec<u8>>())?,
     )?;
-    if scratch_bytes > limits.max_output_bytes {
+    if fixed_scratch > limits.max_output_bytes {
         return Err(Error::Limit("property compiler allocation"));
     }
     let validation_limits = Limits {
         max_work: programme_validation_budget,
-        max_output_bytes: limits.max_output_bytes.saturating_sub(scratch_bytes),
+        max_output_bytes: limits.max_output_bytes.saturating_sub(fixed_scratch),
         ..*limits
     };
     field.validate(&validation_limits)?;
@@ -361,103 +509,115 @@ pub fn encode_property_candidate(scene: &Scene, limits: &Limits) -> Result<Vec<u
             }
         }
     }
-    let resident_with_source = add(source_allocation, scratch_bytes)?;
+    let resident_with_source = add(source_allocation, fixed_scratch)?;
     if resident_with_source > limits.max_output_bytes {
         return Err(Error::Limit("property compiler allocation"));
     }
-    let binary_steps = ceil_log2(add(candidate_count, 1)?);
+    // Trajectory storage grows only with distinct trajectories and is
+    // charged against what the source and fixed scratch leave.
+    let mut memory = Budget::new(
+        limits.max_output_bytes - resident_with_source,
+        "property compiler allocation",
+    );
+    let mut work = Budget::new(build_budget, "property compiler work");
     let lookup_steps = add(
         ceil_log2(add(max_gate_count, 1)?),
         ceil_log2(add(max_gate_knots, 1)?),
     )?;
-    // Sampling, gate/knot lookup, binary dedup comparisons and worst-case
-    // sorted-header shifts are prepaid per sample. The trailing constant is
-    // per-sample headroom for small fixed work.
-    let units_per_sample = add(add(3, lookup_steps)?, add(binary_steps, 12)?)?;
-    let sampling_cost = mul(mul(candidate_count, frames)?, units_per_sample)?;
-    let insertion_shifts = mul(candidate_count, candidate_count.saturating_sub(1))? / 2;
-    // Every candidate trajectory undergoes bounded whole-trajectory scans:
-    // a pre-accounting mode/run/line pass, the dense candidate's constant
-    // and exact-line decisions, and the sparse candidate's mode/run decision.
-    // Budget the histogram (256) and run/line (frames) costs explicitly so no
-    // pass is uncharged regardless of trajectory length.
-    let scan_cost = mul(candidate_count, add(mul(256, 2)?, mul(frames, 6)?)?)?;
-    let sample_cost = add(add(sampling_cost, insertion_shifts)?, scan_cost)?;
-    if sample_cost > build_budget {
-        return Err(Error::Limit("property compiler work"));
-    }
 
-    let mut trajectories = Vec::<Trajectory>::new();
-    trajectories
-        .try_reserve_exact(candidate_count)
-        .map_err(|_| Error::Limit("property compiler allocation"))?;
-    let mut pixel_keys = reserve(pixels)?;
-    for schedule in &field.pixels {
-        let mut keys = [0u64; 3];
+    // Exact scalar trajectories are shared through an ordered dictionary.
+    // A B-tree lookup makes O(log n) comparisons of at most `frames` bytes
+    // each and moves no existing entries, so no insertion-shift term exists.
+    // (The former sorted-`Vec` insertion was prepaid at the quadratic
+    // worst case `n(n-1)/2` over every pixel channel, which rejected any
+    // frame larger than a few thousand pixels regardless of content.)
+    let mut dictionary = BTreeMap::<Vec<u8>, u64>::new();
+    memory.charge(MAP_NODE_BYTES)?;
+    let mut pixel_keys = reserve::<[u32; 3]>(pixels)?;
+    let mut samples = reserve::<u8>(frames)?;
+    for (index, schedule) in field.pixels.iter().enumerate() {
+        // A schedule equal to its upper or left neighbour samples to the same
+        // trajectories, so its keys are reused without resampling. Equality
+        // stops at the first difference; charge the full current payload for
+        // the length scan and each comparison.
+        let units = schedule_units(schedule)?;
+        let mut reused = None;
+        for neighbour in [
+            index.checked_sub(width),
+            (index % width != 0).then(|| index - 1),
+        ]
+        .into_iter()
+        .flatten()
+        {
+            work.charge(mul(units, 2)?)?;
+            if field.pixels[neighbour] == *schedule {
+                reused = Some(pixel_keys[neighbour]);
+                break;
+            }
+        }
+        if let Some(keys) = reused {
+            pixel_keys.push(keys);
+            continue;
+        }
+        let mut keys = [0u32; 3];
         for (channel, key_slot) in keys.iter_mut().enumerate() {
-            let mut samples = reserve(frames)?;
+            // Sampling, gate/knot lookup and the dictionary comparisons are
+            // charged per sample; the constant is small fixed per-sample work.
+            let units_per_sample = add(
+                add(3, lookup_steps)?,
+                add(ceil_log2(add(dictionary.len(), 1)?), 12)?,
+            )?;
+            work.charge(mul(frames, units_per_sample)?)?;
+            samples.clear();
             for tick in 0..frames {
                 samples.push(sample_pixel_channel(schedule, tick as u32, channel)?);
             }
-            let found = trajectories
-                .binary_search_by(|candidate| candidate.samples.as_slice().cmp(samples.as_slice()));
-            match found {
-                Ok(index) => *key_slot = trajectories[index].key,
-                Err(index) => {
-                    let key = u64::try_from(trajectories.len())
+            let key = match dictionary.get(samples.as_slice()) {
+                Some(key) => *key,
+                None => {
+                    let key = u64::try_from(dictionary.len())
                         .map_err(|_| Error::Limit("property compiler definitions"))?;
-                    let mut owned_samples = reserve(samples.len())?;
-                    owned_samples.extend_from_slice(&samples);
-                    trajectories.insert(
-                        index,
-                        Trajectory {
-                            samples: owned_samples,
-                            key,
-                        },
-                    );
-                    *key_slot = key;
+                    // Owned samples, the dictionary entry envelope, the later
+                    // trajectory header and its property definition.
+                    memory.charge(add(
+                        frames,
+                        add(
+                            MAP_ENTRY_BYTES,
+                            add(size_of::<Trajectory>(), size_of::<PropertyDefinition>())?,
+                        )?,
+                    )?)?;
+                    // Each distinct trajectory later undergoes bounded scans:
+                    // a pre-accounting mode/run/line pass, the dense
+                    // candidate's constant and exact-line decisions and the
+                    // sparse candidate's mode/run decision (histogram 256 plus
+                    // run/line passes of `frames`).
+                    work.charge(add(mul(256, 2)?, mul(frames, 6)?)?)?;
+                    let mut owned = reserve(frames)?;
+                    owned.extend_from_slice(&samples);
+                    dictionary.insert(owned, key);
+                    key
                 }
-            }
+            };
+            *key_slot =
+                u32::try_from(key).map_err(|_| Error::Limit("property compiler definitions"))?;
         }
         pixel_keys.push(keys);
     }
+    drop(samples);
+    let mut trajectories = reserve::<Trajectory>(dictionary.len())?;
+    trajectories.extend(
+        dictionary
+            .into_iter()
+            .map(|(samples, key)| Trajectory { samples, key }),
+    );
 
-    // Consecutive equal RGB key triples form one horizontal patch; each row
-    // remains a separate rectangle so patches are strictly row-major ordered.
-    let mut patches = reserve(pixels)?;
-    for y in 0..field.height as usize {
-        let row = y * field.width as usize;
-        let mut x = 0usize;
-        while x < field.width as usize {
-            let keys = pixel_keys[row + x];
-            let start = x;
-            x += 1;
-            while x < field.width as usize && pixel_keys[row + x] == keys {
-                x += 1;
-            }
-            patches.push(PropertyPatch {
-                x: start as u32,
-                y: y as u32,
-                width: (x - start) as u32,
-                height: 1,
-                scope: 0,
-                keys,
-            });
-        }
-    }
+    let patches = merge_patches(&pixel_keys, field.width, field.height, patch_cap, &mut work)?;
+    drop(pixel_keys);
     let trajectory_storage = trajectories
         .iter()
         .try_fold(0usize, |sum, t| add(sum, t.samples.len()))?;
-    let construction_peak = add(
-        add(trajectory_storage, trajectory_headers)?,
-        add(
-            add(pixel_key_bytes, mul(patch_bytes, 2)?)?,
-            mul(trajectories.len(), size_of::<PropertyDefinition>())?,
-        )?,
-    )?;
-    if construction_peak > limits.max_output_bytes {
-        return Err(Error::Limit("property compiler allocation"));
-    }
+    let trajectory_headers = mul(trajectories.len(), size_of::<Trajectory>())?;
+    let patch_bytes = mul(patches.capacity(), size_of::<PropertyPatch>())?;
 
     let mut curve_knots = 0usize;
     let mut sparse_breaks = 0usize;
@@ -501,15 +661,18 @@ pub fn encode_property_candidate(scene: &Scene, limits: &Limits) -> Result<Vec<u
     let retained = add(
         add(
             source_allocation,
-            add(trajectory_bytes, trajectory_headers)?,
+            add(trajectory_storage, trajectory_headers)?,
         )?,
-        add(pixel_key_bytes, mul(patch_bytes, 2)?)?,
+        mul(patch_bytes, 2)?,
     )?;
     let mut curve_limits = Limits {
         max_work: encode_budget,
         max_output_bytes: limits.max_output_bytes.saturating_sub(retained),
         ..*limits
     };
+    // The first resource limit met by either document is reported if neither
+    // completes, so callers can tell which bound rejected the candidate.
+    let mut first_limit = None;
     let curve_bytes = if curve_knots <= limits.max_knots
         && curve_doc_bytes <= curve_limits.max_output_bytes
     {
@@ -517,14 +680,21 @@ pub fn encode_property_candidate(scene: &Scene, limits: &Limits) -> Result<Vec<u
             Ok(curve) => {
                 match vvf_container::property_video::encode_property_video(&curve, &curve_limits) {
                     Ok(bytes) => Some(bytes),
-                    Err(Error::Limit(_)) => None,
+                    Err(Error::Limit(name)) => {
+                        first_limit = first_limit.or(Some(name));
+                        None
+                    }
                     Err(error) => return Err(error),
                 }
             }
-            Err(Error::Limit(_)) => None,
+            Err(Error::Limit(name)) => {
+                first_limit = first_limit.or(Some(name));
+                None
+            }
             Err(error) => return Err(error),
         }
     } else {
+        first_limit = first_limit.or(Some("property compiler document size"));
         None
     };
     curve_limits.max_output_bytes = curve_limits
@@ -538,21 +708,30 @@ pub fn encode_property_candidate(scene: &Scene, limits: &Limits) -> Result<Vec<u
             Ok(sparse) => {
                 match vvf_container::property_video::encode_property_video(&sparse, &curve_limits) {
                     Ok(bytes) => Some(bytes),
-                    Err(Error::Limit(_)) => None,
+                    Err(Error::Limit(name)) => {
+                        first_limit = first_limit.or(Some(name));
+                        None
+                    }
                     Err(error) => return Err(error),
                 }
             }
-            Err(Error::Limit(_)) => None,
+            Err(Error::Limit(name)) => {
+                first_limit = first_limit.or(Some(name));
+                None
+            }
             Err(error) => return Err(error),
         }
     } else {
+        first_limit = first_limit.or(Some("property compiler document size"));
         None
     };
     match (curve_bytes, sparse_bytes) {
         (Some(curve), Some(sparse)) if sparse.len() < curve.len() => Ok(sparse),
         (Some(curve), _) => Ok(curve),
         (None, Some(sparse)) => Ok(sparse),
-        (None, None) => Err(Error::Limit("property compiler candidate")),
+        (None, None) => Err(Error::Limit(
+            first_limit.unwrap_or("property compiler candidate"),
+        )),
     }
 }
 

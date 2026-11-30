@@ -1,0 +1,30 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "name": "file: docs/directives/VVF-DX.md",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (6897 bytes)"
+    },
+    {
+      "name": "file: docs/evidence/dx0-probe.tsv",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (297 bytes)"
+    },
+    {
+      "name": "DX dependency planner and governor tests",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 100 ms)"
+    },
+    {
+      "name": "DX local codec boundary probe",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 151 ms)"
+    }
+  ],
+  "duration_ms": 253
+}

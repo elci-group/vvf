@@ -2,28 +2,49 @@
 // SPDX-License-Identifier: MIT
 //! Local-only experimental reference frontend.
 #![forbid(unsafe_code)]
-use std::{
-    env, fs,
-    io::{Read, Write},
-    path::Path,
-    process::ExitCode,
-    time::Instant,
-};
+use std::{env, fs, io::Write, path::Path, process::ExitCode, time::Instant};
 use vvf_compiler::experts::{
-    select_encoding_with_experts, ExpertProfile, EXPERT_REGISTRY, PROPERTY_VIDEO, TEMPORAL_BREAKS,
+    select_encoding_over_scenes, select_encoding_with_experts, ExpertProfile, EXPERT_REGISTRY,
+    ENTROPY_CODED, HYBRID_DOT_LINE, PROPERTY_VIDEO, TEMPORAL_BREAKS,
 };
-use vvf_compiler::{compile_scene, CompileOptions, SceneCompileOptions};
+use vvf_compiler::{
+    compile_scene, compile_scene_alternatives, CompileOptions, SceneCompileOptions,
+};
+use vvf_container::cidm::parse_cidm;
+use vvf_container::coded::{coded_mode, decode_samples_range, key_frames, rekey, KeyPolicy};
+use vvf_container::hdls::parse_hybrid;
+use vvf_container::hdls_archive::{open_hybrid_archive, DEFAULT_TILE_PIXELS};
 use vvf_container::property_video::parse_property_video;
 use vvf_container::temporal::{inspect_temporal_scene, parse_temporal_scene};
 use vvf_container::{encode_scene, encode_zonal_scene, inspect_scene, parse_scene, EncodeOptions};
 use vvf_core::{Error, GateKind, Limits, Programme, Scene};
+use vvf_decoder::cidm::CidmDecoder;
+use vvf_decoder::hdls::HybridDecoder;
+use vvf_decoder::hdls_paged::PagedHybridDecoder;
 use vvf_decoder::property_video::PropertyDecoder;
 use vvf_decoder::temporal::TemporalDecoder;
 use vvf_decoder::zonal_cache::ZonalDecoder;
 use vvf_decoder::Decoder;
-use vvf_verify::{quality, source_encode, source_parse, synthetic};
+use vvf_verify::sha256::{hex, Sha256};
+
+// Explicit paths also resolve when tools/td003-heap compiles this as a module.
+#[path = "hdls_source.rs"]
+mod hdls_source;
+#[path = "tiled.rs"]
+mod tiled;
+use vvf_verify::{
+    quality, source_encode, source_read, synthetic, window_frames, QualityAccumulator, SourceStream,
+};
 
 fn read(path: &str, limits: &Limits) -> Result<Vec<u8>, Error> {
+    #[cfg(feature = "mesut")]
+    return vvf_execution::pool()?.read_file(Path::new(path), limits.max_file_bytes);
+    #[cfg(not(feature = "mesut"))]
+    read_serial(path, limits)
+}
+#[cfg(not(feature = "mesut"))]
+fn read_serial(path: &str, limits: &Limits) -> Result<Vec<u8>, Error> {
+    use std::io::Read;
     let mut file = fs::File::open(path).map_err(io_error)?;
     let mut bytes = Vec::new();
     let mut chunk = [0u8; 8192];
@@ -56,9 +77,501 @@ fn read(path: &str, limits: &Limits) -> Result<Vec<u8>, Error> {
     }
     Ok(bytes)
 }
+/// Stream an RGBV source: only one raw frame is buffered while parsing, so
+/// the serialized file and the parsed video are never resident together.
+/// Oversized files are refused before reading, as `read` refuses them.
+fn read_source(path: &str, limits: &Limits) -> Result<vvf_core::Video, Error> {
+    let file = fs::File::open(path).map_err(io_error)?;
+    let length = file.metadata().map_err(io_error)?.len();
+    if usize::try_from(length).map_or(true, |length| length > limits.max_file_bytes) {
+        return Err(Error::Limit("input bytes"));
+    }
+    source_read(&mut std::io::BufReader::new(file), limits)
+}
 fn io_error(error: std::io::Error) -> Error {
     Error::Io(error.to_string())
 }
+
+/// An RGBV source named on the command line: a file, or `-` for stdin.
+#[derive(Clone, Copy)]
+enum SourceInput<'a> {
+    File(&'a str),
+    Stdin,
+}
+
+impl<'a> SourceInput<'a> {
+    fn new(argument: &'a str) -> Self {
+        if argument == "-" {
+            Self::Stdin
+        } else {
+            Self::File(argument)
+        }
+    }
+
+    /// Opens the source as a frame stream. A file may be opened again to
+    /// re-read it; stdin can be read once.
+    fn open(self, limits: &Limits) -> Result<SourceStream<Box<dyn std::io::Read>>, Error> {
+        let reader: Box<dyn std::io::Read> = match self {
+            Self::File(path) => Box::new(std::io::BufReader::with_capacity(
+                1 << 20,
+                fs::File::open(path).map_err(io_error)?,
+            )),
+            Self::Stdin => Box::new(std::io::BufReader::with_capacity(1 << 20, std::io::stdin())),
+        };
+        SourceStream::open(reader, limits)
+    }
+}
+
+/// Whether a command-line input is an RGBV source rather than a container:
+/// stdin (`-`), or a file that starts with the RGBV magic.
+fn is_source(argument: &str) -> Result<bool, Error> {
+    if argument == "-" {
+        return Ok(true);
+    }
+    let mut magic = [0u8; 4];
+    let mut file = fs::File::open(argument).map_err(io_error)?;
+    let mut got = 0;
+    while got < magic.len() {
+        match std::io::Read::read(&mut file, &mut magic[got..]).map_err(io_error)? {
+            0 => break,
+            read => got += read,
+        }
+    }
+    Ok(&magic[..got] == b"RGBV")
+}
+
+/// Streams an RGBV source once and reports its header and digest.
+fn report_source(input: SourceInput<'_>, limits: &Limits) -> Result<(), Error> {
+    let mut stream = input.open(limits)?;
+    let info = stream.info();
+    let mut frame = Vec::new();
+    let mut repeated = 0u32;
+    let mut previous = Vec::new();
+    while stream.read_frame(&mut frame)? {
+        repeated += u32::from(frame == previous);
+        std::mem::swap(&mut frame, &mut previous);
+    }
+    let digest = stream.finish()?;
+    println!(
+        "source=rgbv width={} height={} timebase={}/{} frames={} repeated_frames={} bytes={} sha256={}",
+        info.width,
+        info.height,
+        info.timebase_num,
+        info.timebase_den,
+        info.frame_count,
+        repeated,
+        info.file_bytes().unwrap_or(0),
+        hex(&digest)
+    );
+    Ok(())
+}
+
+/// Decodes every frame in windows of `VERIFY_WINDOW_BYTES`, releasing each
+/// window before the next, and returns the frame count.
+fn decode_in_windows(
+    count: u32,
+    mut decode: impl FnMut(u32, u32) -> Result<vvf_core::Video, Error>,
+) -> Result<u32, Error> {
+    if count == 0 {
+        return Err(Error::Invalid("verification frame count"));
+    }
+    let first = decode(0, 1)?;
+    let window = window_frames(
+        first.width as usize * first.height as usize,
+        VERIFY_WINDOW_BYTES,
+    );
+    drop(first);
+    let mut start = 1;
+    while start < count {
+        let end = start.saturating_add(window).min(count);
+        decode(start, end)?;
+        start = end;
+    }
+    Ok(count)
+}
+
+/// Decoded RGB per verification window (VVF-TD-003 §11).
+const VERIFY_WINDOW_BYTES: usize = 32 << 20;
+
+/// Capacity of the buffered reader in front of a source stream.
+const STREAM_BUFFER_BYTES: usize = 1 << 20;
+
+/// Memory profiles (VVF-TD-003 §12): engineering targets for the encoder's
+/// declared budget, independent of the expert profiles.
+const MEMORY_PROFILES: [(&str, usize); 6] = [
+    ("micro", 128 << 20),
+    ("low", 256 << 20),
+    ("consumer", 512 << 20),
+    ("balanced", 1 << 30),
+    ("performance", 2 << 30),
+    ("workstation", 4 << 30),
+];
+
+/// The encoder memory budget declared by `--memory-budget N[KiB|MiB|GiB]` or
+/// `--memory-profile NAME`; `None` leaves the ledger unbounded.
+pub(crate) fn declared_memory_budget(args: &[String]) -> Result<Option<usize>, Error> {
+    let value = |flag: &str| {
+        args.windows(2)
+            .find(|pair| pair[0] == flag)
+            .map(|pair| pair[1].as_str())
+    };
+    match (value("--memory-budget"), value("--memory-profile")) {
+        (Some(_), Some(_)) => Err(Error::Invalid(
+            "select --memory-budget or --memory-profile, not both",
+        )),
+        (Some(text), None) => {
+            let (digits, unit) = match text.find(|c: char| !c.is_ascii_digit()) {
+                Some(split) => text.split_at(split),
+                None => (text, ""),
+            };
+            let scale: usize = match unit {
+                "" | "B" => 1,
+                "KiB" => 1 << 10,
+                "MiB" => 1 << 20,
+                "GiB" => 1 << 30,
+                _ => {
+                    return Err(Error::Invalid(
+                        "--memory-budget unit must be KiB, MiB or GiB",
+                    ))
+                }
+            };
+            digits
+                .parse::<usize>()
+                .ok()
+                .and_then(|count| count.checked_mul(scale))
+                .filter(|&bytes| bytes > 0)
+                .map(Some)
+                .ok_or(Error::Invalid("--memory-budget must be a positive size"))
+        }
+        (None, Some(name)) => MEMORY_PROFILES
+            .iter()
+            .find(|(profile, _)| *profile == name)
+            .map(|&(_, bytes)| Some(bytes))
+            .ok_or(Error::Invalid(
+                "--memory-profile must be micro, low, consumer, balanced, performance or workstation",
+            )),
+        (None, None) => Ok(None),
+    }
+}
+
+/// One memory ledger across an encode (VVF-TD-003 Phase 2, §6), on the
+/// `vvf-execution` governor.
+///
+/// Whatever stays resident between stages (source frames, compiled scenes,
+/// encoded bytes, verification buffers, the decoder's parse) holds a
+/// reservation sized from its actual capacity, and each stage runs with
+/// `max_output_bytes` lowered to the ledger's remaining headroom. Stages
+/// already bound their own working sets by that cap, so the encode as a whole
+/// stays within the budget. Without a declared budget the ledger is
+/// unbounded and every stage sees exactly the caller's limits.
+struct Ledger {
+    budget: vvf_execution::MemoryBudget,
+    declared: Option<usize>,
+    limits: Limits,
+}
+
+impl Ledger {
+    fn new(declared: Option<usize>, limits: Limits) -> Self {
+        Self {
+            budget: vvf_execution::MemoryBudget::new(declared.unwrap_or(usize::MAX)),
+            declared,
+            limits,
+        }
+    }
+
+    fn reserve(&self, bytes: usize, what: &'static str) -> Result<Held, Error> {
+        let reservation = self.budget.reserve(bytes).map_err(|_| Error::Limit(what))?;
+        Ok(Held(reservation))
+    }
+
+    fn available(&self) -> usize {
+        self.budget.available()
+    }
+
+    /// Limits for the next stage: its allocation cap is the caller's, or what
+    /// the ledger has left if that is less.
+    fn stage(&self) -> Limits {
+        Limits {
+            max_output_bytes: self.limits.max_output_bytes.min(self.available()),
+            ..self.limits
+        }
+    }
+
+    fn peak(&self) -> usize {
+        self.budget.usage().1
+    }
+
+    /// Marks the start of a stage for an observer.
+    fn boundary(&self, stage: &'static str) {
+        if let Some(observer) = STAGE_OBSERVER.get() {
+            observer(stage, self.budget.usage().0);
+        }
+    }
+
+    /// The declared budget, if any.
+    fn declared(&self) -> Option<usize> {
+        self.declared
+    }
+
+    /// The caller's limits, before any ledger narrowing.
+    fn limits(&self) -> Limits {
+        self.limits
+    }
+
+    fn budget_label(&self) -> String {
+        self.declared
+            .map_or_else(|| "unbounded".to_string(), |bytes| bytes.to_string())
+    }
+}
+
+/// Observer of encode stage boundaries: the stage about to start and the
+/// ledger's reserved bytes. Only `tools/td003-heap` sets it, to compare live
+/// heap with the ledger (invariant I2); `vvf` never does.
+pub(crate) static STAGE_OBSERVER: std::sync::OnceLock<fn(&'static str, usize)> =
+    std::sync::OnceLock::new();
+
+/// A ledger reservation; dropping it releases the bytes.
+struct Held(vvf_execution::Reservation);
+
+impl Held {
+    /// Grows the reservation before the memory is allocated.
+    fn grow(&mut self, bytes: usize, what: &'static str) -> Result<(), Error> {
+        self.0.resize(bytes).map_err(|_| Error::Limit(what))
+    }
+
+    /// Shrinks the reservation after memory has been freed.
+    fn set(&mut self, bytes: usize) {
+        // Shrinking never exceeds the budget, so it cannot fail.
+        let bytes = bytes.min(self.0.bytes());
+        let _ = self.0.resize(bytes);
+    }
+}
+
+/// What decoded frames are checked against.
+enum Reference<'a> {
+    /// The source read frame by frame. When re-read, its digest must match
+    /// the digest of the first read.
+    Stream(SourceStream<Box<dyn std::io::Read>>, Option<[u8; 32]>),
+    /// The source still resident (lossy encodes of a source read from stdin).
+    Resident(&'a vvf_core::Video),
+    /// Only the source digest (lossless encodes of a source read from stdin):
+    /// exact reconstruction reproduces the source bytes, hence the digest.
+    Digest([u8; 32]),
+}
+
+struct Verification {
+    /// `None` when only digests were compared.
+    quality: Option<vvf_verify::Quality>,
+    decoded_digest: [u8; 32],
+    /// The digest of a streamed source.
+    source_digest: Option<[u8; 32]>,
+    windows: u32,
+    window_frames: u32,
+}
+
+/// A decoder of tick ranges: whole-buffer playback, or a file-backed tiled
+/// decoder.
+trait Sequence {
+    fn frame_count(&self) -> u32;
+    fn decode_sequence(&mut self, start: u32, end: u32) -> Result<vvf_core::Video, Error>;
+}
+
+impl Sequence for Playback {
+    fn frame_count(&self) -> u32 {
+        Playback::frame_count(self)
+    }
+
+    fn decode_sequence(&mut self, start: u32, end: u32) -> Result<vvf_core::Video, Error> {
+        Playback::decode_sequence(self, start, end)
+    }
+}
+
+/// Decodes `playback` in windows of whole frames and compares each window
+/// with `reference` before decoding the next, so neither sequence is ever
+/// wholly resident. The decoded digest covers the RGBV serialization that
+/// `vvf decode` would write.
+fn verify_windowed(
+    playback: &mut dyn Sequence,
+    reference: Reference<'_>,
+    window_bytes: usize,
+) -> Result<Verification, Error> {
+    let count = playback.frame_count();
+    if count == 0 {
+        return Err(Error::Invalid("verification frame count"));
+    }
+    let first = playback.decode_sequence(0, 1)?;
+    let (width, height) = (first.width, first.height);
+    let pixels = (first.width as usize)
+        .checked_mul(first.height as usize)
+        .ok_or(Error::Limit("pixels"))?;
+    let window = window_frames(pixels, window_bytes);
+    let mut decoded_hash = Sha256::default();
+    decoded_hash.update(b"RGBV");
+    for n in [
+        first.width,
+        first.height,
+        first.timebase_num,
+        first.timebase_den,
+        count,
+    ] {
+        decoded_hash.update(&n.to_le_bytes());
+    }
+    drop(first);
+    let mut accumulator = QualityAccumulator::default();
+    let mut source_frame = Vec::new();
+    let mut reference = reference;
+    match &reference {
+        Reference::Stream(stream, _) => {
+            let info = stream.info();
+            if (info.width, info.height, info.frame_count) != (width, height, count) {
+                return Err(Error::Invalid("source and container geometry differ"));
+            }
+        }
+        Reference::Resident(video) => {
+            if (video.width, video.height, video.frames.len()) != (width, height, count as usize) {
+                return Err(Error::Invalid("source and container geometry differ"));
+            }
+        }
+        Reference::Digest(_) => {}
+    }
+    // One frame of RGB24 bytes, so the digest is fed in large blocks.
+    let mut frame_bytes = Vec::new();
+    frame_bytes
+        .try_reserve_exact(pixels.checked_mul(3).ok_or(Error::Limit("pixels"))?)
+        .map_err(|_| Error::Limit("verification allocation"))?;
+    let mut windows = 0;
+    let mut start = 0;
+    while start < count {
+        let end = start.saturating_add(window).min(count);
+        let decoded = playback.decode_sequence(start, end)?;
+        for (offset, frame) in decoded.frames.iter().enumerate() {
+            if frame.len() != pixels {
+                return Err(Error::Invalid("decoded frame dimensions"));
+            }
+            frame_bytes.clear();
+            frame_bytes.extend(frame.iter().flatten());
+            decoded_hash.update(&frame_bytes);
+            match &mut reference {
+                Reference::Stream(stream, _) => {
+                    if !stream.read_frame(&mut source_frame)? {
+                        return Err(Error::Invalid("source length"));
+                    }
+                    accumulator.push(&source_frame, frame)?;
+                }
+                Reference::Resident(video) => {
+                    accumulator.push(&video.frames[start as usize + offset], frame)?;
+                }
+                Reference::Digest(_) => {}
+            }
+        }
+        windows += 1;
+        start = end;
+    }
+    let decoded_digest = decoded_hash.finish();
+    let mut source_digest = None;
+    let quality = match reference {
+        Reference::Stream(stream, expected) => {
+            let digest = stream.finish()?;
+            if expected.is_some_and(|expected| expected != digest) {
+                return Err(Error::Invalid("source changed during encoding"));
+            }
+            source_digest = Some(digest);
+            Some(accumulator.finish()?)
+        }
+        Reference::Resident(_) => Some(accumulator.finish()?),
+        Reference::Digest(expected) => {
+            if decoded_digest != expected {
+                return Err(Error::Invalid("compiler error bound violated"));
+            }
+            None
+        }
+    };
+    Ok(Verification {
+        quality,
+        decoded_digest,
+        source_digest,
+        windows,
+        window_frames: window,
+    })
+}
+/// `--start` and `--end` (exclusive) frame indexes, as given.
+fn frame_range(args: &[String]) -> Result<(Option<u32>, Option<u32>), Error> {
+    let value = |flag: &str| -> Result<Option<u32>, Error> {
+        args.windows(2)
+            .find(|pair| pair[0] == flag)
+            .map(|pair| {
+                pair[1]
+                    .parse::<u32>()
+                    .map_err(|_| Error::Invalid("--start and --end must be frame indexes"))
+            })
+            .transpose()
+    };
+    Ok((value("--start")?, value("--end")?))
+}
+
+/// The requested frames, defaulting to the whole file.
+fn resolve_range(requested: (Option<u32>, Option<u32>), count: u32) -> Result<(u32, u32), Error> {
+    let (start, end) = (requested.0.unwrap_or(0), requested.1.unwrap_or(count));
+    if start >= end || end > count {
+        return Err(Error::Invalid("frame range"));
+    }
+    Ok((start, end))
+}
+
+/// Decodes a version 13 samples file to RGBV, streaming from the last key
+/// at or before the first requested frame. Reports the seek when a range
+/// was requested.
+fn decode_coded_samples(
+    bytes: &[u8],
+    requested: (Option<u32>, Option<u32>),
+    path: &str,
+    limits: &Limits,
+) -> Result<(), Error> {
+    let header =
+        |at: usize| u32::from_le_bytes([bytes[at], bytes[at + 1], bytes[at + 2], bytes[at + 3]]);
+    let (width, height, num, den, count) =
+        (header(8), header(12), header(16), header(20), header(24));
+    let (start, end) = resolve_range(requested, count)?;
+    let frames = end - start;
+    let size = (width as usize)
+        .checked_mul(height as usize)
+        .and_then(|n| n.checked_mul(frames as usize))
+        .and_then(|n| n.checked_mul(3))
+        .and_then(|n| n.checked_add(24))
+        .ok_or(Error::Limit("source bytes"))?;
+    if size > limits.max_file_bytes {
+        return Err(Error::Limit("source bytes"));
+    }
+    let file = fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(path)
+        .map_err(io_error)?;
+    let mut writer = std::io::BufWriter::new(file);
+    writer.write_all(b"RGBV").map_err(io_error)?;
+    for n in [width, height, num, den, frames] {
+        writer.write_all(&n.to_le_bytes()).map_err(io_error)?;
+    }
+    let mut raw = Vec::new();
+    let started = Instant::now();
+    let stats = decode_samples_range(bytes, start, end, limits, |_, frame| {
+        raw.clear();
+        raw.extend(frame.iter().flatten());
+        writer.write_all(&raw).map_err(io_error)
+    })?;
+    writer.flush().map_err(io_error)?;
+    if requested != (None, None) {
+        println!(
+            "range={start}..{end} key={} decoded_frames={} decoded_payload_bytes={} decode_ms={}",
+            stats.key,
+            stats.decoded_frames,
+            stats.decoded_bytes,
+            started.elapsed().as_millis()
+        );
+    }
+    Ok(())
+}
+
 fn write(path: &str, bytes: &[u8]) -> Result<(), Error> {
     // Avoid silently destroying an existing source or result.
     fs::OpenOptions::new()
@@ -81,6 +594,38 @@ fn error_bound(args: &[String]) -> Result<u8, Error> {
             .map_err(|_| Error::Invalid("--max-error must be 0..255")),
         None => Ok(0),
     }
+}
+fn positive_limit(
+    args: &[String],
+    flag: &str,
+    message: &'static str,
+) -> Result<Option<usize>, Error> {
+    args.windows(2)
+        .find(|pair| pair[0] == flag)
+        .map(|pair| {
+            let value = pair[1]
+                .parse::<usize>()
+                .map_err(|_| Error::Invalid(message))?;
+            if value == 0 {
+                return Err(Error::Invalid(message));
+            }
+            Ok(value)
+        })
+        .transpose()
+}
+fn compile_limits(args: &[String], defaults: &Limits) -> Result<Limits, Error> {
+    let mut limits = *defaults;
+    if let Some(max_work) = positive_limit(args, "--max-work", "--max-work must be positive")? {
+        limits.max_work = max_work;
+    }
+    if let Some(max_output) = positive_limit(
+        args,
+        "--max-output-bytes",
+        "--max-output-bytes must be positive",
+    )? {
+        limits.max_output_bytes = max_output;
+    }
+    Ok(limits)
 }
 fn validate_options(args: &[String], allowed: &[(&str, bool)]) -> Result<(), Error> {
     let mut i = 0;
@@ -140,11 +685,15 @@ fn scene_options(args: &[String]) -> Result<SceneCompileOptions, Error> {
     if max_error != 0 && requested_profile(args)? == Some(ExpertProfile::Lossless) {
         return Err(Error::Invalid("lossless profile requires --max-error 0"));
     }
+    let mut pixels = CompileOptions {
+        max_error,
+        ..CompileOptions::default()
+    };
+    if let Some(max_work) = positive_limit(args, "--max-work", "--max-work must be positive")? {
+        pixels.max_work = max_work;
+    }
     Ok(SceneCompileOptions {
-        pixels: CompileOptions {
-            max_error,
-            ..CompileOptions::default()
-        },
+        pixels,
         motion_cache: !args.iter().any(|a| a == "--no-motion"),
         shared_functions: !args.iter().any(|a| a == "--no-shared-functions"),
         subspacing: !args.iter().any(|a| a == "--no-subspacing"),
@@ -163,6 +712,7 @@ fn scene_options(args: &[String]) -> Result<SceneCompileOptions, Error> {
 
 fn encode_selected(
     scene: &Scene,
+    field_only: Option<&Scene>,
     options: &SceneCompileOptions,
     args: &[String],
     limits: &Limits,
@@ -186,11 +736,23 @@ fn encode_selected(
                 .copied()
                 .filter(|expert| {
                     !(expert.id == PROPERTY_VIDEO.id && has("--no-property-video")
-                        || expert.id == TEMPORAL_BREAKS.id && has("--no-temporal-breaks"))
+                        || expert.id == TEMPORAL_BREAKS.id && has("--no-temporal-breaks")
+                        || expert.id == HYBRID_DOT_LINE.id && has("--no-hdls")
+                        || expert.id == ENTROPY_CODED.id && has("--no-entropy-coding"))
                 })
                 .collect()
         };
-        let selected = select_encoding_with_experts(scene, &encoding, &profile, limits, &enabled)?;
+        let selected = if let Some(field_only) = field_only {
+            select_encoding_over_scenes(
+                &[scene, field_only],
+                &encoding,
+                &profile,
+                limits,
+                &enabled,
+            )?
+        } else {
+            select_encoding_with_experts(scene, &encoding, &profile, limits, &enabled)?
+        };
         println!(
             "expert={} expert_version={} reference_bytes={} selected_bytes={}",
             selected.expert.id,
@@ -213,6 +775,8 @@ fn encode_selected(
 }
 
 enum Playback {
+    Cidm(CidmDecoder),
+    Hybrid(HybridDecoder),
     Standard(Decoder),
     Cached(ZonalDecoder),
     Properties(PropertyDecoder),
@@ -221,6 +785,23 @@ enum Playback {
 
 impl Playback {
     fn open(bytes: &[u8], cached: bool, limits: Limits) -> Result<Self, Error> {
+        if bytes.get(4..6) == Some(&11u16.to_le_bytes()) {
+            if cached {
+                eprintln!(
+                    "vvf: --cache-zones ignored; CIDM scenes decode with their geometric decoder"
+                );
+            }
+            return Ok(Self::Cidm(CidmDecoder::new(
+                parse_cidm(bytes, &limits)?,
+                limits,
+            )?));
+        }
+        if bytes.get(4..6) == Some(&10u16.to_le_bytes()) {
+            return Ok(Self::Hybrid(HybridDecoder::new(
+                parse_hybrid(bytes, &limits)?,
+                limits,
+            )?));
+        }
         if bytes.get(4..6) == Some(&9u16.to_le_bytes()) {
             if cached {
                 eprintln!(
@@ -271,6 +852,8 @@ impl Playback {
 
     fn frame_count(&self) -> u32 {
         match self {
+            Self::Cidm(decoder) => decoder.scene().cameras.len() as u32,
+            Self::Hybrid(decoder) => decoder.field().frame_count,
             Self::Standard(decoder) => decoder.programme().frame_count,
             Self::Cached(decoder) => decoder.programme().frame_count,
             Self::Properties(decoder) => decoder.video().frame_count,
@@ -280,6 +863,8 @@ impl Playback {
 
     fn decode_sequence(&mut self, start: u32, end: u32) -> Result<vvf_core::Video, Error> {
         match self {
+            Self::Cidm(decoder) => decoder.decode_sequence(start, end),
+            Self::Hybrid(decoder) => decoder.decode_sequence(start, end),
             Self::Standard(decoder) => decoder.decode_sequence(start, end),
             Self::Cached(decoder) => decoder.decode_sequence(start, end),
             Self::Properties(decoder) => decoder.decode_sequence(start, end),
@@ -287,8 +872,33 @@ impl Playback {
         }
     }
 
+    /// Heap bytes the decoder keeps for the parsed container. The temporal
+    /// decoder's layer is not measured; its base scene is.
+    fn resident_bytes(&self) -> Result<usize, Error> {
+        Ok(match self {
+            Self::Cidm(decoder) => decoder.resident_bytes(),
+            Self::Hybrid(decoder) => decoder.resident_bytes(),
+            Self::Standard(decoder) => vvf_execution::scene_bytes(decoder.scene())?,
+            Self::Cached(decoder) => {
+                let programme = decoder.programme();
+                let mut bytes =
+                    programme.pixels.capacity() * std::mem::size_of::<Vec<vvf_core::Gate>>();
+                for schedule in &programme.pixels {
+                    bytes = bytes
+                        .checked_add(vvf_execution::schedule_bytes(schedule)?)
+                        .ok_or(Error::Limit("decoder residency"))?;
+                }
+                bytes
+            }
+            Self::Properties(decoder) => decoder.video().allocation_bytes()?,
+            Self::Temporal(decoder) => vvf_execution::scene_bytes(&decoder.scene().base)?,
+        })
+    }
+
     fn decode_frame(&mut self, timestamp: u32) -> Result<Vec<vvf_core::Rgb>, Error> {
         match self {
+            Self::Cidm(decoder) => decoder.decode_frame(timestamp),
+            Self::Hybrid(decoder) => decoder.decode_frame(timestamp),
             Self::Standard(decoder) => decoder.decode_frame(timestamp),
             Self::Cached(decoder) => decoder.decode_frame(timestamp),
             Self::Properties(decoder) => decoder.decode_frame(timestamp),
@@ -306,22 +916,26 @@ impl Playback {
         }
     }
 }
+
+/// Reports an encoded scene. `limits` must be those the container was
+/// produced or read under, so the report parses whatever was admitted.
 fn report_scene(
     scene: &Scene,
     bytes: &[u8],
     options: Option<&SceneCompileOptions>,
+    limits: &Limits,
 ) -> Result<(), Error> {
+    if bytes.get(4..6) == Some(&10u16.to_le_bytes()) {
+        return report_hybrid(&parse_hybrid(bytes, limits)?, bytes.len());
+    }
     if bytes.get(4..6) == Some(&9u16.to_le_bytes()) {
-        return report_properties(
-            &parse_property_video(bytes, &Limits::default())?,
-            bytes.len(),
-        );
+        return report_properties(&parse_property_video(bytes, limits)?, bytes.len());
     }
     if bytes.get(4..6) == Some(&8u16.to_le_bytes()) {
-        return report_temporal(bytes);
+        return report_temporal(bytes, limits);
     }
     report(&scene.field, bytes.len());
-    let stats = inspect_scene(bytes, &Limits::default())?;
+    let stats = inspect_scene(bytes, limits)?;
     let version = stats.wire_version;
     println!("zones={} zone_bytes={}", stats.zones, stats.zone_bytes);
     let motion_samples: usize = scene.motion.iter().map(|cache| cache.pixels.len()).sum();
@@ -331,6 +945,10 @@ fn report_scene(
         scene.motion.len(),
         motion_samples
     );
+    if let Some(mode) = coded_mode(bytes) {
+        let keys = key_frames(bytes, limits)?.map_or(0, |keys| keys.len());
+        println!("coded_mode={mode} keys={keys}");
+    }
     println!(
         "dictionary_entries={} dictionary_bytes={} dictionary_references={} motion_bytes={}",
         stats.dictionary_entries,
@@ -370,8 +988,8 @@ fn report_scene(
     Ok(())
 }
 
-fn report_temporal(bytes: &[u8]) -> Result<(), Error> {
-    let stats = inspect_temporal_scene(bytes, &Limits::default())?;
+fn report_temporal(bytes: &[u8], limits: &Limits) -> Result<(), Error> {
+    let stats = inspect_temporal_scene(bytes, limits)?;
     println!(
         "wire_version=8 container_bytes={} base_wire_version={} curv_bytes={} brks_bytes={} root_knots={} zones={} populations={} break_rules={}",
         bytes.len(),
@@ -394,18 +1012,109 @@ fn report_properties(
         video.width,video.height,video.frame_count,bytes,video.scopes.len(),video.definitions.len(),video.breaks.len(),video.patches.len());
     Ok(())
 }
-fn run() -> Result<(), Error> {
+fn report_hybrid(field: &vvf_core::hdls::HybridField, bytes: usize) -> Result<(), Error> {
+    println!("wire_version=10 dimensions={}x{} frames={} container_bytes={} persistent_dots={} pixel_lines={} resident_bytes={}",
+        field.width, field.height, field.frame_count, bytes,
+        field.dots.len() - field.line_pixels.len(), field.line_pixels.len(), field.allocation_bytes()?);
+    Ok(())
+}
+
+fn report_cidm(scene: &vvf_core::cidm::CidmScene, bytes: usize) -> Result<(), Error> {
+    println!("wire_version=11 dimensions={}x{} frames={} container_bytes={} cidm_planes={} texture_samples={} residuals={} resident_bytes={}",
+        scene.width, scene.height, scene.cameras.len(), bytes, scene.planes.len(),
+        scene.planes.iter().map(|plane| plane.texture.len()).sum::<usize>(),
+        scene.residuals.len(), scene.allocation_bytes()?);
+    Ok(())
+}
+
+fn decode_paged(
+    path: &str,
+    destination: &str,
+    cache_bytes: usize,
+    limits: &Limits,
+) -> Result<(), Error> {
+    const WRITE_BYTES: usize = 768;
+    let decode_limits = Limits {
+        max_output_bytes: limits
+            .max_output_bytes
+            .checked_sub(WRITE_BYTES)
+            .ok_or(Error::Limit("HDLS output scratch"))?,
+        ..*limits
+    };
+    let archive = open_hybrid_archive(
+        fs::File::open(path).map_err(io_error)?,
+        DEFAULT_TILE_PIXELS,
+        &decode_limits,
+    )?;
+    let mut decoder = PagedHybridDecoder::new(archive, cache_bytes, decode_limits)?;
+    let index = decoder.index();
+    let metadata = [
+        index.width,
+        index.height,
+        index.timebase_num,
+        index.timebase_den,
+        index.frame_count,
+    ];
+    let size = index
+        .pixel_count()?
+        .checked_mul(index.frame_count as usize)
+        .and_then(|n| n.checked_mul(3))
+        .and_then(|n| n.checked_add(24))
+        .ok_or(Error::Limit("source bytes"))?;
+    if size > limits.max_file_bytes {
+        return Err(Error::Limit("source bytes"));
+    }
+    let mut writer: Option<fs::File> = None;
+    let mut buffer = [0; WRITE_BYTES];
+    decoder.decode_sequence_to_sink(0, metadata[4], |_, frame| {
+        if writer.is_none() {
+            let mut file = fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(destination)
+                .map_err(io_error)?;
+            file.write_all(b"RGBV").map_err(io_error)?;
+            for n in metadata {
+                file.write_all(&n.to_le_bytes()).map_err(io_error)?;
+            }
+            writer = Some(file);
+        }
+        let file = writer
+            .as_mut()
+            .ok_or(Error::Invalid("HDLS output writer"))?;
+        for chunk in frame.chunks(WRITE_BYTES / 3) {
+            for (i, colour) in chunk.iter().enumerate() {
+                buffer[i * 3..i * 3 + 3].copy_from_slice(colour);
+            }
+            file.write_all(&buffer[..chunk.len() * 3])
+                .map_err(io_error)?;
+        }
+        Ok(())
+    })?;
+    let stats = decoder.stats();
+    println!("residency=file-backed cache_bytes={} resident_bytes={} tile_loads={} cache_hits={} evictions={} source_bytes={} line_evaluations={} pixel_writes={}",
+        decoder.cache_bytes(), decoder.resident_bytes(), stats.tile_loads, stats.cache_hits,
+        stats.evictions, stats.source_bytes, stats.line_evaluations, stats.pixel_writes);
+    Ok(())
+}
+
+pub(crate) fn run() -> Result<(), Error> {
     let args: Vec<_> = env::args().skip(1).collect();
     let limits = Limits::default();
     if args.first().is_some_and(|arg| arg == "--version") {
         println!(
-            "vvf {} reference-v0/v2/v3/v4/v5/v6/v7/v9 experimental",
+            "vvf {} reference-v0/v2/v3/v4/v5/v6/v7/v8/v9/v10/v11/v12 experimental",
             env!("CARGO_PKG_VERSION")
         );
         return Ok(());
     }
     if args.is_empty() || args[0] == "--help" {
-        println!("VVF 0.0.1 experimental Sprint002 + SS-1 + modulation + DCSS/nulls\nvvf generate static|gradient|flash|cut|noise|repeat|moving|overlap|illumination|exceptions|correlated|exposure|colour-gain -o input.rgbv\nvvf encode input.rgbv -o output.vvf [--max-error 0..255] [--profile balanced|lossless|storage] [--no-shared-functions] [--no-motion] [--no-subspacing] [--no-curve-fitting] [--no-gain-curves] [--zones] [--no-property-video] [--no-temporal-breaks] [--no-dcss] [--no-null-classing] [--max-break-diff-depth 0..2]\nvvf decode input.vvf -o reconstructed.rgbv [--cache-zones]\nvvf inspect input.vvf [--gates] [--functions] [--motion]\nvvf verify input.vvf [--conformance]\nvvf benchmark input.rgbv [--profile balanced|lossless|storage] [--cache-zones] [--max-error 0..255] [--no-shared-functions] [--no-motion] [--no-subspacing] [--no-curve-fitting] [--no-gain-curves] [--zones] [--no-property-video] [--no-temporal-breaks] [--no-dcss] [--no-null-classing] [--max-break-diff-depth 0..2]\nConventional lossless comparison: python3 tools/benchmark.py --vvf PATH --output DIR");
+        println!(
+            "Source HDLS candidate: vvf encode input.rgbv -o output.vvf --hdls-source [--no-hdls]"
+        );
+        println!("File-backed v10 decoding: vvf decode input.vvf -o output.rgbv --hdls-cache-bytes N [--max-output-bytes N] [--max-work N]");
+        println!("CIDM experiment: vvf encode-cidm input.rgbv --geometry seed.vvf -o output.vvf [--max-error 0..255] [--max-work N] [--max-output-bytes N]");
+        println!("VVF 0.0.1 experimental Sprint002 + SS-1 + modulation + DCSS/nulls\nvvf generate static|gradient|flash|cut|noise|repeat|moving|overlap|illumination|exceptions|correlated|exposure|colour-gain -o input.rgbv\nvvf encode input.rgbv|- -o output.vvf [--max-error 0..255] [--max-work N] [--max-output-bytes N] [--profile balanced|lossless|storage] [--no-shared-functions] [--no-motion] [--no-subspacing] [--no-curve-fitting] [--no-gain-curves] [--zones] [--no-property-video] [--no-temporal-breaks] [--no-hdls] [--no-entropy-coding] [--no-dcss] [--no-null-classing] [--max-break-diff-depth 0..2] [--memory-budget N[KiB|MiB|GiB] | --memory-profile micro|low|consumer|balanced|performance|workstation] [--key-interval N] [--tiled [--tile-edge N] [--window-frames N] [--span-frames N] [--spill-dir DIR] [--spill-quota BYTES] [--no-spill] [--workers 1..64]]\nvvf decode input.vvf -o reconstructed.rgbv [--cache-zones] [--window-frames N (tiled)] [--start N] [--end N]\nvvf inspect input.vvf|input.rgbv|- [--gates] [--functions] [--motion] [--max-work N] [--max-output-bytes N]\nvvf verify input.vvf [--conformance] [--source input.rgbv|- [--max-error 0..255]] [--max-work N] [--max-output-bytes N] [--window-frames N (tiled)]\nvvf benchmark input.rgbv [--profile balanced|lossless|storage] [--cache-zones] [--max-error 0..255] [--max-work N] [--max-output-bytes N] [--no-shared-functions] [--no-motion] [--no-subspacing] [--no-curve-fitting] [--no-gain-curves] [--zones] [--no-property-video] [--no-temporal-breaks] [--no-hdls] [--no-entropy-coding] [--no-dcss] [--no-null-classing] [--max-break-diff-depth 0..2]\nConventional lossless comparison: python3 tools/benchmark.py --vvf PATH --output DIR");
         return Ok(());
     }
     if args.len() < 2 {
@@ -413,6 +1122,63 @@ fn run() -> Result<(), Error> {
     }
     let tail = &args[2..];
     match args[0].as_str() {
+        "encode-cidm" => {
+            validate_options(
+                tail,
+                &[
+                    ("-o", true),
+                    ("--geometry", true),
+                    ("--max-error", true),
+                    ("--max-work", true),
+                    ("--max-output-bytes", true),
+                ],
+            )?;
+            let limits = compile_limits(tail, &limits)?;
+            let geometry_path = tail
+                .windows(2)
+                .find(|a| a[0] == "--geometry")
+                .map(|a| a[1].as_str())
+                .ok_or(Error::Invalid("missing --geometry seed.vvf"))?;
+            let geometry = parse_cidm(&read(geometry_path, &limits)?, &limits)?;
+            let source = read_source(&args[1], &limits)?;
+            let max_error = error_bound(tail)?;
+            let options = CompileOptions {
+                max_error,
+                max_work: limits.max_work,
+                ..CompileOptions::default()
+            };
+            let reference = vvf_container::encode(
+                &vvf_compiler::compile(&source, &options, &limits)?,
+                &limits,
+            )?;
+            let outcome = vvf_compiler::cidm::compile_cidm(
+                &source,
+                &[geometry],
+                max_error,
+                reference.len(),
+                &limits,
+            )?;
+            let selected = outcome.bytes.is_some();
+            let bytes = outcome.bytes.as_deref().unwrap_or(&reference);
+            let mut playback = Playback::open(bytes, false, limits)?;
+            let decoded = playback.decode_sequence(0, playback.frame_count())?;
+            if quality(&source.frames, &decoded.frames)?.max_error > max_error {
+                return Err(Error::Invalid("CIDM compiler error bound violated"));
+            }
+            write(output(tail)?, bytes)?;
+            println!("cidm_selected={} native_reference_bytes={} output_bytes={} candidate_bytes={:?} residuals={}",
+                selected, reference.len(), bytes.len(), outcome.report.candidate_bytes, outcome.report.residual_count);
+            for (plane, confidence) in outcome.report.confidence.iter().enumerate() {
+                println!(
+                    "plane={} observations={} matches={} confidence_q16={} max_channel_error={}",
+                    plane,
+                    confidence.observations,
+                    confidence.matches,
+                    confidence.confidence_q16(),
+                    confidence.max_channel_error
+                );
+            }
+        }
         "generate" => {
             validate_options(tail, &[("-o", true)])?;
             write(
@@ -426,6 +1192,8 @@ fn run() -> Result<(), Error> {
                 &[
                     ("-o", true),
                     ("--max-error", true),
+                    ("--max-work", true),
+                    ("--max-output-bytes", true),
                     ("--profile", true),
                     ("--no-shared-functions", false),
                     ("--no-subspacing", false),
@@ -435,31 +1203,296 @@ fn run() -> Result<(), Error> {
                     ("--zones", false),
                     ("--no-property-video", false),
                     ("--no-temporal-breaks", false),
+                    ("--no-hdls", false),
+                    ("--no-entropy-coding", false),
+                    ("--hdls-source", false),
                     ("--no-dcss", false),
                     ("--no-null-classing", false),
                     ("--max-break-diff-depth", true),
+                    ("--memory-budget", true),
+                    ("--memory-profile", true),
+                    ("--tiled", false),
+                    ("--tile-edge", true),
+                    ("--window-frames", true),
+                    ("--no-spill", false),
+                    ("--spill-dir", true),
+                    ("--spill-quota", true),
+                    ("--span-frames", true),
+                    ("--workers", true),
+                    ("--key-interval", true),
                 ],
             )?;
+            let limits = compile_limits(tail, &limits)?;
             requested_profile(tail)?;
-            let source = source_parse(&read(&args[1], &limits)?, &limits)?;
+            let key_interval = positive_limit(
+                tail,
+                "--key-interval",
+                "--key-interval must be a positive frame count",
+            )?
+            .map(|n| u32::try_from(n).map_err(|_| Error::Invalid("--key-interval")))
+            .transpose()?;
+            if key_interval.is_some() && tail.iter().any(|a| a == "--tiled") {
+                return Err(Error::Invalid(
+                    "--key-interval applies to untiled encoding; tiled windows already bound seeks",
+                ));
+            }
+            if tail.iter().any(|a| a == "--workers") && !tail.iter().any(|a| a == "--tiled") {
+                return Err(Error::Invalid(
+                    "--workers applies to tiled encoding, which compiles bricks in parallel",
+                ));
+            }
             let options = scene_options(tail)?;
-            let scene = compile_scene(&source, &options, &limits)?;
-            let bytes = encode_selected(&scene, &options, tail, &limits)?;
-            let decoded = Playback::open(&bytes, false, limits)?
-                .decode_sequence(0, scene.field.frame_count)?;
-            if quality(&source.frames, &decoded.frames)?.max_error > options.pixels.max_error {
+            if hdls_source::enabled(tail) && (args[1] == "-" || tail.iter().any(|a| a == "--tiled"))
+            {
+                return Err(Error::Invalid(
+                    "--hdls-source requires a rereadable file and untiled encoding",
+                ));
+            }
+            // One ledger across ingestion, compilation, selection and
+            // verification (VVF-TD-003 Phase 2). Each stage's allocation cap is
+            // what the ledger has left, and what a stage leaves resident is
+            // reserved before the next stage runs.
+            let ledger = Ledger::new(declared_memory_budget(tail)?, limits);
+            if tail.iter().any(|arg| arg == "--tiled") {
+                return tiled::encode(
+                    SourceInput::new(&args[1]),
+                    output(tail)?,
+                    &options,
+                    tail,
+                    &ledger,
+                );
+            }
+            // Ingestion streams the source frame by frame; only the parsed
+            // frames are resident (VVF-TD-003 Phase 1).
+            let input = SourceInput::new(&args[1]);
+            ledger.boundary("ingest");
+            let mut ingest = ledger.reserve(STREAM_BUFFER_BYTES, "memory budget: source stream")?;
+            let stream = input.open(&ledger.stage())?;
+            let info = stream.info();
+            let video_bytes = info
+                .video_bytes()
+                .ok_or(Error::Limit("source allocation"))?;
+            let stream_bytes = info
+                .stream_bytes()
+                .ok_or(Error::Limit("source allocation"))?;
+            ingest.grow(
+                STREAM_BUFFER_BYTES + stream_bytes + video_bytes,
+                "memory budget: source frames",
+            )?;
+            let (source, source_digest) = stream.into_video(&limits)?;
+            ingest.set(video_bytes);
+            ledger.boundary("compile");
+            let (scene, field_only) = if requested_profile(tail)?.is_some() {
+                let alternatives = compile_scene_alternatives(&source, &options, &ledger.stage())?;
+                (alternatives.primary, alternatives.field_only)
+            } else {
+                (compile_scene(&source, &options, &ledger.stage())?, None)
+            };
+            let primary_bytes = vvf_execution::scene_bytes(&scene)?;
+            let field_only_bytes = field_only
+                .as_ref()
+                .map_or(Ok(0), vvf_execution::scene_bytes)?;
+            let mut scenes =
+                ledger.reserve(primary_bytes + field_only_bytes, "memory budget: scenes")?;
+            // Selection and verification need the scene, not the source. A file
+            // is re-read for verification, and a lossless stdin source is
+            // checked by digest; only a lossy stdin source stays resident.
+            let resident = match input {
+                SourceInput::Stdin if options.pixels.max_error > 0 => Some(source),
+                _ => {
+                    drop(source);
+                    ingest.set(0);
+                    None
+                }
+            };
+            ledger.boundary("select");
+            let bytes =
+                encode_selected(&scene, field_only.as_ref(), &options, tail, &ledger.stage())?;
+            let mut output_bytes =
+                ledger.reserve(bytes.capacity(), "memory budget: encoded output")?;
+            drop(field_only);
+            scenes.set(primary_bytes);
+            let bytes = if hdls_source::enabled(tail) {
+                hdls_source::select(
+                    input,
+                    source_digest,
+                    bytes,
+                    &ledger,
+                    options.pixels.max_work,
+                )?
+            } else {
+                bytes
+            };
+            // A seek bound (VVF-TD-004 Phase 4): a samples file gains keys at
+            // the interval as well as at cuts. Other files decode frames
+            // directly once parsed, and are kept.
+            let bytes = match key_interval {
+                Some(interval)
+                    if matches!(coded_mode(&bytes), Some("samples" | "keyed-samples")) =>
+                {
+                    let _rekeyed =
+                        ledger.reserve(bytes.capacity(), "memory budget: re-keyed output")?;
+                    let policy = KeyPolicy {
+                        cuts: true,
+                        max_interval: Some(interval),
+                    };
+                    let rekeyed = rekey(&bytes, policy, &ledger.stage())?;
+                    println!(
+                        "key_interval={interval} applied=1 bytes_without_interval={}",
+                        bytes.len()
+                    );
+                    rekeyed
+                }
+                Some(interval) => {
+                    println!("key_interval={interval} applied=0 reason=not-a-samples-file");
+                    bytes
+                }
+                None => bytes,
+            };
+            output_bytes.set(bytes.capacity());
+            ledger.boundary("verify");
+            // Verification holds one source frame (raw and parsed), the
+            // digest's frame buffer and the stream's reader, then the decoder's
+            // parse, then a window of decoded frames sized from what is left.
+            let pixels = scene.field.width as usize * scene.field.height as usize;
+            let frame_bytes = pixels * std::mem::size_of::<vvf_core::Rgb>();
+            let _buffers = ledger.reserve(
+                3 * frame_bytes + STREAM_BUFFER_BYTES,
+                "memory budget: verification buffers",
+            )?;
+            let reference = match (input, &resident) {
+                (_, Some(video)) => Reference::Resident(video),
+                (SourceInput::File(_), None) => {
+                    Reference::Stream(input.open(&ledger.stage())?, Some(source_digest))
+                }
+                (SourceInput::Stdin, None) => Reference::Digest(source_digest),
+            };
+            // The decoder's parse is bounded by the remaining headroom.
+            let mut playback = Playback::open(&bytes, false, ledger.stage())?;
+            let _decoder = ledger.reserve(playback.resident_bytes()?, "memory budget: decoder")?;
+            let window_bytes = VERIFY_WINDOW_BYTES.min(ledger.available()).max(frame_bytes);
+            let window = window_frames(pixels, window_bytes).min(scene.field.frame_count) as usize;
+            let _window = ledger.reserve(
+                window * (frame_bytes + std::mem::size_of::<Vec<vvf_core::Rgb>>()),
+                "memory budget: verification window",
+            )?;
+            let verification = verify_windowed(&mut playback, reference, window_bytes)?;
+            drop(playback);
+            if verification
+                .quality
+                .as_ref()
+                .is_some_and(|quality| quality.max_error > options.pixels.max_error)
+            {
                 return Err(Error::Invalid("compiler error bound violated"));
             }
+            ledger.boundary("report");
             write(output(tail)?, &bytes)?;
-            report_scene(&scene, &bytes, Some(&options))?;
+            report_scene(&scene, &bytes, Some(&options), &limits)?;
+            ledger.boundary("end");
+            println!(
+                "verification={} windows={} window_frames={} source_sha256={} decoded_sha256={}",
+                if verification.quality.is_some() {
+                    "frames"
+                } else {
+                    "digest"
+                },
+                verification.windows,
+                verification.window_frames,
+                hex(&source_digest),
+                hex(&verification.decoded_digest)
+            );
+            println!(
+                "memory_budget={} ledger_peak_bytes={}",
+                ledger.budget_label(),
+                ledger.peak()
+            );
         }
         "decode" => {
-            validate_options(tail, &[("-o", true), ("--cache-zones", false)])?;
+            validate_options(
+                tail,
+                &[
+                    ("-o", true),
+                    ("--cache-zones", false),
+                    ("--hdls-cache-bytes", true),
+                    ("--max-work", true),
+                    ("--max-output-bytes", true),
+                    ("--window-frames", true),
+                    ("--start", true),
+                    ("--end", true),
+                ],
+            )?;
+            let limits = compile_limits(tail, &limits)?;
+            let requested = frame_range(tail)?;
+            let decode_window = tiled::decode_window(&args[1], tail)?;
+            if requested != (None, None)
+                && (tail.iter().any(|a| a == "--hdls-cache-bytes")
+                    || tiled::is_tiled_file(&args[1])?)
+            {
+                return Err(Error::Invalid(
+                    "--start and --end apply to untiled, unpaged decoding",
+                ));
+            }
+            if let Some(cache_bytes) = positive_limit(
+                tail,
+                "--hdls-cache-bytes",
+                "--hdls-cache-bytes must be positive",
+            )? {
+                if tail.iter().any(|a| a == "--cache-zones") {
+                    return Err(Error::Invalid("select one decode residency policy"));
+                }
+                return decode_paged(&args[1], output(tail)?, cache_bytes, &limits);
+            }
+            if tiled::is_tiled_file(&args[1])? {
+                return tiled::decode(&args[1], output(tail)?, decode_window, &limits);
+            }
             let bytes = read(&args[1], &limits)?;
+            if matches!(coded_mode(&bytes), Some("samples" | "keyed-samples"))
+                && !tail.iter().any(|a| a == "--cache-zones")
+            {
+                // Version 13 samples stream frame by frame from the nearest
+                // key, without expanding the file (VVF-TD-004 Phase 4).
+                return decode_coded_samples(&bytes, requested, output(tail)?, &limits);
+            }
             let mut decoder =
                 Playback::open(&bytes, tail.iter().any(|a| a == "--cache-zones"), limits)?;
-            let count = decoder.frame_count();
-            let video = decoder.decode_sequence(0, count)?;
+            let (start, end) = resolve_range(requested, decoder.frame_count())?;
+            #[cfg(feature = "mesut")]
+            let count = end - start;
+            #[cfg(feature = "mesut")]
+            if let Playback::Standard(native) = &decoder {
+                let programme = native.programme();
+                let size = (programme.width as usize)
+                    .checked_mul(programme.height as usize)
+                    .and_then(|n| n.checked_mul(count as usize))
+                    .and_then(|n| n.checked_mul(3))
+                    .and_then(|n| n.checked_add(24))
+                    .ok_or(Error::Limit("source bytes"))?;
+                if size > limits.max_file_bytes {
+                    return Err(Error::Limit("source bytes"));
+                }
+                let file = fs::OpenOptions::new()
+                    .write(true)
+                    .create_new(true)
+                    .open(output(tail)?)
+                    .map_err(io_error)?;
+                let mut writer = std::io::BufWriter::new(file);
+                writer.write_all(b"RGBV").map_err(io_error)?;
+                for n in [
+                    programme.width,
+                    programme.height,
+                    programme.timebase_num,
+                    programme.timebase_den,
+                    count,
+                ] {
+                    writer.write_all(&n.to_le_bytes()).map_err(io_error)?;
+                }
+                native
+                    .decode_sequence_to_writer(start, end, writer)?
+                    .flush()
+                    .map_err(io_error)?;
+                return Ok(());
+            }
+            let video = decoder.decode_sequence(start, end)?;
             write(output(tail)?, &source_encode(&video, &limits)?)?;
             decoder.report_cache("sequence");
         }
@@ -471,15 +1504,103 @@ fn run() -> Result<(), Error> {
                     ("--functions", false),
                     ("--motion", false),
                     ("--conformance", false),
+                    ("--source", true),
+                    ("--max-error", true),
+                    ("--max-work", true),
+                    ("--max-output-bytes", true),
+                    ("--window-frames", true),
                 ],
             )?;
+            let limits = compile_limits(tail, &limits)?;
+            if is_source(&args[1])? {
+                if tail.iter().any(|a| a == "--window-frames") {
+                    return Err(Error::Invalid("--window-frames applies to tiled files"));
+                }
+                return report_source(SourceInput::new(&args[1]), &limits);
+            }
+            let source = tail
+                .windows(2)
+                .find(|pair| pair[0] == "--source")
+                .map(|pair| pair[1].as_str());
+            if args[0] == "inspect" && (source.is_some() || tail.iter().any(|a| a == "--max-error"))
+            {
+                return Err(Error::Invalid("--source and --max-error apply to verify"));
+            }
+            let decode_window = tiled::decode_window(&args[1], tail)?;
+            if tiled::is_tiled_file(&args[1])? {
+                return tiled::inspect_or_verify(
+                    &args[1],
+                    args[0] == "verify",
+                    source.map(SourceInput::new),
+                    error_bound(tail)?,
+                    decode_window,
+                    &limits,
+                );
+            }
             let bytes = read(&args[1], &limits)?;
+            if let Some(source) = source {
+                // Container against source, one window of frames at a time.
+                let max_error = error_bound(tail)?;
+                let stream = SourceInput::new(source).open(&limits)?;
+                let mut playback = Playback::open(&bytes, false, limits)?;
+                let verification = verify_windowed(
+                    &mut playback,
+                    Reference::Stream(stream, None),
+                    VERIFY_WINDOW_BYTES,
+                )?;
+                let quality = verification
+                    .quality
+                    .ok_or(Error::Invalid("verification quality"))?;
+                println!(
+                    "frames={} windows={} window_frames={} max_error={} mse={} psnr={} source_sha256={} decoded_sha256={}",
+                    playback.frame_count(),
+                    verification.windows,
+                    verification.window_frames,
+                    quality.max_error,
+                    quality.mse,
+                    quality.psnr,
+                    verification.source_digest.as_ref().map_or_else(String::new, hex),
+                    hex(&verification.decoded_digest)
+                );
+                if quality.max_error > max_error {
+                    return Err(Error::Invalid("reconstruction exceeds --max-error"));
+                }
+                println!("valid: reconstruction within max_error={max_error} of the source");
+                return Ok(());
+            }
+            if bytes.get(4..6) == Some(&11u16.to_le_bytes()) {
+                let scene = parse_cidm(&bytes, &limits)?;
+                report_cidm(&scene, bytes.len())?;
+                if args[0] == "verify" {
+                    let count = scene.cameras.len() as u32;
+                    let decoder = CidmDecoder::new(scene, limits)?;
+                    for tick in 0..count {
+                        decoder.decode_frame(tick)?;
+                    }
+                    println!("valid experimental CIDM scene; all frames reconstructed");
+                }
+                return Ok(());
+            }
+            if bytes.get(4..6) == Some(&10u16.to_le_bytes()) {
+                let field = parse_hybrid(&bytes, &limits)?;
+                report_hybrid(&field, bytes.len())?;
+                if args[0] == "verify" {
+                    let count = field.frame_count;
+                    let decoder = HybridDecoder::new(field, limits)?;
+                    // Verification releases each output frame before the next.
+                    for tick in 0..count {
+                        decoder.decode_frame(tick)?;
+                    }
+                    println!("valid experimental hybrid field; all frames reconstructed");
+                }
+                return Ok(());
+            }
             if bytes.get(4..6) == Some(&9u16.to_le_bytes()) {
                 let video = parse_property_video(&bytes, &limits)?;
                 if args[0] == "verify" {
                     let count = video.frame_count;
                     let decoder = PropertyDecoder::new(video, limits)?;
-                    decoder.decode_sequence(0, count)?;
+                    decode_in_windows(count, |start, end| decoder.decode_sequence(start, end))?;
                     println!("valid experimental property video; all frames reconstructed");
                     report_properties(decoder.video(), bytes.len())?;
                 } else {
@@ -491,22 +1612,23 @@ fn run() -> Result<(), Error> {
                 let scene = parse_temporal_scene(&bytes, &limits)?;
                 if args[0] == "verify" {
                     let count = scene.base.field.frame_count;
-                    TemporalDecoder::new(scene, limits)?.decode_sequence(0, count)?;
+                    let decoder = TemporalDecoder::new(scene, limits)?;
+                    decode_in_windows(count, |start, end| decoder.decode_sequence(start, end))?;
                     println!("valid experimental temporal scene; all frames reconstructed");
                 } else {
                     report(&scene.base.field, bytes.len());
                 }
-                return report_temporal(&bytes);
+                return report_temporal(&bytes, &limits);
             }
             let p = parse_scene(&bytes, &limits)?;
             if args[0] == "verify" {
                 let count = p.field.frame_count;
                 let decoder = Decoder::new_scene(p, limits)?;
-                decoder.decode_sequence(0, count)?;
+                decode_in_windows(count, |start, end| decoder.decode_sequence(start, end))?;
                 println!("valid experimental reference; all frames reconstructed");
-                report_scene(decoder.scene(), &bytes, None)?;
+                report_scene(decoder.scene(), &bytes, None, &limits)?;
             } else {
-                report_scene(&p, &bytes, None)?;
+                report_scene(&p, &bytes, None, &limits)?;
             }
         }
         "benchmark" => {
@@ -514,6 +1636,8 @@ fn run() -> Result<(), Error> {
                 tail,
                 &[
                     ("--max-error", true),
+                    ("--max-work", true),
+                    ("--max-output-bytes", true),
                     ("--profile", true),
                     ("--cache-zones", false),
                     ("--no-shared-functions", false),
@@ -524,16 +1648,24 @@ fn run() -> Result<(), Error> {
                     ("--zones", false),
                     ("--no-property-video", false),
                     ("--no-temporal-breaks", false),
+                    ("--no-hdls", false),
+                    ("--no-entropy-coding", false),
                     ("--no-dcss", false),
                     ("--no-null-classing", false),
                     ("--max-break-diff-depth", true),
                 ],
             )?;
-            let source = source_parse(&read(&args[1], &limits)?, &limits)?;
+            let limits = compile_limits(tail, &limits)?;
+            let source = read_source(&args[1], &limits)?;
             let options = scene_options(tail)?;
             let start = Instant::now();
-            let scene = compile_scene(&source, &options, &limits)?;
-            let bytes = encode_selected(&scene, &options, tail, &limits)?;
+            let (scene, field_only) = if requested_profile(tail)?.is_some() {
+                let alternatives = compile_scene_alternatives(&source, &options, &limits)?;
+                (alternatives.primary, alternatives.field_only)
+            } else {
+                (compile_scene(&source, &options, &limits)?, None)
+            };
+            let bytes = encode_selected(&scene, field_only.as_ref(), &options, tail, &limits)?;
             let encode_ns = start.elapsed().as_nanos();
             let start = Instant::now();
             let mut decoder =
@@ -549,7 +1681,7 @@ fn run() -> Result<(), Error> {
             if q.max_error > options.pixels.max_error {
                 return Err(Error::Invalid("compiler error bound violated"));
             }
-            report_scene(&scene, &bytes, Some(&options))?;
+            report_scene(&scene, &bytes, Some(&options), &limits)?;
             println!("source_rgb_bytes={} encode_ns={} decode_ns={} seek_ns={} max_error={} mse={} psnr={}",source.frames.len()*source.width as usize*source.height as usize*3,encode_ns,decode_ns,seek_ns,q.max_error,q.mse,q.psnr);
         }
         _ => return Err(Error::Unsupported("command")),

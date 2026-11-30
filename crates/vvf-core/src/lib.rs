@@ -7,9 +7,12 @@ use std::{fmt, mem::size_of};
 
 pub type Rgb = [u8; 3];
 
+pub mod cidm;
+pub mod hdls;
 pub mod properties;
 pub mod property_video;
 pub mod temporal;
+pub mod tiled;
 
 mod chroma;
 pub use chroma::{ChromaticLine, ColourSpace};
@@ -663,18 +666,42 @@ impl Gate {
 
     /// Reconstruct an integer tick with no floating-point operations.
     pub fn sample(&self, tick: u32) -> Result<Rgb, Error> {
-        self.validate()?;
+        let sampler = self.sampler()?;
         if tick < self.start || tick >= self.end {
             return Err(Error::Invalid("tick outside gate"));
         }
-        let offset = tick - self.start;
-        match &self.kind {
-            GateKind::Constant => Ok(self.reference),
+        sampler.sample_offset(tick - self.start)
+    }
+
+    /// Validate once and return an evaluator for many offsets. Used where a
+    /// gate is sampled at every tick of its interval, which would otherwise
+    /// repeat the O(knots) topology check per sample.
+    pub fn sampler(&self) -> Result<GateSampler<'_>, Error> {
+        self.validate()?;
+        Ok(GateSampler { gate: self })
+    }
+}
+
+/// A validated gate; `sample_offset` evaluates exactly as `Gate::sample`.
+#[derive(Clone, Copy, Debug)]
+pub struct GateSampler<'a> {
+    gate: &'a Gate,
+}
+
+impl GateSampler<'_> {
+    /// Evaluate `offset` ticks after the gate's start.
+    pub fn sample_offset(&self, offset: u32) -> Result<Rgb, Error> {
+        let gate = self.gate;
+        if offset >= gate.end - gate.start {
+            return Err(Error::Invalid("tick outside gate"));
+        }
+        match &gate.kind {
+            GateKind::Constant => Ok(gate.reference),
             GateKind::Linear { end } => Ok(interpolate(
-                self.reference,
+                gate.reference,
                 *end,
                 offset,
-                self.end - self.start - 1,
+                gate.end - gate.start - 1,
             )),
             GateKind::Raw { samples } => samples
                 .get(offset as usize)
@@ -699,6 +726,14 @@ impl Gate {
             }
         }
     }
+}
+
+/// The gate interpolation (`Linear` and between `PiecewiseLinear` knots):
+/// `start + round(offset × (end − start) / span)` per channel, rounding ties
+/// away from zero, clamped to 0..=255. `span` must be non-zero. Exposed so
+/// compilers can evaluate candidate reconstructions without building gates.
+pub fn interpolate_rgb(start: Rgb, end: Rgb, offset: u32, span: u32) -> Rgb {
+    interpolate(start, end, offset, span)
 }
 
 /// Signed delta is rounded to nearest, ties away from zero, before adding base.

@@ -17,9 +17,17 @@ One constant gate corresponds to Z0; other schedules retain their existing
 gate semantics. No new colour arithmetic, interpolation or quantisation is
 introduced. The format is a deliberately restricted subset of the directive.
 
-The encoder searches full-width identical rows and horizontal identical
-schedule runs. Full-width runs extend vertically while all schedules match.
-Otherwise it emits single-row rectangles. Equality compares complete gate
+The encoder plans greedy maximal rectangles. It visits pixels in row-major
+order; the first uncovered pixel starts a rectangle that extends right over
+uncovered identical schedules, then down while every pixel of the next row
+segment is uncovered and identical. This emits top-left corners in increasing
+row-major order and covers every pixel exactly once, so column-coherent
+content (a static gradient, an object's trajectory) shares one rectangle
+across all of its rows. (The first increment extended only full-width
+identical rows vertically and otherwise emitted single-row runs; on a
+1080p column gradient that needed 252,261 zones, exceeded the cap below and
+always retained the reference.) The plan need not be a minimum partition.
+Equality compares complete gate
 schedules, including intervals, references and payloads, rather than sampled
 output. This makes sharing exact even when the input was compiled under an
 authorised lossy profile: the additional transformation introduces no error.
@@ -58,8 +66,10 @@ The baseline receives half the work envelope. If it cannot fit, the ordinary
 encoder is retried with the original envelope and no zonal search. The
 optional search receives the other half; exhaustion retains the baseline.
 Baseline bytes are deducted from candidate output residency. Search comparisons
-account for gates and dynamic payloads; child validation, serialization,
-checksum work and allocation are bounded before admission.
+account for gates and dynamic payloads; the scan charges one unit per pixel and
+coverage marking one unit per covered pixel; the one-byte-per-pixel coverage
+mask counts toward residency; child validation, serialization, checksum work
+and allocation are bounded before admission.
 
 Count is bounded by `min(max_dictionary_entries,4096)`. Width, height,
 frames, pixels, file bytes, output residency, work, gates and knots obey
@@ -96,3 +106,13 @@ fallback, malformed inputs and aggregate expansion limits. The constructed
 32×8 two-region eight-frame fixture is 3,816 bytes with the default v1–v6
 selector and 191 bytes with v7 (two rectangles). These are complete VVF file
 sizes on synthetic content, without a conventional-codec comparison.
+
+`cargo test -p vvf-verify --test zonal_hd -- --nocapture` covers column-coherent
+content at 320×180×24 (static gradient, moving box, flash, ramping band):
+806 rectangles, 61,031 bytes against a 950,337-byte reference. On the
+corresponding compiled 1920×1080×24 synthetic clip the planner needs 844
+rectangles (441 distinct schedules; the first increment needed 252,261) and
+the complete file is 64,415 bytes against a 34,135,710-byte v6 reference.
+About 60 bytes of each rectangle are fixed framing (a 20-byte record plus a
+40-byte child header, gate count and CRC); with no shared schedule table a
+schedule repeated in several rectangles is stored once per rectangle.

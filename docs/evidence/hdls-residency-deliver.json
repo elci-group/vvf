@@ -1,0 +1,54 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "name": "file: crates/vvf-container/src/hdls_archive.rs",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (11701 bytes)"
+    },
+    {
+      "name": "file: crates/vvf-decoder/src/hdls_paged.rs",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (10565 bytes)"
+    },
+    {
+      "name": "file: crates/vvf-verify/tests/hdls_residency.rs",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (13971 bytes)"
+    },
+    {
+      "name": "file: docs/hdls.md",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (7021 bytes)"
+    },
+    {
+      "name": "file: specs/reference-v10.md",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (7477 bytes)"
+    },
+    {
+      "name": "release workspace tests",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 13887 ms)"
+    },
+    {
+      "name": "HDLS residency formatting",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 50 ms)"
+    },
+    {
+      "name": "residency runtime clippy",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 100 ms)"
+    }
+  ],
+  "duration_ms": 14040
+}

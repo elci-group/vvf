@@ -1,0 +1,6 @@
+fixture	bricks	bytes	serial_us	reverse_compile_us	merge_us	decode_us	exact	canonical_equal
+static	8	1360	4132	3883	2	157	true	true
+cut	8	1621	7234	6522	3	218	true	true
+noise	8	19047	18176	11714	4	1928	true	true
+moving	8	1779	4723	4626	3	197	true	true
+illumination	8	2585	6925	6836	4	857	true	true

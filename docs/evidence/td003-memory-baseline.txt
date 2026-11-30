@@ -1,0 +1,68 @@
+SUPERSEDED by td003-phase0.md (42-run matrix). Its 216 B/pixel figure is correct for
+commit 1e6228d; the working tree now uses exact gate capacity (72 B/pixel).
+
+VVF-TD-003 Phase 0 memory baseline (exploratory, not a release measurement)
+==========================================================================
+
+Date: 2026-11-29
+Tree: branch hd-experts at 1e6228d plus uncommitted working-tree changes
+Machine: Linux 6.18.7 x86_64, 7.9 GB RAM (see experiments/4k-x9gDMk7hcCU/logs/machine.txt)
+Source: 960x540 centre crop (offset 1440,810) of the native-4K clip at t=10 s,
+        experiments/4k-x9gDMk7hcCU/source/youtube-4k-av1.mp4
+        (sha256 0de2bffe...76566), extracted with
+        ffmpeg -ss 10 -i SRC -frames:v 8 -vf "crop=960:540:1440:810,format=rgb24" -f rawvideo
+Pixels: 518,400 = 1/16 of 3840x2160
+Limits: Limits::default() with max_work=1e11, max_output_bytes=1 GiB
+Options: SceneCompileOptions::default() with pixels.max_work=1e11
+Profile: storage, all EXPERT_REGISTRY experts enabled
+Method: a counting #[global_allocator] records requested bytes (live and peak);
+        the peak is reset at each stage boundary. "peak over base" is the
+        additional heap demanded by that stage over what was live entering it.
+        Requested bytes exclude malloc bookkeeping, so real RSS is higher.
+
+size_of: Gate=48  Vec<Gate>=24  GateKind=32
+
+-- 2 frames ---------------------------------------------------------------
+source Video resident              live=   2.97 MiB
+compile_scene_alternatives (1.5s)  live= 109.76 MiB  stage peak over base 205.28 MiB
+  gates=518400 (exactly one gate per pixel), field_only retained=false
+expert selection (2.6s)            live= 110.36 MiB  stage peak over base  63.69 MiB
+  selected property-video 634,634 B (raw 3,110,400 B)
+  native-reference 8,047,866 B; zonal-sharing 8,047,866 B; temporal-breaks 8,010,726 B
+GNU time maxrss 240,404 KiB
+
+-- 8 frames ---------------------------------------------------------------
+source Video resident              live=  11.87 MiB
+compile_scene_alternatives (0.9s)  live= 119.87 MiB  stage peak over base 111.95 MiB
+  gates=631369
+expert selection (4.3s)            live= 130.21 MiB  stage peak over base  91.33 MiB
+  selected native-reference 10,850,741 B (raw 12,441,600 B)
+  property-video: exhausted budget "property compiler patches"
+  temporal-breaks: exhausted budget "temporal decode work"
+final verify decode                live= 184.06 MiB  stage peak over base  53.84 MiB
+GNU time maxrss 249,964 KiB
+
+Derived (linear in pixel count, x16 for native 4K; extrapolation, not measured)
+---------------------------------------------------------------------------
+2-frame 4K: resident programme ~1.67 GiB; compile-stage heap peak ~3.2 GiB.
+This alone exceeds the 1,900 MiB experiment guard, matching the recorded
+failure of the two-frame minimal 4K trial.
+
+Root cause identified
+---------------------
+crates/vvf-compiler/src/lib.rs plan_pixel(): gates.try_reserve(1) on an empty
+Vec<Gate> takes Rust's minimum non-zero capacity (4 for 48-byte elements), so
+a one-gate pixel holds 4 x 48 = 192 B of gate storage + 24 B Vec header =
+216 B/pixel, i.e. 36x the 6 B/pixel two-frame RGB source.
+The compiler's own allocation accounting charges size_of::<Gate>() per gate
+(72 B/pixel for that case), so it under-counts actual heap by about 3x and
+max_output_bytes does not bound resident memory.
+
+Probe source (standalone crate; depends on the workspace crates by path)
+---------------------------------------------------------------------------
+Counting allocator: alloc/realloc add Layout size to CUR and fetch_max into
+PEAK; dealloc subtracts. Stages: build Video from raw rgb24 ->
+compile_scene_alternatives -> select_encoding_over_scenes (or
+select_encoding_with_experts when field_only is None) -> parse_scene +
+Decoder::new_scene().decode_sequence(0,n) and assert_eq against source when
+the selected container is a native scene.

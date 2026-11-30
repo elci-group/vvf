@@ -127,6 +127,9 @@ pub(crate) fn parse_with_stats(
     bytes: &[u8],
     limits: &Limits,
 ) -> Result<(Scene, ContainerStats), Error> {
+    if bytes.get(4..6) == Some(&super::coded::CODED_VERSION.to_le_bytes()) {
+        return super::coded::parse(bytes, limits);
+    }
     if bytes.get(4..6) == Some(&7u16.to_le_bytes()) {
         return super::zonal::parse_zonal(bytes, limits);
     }

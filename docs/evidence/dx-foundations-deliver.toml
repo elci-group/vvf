@@ -1,0 +1,14 @@
+[[file]]
+path = "specs/vvf-np-v1.md"
+min_size_bytes = 500
+[[file]]
+path = "docs/evidence/dx-foundations.md"
+min_size_bytes = 500
+[[command]]
+name = "Distributed foundation tests"
+cmd = ["cargo", "test", "-p", "vvf-execution", "--features", "distributed", "--locked", "--offline"]
+timeout_secs = 120
+[[command]]
+name = "Brick recovery and deterministic assembly"
+cmd = ["cargo", "test", "-p", "vvf-verify", "--features", "distributed", "--test", "dx", "--release", "--locked", "--offline"]
+timeout_secs = 120

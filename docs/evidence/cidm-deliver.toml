@@ -1,0 +1,33 @@
+[[file]]
+path = "crates/vvf-core/src/cidm.rs"
+forbid_regex = ["TODO", "unimplemented!"]
+[[file]]
+path = "crates/vvf-container/src/cidm.rs"
+forbid_regex = ["TODO", "unimplemented!"]
+[[file]]
+path = "crates/vvf-decoder/src/cidm.rs"
+forbid_regex = ["TODO", "unimplemented!"]
+[[file]]
+path = "crates/vvf-compiler/src/cidm.rs"
+forbid_regex = ["TODO", "unimplemented!"]
+[[file]]
+path = "docs/cidm.md"
+min_size_bytes = 1500
+[[file]]
+path = "specs/reference-v11.md"
+min_size_bytes = 1500
+[[file]]
+path = "apps/vvf-cli/examples/cidm.rs"
+min_size_bytes = 1000
+[[command]]
+name = "CIDM core, container, compiler and decoder tests"
+cmd = ["cargo", "test", "--workspace", "--lib", "cidm::", "--locked", "--offline"]
+timeout_secs = 120
+[[command]]
+name = "CIDM CLI integration"
+cmd = ["cargo", "test", "-p", "vvf-cli", "--test", "cidm", "--locked", "--offline"]
+timeout_secs = 120
+[[command]]
+name = "CIDM evidence example"
+cmd = ["cargo", "run", "-p", "vvf-cli", "--example", "cidm", "--locked", "--offline"]
+timeout_secs = 120

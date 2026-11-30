@@ -1,0 +1,6 @@
+vvf: VVF resource limit: input bytes
+Use /home/sal/vvf/bin/vvf --help for the experimental interface.
+[vost#0:0/rawvideo @ 0x589de29cb380] Error submitting a packet to the muxer: Broken pipe
+[out#0/rawvideo @ 0x589de29d74c0] Error muxing a packet
+[out#0/rawvideo @ 0x589de29d74c0] Error writing trailer: Broken pipe
+[out#0/rawvideo @ 0x589de29d74c0] Error closing file: Broken pipe

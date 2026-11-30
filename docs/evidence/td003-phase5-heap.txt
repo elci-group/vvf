@@ -1,0 +1,22 @@
+# VVF-TD-003 Phase 5: encode --tiled --memory-budget B --max-work 1e11 --max-output-bytes 4294967296 --spill-dir DIR
+# Phase 5 under tools/td003-heap (TD003_HEAP_ASSERT=1); Phase 4 binary (stages off in bricks), plain
+t0010-1920x1080x2.64MiB exit=0 bytes=31723014 seconds_maxrss_kib="4.86 37540" heap_peak_bytes=32172693 I2_holds tile=128x128 window_frames=2 
+t0010-1920x1080x2.64MiB.p4 exit=0 bytes=31723014 seconds_maxrss_kib="2.29 35840"   tile=128x128 window_frames=2 
+t0010-480x270x360.32MiB exit=0 bytes=55371680 seconds_maxrss_kib="212.02 24596" heap_peak_bytes=22190541 I2_holds tile=64x64 window_frames=360 spill_window_frames=32 spill_bricks=480 spill_bytes=72528490
+t0010-480x270x360.32MiB.p4 exit=0 bytes=55372397 seconds_maxrss_kib="208.18 22716"   tile=64x64 window_frames=360 spill_window_frames=32 spill_bricks=480 spill_bytes=72528490
+t0010-960x540x128.32MiB exit=0 bytes=97522764 seconds_maxrss_kib="162.24 20584" heap_peak_bytes=17634091 I2_holds tile=64x64 window_frames=128 spill_window_frames=8 spill_bricks=2160 spill_bytes=200880155
+t0010-960x540x128.32MiB.p4 exit=0 bytes=97522764 seconds_maxrss_kib="158.17 20396"   tile=64x64 window_frames=128 spill_window_frames=8 spill_bricks=2160 spill_bytes=200880155
+t0010-960x540x32.16MiB exit=0 bytes=23395117 seconds_maxrss_kib="10.46 13976" heap_peak_bytes=10968246 I2_holds tile=64x64 window_frames=32 spill_window_frames=4 spill_bricks=1080 spill_bytes=74683646
+t0010-960x540x32.16MiB.p4 exit=0 bytes=23402096 seconds_maxrss_kib="8.19 14180"   tile=64x64 window_frames=32 spill_window_frames=4 spill_bricks=1080 spill_bytes=74683646
+t0010-960x540x32.64MiB exit=0 bytes=23580656 seconds_maxrss_kib="9.29 37408" heap_peak_bytes=34336200 I2_holds tile=128x128 window_frames=32 spill_window_frames=16 spill_bricks=80 spill_bytes=30854038
+t0010-960x540x32.64MiB.p4 exit=0 bytes=23580656 seconds_maxrss_kib="6.24 37364"   tile=128x128 window_frames=32 spill_window_frames=16 spill_bricks=80 spill_bytes=30854038
+t0527-960x540x8.16MiB exit=0 bytes=9873053 seconds_maxrss_kib="3.55 14100" heap_peak_bytes=10815989 I2_holds tile=64x64 window_frames=8 spill_window_frames=4 spill_bricks=270 spill_bytes=17483007
+t0527-960x540x8.16MiB.p4 exit=0 bytes=10745732 seconds_maxrss_kib="1.75 14068"   tile=64x64 window_frames=8 spill_window_frames=4 spill_bricks=270 spill_bytes=17483007
+t0527-960x540x8.64MiB exit=0 bytes=10693849 seconds_maxrss_kib="2.44 31468" heap_peak_bytes=27457763 I2_holds tile=128x128 window_frames=8 
+t0527-960x540x8.64MiB.p4 exit=0 bytes=10979436 seconds_maxrss_kib="0.88 23540"   tile=128x128 window_frames=8 
+# Plain-binary encode seconds, minimum of 3 interleaved runs
+t0010-1920x1080x2.64MiB phase4=2.12 phase5=4.65
+t0010-960x540x32.16MiB phase4=8.16 phase5=9.72
+t0010-960x540x32.64MiB phase4=6.06 phase5=7.51
+t0527-960x540x8.16MiB phase4=1.75 phase5=3.66
+t0527-960x540x8.64MiB phase4=0.98 phase5=2.27

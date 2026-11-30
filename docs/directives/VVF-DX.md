@@ -1,0 +1,114 @@
+# VVF-DX — Distributed Execution & Network Capacity Awareness
+
+Submitted 2026-11-30. Classification: core infrastructure; priority P0;
+encoder, decoder, runtime and networking; cross-platform, LAN-first.
+Status: proposed architecture; DX-0 experiment and local execution foundations implemented.
+This is the repository reconciliation of the submitted directive, not a claim
+that its deployment contracts or performance targets have been delivered.
+
+## Mandate and invariants
+
+Treat the network as an optional extension of compute capacity. Authorised,
+running workers should be discoverable and allocatable without per-job setup.
+Preserve standalone operation, declared fidelity, hardware neutrality, explicit
+consent, bounded execution, measurable economic benefit, graceful degradation,
+device thermal sovereignty, the existing media format, an open protocol and
+reproducible evidence. Discovery never grants authorisation. A result hash proves
+transport integrity, not computational correctness.
+
+## Repository decisions at DX-0
+
+Extend `vvf-execution` rather than duplicating its shared encoder/decoder
+execution and memory governor. Its `distributed` feature provides a bounded DAG,
+coordinator-local task leases, canonical result buffering, envelope framing and
+playback merge/stability policies. It defaults off, has no networking dependencies,
+opens no sockets and is not connected to the CLI. Its estimates do not enforce
+remote resource limits. [Swarm increment evidence](../evidence/dx-foundations.md)
+describes fault tests, limits and remaining network work. The experimental
+[VVF-NP envelope profile](../../specs/vvf-np-v1.md) specifies framing only; payload
+schemas and authenticated transport remain required.
+
+The encoder is `vvf-compiler`, not `vvf-encoder`. SSP is a verification probe,
+not an available partition manifest: [SSP reconciliation](VVF-SSP-001.md).
+Do not implement remote shot allocation on the assumption that shots are
+independent. Existing v12 tile/window bricks are a candidate first operation,
+with existing v13 payload choices; no new media format is necessary.
+[DX-0 evidence](../evidence/dx0.md) records dependencies and limitations.
+
+## Subsequent contracts (not implemented)
+
+- DX-1: opt-in headless `vvfd`, mDNS/DNS-SD `_vvf-dx._udp.local.`, authenticated
+  initial pairing, pinned identities or managed certificates, revocation and
+  capability negotiation. Advertise only version, role, transport, auth and
+  opaque node ID; hardware descriptors follow authentication. QUIC with TLS 1.3
+  preferred, TLS TCP fallback. No automatic internet exposure, UPnP or forwarding.
+- VVF-NP: language-neutral explicit envelope encoding (never Rust layout),
+  canonical CBOR control, versioned binary bulk records, cryptographic content
+  identifiers, maximum lengths, replay protection, operation-version negotiation,
+  independent control/telemetry/workload/asset/result channels. Wire byte order,
+  message IDs, canonical rules and limits must be specified before deployment.
+- DX-2: allowlisted versioned operations, bounded leases, cancellation, retries,
+  idempotent acceptance, source-based result verification, bounded canonical
+  reorder/spill assembly and encoding checkpoints. No shell or native-code upload.
+- DX-3: retain the independent local decoder path; accept remote results only
+  after structural, integrity and fidelity checks, matching playback generation
+  and context, before the merge deadline. Late results never stall presentation.
+  Exact playback never silently lowers fidelity. Measure TORS over a declared
+  sustained resolution/fidelity/deadline observation window.
+- DX-4: domain-separated content-addressed keys over operation/version, ordered
+  inputs, parameters, fidelity and deterministic profiles; quota/expiry/isolation
+  and confidential-media retention. Select mathematical/differential returns
+  where beneficial, accounting for dependency, return and merge costs.
+- DX-5: benchmark operation/backend pairs; retain a deterministic scalar reference.
+  Schedule by end-to-end transfer, queue, compute, return and merge cost plus
+  measured energy, network and risk, considering the global critical path.
+  Unsupported operations are excluded before allocation; unknown telemetry is
+  explicit. Policies: fastest, efficient, balanced, burst, idle-only, deadline,
+  local-only.
+- DX-6: enforce foreground/resource budgets, thermal recovery and measured burst
+  rotation benefits without overriding OS/manufacturer limits.
+- DX-7: explicit peers, unicast discovery, registries, subnet coordinators,
+  managed trust/groups and bounded fan-out. Validate 100–1,000-worker targets.
+- DX-8: sandboxing, rate limits, dependency/release security, malformed-input and
+  fault-injection tests, cross-platform interoperability and matched AV1/HEVC
+  comparisons. Preserve negative benchmark results.
+
+Proposed commands remain contracts: `vvfd serve --lan`, policy/role options,
+`vvfctl` peers/jobs/capacity/network/thermal/cache/drain administration,
+`vvf encode --distributed auto`, and `vvf play --distributed auto`.
+They must not be documented as runnable functionality yet. P0 platforms are
+Linux x86-64/ARM64, Windows and macOS ARM64; mobile persistence requires platform
+permission and must not be presumed. Portfolio integrations require demonstrated
+implementation overlap, not dependencies on unrelated application runtimes.
+
+## Acceptance ledger
+
+**0/14 distributed release gates accepted.** Local tests alone cannot accept
+these release gates. All remain pending:
+
+| Gate | Required release evidence |
+| --- | --- |
+| DX-G01 | Standalone encoder and decoder with networking disabled |
+| DX-G02 | Automatic discovery of authorised running workers |
+| DX-G03 | Linux, Windows and macOS in the same job |
+| DX-G04 | Distributed sample-exact reconstruction |
+| DX-G05 | Deterministic bytes across worker allocation and arrival orders |
+| DX-G06 | Withdrawal, lease expiry and reassignment without corruption/stall |
+| DX-G07 | Playback continuity under remote failure |
+| DX-G08 | Rejection of unauthorised submission and protected-media access |
+| DX-G09 | Measured net computational benefit including transport/merge |
+| DX-G10 | Enforced thermal and resource limits |
+| DX-G11 | 100-worker mobilisation and execution targets |
+| DX-G12 | Equivalent-quality cost/performance hardware-substitution study |
+| DX-G13 | Version negotiation and mixed-backend interoperability |
+| DX-G14 | Malformed-input, congestion and fault-injection resilience |
+
+Warm-estate P95 targets remain unmeasured: discovery ≤1 s, resumed session
+≤500 ms, first dispatch ≤2 s, 100 workers ≤5 s, burst withdrawal detection ≤3 s,
+cancellation acknowledgement ≤500 ms. They exclude boot and initial enrolment.
+HSB-01–12 still require single-host CPU/GPU, reclaimed PCs, 10 heterogeneous
+nodes, 25/100/500 office nodes, newsroom/domestic mixes, congested Wi-Fi,
+disconnection and thermal-rotation studies. Report encoding time, TORS, P99
+latency, misses, energy, network bytes, expenditure, compression/fidelity,
+foreground disruption, mobilisation and scaling efficiency. The submitted
+28.1× Amdahl model is theoretical and is not evidence of achievable speedup.

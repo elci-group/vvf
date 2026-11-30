@@ -57,7 +57,8 @@ fn storage_profile_selects_v8_and_decodes_inspects_and_verifies_exactly() -> Tes
         let encoded = dir.join(format!("{fixture}.vvf"));
         let decoded = dir.join(format!("{fixture}.out.rgbv"));
         success(run(&["generate", fixture, "-o", text(&source)?]))?;
-        let report = encode(&source, &encoded, &[])?;
+        // The entropy-coded expert (v13) is ablated to measure v8 alone.
+        let report = encode(&source, &encoded, &["--no-entropy-coding"])?;
         assert!(
             report.contains("expert=temporal-breaks expert_version=v8"),
             "{fixture}: {report}"

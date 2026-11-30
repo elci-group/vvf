@@ -1,0 +1,4 @@
+   Compiling vvf-verify v0.0.1 (/home/sal/vvf/crates/vvf-verify)
+   Compiling vvf-execution v0.0.1 (/home/sal/vvf/crates/vvf-execution)
+   Compiling vvf-compiler v0.0.1 (/home/sal/vvf/crates/vvf-compiler)
+   Compiling vvf-cli v0.0.1 (/home/sal/vvf/apps/vvf-cli)

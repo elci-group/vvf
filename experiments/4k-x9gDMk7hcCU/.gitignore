@@ -1,0 +1,4 @@
+source/*.mp4
+results/*.mkv
+__pycache__/
+clip15/*.mp4

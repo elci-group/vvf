@@ -1,0 +1,66 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "name": "file: docs/directives/VVF-TD-ARG-HDLS-001-reconciliation.md",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (6621 bytes)"
+    },
+    {
+      "name": "file: specs/reference-v10.md",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (5456 bytes)"
+    },
+    {
+      "name": "file: docs/hdls.md",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (3651 bytes)"
+    },
+    {
+      "name": "file: crates/vvf-core/src/hdls.rs",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (7809 bytes)"
+    },
+    {
+      "name": "file: crates/vvf-container/src/hdls.rs",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (7242 bytes)"
+    },
+    {
+      "name": "file: crates/vvf-decoder/src/hdls.rs",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (6201 bytes)"
+    },
+    {
+      "name": "file: crates/vvf-compiler/src/hdls.rs",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (2330 bytes)"
+    },
+    {
+      "name": "release workspace tests",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 47674 ms)"
+    },
+    {
+      "name": "HDLS source formatting",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 50 ms)"
+    },
+    {
+      "name": "codec and CLI clippy",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 1860 ms)"
+    }
+  ],
+  "duration_ms": 49587
+}

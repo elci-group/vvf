@@ -18,6 +18,10 @@ limits, admission rule and known boundaries. In a constructed two-region
 32×8 eight-frame test, complete files are 3,816 bytes without zones and
 191 bytes with zones. This tests rectangular schedule sharing alone;
 it is neither an AV1 comparison nor a real-world compression result.
+The encoder plans greedy maximal rectangles, so column-coherent content
+(a static gradient, an object's path) shares one rectangle across all of its
+rows; on a synthetic 1080p 24-frame clip that is 844 rectangles and a
+64,415-byte file against a 34,135,710-byte v6 reference (`zonal_hd` test).
 
 Parsing expands zones into existing pixel-owned schedules. The optional
 `vvf_decoder::zonal_cache::ZonalDecoder` groups identical schedules for

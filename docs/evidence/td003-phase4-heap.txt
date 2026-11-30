@@ -1,0 +1,7 @@
+# VVF-TD-003 Phase 4 heap audit: two-pass tiled encodes under tools/td003-heap (TD003_HEAP_ASSERT=1, tolerance 1 MiB)
+# vvf encode <crop> --tiled --memory-budget B --max-work 1e11 --max-output-bytes 4 GiB (plan chosen from the budget)
+t0010-480x270x360.32MiB        heap=  19.2 MiB rss=   22 MiB time= 273.19s final_plan=64x64x360frames spill_window=32 spill_bricks=480 spill_bytes=72528490 output_bytes=55372397 I2 holds
+t0010-960x540x128.32MiB        heap=  16.8 MiB rss=   20 MiB time= 209.88s final_plan=64x64x128frames spill_window=8 spill_bricks=2160 spill_bytes=200880155 output_bytes=97522764 I2 holds
+t0010-960x540x128.64MiB        heap=  28.8 MiB rss=   32 MiB time= 223.63s final_plan=64x64x128frames spill_window=16 spill_bricks=1080 spill_bytes=144184913 output_bytes=97522764 I2 holds
+t0010-960x540x32.16MiB         heap=  10.5 MiB rss=   14 MiB time=   7.86s final_plan=64x64x32frames spill_window=4 spill_bricks=1080 spill_bytes=74683646 output_bytes=23402096 I2 holds
+t0010-960x540x32.32MiB         heap=  16.5 MiB rss=   20 MiB time=   8.99s final_plan=64x64x32frames spill_window=8 spill_bricks=540 spill_bytes=45471083 output_bytes=23402096 I2 holds

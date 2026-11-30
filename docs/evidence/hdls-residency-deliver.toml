@@ -1,0 +1,27 @@
+[[file]]
+path = "crates/vvf-container/src/hdls_archive.rs"
+forbid_regex = ["TODO", "unimplemented!"]
+[[file]]
+path = "crates/vvf-decoder/src/hdls_paged.rs"
+forbid_regex = ["TODO", "unimplemented!"]
+[[file]]
+path = "crates/vvf-verify/tests/hdls_residency.rs"
+min_size_bytes = 2000
+[[file]]
+path = "docs/hdls.md"
+require_regex = ["File-backed residency"]
+[[file]]
+path = "specs/reference-v10.md"
+require_regex = ["Optional file-backed decoder policy"]
+[[command]]
+name = "release workspace tests"
+cmd = ["bash", "-o", "pipefail", "-c", "cargo test --workspace --release --locked --offline 2>&1 | tee docs/evidence/hdls-residency-tests.txt"]
+timeout_secs = 300
+[[command]]
+name = "HDLS residency formatting"
+cmd = ["rustfmt", "--edition", "2021", "--check", "crates/vvf-core/src/hdls.rs", "crates/vvf-container/src/hdls_archive.rs", "crates/vvf-decoder/src/hdls_paged.rs", "crates/vvf-verify/tests/hdls_residency.rs", "apps/vvf-cli/tests/hdls.rs"]
+timeout_secs = 30
+[[command]]
+name = "residency runtime clippy"
+cmd = ["cargo", "clippy", "-p", "vvf-core", "-p", "vvf-container", "-p", "vvf-decoder", "--all-targets", "--locked", "--offline", "--", "-D", "warnings"]
+timeout_secs = 120

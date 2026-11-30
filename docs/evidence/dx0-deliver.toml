@@ -1,0 +1,14 @@
+[[file]]
+path = "docs/directives/VVF-DX.md"
+require_regex = ["0/14"]
+[[file]]
+path = "docs/evidence/dx0-probe.tsv"
+require_regex = ["canonical_equal", "illumination"]
+[[command]]
+name = "DX dependency planner and governor tests"
+cmd = ["cargo", "test", "-p", "vvf-execution", "--features", "distributed", "--locked", "--offline"]
+timeout_secs = 120
+[[command]]
+name = "DX local codec boundary probe"
+cmd = ["cargo", "run", "-p", "vvf-verify", "--example", "dx0_probe", "--release", "--locked", "--offline"]
+timeout_secs = 120

@@ -1,0 +1,28 @@
+# VVF-TD-003 Phase 3: tiled (v12) size against the whole-frame baselines
+# Real centre crops of experiments/4k-x9gDMk7hcCU, lossless, --max-work 1e11 --max-output-bytes 1 GiB.
+# native = whole-frame encode with the brick expert set (--no-motion --max-break-diff-depth 0 --no-curve-fitting --no-gain-curves);
+# default = whole-frame encode with every scene stage. Cells: tiled size vs native, wall time, peak RSS (3 jobs in parallel).
+
+t0010-1920x1080x2: native 33,569,347 B (413 MiB RSS); default 33,569,347 B (+0.00%)
+  tile edge \ window      64                       16                       8                        4
+      whole            +0.00%  2.76s  276MiB     +0.00%  2.98s  276MiB     +0.00%  3.97s  276MiB     +0.00%  3.29s  276MiB
+        256            -3.76%  2.48s   42MiB     -3.76%  3.77s   42MiB     -3.76%  2.86s   42MiB     -3.76%  2.38s   42MiB
+         64            -7.17%  2.42s   33MiB     -7.17%  3.11s   34MiB     -7.17%  2.35s   33MiB     -7.17%  2.29s   33MiB
+
+t0010-480x270x32: native 4,177,791 B (54 MiB RSS); default 4,177,791 B (+0.00%)
+  tile edge \ window      64                       16                       8                        4
+      whole            +0.00%  1.66s   60MiB    +43.32%  0.95s   41MiB   +131.93%  1.29s   30MiB   +307.14%  1.63s   28MiB
+        256            -1.94%  1.40s   40MiB    +40.12%  1.20s   28MiB   +126.67%  0.99s   24MiB   +297.95%  1.53s   19MiB
+         64            -7.56%  1.70s   18MiB    +33.87%  0.79s   12MiB   +117.68%  1.09s    9MiB   +285.70%  1.56s    7MiB
+
+t0010-960x540x32: native 24,372,514 B (215 MiB RSS); default 24,372,514 B (+0.00%)
+  tile edge \ window      64                       16                       8                        4
+      whole            +0.00%  7.23s  247MiB    +32.02%  3.66s  158MiB    +97.60%  5.50s  114MiB   +226.37%  6.91s   93MiB
+        256            -1.51%  5.00s   86MiB    +28.90%  4.22s   54MiB    +92.00%  3.93s   36MiB   +215.47%  8.05s   26MiB
+         64            -3.98%  5.26s   57MiB    +25.42%  3.32s   33MiB    +86.57%  3.77s   20MiB   +206.43%  6.33s   15MiB
+
+t0527-960x540x8: native 11,600,926 B (141 MiB RSS); default 11,600,926 B (+0.00%)
+  tile edge \ window      64                       16                       8                        4
+      whole            +0.00%  1.20s  107MiB     +0.00%  1.52s  107MiB     +0.00%  1.77s  107MiB    +64.01%  1.66s   85MiB
+        256            -3.09%  1.40s   32MiB     -3.09%  1.06s   32MiB     -3.09%  1.03s   32MiB    +58.46%  1.47s   25MiB
+         64            -7.37%  1.68s   21MiB     -7.37%  1.25s   21MiB     -7.37%  1.20s   21MiB    +50.70%  1.73s   15MiB

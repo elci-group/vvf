@@ -364,7 +364,7 @@ fn fitted_curves_reproduce_every_sample() -> TestResult {
     ];
     for values in sequences {
         let mut budget = Budget::new(usize::MAX);
-        let curve = fit_curve(&values, &mut budget)?;
+        let curve = fit_curve(&values, &mut budget, &mut Memory::new(usize::MAX))?;
         assert_eq!(curve.duration(), Some(values.len() as u32));
         for (tick, value) in values.iter().enumerate() {
             assert_eq!(curve.sample(tick as u32)?, *value);
@@ -372,7 +372,12 @@ fn fitted_curves_reproduce_every_sample() -> TestResult {
     }
     let mut budget = Budget::new(usize::MAX);
     let line: Vec<Sample> = (0..100).map(|t| [t, 2 * t, 0]).collect();
-    assert_eq!(fit_curve(&line, &mut budget)?.knots.len(), 2);
+    assert_eq!(
+        fit_curve(&line, &mut budget, &mut Memory::new(usize::MAX))?
+            .knots
+            .len(),
+        2
+    );
     Ok(())
 }
 
@@ -388,7 +393,10 @@ fn rectangle_cover_partitions_pixel_sets() -> TestResult {
     for mut pixels in sets {
         pixels.sort_unstable();
         let mut budget = Budget::new(usize::MAX);
-        let rectangles = cover(&pixels, width, &mut budget)?;
+        let mut memory = Memory::new(usize::MAX);
+        let rectangles = cover(&pixels, width, &mut budget, &mut memory)?;
+        // Every temporary is released; only the returned rectangles stay.
+        assert_eq!(memory.used, vec_bytes(&rectangles)?);
         let mut covered = Vec::new();
         for region in &rectangles {
             for y in region.y..region.y + region.height {
@@ -401,8 +409,9 @@ fn rectangle_cover_partitions_pixel_sets() -> TestResult {
         assert_eq!(covered, pixels);
     }
     let mut budget = Budget::new(usize::MAX);
+    let mut memory = Memory::new(usize::MAX);
     assert_eq!(
-        cover(&(0..21).collect::<Vec<_>>(), 7, &mut budget)?.len(),
+        cover(&(0..21).collect::<Vec<_>>(), 7, &mut budget, &mut memory)?.len(),
         1
     );
     Ok(())
@@ -491,5 +500,100 @@ fn offset_trajectories_join_a_population_through_a_deviation() -> TestResult {
     assert_eq!(deviations.iter().filter(|d| **d).count(), 1);
     let (reference, v8) = assert_exact(&scene, &temporal)?;
     assert!(v8 < reference);
+    Ok(())
+}
+
+/// A scaled copy of the 1080p storage clip: a static horizontal gradient
+/// (every column distinct), a box moving right, a two-tick flash and a
+/// full-width band brightening linearly every tick.
+fn gradient_clip(width: u32, height: u32, count: u32) -> Video {
+    let column = |x: u32| {
+        let level = (x * 255 / (width - 1)) as u8;
+        [level, 64, 255 - level]
+    };
+    let band = height * 800 / 1080..height * 920 / 1080;
+    let (box_width, box_height) = (width * 200 / 1920, height * 150 / 1080);
+    let box_y = height * 300 / 1080;
+    let (flash_x, flash_y) = (width * 1400 / 1920, height * 100 / 1080);
+    let (flash_width, flash_height) = (width * 320 / 1920, height * 200 / 1080);
+    let frames = (0..count)
+        .map(|t| {
+            let box_x = (100 + 24 * t) * width / 1920;
+            (0..width * height)
+                .map(|pixel| {
+                    let (x, y) = (pixel % width, pixel / width);
+                    let level = (40 + t * 6) as u8;
+                    let inside = |left: u32, top: u32, w: u32, h: u32| {
+                        (left..left + w).contains(&x) && (top..top + h).contains(&y)
+                    };
+                    if (10..12).contains(&t) && inside(flash_x, flash_y, flash_width, flash_height)
+                    {
+                        [255, 255, 255]
+                    } else if inside(box_x, box_y, box_width, box_height) {
+                        [220, 30, 30]
+                    } else if band.contains(&y) {
+                        [level, level, 0]
+                    } else {
+                        column(x)
+                    }
+                })
+                .collect()
+        })
+        .collect();
+    Video {
+        width,
+        height,
+        timebase_num: 1,
+        timebase_den: 24,
+        frames,
+    }
+}
+
+#[test]
+fn allocation_is_charged_as_held_not_as_worst_case_keys() -> TestResult {
+    // Regression for the 1080p `temporal lift allocation` failure: the old
+    // preflight reserved three 6-byte trajectory-key copies for every
+    // pixel-tick (18 bytes per sample) on top of the frames, scenes and
+    // per-pixel bookkeeping, although run keys are deduplicated as they are
+    // built and dense keys are released before them. The metered lift holds
+    // the decoded frames, one simplified base and small tables, so it fits a
+    // budget of 16 bytes per sample, which the old preflight rejected.
+    let (width, height, count) = (128u32, 72u32, 24u32);
+    let options = SceneCompileOptions {
+        motion_cache: false,
+        gain_curves: false,
+        max_break_diff_depth: 0,
+        ..SceneCompileOptions::default()
+    };
+    let scene = compile_scene(
+        &gradient_clip(width, height, count),
+        &options,
+        &Limits::default(),
+    )?;
+    assert!(scene.motion.is_empty() && scene.gain.is_none() && scene.modulation.is_none());
+    let samples = (width * height * count) as usize;
+    let limits = Limits {
+        max_output_bytes: 16 * samples,
+        ..Limits::default()
+    };
+    let encoding = EncodeOptions::default();
+    let reference = encode_scene(&scene, &encoding, &limits)?.len();
+    let bytes = encode_temporal_candidate(&scene, &encoding, &limits, reference)?
+        .ok_or("gradient clip lifts within 16 bytes per sample")?;
+    assert!(bytes.len() < reference);
+    let parsed = parse_temporal_scene(&bytes, &Limits::default())?;
+    assert_eq!(parsed.temporal.zones.len(), 1, "the band is one zone");
+    assert!(!parsed.temporal.rules.is_empty());
+    let decoded = TemporalDecoder::new(parsed, Limits::default())?.decode_sequence(0, count)?;
+    assert_eq!(decoded.frames, decode(&scene)?);
+    // Far below what the lift holds, the meter still fails boundedly.
+    let starved = Limits {
+        max_output_bytes: 2 * samples,
+        ..Limits::default()
+    };
+    assert!(matches!(
+        encode_temporal_candidate(&scene, &encoding, &starved, reference),
+        Err(Error::Limit("temporal lift allocation"))
+    ));
     Ok(())
 }

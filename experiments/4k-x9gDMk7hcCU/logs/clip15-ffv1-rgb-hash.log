@@ -1,0 +1,4 @@
+[vost#0:0/rawvideo @ 0x5a35c9141640] Error submitting a packet to the muxer: Broken pipe
+[out#0/rawvideo @ 0x5a35c913f400] Error muxing a packet
+[out#0/rawvideo @ 0x5a35c913f400] Error writing trailer: Broken pipe
+[out#0/rawvideo @ 0x5a35c913f400] Error closing file: Broken pipe

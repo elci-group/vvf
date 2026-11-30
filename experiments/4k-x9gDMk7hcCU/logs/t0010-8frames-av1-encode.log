@@ -1,0 +1,3 @@
+[libaom-av1 @ 0x5c62d820e740] Error encoding frame: Memory allocation error
+[libaom-av1 @ 0x5c62d820e740]   Additional information: Error adding data to intrabc_hash_table
+[vost#0:0/libaom-av1 @ 0x5c62d820e340] Error submitting video frame to the encoder

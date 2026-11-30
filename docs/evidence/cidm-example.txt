@@ -1,0 +1,3 @@
+fixture=constructed-planar-parallax frames=16 native_reference_bytes=34852 cidm_bytes=2915 residuals=1 exact=true selected_depth_q8=256
+plane=0 observations=6704 matches=6703 confidence_q16=65525 max_channel_error=131
+plane=1 observations=1488 matches=1488 confidence_q16=65535 max_channel_error=0

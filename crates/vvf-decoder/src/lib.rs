@@ -3,9 +3,15 @@
 //! Portable deterministic random-access reconstruction without compiler machinery.
 #![forbid(unsafe_code)]
 
+pub mod cidm;
+pub mod hdls;
+pub mod hdls_paged;
 pub mod property_video;
 pub mod temporal;
+pub mod tiled;
 pub mod zonal_cache;
+#[cfg(feature = "mesut")]
+mod mesut_backend;
 
 use std::mem::size_of;
 use vvf_core::{
@@ -23,9 +29,12 @@ pub struct Rect {
 }
 
 /// A programme is validated once and remains immutable throughout decoding.
+#[derive(Clone)]
 pub struct Decoder {
-    scene: Scene,
+    scene: std::sync::Arc<Scene>,
     limits: Limits,
+    #[cfg(feature = "mesut")]
+    cancellation: Option<vvf_execution::CancellationToken>,
 }
 
 fn checked_add(a: usize, b: usize) -> Result<usize, Error> {
@@ -48,19 +57,24 @@ impl Decoder {
     pub fn new(programme: Programme, limits: Limits) -> Result<Self, Error> {
         programme.validate(&limits)?;
         Ok(Self {
-            scene: Scene {
+            scene: std::sync::Arc::new(Scene {
                 field: programme,
                 modulation: None,
                 gain: None,
                 motion: Vec::new(),
-            },
+            }),
             limits,
+            #[cfg(feature = "mesut")]
+            cancellation: None,
         })
     }
 
     pub fn new_scene(scene: Scene, limits: Limits) -> Result<Self, Error> {
         scene.validate(&limits)?;
-        Ok(Self { scene, limits })
+        Ok(Self { scene: std::sync::Arc::new(scene), limits,
+            #[cfg(feature = "mesut")]
+            cancellation: None,
+        })
     }
 
     pub fn scene(&self) -> &Scene {
@@ -69,6 +83,12 @@ impl Decoder {
 
     pub fn programme(&self) -> &Programme {
         &self.scene.field
+    }
+
+    #[cfg(feature = "mesut")]
+    pub fn with_cancellation(mut self, token: vvf_execution::CancellationToken) -> Self {
+        self.cancellation = Some(token);
+        self
     }
 
     /// Reconstruct one integer tick directly, without evaluating prior frames.
@@ -91,6 +111,14 @@ impl Decoder {
 
     /// Reconstruct the half-open tick interval [start, end).
     pub fn decode_sequence(&self, start: u32, end: u32) -> Result<Video, Error> {
+        #[cfg(feature = "mesut")]
+        return mesut_backend::sequence(self, start, end);
+        #[cfg(not(feature = "mesut"))]
+        self.decode_sequence_serial(start, end)
+    }
+
+    #[cfg_attr(feature = "mesut", allow(dead_code))]
+    fn decode_sequence_serial(&self, start: u32, end: u32) -> Result<Video, Error> {
         if start >= end || end > self.programme().frame_count {
             return Err(Error::Invalid("sequence interval"));
         }
@@ -129,6 +157,26 @@ impl Decoder {
             timebase_den: self.programme().timebase_den,
             frames,
         })
+    }
+
+    /// Bounded ordered reconstruction. Each frame is released when the sink
+    /// returns; a slow sink prevents admission of the next wave. The scene's
+    /// curves, references and resources are validated before any work is ready.
+    #[cfg(feature = "mesut")]
+    pub fn decode_sequence_to_sink(
+        &self, start: u32, end: u32,
+        mut sink: impl FnMut(u32, &[Rgb]) -> Result<(), Error>,
+    ) -> Result<(), Error> {
+        mesut_backend::stream(self, start, end, 0, |tick, frame| sink(tick, &frame))
+    }
+
+    /// Store frames using Mesut's blocking executor, without retaining the
+    /// sequence or copying a full frame into a serialization buffer.
+    #[cfg(feature = "mesut")]
+    pub fn decode_sequence_to_writer<W: std::io::Write + Send + 'static>(
+        &self, start: u32, end: u32, writer: W,
+    ) -> Result<W, Error> {
+        mesut_backend::write(self, start, end, writer)
     }
 
     fn region(&self, timestamp: u32, rectangle: Rect, work: &mut usize) -> Result<Vec<Rgb>, Error> {
@@ -192,6 +240,10 @@ impl Decoder {
         }
         let mut output = reserve(count)?;
         for y in rectangle.y..bottom {
+            #[cfg(feature = "mesut")]
+            if self.cancellation.as_ref().is_some_and(|token| token.is_cancelled()) {
+                return Err(Error::Limit("Mesut compute task cancelled or failed"));
+            }
             for x in rectangle.x..right {
                 let index = checked_add(
                     checked_mul(y as usize, self.programme().width as usize)?,

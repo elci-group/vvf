@@ -4,6 +4,12 @@
 #![forbid(unsafe_code)]
 use vvf_core::{Error, Limits, Rgb, Video};
 
+pub mod probe;
+pub mod sha256;
+pub mod ssp_probe;
+mod stream;
+pub use stream::{window_frames, QualityAccumulator, SourceInfo, SourceStream};
+
 /// Generate a deterministic 16x12, 32-tick RGB8 sequence at 24 ticks/second.
 pub fn synthetic(name: &str) -> Result<Video, Error> {
     let (width, height, count) = (16, 12, 32);
@@ -160,22 +166,27 @@ pub fn source_encode(video: &Video, limits: &Limits) -> Result<Vec<u8>, Error> {
     Ok(bytes)
 }
 
-pub fn source_parse(bytes: &[u8], limits: &Limits) -> Result<Video, Error> {
-    if bytes.len() > limits.max_file_bytes {
-        return Err(Error::Limit("source bytes"));
-    }
-    if bytes.len() < 24 || &bytes[..4] != b"RGBV" {
-        return Err(Error::Invalid("RGBV header"));
-    }
-    let mut nums = [0u32; 5];
-    for (i, n) in nums.iter_mut().enumerate() {
-        let off = 4 + 4 * i;
-        *n = u32::from_le_bytes([bytes[off], bytes[off + 1], bytes[off + 2], bytes[off + 3]]);
-    }
-    let [width, height, timebase_num, timebase_den, count] = nums;
-    let pixels = (width as usize)
-        .checked_mul(height as usize)
-        .ok_or(Error::Limit("pixels"))?;
+/// Validated RGBV header fields and the exact payload length they imply.
+struct SourceHeader {
+    width: u32,
+    height: u32,
+    timebase_num: u32,
+    timebase_den: u32,
+    count: u32,
+    pixels: usize,
+    payload: usize,
+}
+
+fn source_header(bytes: &[u8], limits: &Limits) -> Result<SourceHeader, Error> {
+    let info = stream::parse_info(bytes, limits)?;
+    let SourceInfo {
+        width,
+        height,
+        timebase_num,
+        timebase_den,
+        frame_count: count,
+    } = info;
+    let pixels = info.pixels();
     let samples = pixels
         .checked_mul(count as usize)
         .ok_or(Error::Limit("samples"))?;
@@ -184,42 +195,118 @@ pub fn source_parse(bytes: &[u8], limits: &Limits) -> Result<Video, Error> {
         .checked_mul(std::mem::size_of::<Vec<Rgb>>())
         .and_then(|overhead| payload.checked_add(overhead))
         .ok_or(Error::Limit("source allocation"))?;
-    if width == 0 || height == 0 || count == 0 || timebase_num == 0 || timebase_den == 0 {
-        return Err(Error::Invalid("source dimensions/timebase"));
-    }
-    if width as usize > limits.max_width
-        || height as usize > limits.max_height
-        || count as usize > limits.max_frames
-        || pixels > limits.max_pixels
-        || allocation > limits.max_output_bytes
-        || samples > limits.max_work
-    {
+    if allocation > limits.max_output_bytes || samples > limits.max_work {
         return Err(Error::Limit("source allocation/work"));
     }
-    if payload.checked_add(24) != Some(bytes.len()) {
-        return Err(Error::Invalid("source length"));
-    }
-    let mut frames = Vec::new();
-    frames
-        .try_reserve_exact(count as usize)
-        .map_err(|_| Error::Limit("source allocation"))?;
-    for data in bytes[24..].chunks_exact(pixels * 3) {
-        let mut frame = Vec::new();
-        frame
-            .try_reserve_exact(pixels)
-            .map_err(|_| Error::Limit("source allocation"))?;
-        frame.extend(data.chunks_exact(3).map(|c| [c[0], c[1], c[2]]));
-        frames.push(frame);
-    }
-    let video = Video {
+    Ok(SourceHeader {
         width,
         height,
         timebase_num,
         timebase_den,
+        count,
+        pixels,
+        payload,
+    })
+}
+
+fn source_frame(data: &[u8], pixels: usize) -> Result<Vec<Rgb>, Error> {
+    let mut frame = Vec::new();
+    frame
+        .try_reserve_exact(pixels)
+        .map_err(|_| Error::Limit("source allocation"))?;
+    frame.extend(data.chunks_exact(3).map(|c| [c[0], c[1], c[2]]));
+    Ok(frame)
+}
+
+fn source_frames(header: &SourceHeader) -> Result<Vec<Vec<Rgb>>, Error> {
+    let mut frames = Vec::new();
+    frames
+        .try_reserve_exact(header.count as usize)
+        .map_err(|_| Error::Limit("source allocation"))?;
+    Ok(frames)
+}
+
+fn source_video(
+    header: SourceHeader,
+    frames: Vec<Vec<Rgb>>,
+    limits: &Limits,
+) -> Result<Video, Error> {
+    let video = Video {
+        width: header.width,
+        height: header.height,
+        timebase_num: header.timebase_num,
+        timebase_den: header.timebase_den,
         frames,
     };
     video.validate(limits)?;
     Ok(video)
+}
+
+pub fn source_parse(bytes: &[u8], limits: &Limits) -> Result<Video, Error> {
+    if bytes.len() > limits.max_file_bytes {
+        return Err(Error::Limit("source bytes"));
+    }
+    let header = source_header(bytes, limits)?;
+    if header.payload.checked_add(24) != Some(bytes.len()) {
+        return Err(Error::Invalid("source length"));
+    }
+    let mut frames = source_frames(&header)?;
+    for data in bytes[24..].chunks_exact(header.pixels * 3) {
+        frames.push(source_frame(data, header.pixels)?);
+    }
+    source_video(header, frames, limits)
+}
+
+/// Read RGBV incrementally: the same validation and result as `source_parse`,
+/// but only one frame of raw bytes is buffered, so the serialized source and
+/// the parsed `Video` are never resident together (VVF-TD-003 Phase 0b).
+pub fn source_read<R: std::io::Read>(reader: &mut R, limits: &Limits) -> Result<Video, Error> {
+    let io = |error: std::io::Error| Error::Io(error.to_string());
+    let mut head = [0u8; 24];
+    let got = read_full(reader, &mut head).map_err(io)?;
+    let header = source_header(&head[..got], limits)?;
+    let total = header
+        .payload
+        .checked_add(24)
+        .ok_or(Error::Limit("source size"))?;
+    if total > limits.max_file_bytes {
+        return Err(Error::Limit("source bytes"));
+    }
+    let frame_bytes = header.pixels * 3;
+    let mut buffer = Vec::new();
+    buffer
+        .try_reserve_exact(frame_bytes)
+        .map_err(|_| Error::Limit("source allocation"))?;
+    buffer.resize(frame_bytes, 0);
+    let mut frames = source_frames(&header)?;
+    for _ in 0..header.count {
+        if read_full(reader, &mut buffer).map_err(io)? != frame_bytes {
+            return Err(Error::Invalid("source length"));
+        }
+        frames.push(source_frame(&buffer, header.pixels)?);
+    }
+    drop(buffer);
+    if read_full(reader, &mut [0u8; 1]).map_err(io)? != 0 {
+        return Err(Error::Invalid("source length"));
+    }
+    source_video(header, frames, limits)
+}
+
+/// Fill `buffer` unless end of input comes first; returns the bytes read.
+pub(crate) fn read_full<R: std::io::Read>(
+    reader: &mut R,
+    buffer: &mut [u8],
+) -> std::io::Result<usize> {
+    let mut filled = 0;
+    while filled < buffer.len() {
+        match reader.read(&mut buffer[filled..]) {
+            Ok(0) => break,
+            Ok(n) => filled += n,
+            Err(error) if error.kind() == std::io::ErrorKind::Interrupted => {}
+            Err(error) => return Err(error),
+        }
+    }
+    Ok(filled)
 }
 
 #[derive(Debug, PartialEq)]
@@ -233,33 +320,11 @@ pub fn quality(source: &[Vec<Rgb>], reconstructed: &[Vec<Rgb>]) -> Result<Qualit
     if source.is_empty() || source.len() != reconstructed.len() {
         return Err(Error::Invalid("quality frame count"));
     }
-    let mut max_error = 0;
-    let mut squared = 0u128;
-    let mut count = 0u128;
+    let mut accumulator = QualityAccumulator::default();
     for (a, b) in source.iter().zip(reconstructed) {
-        if a.len() != b.len() || a.is_empty() {
-            return Err(Error::Invalid("quality frame dimensions"));
-        }
-        for (a, b) in a.iter().zip(b) {
-            for c in 0..3 {
-                let e = a[c].abs_diff(b[c]);
-                max_error = max_error.max(e);
-                squared += u128::from(e) * u128::from(e);
-                count += 1;
-            }
-        }
+        accumulator.push(a, b)?;
     }
-    let mse = squared as f64 / count as f64;
-    let psnr = if squared == 0 {
-        f64::INFINITY
-    } else {
-        10.0 * (255.0 * 255.0 / mse).log10()
-    };
-    Ok(Quality {
-        max_error,
-        mse,
-        psnr,
-    })
+    accumulator.finish()
 }
 
 #[cfg(test)]
@@ -300,6 +365,137 @@ mod tests {
         }
         bytes.push(0);
         assert!(source_parse(&bytes, &limits).is_err());
+    }
+    #[test]
+    fn streaming_source_read_matches_parse() {
+        let limits = Limits::default();
+        for name in ["static", "gradient", "moving", "noise"] {
+            let b = source_encode(&synthetic(name).unwrap(), &limits).unwrap();
+            assert_eq!(
+                source_read(&mut &b[..], &limits).unwrap(),
+                source_parse(&b, &limits).unwrap()
+            );
+            // Every truncation and one trailing byte are rejected, as in parse.
+            for n in 0..b.len() {
+                assert!(source_read(&mut &b[..n], &limits).is_err());
+            }
+            let mut long = b.clone();
+            long.push(0);
+            assert!(matches!(
+                source_read(&mut &long[..], &limits),
+                Err(Error::Invalid("source length"))
+            ));
+            // A source larger than the file limit is refused before payload reads.
+            let tight = Limits {
+                max_file_bytes: b.len() - 1,
+                ..limits
+            };
+            assert!(matches!(
+                source_read(&mut &b[..], &tight),
+                Err(Error::Limit("source bytes"))
+            ));
+        }
+    }
+    #[test]
+    fn source_stream_matches_parse_and_hashes_the_exact_bytes() {
+        let limits = Limits::default();
+        for name in ["static", "gradient", "moving", "noise"] {
+            let video = synthetic(name).unwrap();
+            let bytes = source_encode(&video, &limits).unwrap();
+            let mut expected = sha256::Sha256::default();
+            expected.update(&bytes);
+            let expected = expected.finish();
+            // Frame by frame, with one reused buffer.
+            let mut stream = SourceStream::open(&bytes[..], &limits).unwrap();
+            assert_eq!(stream.info().frame_count as usize, video.frames.len());
+            assert_eq!(stream.info().file_bytes(), Some(bytes.len() as u64));
+            let mut frame = Vec::new();
+            for source in &video.frames {
+                assert!(stream.read_frame(&mut frame).unwrap());
+                assert_eq!(&frame, source);
+            }
+            assert!(!stream.read_frame(&mut frame).unwrap());
+            assert_eq!(stream.finish().unwrap(), expected);
+            // Materialized, it equals the whole-buffer parse.
+            let (streamed, digest) = SourceStream::open(&bytes[..], &limits)
+                .unwrap()
+                .into_video(&limits)
+                .unwrap();
+            assert_eq!(streamed, source_parse(&bytes, &limits).unwrap());
+            assert_eq!(digest, expected);
+            // Every truncation and a trailing byte are rejected.
+            for n in 0..bytes.len() {
+                let result = SourceStream::open(&bytes[..n], &limits)
+                    .and_then(|stream| stream.into_video(&limits));
+                assert!(result.is_err(), "{name} truncated to {n}");
+            }
+            let mut long = bytes.clone();
+            long.push(0);
+            assert!(matches!(
+                SourceStream::open(&long[..], &limits)
+                    .unwrap()
+                    .into_video(&limits),
+                Err(Error::Invalid("source length"))
+            ));
+            // Finishing before every frame is read is an error.
+            assert!(SourceStream::open(&bytes[..], &limits)
+                .unwrap()
+                .finish()
+                .is_err());
+        }
+    }
+    #[test]
+    fn source_stream_admits_by_residency_not_file_bytes() {
+        let limits = Limits::default();
+        let bytes = source_encode(&synthetic("noise").unwrap(), &limits).unwrap();
+        // Larger than the whole-file cap: streaming still admits it.
+        let small_file = Limits {
+            max_file_bytes: 64,
+            ..limits
+        };
+        assert!(SourceStream::open(&bytes[..], &small_file)
+            .unwrap()
+            .into_video(&small_file)
+            .is_ok());
+        // Materializing needs the frames to fit the residency limit...
+        let resident = Limits {
+            max_output_bytes: bytes.len() / 2,
+            ..limits
+        };
+        assert!(matches!(
+            SourceStream::open(&bytes[..], &resident)
+                .unwrap()
+                .into_video(&resident),
+            Err(Error::Limit("source allocation/work"))
+        ));
+        // ...while frame-by-frame reading needs only two frames' worth.
+        let mut stream = SourceStream::open(&bytes[..], &resident).unwrap();
+        let mut frame = Vec::new();
+        while stream.read_frame(&mut frame).unwrap() {}
+        assert!(stream.finish().is_ok());
+        let one_frame = Limits {
+            max_output_bytes: 16 * 12 * 3,
+            ..limits
+        };
+        assert!(matches!(
+            SourceStream::open(&bytes[..], &one_frame),
+            Err(Error::Limit("source frame bytes"))
+        ));
+    }
+    #[test]
+    fn windowed_quality_equals_whole_quality() {
+        let a = synthetic("noise").unwrap().frames;
+        let b = synthetic("gradient").unwrap().frames;
+        let whole = quality(&a, &b).unwrap();
+        let mut accumulator = QualityAccumulator::default();
+        for (x, y) in a.iter().zip(&b) {
+            accumulator.push(x, y).unwrap();
+        }
+        assert_eq!(accumulator.finish().unwrap(), whole);
+        assert!(QualityAccumulator::default().finish().is_err());
+        assert_eq!(window_frames(16 * 12, 32 << 20), 58_254);
+        assert_eq!(window_frames(3840 * 2160, 32 << 20), 1);
+        assert_eq!(window_frames(1920 * 1080, 32 << 20), 5);
     }
     #[test]
     fn known_quality_vector() {

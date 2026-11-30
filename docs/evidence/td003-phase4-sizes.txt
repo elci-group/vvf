@@ -1,0 +1,24 @@
+# VVF-TD-003 Phase 4 (in progress, 2026-11-30): two-pass tiled size vs whole-frame native
+# vvf encode <src> --max-work 1e11 --max-output-bytes 1 GiB; native = --no-motion --max-break-diff-depth 0 --no-curve-fitting --no-gain-curves; default = all scene stages
+# two-w4 = --tiled --window-frames 4 (two passes via spill); two-b64 = --tiled --memory-budget 64MiB (auto plan); one-w4 = --tiled --window-frames 4 --no-spill (Phase 3)
+# Cells: size vs native, wall time, peak RSS (3 jobs in parallel). Synthetic deltas are the fixed 72-byte v12 framing on 3-22 KB files.
+t0010-1920x1080x2      native= 33,569,347 (413MiB) default=+0.00% | two-w4   -3.76%   2.42s   42MiB | two-b64   -5.50%   2.35s   35MiB plan=('128x128', '2') spill=None | one-w4   -3.76%   2.21s   42MiB
+t0010-480x270x32       native=  4,177,791 (54MiB) default=+0.00% | two-w4   -1.94%   2.91s   31MiB | two-b64   -6.20%   1.71s   23MiB plan=('128x128', '32') spill=None | one-w4 +297.95%   2.45s   19MiB
+t0010-480x270x360      native=FAIL vvf: VVF resource limit: compi (184MiB) default=FAIL | two-w4 FAIL(vvf: VVF resource limit: compiler work) | two-b64 55,372,397B 345.35s   33MiB plan=('64x64', '360') spill=64 | one-w4 214,607,040B  18.17s   22MiB
+t0010-960x540x128      native=FAIL vvf: VVF resource limit: compi (365MiB) default=FAIL | two-w4 98,517,635B 248.22s  115MiB | two-b64 97,522,764B 236.55s   32MiB plan=('64x64', '128') spill=16 | one-w4 324,521,417B  36.83s   27MiB
+t0010-960x540x32       native= 24,372,514 (215MiB) default=+0.00% | two-w4   -1.51%   8.77s   40MiB | two-b64   -3.25%   9.63s   36MiB plan=('128x128', '32') spill=16 | one-w4 +215.47%   9.27s   26MiB
+t0527-960x540x8        native= 11,600,926 (142MiB) default=+0.00% | two-w4   -3.09%   2.58s   25MiB | two-b64   -5.36%   3.08s   23MiB plan=('128x128', '8') spill=None | one-w4  +58.46%   1.71s   25MiB
+colour-gain            native=     22,308 (3MiB) default=-84.44% | two-w4   +0.32%   0.01s    3MiB | two-b64   +0.32%   0.01s    3MiB plan=('16x12', '32') spill=None | one-w4 +119.96%   0.01s    3MiB
+correlated             native=     22,308 (3MiB) default=-82.67% | two-w4   +0.32%   0.01s    3MiB | two-b64   +0.32%   0.00s    3MiB plan=('16x12', '32') spill=None | one-w4 +122.20%   0.00s    3MiB
+cut                    native=      4,865 (3MiB) default=-22.63% | two-w4   +1.48%   0.01s    3MiB | two-b64   +1.48%   0.00s    3MiB plan=('16x12', '32') spill=None | one-w4 +395.05%   0.00s    3MiB
+exceptions             native=     22,308 (3MiB) default=-81.37% | two-w4   +0.32%   0.01s    3MiB | two-b64   +0.32%   0.00s    3MiB plan=('16x12', '32') spill=None | one-w4 +122.20%   0.00s    3MiB
+exposure               native=     22,308 (3MiB) default=-84.44% | two-w4   +0.32%   0.01s    3MiB | two-b64   +0.32%   0.00s    3MiB plan=('16x12', '32') spill=None | one-w4 +115.94%   0.01s    3MiB
+flash                  native=      4,105 (3MiB) default=+0.00% | two-w4   +1.75%   0.01s    3MiB | two-b64   +1.75%   0.00s    3MiB plan=('16x12', '32') spill=None | one-w4 +464.09%   0.00s    3MiB
+gradient               native=      3,507 (3MiB) default=+0.00% | two-w4   +2.05%   0.01s    3MiB | two-b64   +2.05%   0.00s    3MiB plan=('16x12', '32') spill=None | one-w4 +703.65%   0.00s    3MiB
+illumination           native=     22,308 (3MiB) default=-82.79% | two-w4   +0.32%   0.01s    3MiB | two-b64   +0.32%   0.00s    3MiB plan=('16x12', '32') spill=None | one-w4 +122.20%   0.00s    3MiB
+moving                 native=      5,108 (3MiB) default=-37.98% | two-w4   +1.41%   0.00s    3MiB | two-b64   +1.41%   0.00s    3MiB plan=('16x12', '32') spill=None | one-w4 +390.17%   0.00s    3MiB
+noise                  native=     22,308 (3MiB) default=+0.00% | two-w4   +0.32%   0.01s    3MiB | two-b64   +0.32%   0.00s    3MiB plan=('16x12', '32') spill=None | one-w4 +122.20%   0.00s    3MiB
+overlap                native=      7,159 (3MiB) default=+0.00% | two-w4   +1.01%   0.01s    3MiB | two-b64   +1.01%   0.00s    3MiB plan=('16x12', '32') spill=None | one-w4 +273.05%   0.00s    3MiB
+repeat                 native=      3,700 (3MiB) default=+0.00% | two-w4   +1.95%   0.02s    3MiB | two-b64   +1.95%   0.01s    3MiB plan=('16x12', '32') spill=None | one-w4 +912.32%   0.00s    3MiB
+static                 native=      2,852 (3MiB) default=+0.00% | two-w4   +2.52%   0.00s    3MiB | two-b64   +2.52%   0.00s    3MiB plan=('16x12', '32') spill=None | one-w4 +704.49%   0.00s    3MiB
+worst two-pass delta on real crops: +0.00%

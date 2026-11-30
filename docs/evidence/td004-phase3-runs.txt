@@ -1,0 +1,226 @@
+# td004_contexts on the four crops (real encoded bytes; estimate and breakdown from the cost coder; the samples rows used absolute-residual selection)
+source	plan	model	bytes	vs_phase1	vs_samples	estimate	structure	fixed_colours	raw_samples
+c960x540x8.rgbv	fixed	phase1	260917	+0.0%	+236.4%	255460	216752	16100	22608
+c960x540x8.rgbv	fixed	phase1+structure	62477	-76.1%	-19.5%	58144	19436	16100	22608
+c960x540x8.rgbv	fixed	v13-structure	261403	+0.2%	+237.0%	255949	216752	16076	23120
+c960x540x8.rgbv	fixed	v13 raw=spatial	62477	-76.1%	-19.5%	58144	19436	16100	22608
+c960x540x8.rgbv	fixed	v13 raw=temporal	69272	-73.5%	-10.7%	65003	19436	16197	29370
+c960x540x8.rgbv	fixed	v13+contexts	63479	-75.7%	-18.2%	59148	19436	16084	23628
+c960x540x8.rgbv	fixed	v13-knots	62958	-75.9%	-18.8%	58632	19436	16076	23120
+c960x540x8.rgbv	fixed	v13+linear	64463	-75.3%	-16.9%	60152	19436	17582	23134
+c960x540x8.rgbv	fixed	v13+refs(breaks)	64444	-75.3%	-16.9%	60133	19436	17564	23134
+c960x540x8.rgbv	fixed	v13+refs(always)	66268	-74.6%	-14.6%	62008	19436	19430	23142
+c960x540x8.rgbv	fixed	v13	62958	-75.9%	-18.8%	58632	19436	16076	23120
+c960x540x8.rgbv	fixed	v13 file	62958
+c960x540x8.rgbv	sparse	phase1	100583	+0.0%	+29.7%	89913	40554	7702	41656
+c960x540x8.rgbv	sparse	phase1+structure	63325	-37.0%	-18.4%	54095	4737	7702	41656
+c960x540x8.rgbv	sparse	v13-structure	99013	-1.6%	+27.7%	88375	40554	7453	40368
+c960x540x8.rgbv	sparse	v13 raw=spatial	63325	-37.0%	-18.4%	54095	4737	7702	41656
+c960x540x8.rgbv	sparse	v13 raw=temporal	70208	-30.2%	-9.5%	61121	4737	7453	48931
+c960x540x8.rgbv	sparse	v13+contexts	61558	-38.8%	-20.6%	52330	4737	7566	40027
+c960x540x8.rgbv	sparse	v13-knots	61759	-38.6%	-20.4%	52557	4737	7453	40368
+c960x540x8.rgbv	sparse	v13+linear	61759	-38.6%	-20.4%	52557	4737	7453	40368
+c960x540x8.rgbv	sparse	v13+refs(breaks)	61759	-38.6%	-20.4%	52557	4737	7453	40368
+c960x540x8.rgbv	sparse	v13+refs(always)	61759	-38.6%	-20.4%	52557	4737	7453	40368
+c960x540x8.rgbv	sparse	v13	61759	-38.6%	-20.4%	52557	4737	7453	40368
+c960x540x8.rgbv	sparse	v13 file	61759
+c960x540x8.rgbv	samples		77565
+c960x540x8.rgbv	all-raw	phase1	88026
+c960x540x8.rgbv	all-raw	v13	75420
+c480x270x32.rgbv	fixed	phase1	651113	+0.0%	+12.8%	648146	138726	78234	431185
+c480x270x32.rgbv	fixed	phase1+structure	554985	-14.8%	-3.9%	552339	42920	78234	431185
+c480x270x32.rgbv	fixed	v13-structure	640083	-1.7%	+10.9%	637121	138726	77961	420433
+c480x270x32.rgbv	fixed	v13 raw=spatial	554981	-14.8%	-3.9%	552337	42920	78234	431183
+c480x270x32.rgbv	fixed	v13 raw=temporal	690959	+6.1%	+19.7%	688498	42920	79274	566304
+c480x270x32.rgbv	fixed	v13+contexts	544003	-16.5%	-5.8%	541356	42920	78006	420430
+c480x270x32.rgbv	fixed	v13-knots	543970	-16.5%	-5.8%	541318	42920	77962	420436
+c480x270x32.rgbv	fixed	v13+linear	543837	-16.5%	-5.8%	541189	42920	78038	420231
+c480x270x32.rgbv	fixed	v13+refs(breaks)	541996	-16.8%	-6.1%	539346	42920	76571	419855
+c480x270x32.rgbv	fixed	v13+refs(always)	542106	-16.7%	-6.1%	539469	42920	77007	419542
+c480x270x32.rgbv	fixed	v13	543966	-16.5%	-5.8%	541314	42920	77961	420433
+c480x270x32.rgbv	fixed	v13 file	543966
+c480x270x32.rgbv	sparse	phase1	709090	+0.0%	+22.8%	705088	71798	44500	588789
+c480x270x32.rgbv	sparse	phase1+structure	658616	-7.1%	+14.1%	654956	21667	44500	588789
+c480x270x32.rgbv	sparse	v13-structure	621352	-12.4%	+7.6%	617293	71798	41234	504260
+c480x270x32.rgbv	sparse	v13 raw=spatial	641392	-9.5%	+11.1%	637733	21667	42460	573607
+c480x270x32.rgbv	sparse	v13 raw=temporal	714481	+0.8%	+23.7%	710951	21667	41995	647289
+c480x270x32.rgbv	sparse	v13+contexts	570318	-19.6%	-1.2%	566619	21667	41478	503474
+c480x270x32.rgbv	sparse	v13-knots	589089	-16.9%	+2.0%	585392	21667	43279	520447
+c480x270x32.rgbv	sparse	v13+linear	570876	-19.5%	-1.1%	567153	21667	41229	504257
+c480x270x32.rgbv	sparse	v13+refs(breaks)	570744	-19.5%	-1.2%	567027	21667	41178	504183
+c480x270x32.rgbv	sparse	v13+refs(always)	571228	-19.4%	-1.1%	567519	21667	41800	504052
+c480x270x32.rgbv	sparse	v13	570888	-19.5%	-1.1%	567161	21667	41234	504260
+c480x270x32.rgbv	sparse	v13 file	570888
+c480x270x32.rgbv	samples		577411
+c480x270x32.rgbv	all-raw	phase1	886068
+c480x270x32.rgbv	all-raw	v13	583034
+c1920x1080x2.rgbv	fixed	phase1	378904	+0.0%	+1.0%	363925	41094	322830	0
+c1920x1080x2.rgbv	fixed	phase1+structure	342188	-9.7%	-8.8%	331943	9113	322830	0
+c1920x1080x2.rgbv	fixed	v13-structure	378904	+0.0%	+1.0%	363925	41094	322830	0
+c1920x1080x2.rgbv	fixed	v13 raw=spatial	342188	-9.7%	-8.8%	331943	9113	322830	0
+c1920x1080x2.rgbv	fixed	v13 raw=temporal	342188	-9.7%	-8.8%	331943	9113	322830	0
+c1920x1080x2.rgbv	fixed	v13+contexts	342188	-9.7%	-8.8%	331943	9113	322830	0
+c1920x1080x2.rgbv	fixed	v13-knots	342188	-9.7%	-8.8%	331943	9113	322830	0
+c1920x1080x2.rgbv	fixed	v13+linear	371713	-1.9%	-1.0%	361617	9113	352504	0
+c1920x1080x2.rgbv	fixed	v13+refs(breaks)	342188	-9.7%	-8.8%	331943	9113	322830	0
+c1920x1080x2.rgbv	fixed	v13+refs(always)	342188	-9.7%	-8.8%	331943	9113	322830	0
+c1920x1080x2.rgbv	fixed	v13	342188	-9.7%	-8.8%	331943	9113	322830	0
+c1920x1080x2.rgbv	fixed	v13 file	342188
+c1920x1080x2.rgbv	sparse	phase1	378884	+0.0%	+1.0%	363928	41098	251975	70855
+c1920x1080x2.rgbv	sparse	phase1+structure	342187	-9.7%	-8.8%	331959	9129	251975	70855
+c1920x1080x2.rgbv	sparse	v13-structure	378884	+0.0%	+1.0%	363928	41098	251975	70855
+c1920x1080x2.rgbv	sparse	v13 raw=spatial	342187	-9.7%	-8.8%	331959	9129	251975	70855
+c1920x1080x2.rgbv	sparse	v13 raw=temporal	371712	-1.9%	-1.0%	361634	9129	251906	100598
+c1920x1080x2.rgbv	sparse	v13+contexts	342187	-9.7%	-8.8%	331959	9129	251975	70855
+c1920x1080x2.rgbv	sparse	v13-knots	342187	-9.7%	-8.8%	331959	9129	251975	70855
+c1920x1080x2.rgbv	sparse	v13+linear	342187	-9.7%	-8.8%	331959	9129	251975	70855
+c1920x1080x2.rgbv	sparse	v13+refs(breaks)	342187	-9.7%	-8.8%	331959	9129	251975	70855
+c1920x1080x2.rgbv	sparse	v13+refs(always)	342187	-9.7%	-8.8%	331959	9129	251975	70855
+c1920x1080x2.rgbv	sparse	v13	342187	-9.7%	-8.8%	331959	9129	251975	70855
+c1920x1080x2.rgbv	sparse	v13 file	342187
+c1920x1080x2.rgbv	samples		375303
+c1920x1080x2.rgbv	all-raw	phase1	505459
+c1920x1080x2.rgbv	all-raw	v13	500579
+c960x540x32.rgbv	fixed	phase1	1512300	+0.0%	+29.7%	1496438	501150	167108	828180
+c960x540x32.rgbv	fixed	phase1+structure	1135375	-24.9%	-2.6%	1120727	125439	167108	828180
+c960x540x32.rgbv	fixed	v13-structure	1489288	-1.5%	+27.7%	1473422	501150	166442	805831
+c960x540x32.rgbv	fixed	v13 raw=spatial	1135355	-24.9%	-2.6%	1120706	125439	167104	828164
+c960x540x32.rgbv	fixed	v13 raw=temporal	1429418	-5.5%	+22.6%	1415513	125439	168103	1121971
+c960x540x32.rgbv	fixed	v13+contexts	1112660	-26.4%	-4.6%	1098021	125439	166760	805822
+c960x540x32.rgbv	fixed	v13-knots	1112390	-26.4%	-4.6%	1097735	125439	166442	805854
+c960x540x32.rgbv	fixed	v13+linear	1111776	-26.5%	-4.6%	1097153	125439	166222	805491
+c960x540x32.rgbv	fixed	v13+refs(breaks)	1097242	-27.4%	-5.9%	1082579	125439	152117	805022
+c960x540x32.rgbv	fixed	v13+refs(always)	1097358	-27.4%	-5.9%	1082735	125439	152530	804766
+c960x540x32.rgbv	fixed	v13	1112370	-26.4%	-4.6%	1097712	125439	166442	805831
+c960x540x32.rgbv	fixed	v13 file	1112370
+c960x540x32.rgbv	sparse	phase1	1561323	+0.0%	+33.9%	1540191	238885	90904	1210401
+c960x540x32.rgbv	sparse	phase1+structure	1385336	-11.3%	+18.8%	1365540	64235	90904	1210401
+c960x540x32.rgbv	sparse	v13-structure	1358849	-13.0%	+16.6%	1337542	238885	83787	1014870
+c960x540x32.rgbv	sparse	v13 raw=spatial	1342485	-14.0%	+15.2%	1322644	64235	86235	1172174
+c960x540x32.rgbv	sparse	v13 raw=temporal	1493204	-4.4%	+28.1%	1473973	64235	84450	1325288
+c960x540x32.rgbv	sparse	v13+contexts	1182331	-24.3%	+1.4%	1162366	64235	84901	1013230
+c960x540x32.rgbv	sparse	v13-knots	1227940	-21.4%	+5.3%	1207985	64235	88489	1055261
+c960x540x32.rgbv	sparse	v13+linear	1182843	-24.2%	+1.5%	1162872	64235	83769	1014868
+c960x540x32.rgbv	sparse	v13+refs(breaks)	1181191	-24.3%	+1.3%	1161201	64235	82127	1014839
+c960x540x32.rgbv	sparse	v13+refs(always)	1181858	-24.3%	+1.4%	1161897	64235	82903	1014759
+c960x540x32.rgbv	sparse	v13	1182855	-24.2%	+1.5%	1162892	64235	83787	1014870
+c960x540x32.rgbv	sparse	v13 file	1182855
+c960x540x32.rgbv	samples		1165798
+c960x540x32.rgbv	all-raw	phase1	1784754
+c960x540x32.rgbv	all-raw	v13	1153033
+
+# CLI encodes at 17:55 (Phase 3 build with absolute-residual selection, before the tiled CLI changes): crop, mode, size, exit, seconds (concurrent load), verification, coded mode
+c480x270x32	tiled	p3	551573	0	3.9	verification=frames	
+c480x270x32	storage	p3	543966	0	6.3	verification=frames	coded_mode=programme
+c960x540x8	tiled	p3	75969	0	3.8	verification=frames	
+c960x540x8	storage	p3	61759	0	20.3	verification=frames	coded_mode=programme
+c1920x1080x2	tiled	p3	414821	0	25.9	verification=frames	
+c1920x1080x2	storage	p3	342187	0	29.4	verification=frames	coded_mode=programme
+c960x540x32	tiled	p3	1115592	0	68.7	verification=bricks+readback	
+c960x540x32	storage	p3	1112370	0	38.1	verification=frames	coded_mode=programme
+
+# Samples mode, td004_keys SOURCE 1000000 ("none" policy bytes)
+source	temporal-everywhere	abs-residual-k5(rejected)	code-length-k3(shipped)
+ex20(240x135x480)	4881630	4949247	4800390
+c960x540x8	79247	77565	75450
+c480x270x32	711717	577411	583483
+c1920x1080x2	374529	375303	375303
+c960x540x32	1428650	1165798	1146677
+
+# Absolute-residual selection memory (shift k: 2^k frames), rejected rule
+k	c960x540x8	c480x270x32	c960x540x32
+0	78247	651523	1328571
+1	77944	612818	1264199
+2	77602	591851	1217428
+3	77550	581638	1188825
+4	77546	578642	1170649
+5	77565	577411	1165798
+6	77565	577224	1165627
+8	77565	577246	1165621
+
+# Absolute-residual selection with a margin for temporal (temporal if Et*16 <= Es*(16+m)), rejected
+m	ex20	c480x270x32	c960x540x32	c960x540x8
+0	4949247	577411	1165798	77565
+4	4882757	603493	1213238	78301
+8	4879672	654066	1308404	79121
+16	4882226	710880	1420340	79690
+32	4881751	712581	1429079	79723
+inf	4881630	712461	1429315	79716
+
+# Final build (costs read before each decision adapts; the shipped rule): td004_keys SOURCE 1000000
+source	none	cuts	keys
+ex20	4798665	4770646	3
+c960x540x8	74974	74974	1
+c480x270x32	583768	583768	1
+c1920x1080x2	375303	375303	1
+c960x540x32	1158804	1158804	1
+
+# Speed, minimum of 3 interleaved runs, quiet desktop; base = this tree with the pre-Phase-3 coder
+measurement	base	phase3
+storage encode c480x270x32	5.33	6.03
+storage encode c960x540x32	15.02	17.00
+storage decode c480x270x32	0.24	0.25
+storage decode c960x540x32	1.30	1.01
+samples encode ex20 (single thread)	1.42	2.79
+samples decode ex20 (single thread)	1.15	2.61
+
+# Code-length selection memory (shift k; costs read after each update), shipped k=3
+k	ex20	c480x270x32	c960x540x32	c960x540x8
+1	4789632	587285	1177158	75237
+2	4775940	581821	1154816	75324
+3	4800390	583483	1146677	75450
+4	4831434	585517	1144058	75539
+5	4859216	586524	1143022	75553
+7	4909872	586573	1142229	75582
+
+# Final build: encode, vvf decode, cmp (tiled-w1 = --workers 1, after another session's tiled CLI changes)
+c480x270x32	storage	543966	verification=frames	coded_mode=programme	identical
+c480x270x32	tiled	551573	verification=frames		identical
+c960x540x8	storage	61759	verification=frames	coded_mode=programme	identical
+c960x540x8	tiled	74887	verification=frames		identical
+c1920x1080x2	storage	342187	verification=frames	coded_mode=programme	identical
+vvf: VVF I/O: No such file or directory (os error 2)
+Use /home/sal/vvf/target/release/vvf --help for the experimental interface.
+c1920x1080x2	tiled			DIFFERENT	
+c960x540x32	storage	1112370	verification=frames	coded_mode=programme	identical
+c960x540x32	tiled	1100511	verification=bricks+readback		identical
+c480x270x32	tiled-w1	551573	verification=frames	tile=128x128 window_frames=32	identical
+c960x540x8	tiled-w1	74887	verification=frames	tile=128x128 window_frames=8	identical
+vvf: VVF resource limit: compiler programme allocation
+Use /home/sal/vvf/target/release/vvf --help for the experimental interface.
+vvf: VVF I/O: No such file or directory (os error 2)
+Use /home/sal/vvf/target/release/vvf --help for the experimental interface.
+c1920x1080x2	tiled-w1				DIFFERENT
+c960x540x32	tiled-w1	1100511	verification=bricks+readback	tile=128x128 window_frames=32	identical
+
+# FFV1 (-level 3 -coder 1 -context 1 -threads 1) and libx264rgb (-qp 0 -preset veryslow -threads 1) on c480x270x32
+ffv1	906652
+x264	792243
+
+# td004_learning TILE 8 on the four crops (bytes; warm = models adapted on the predecessor brick; samples with absolute-residual selection)
+== 256 8
+source	bricks	programme_fresh	programme_warm	saving	samples_fresh	samples_warm	saving	mean_brick_bytes
+c960x540x8.rgbv	6	22484	20124	10.50%	22196	18706	15.73%	3699
+c480x270x32.rgbv	12	506681	499310	1.45%	565448	554192	1.99%	42223
+c1920x1080x2.rgbv	30	267927	250883	6.36%	285372	262874	7.88%	8931
+c960x540x32.rgbv	42	1080734	1056248	2.27%	1174116	1138651	3.02%	25732
+== 128 8
+c960x540x8.rgbv	30	36915	28466	22.89%	39153	26981	31.09%	1230
+c480x270x32.rgbv	42	542762	520685	4.07%	604800	571083	5.57%	12923
+c1920x1080x2.rgbv	126	378813	325606	14.05%	418343	350762	16.15%	3006
+c960x540x32.rgbv	150	1167379	1101457	5.65%	1272751	1177087	7.52%	7783
+== 64 8
+c960x540x8.rgbv	126	65045	40643	37.51%	76684	40434	47.27%	516
+c480x270x32.rgbv	150	607700	548379	9.76%	691729	602715	12.87%	4051
+c1920x1080x2.rgbv	493	506250	366346	27.64%	581061	398240	31.46%	1027
+c960x540x32.rgbv	531	1343231	1181985	12.00%	1497462	1263115	15.65%	2530
+
+# Final build: encode, vvf decode, cmp (default workers, 64 MiB budget for tiled)
+c480x270x32	storage-final	543966	8.3s	verification=frames	coded_mode=programme	identical
+c480x270x32	tiled-final	551573	3.3s	verification=frames		identical
+c960x540x8	storage-final	61759	9.8s	verification=frames	coded_mode=programme	identical
+c960x540x8	tiled-final	74974	2.5s	verification=frames		identical
+c1920x1080x2	storage-final	342187	8.2s	verification=frames	coded_mode=programme	identical
+c1920x1080x2	tiled-final	414821	3.3s	verification=frames		identical
+c960x540x32	storage-final	1112370	26.0s	verification=frames	coded_mode=programme	identical
+c960x540x32	tiled-final	1100511	22.1s	verification=bricks+readback		identical

@@ -7,6 +7,10 @@ use std::mem::size_of;
 use vvf_core::{Error, Gate, GateKind, Limits, Programme, Rgb};
 
 mod dcss;
+pub mod cidm;
+pub mod coded;
+pub mod hdls;
+pub mod hdls_archive;
 pub mod property_video;
 mod zonal;
 pub use zonal::encode_zonal_scene;
@@ -15,6 +19,7 @@ mod scene;
 mod subspace;
 pub use scene::{encode_scene, inspect_scene, parse_scene, ContainerStats, EncodeOptions};
 pub mod temporal;
+pub mod tiled;
 pub use temporal::{
     encode_temporal_scene, inspect_temporal_scene, parse_temporal_scene, TemporalStats,
 };
@@ -27,13 +32,27 @@ const HEADER_BYTES: usize = 32;
 fn crc32(bytes: &[u8]) -> u32 {
     let mut crc = !0u32;
     for &byte in bytes {
-        crc ^= u32::from(byte);
-        for _ in 0..8 {
-            crc = (crc >> 1) ^ (0xedb8_8320 & (0u32.wrapping_sub(crc & 1)));
-        }
+        crc = (crc >> 8) ^ CRC32_TABLE[((crc ^ u32::from(byte)) & 0xff) as usize];
     }
     !crc
 }
+
+/// IEEE CRC32 (reflected, polynomial 0xEDB88320), one byte per step.
+const CRC32_TABLE: [u32; 256] = {
+    let mut table = [0u32; 256];
+    let mut n = 0;
+    while n < 256 {
+        let mut crc = n as u32;
+        let mut bit = 0;
+        while bit < 8 {
+            crc = (crc >> 1) ^ (0xedb8_8320 & (0u32.wrapping_sub(crc & 1)));
+            bit += 1;
+        }
+        table[n] = crc;
+        n += 1;
+    }
+    table
+};
 
 fn add(a: usize, b: usize) -> Result<usize, Error> {
     a.checked_add(b).ok_or(Error::Limit("size overflow"))

@@ -187,8 +187,8 @@ fn try_candidate(
         dcss: options.dcss,
         null_classing: options.null_classing,
     };
-    let baseline_cost = crate::container_work_bound(baseline, work)?;
-    let candidate_cost = crate::container_work_bound(&candidate, work)?;
+    let baseline_cost = crate::container_work_bound(baseline, limits, work)?;
+    let candidate_cost = crate::container_work_bound(&candidate, limits, work)?;
     let simultaneous_extra = candidate_estimate
         .checked_mul(2)
         .and_then(|bytes| bytes.checked_add(scratch_estimate))
@@ -360,14 +360,11 @@ mod tests {
                 ..SceneCompileOptions::default()
             },
             &Limits::default(),
-            &mut Work {
-                remaining: Limits::default().max_work,
-            },
+            &mut Work::new(Limits::default().max_work),
         )
-        .unwrap();
-        let mut work = Work {
-            remaining: Limits::default().max_work,
-        };
+        .unwrap()
+        .0;
+        let mut work = Work::new(Limits::default().max_work);
         assert!(try_candidate(
             &video,
             &baseline,

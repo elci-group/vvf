@@ -1,0 +1,25 @@
+# VVF-TD-003 Phase 2 heap probe: runs the real `vvf` CLI code under a counting
+# allocator and reports (optionally asserts) its peak heap. Standalone, not a
+# workspace member, because the counting allocator needs `unsafe impl
+# GlobalAlloc` and the workspace forbids unsafe code.
+#   cargo build --release --manifest-path tools/td003-heap/Cargo.toml
+#   TD003_HEAP_ASSERT=1 target/release/td003-heap encode in.rgbv -o out.vvf --memory-budget N
+[package]
+name = "td003-heap"
+version = "0.0.1"
+edition = "2021"
+publish = false
+
+[features]
+# Declared so the CLI source's `cfg(feature = "mesut")` items compile out.
+mesut = []
+
+[dependencies]
+vvf-core = { path = "../../crates/vvf-core" }
+vvf-compiler = { path = "../../crates/vvf-compiler" }
+vvf-container = { path = "../../crates/vvf-container" }
+vvf-decoder = { path = "../../crates/vvf-decoder" }
+vvf-verify = { path = "../../crates/vvf-verify" }
+vvf-execution = { path = "../../crates/vvf-execution" }
+
+[workspace]

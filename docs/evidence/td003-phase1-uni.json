@@ -1,0 +1,572 @@
+{
+ "schema": "uni.report/v3",
+ "generated_at": "2026-11-30T01:26:44.318799630+00:00",
+ "command": "uni --fail-under 80 --json .",
+ "exit_code": 1,
+ "overall": {
+  "score": 73.0,
+  "grade": "C",
+  "graded_tools": 9,
+  "total_tools": 17,
+  "weights": [
+   [
+    "amber",
+    1.0
+   ],
+   [
+    "chakra",
+    1.0
+   ],
+   [
+    "edwardian",
+    1.0
+   ],
+   [
+    "ferret",
+    1.0
+   ],
+   [
+    "fract",
+    1.0
+   ],
+   [
+    "lwoodz",
+    1.0
+   ],
+   [
+    "tempcheq",
+    1.0
+   ],
+   [
+    "viva-palestina",
+    1.0
+   ],
+   [
+    "wilder",
+    1.0
+   ]
+  ],
+  "provisional": true
+ },
+ "suite": {
+  "required_tools": 14,
+  "available_tools": 13,
+  "executed_tools": 13,
+  "valid_results": 13,
+  "analysis_coverage": 0.2791178462210572,
+  "confidence": 0.512172588333579
+ },
+ "integrity": {
+  "status": "degraded",
+  "score": 92.85714285714286,
+  "grade": "A-"
+ },
+ "tools": [
+  {
+   "tool": "amber",
+   "status": "warn",
+   "execution": "succeeded",
+   "score": 82.0,
+   "grade": "B-",
+   "summary": "10 dependencies analyzed: 1 keep/security-block, 3 propose, 6 proceed"
+  },
+  {
+   "tool": "ami",
+   "status": "skipped",
+   "execution": "skipped",
+   "score": null,
+   "grade": null,
+   "summary": "skipped"
+  },
+  {
+   "tool": "bart",
+   "status": "unavailable",
+   "execution": "not_run",
+   "score": null,
+   "grade": null,
+   "summary": "known but not installed"
+  },
+  {
+   "tool": "catskin",
+   "status": "ok",
+   "execution": "succeeded",
+   "score": null,
+   "grade": null,
+   "summary": "4 file(s) parsed, 0 of 0 attempted rewrite(s) verified equivalent"
+  },
+  {
+   "tool": "chakra",
+   "status": "ok",
+   "execution": "succeeded",
+   "score": 100.0,
+   "grade": "A+",
+   "summary": "186 nodes, 513 flows; analyzer completeness 100.0% (104/104 supported-language files), 31.8% of all 327 files, confidence 100.0%"
+  },
+  {
+   "tool": "edwardian",
+   "status": "fail",
+   "execution": "succeeded",
+   "score": 70.0,
+   "grade": "C-",
+   "summary": "Windows readiness 70/100 (BLOCKED), 5 blocker(s), 2/10 dimension(s) below 50, 45 finding(s), 33 remediation directive(s)"
+  },
+  {
+   "tool": "ferret",
+   "status": "fail",
+   "execution": "succeeded",
+   "score": 73.0,
+   "grade": "C",
+   "summary": "20 review findings across 106 hunks: 0 critical, 1 major, 19 minor, 0 info"
+  },
+  {
+   "tool": "fract",
+   "status": "warn",
+   "execution": "succeeded",
+   "score": 86.15384615384615,
+   "grade": "B",
+   "summary": "104 modules indexed: 0 excellent, 68 healthy, 36 warning, 0 critical"
+  },
+  {
+   "tool": "isopod",
+   "status": "fail",
+   "execution": "succeeded",
+   "score": null,
+   "grade": null,
+   "summary": "1/14 controls assessed (7.1% coverage): 0 pass, 0 warn, 1 fail, 13 unknown"
+  },
+  {
+   "tool": "jeenome",
+   "status": "skipped",
+   "execution": "skipped",
+   "score": null,
+   "grade": null,
+   "summary": "skipped"
+  },
+  {
+   "tool": "lwoodz",
+   "status": "ok",
+   "execution": "succeeded",
+   "score": 97.6923076923077,
+   "grade": "A+",
+   "summary": "license=MIT, spdx_valid=true, header coverage 88/104, 0 incompatible / 0 warning issues among 0 deps"
+  },
+  {
+   "tool": "scrawny",
+   "status": "warn",
+   "execution": "succeeded",
+   "score": null,
+   "grade": null,
+   "summary": "review load 99/100, cohesion 28%, 6 concern types across 32 files"
+  },
+  {
+   "tool": "tempcheq",
+   "status": "ok",
+   "execution": "succeeded",
+   "score": 100.0,
+   "grade": "A+",
+   "summary": "2 inference actions: 0 material deviations, 2 implicit/default temperatures"
+  },
+  {
+   "tool": "traci",
+   "status": "fail",
+   "execution": "succeeded",
+   "score": null,
+   "grade": null,
+   "summary": "96 files, 1332 observability diagnostics: 371 critical, 821 error-severity, 140 warning-severity, 0 info"
+  },
+  {
+   "tool": "vamos",
+   "status": "skipped",
+   "execution": "skipped",
+   "score": null,
+   "grade": null,
+   "summary": "skipped"
+  },
+  {
+   "tool": "viva-palestina",
+   "status": "ok",
+   "execution": "succeeded",
+   "score": 100.0,
+   "grade": "A+",
+   "summary": "no dependencies discovered"
+  },
+  {
+   "tool": "wilder",
+   "status": "ok",
+   "execution": "succeeded",
+   "score": 52.0,
+   "grade": "F",
+   "summary": "coverage 22.7% (5/22 domains), 0 critical / 0 high / 12 medium / 0 low findings"
+  }
+ ],
+ "findings_on_phase1_files": [
+  {
+   "message": "Within entropy budget (0.78)",
+   "severity": "info"
+  },
+  {
+   "message": "Within entropy budget (0.67)",
+   "severity": "info"
+  },
+  {
+   "message": "Within entropy budget (0.62)",
+   "severity": "info"
+  },
+  {
+   "message": "Within entropy budget (0.52)",
+   "severity": "info"
+  },
+  {
+   "message": "Within entropy budget (0.52)",
+   "severity": "info"
+  },
+  {
+   "line": "55",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/apps/vvf-cli/src/main.rs",
+   "severity": "error"
+  },
+  {
+   "line": "67",
+   "message": "error mapping discards the source error",
+   "path": "/home/sal/vvf/apps/vvf-cli/src/main.rs",
+   "severity": "warning"
+  },
+  {
+   "line": "80",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/apps/vvf-cli/src/main.rs",
+   "severity": "error"
+  },
+  {
+   "line": "169",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/apps/vvf-cli/src/main.rs",
+   "severity": "error"
+  },
+  {
+   "line": "221",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/apps/vvf-cli/src/main.rs",
+   "severity": "error"
+  },
+  {
+   "line": "248",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/apps/vvf-cli/src/main.rs",
+   "severity": "error"
+  },
+  {
+   "line": "253",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/apps/vvf-cli/src/main.rs",
+   "severity": "error"
+  },
+  {
+   "line": "265",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/apps/vvf-cli/src/main.rs",
+   "severity": "error"
+  },
+  {
+   "line": "273",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/apps/vvf-cli/src/main.rs",
+   "severity": "error"
+  },
+  {
+   "line": "292",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/apps/vvf-cli/src/main.rs",
+   "severity": "error"
+  },
+  {
+   "line": "300",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/apps/vvf-cli/src/main.rs",
+   "severity": "error"
+  },
+  {
+   "line": "332",
+   "message": "error mapping discards the source error",
+   "path": "/home/sal/vvf/apps/vvf-cli/src/main.rs",
+   "severity": "warning"
+  },
+  {
+   "line": "346",
+   "message": "error mapping discards the source error",
+   "path": "/home/sal/vvf/apps/vvf-cli/src/main.rs",
+   "severity": "warning"
+  },
+  {
+   "line": "348",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/apps/vvf-cli/src/main.rs",
+   "severity": "error"
+  },
+  {
+   "line": "379",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/apps/vvf-cli/src/main.rs",
+   "severity": "error"
+  },
+  {
+   "line": "416",
+   "message": "error mapping discards the source error",
+   "path": "/home/sal/vvf/apps/vvf-cli/src/main.rs",
+   "severity": "warning"
+  },
+  {
+   "line": "424",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/apps/vvf-cli/src/main.rs",
+   "severity": "error"
+  },
+  {
+   "line": "445",
+   "message": "error mapping discards the source error",
+   "path": "/home/sal/vvf/apps/vvf-cli/src/main.rs",
+   "severity": "warning"
+  },
+  {
+   "line": "775",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/apps/vvf-cli/src/main.rs",
+   "severity": "error"
+  },
+  {
+   "line": "828",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/apps/vvf-cli/src/main.rs",
+   "severity": "error"
+  },
+  {
+   "line": "873",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/apps/vvf-cli/src/main.rs",
+   "severity": "error"
+  },
+  {
+   "line": "960",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/apps/vvf-cli/src/main.rs",
+   "severity": "error"
+  },
+  {
+   "line": "995",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/apps/vvf-cli/src/main.rs",
+   "severity": "error"
+  },
+  {
+   "line": "1013",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/apps/vvf-cli/src/main.rs",
+   "severity": "error"
+  },
+  {
+   "line": "1065",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/apps/vvf-cli/src/main.rs",
+   "severity": "error"
+  },
+  {
+   "line": "1089",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/apps/vvf-cli/src/main.rs",
+   "severity": "error"
+  },
+  {
+   "line": "1204",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/apps/vvf-cli/src/main.rs",
+   "severity": "error"
+  },
+  {
+   "line": "1209",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/apps/vvf-cli/src/main.rs",
+   "severity": "error"
+  },
+  {
+   "line": "113",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/crates/vvf-verify/src/lib.rs",
+   "severity": "error"
+  },
+  {
+   "line": "133",
+   "message": "error mapping discards the source error",
+   "path": "/home/sal/vvf/crates/vvf-verify/src/lib.rs",
+   "severity": "warning"
+  },
+  {
+   "line": "143",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/crates/vvf-verify/src/lib.rs",
+   "severity": "error"
+  },
+  {
+   "line": "148",
+   "message": "error mapping discards the source error",
+   "path": "/home/sal/vvf/crates/vvf-verify/src/lib.rs",
+   "severity": "warning"
+  },
+  {
+   "line": "197",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/crates/vvf-verify/src/lib.rs",
+   "severity": "error"
+  },
+  {
+   "line": "214",
+   "message": "error mapping discards the source error",
+   "path": "/home/sal/vvf/crates/vvf-verify/src/lib.rs",
+   "severity": "warning"
+  },
+  {
+   "line": "223",
+   "message": "error mapping discards the source error",
+   "path": "/home/sal/vvf/crates/vvf-verify/src/lib.rs",
+   "severity": "warning"
+  },
+  {
+   "line": "245",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/crates/vvf-verify/src/lib.rs",
+   "severity": "error"
+  },
+  {
+   "line": "249",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/crates/vvf-verify/src/lib.rs",
+   "severity": "error"
+  },
+  {
+   "line": "271",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/crates/vvf-verify/src/lib.rs",
+   "severity": "error"
+  },
+  {
+   "line": "277",
+   "message": "error mapping discards the source error",
+   "path": "/home/sal/vvf/crates/vvf-verify/src/lib.rs",
+   "severity": "warning"
+  },
+  {
+   "line": "282",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/crates/vvf-verify/src/lib.rs",
+   "severity": "error"
+  },
+  {
+   "line": "288",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/crates/vvf-verify/src/lib.rs",
+   "severity": "error"
+  },
+  {
+   "line": "303",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/crates/vvf-verify/src/lib.rs",
+   "severity": "error"
+  },
+  {
+   "line": "304",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/crates/vvf-verify/src/lib.rs",
+   "severity": "error"
+  },
+  {
+   "line": "319",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/crates/vvf-verify/src/lib.rs",
+   "severity": "error"
+  },
+  {
+   "line": "59",
+   "message": "panic path cannot be reconstructed from telemetry",
+   "path": "/home/sal/vvf/crates/vvf-verify/src/sha256.rs",
+   "severity": "critical"
+  },
+  {
+   "line": "41",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/crates/vvf-verify/src/stream.rs",
+   "severity": "error"
+  },
+  {
+   "line": "65",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/crates/vvf-verify/src/stream.rs",
+   "severity": "error"
+  },
+  {
+   "line": "75",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/crates/vvf-verify/src/stream.rs",
+   "severity": "error"
+  },
+  {
+   "line": "102",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/crates/vvf-verify/src/stream.rs",
+   "severity": "error"
+  },
+  {
+   "line": "106",
+   "message": "error mapping discards the source error",
+   "path": "/home/sal/vvf/crates/vvf-verify/src/stream.rs",
+   "severity": "warning"
+  },
+  {
+   "line": "134",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/crates/vvf-verify/src/stream.rs",
+   "severity": "error"
+  },
+  {
+   "line": "140",
+   "message": "error mapping discards the source error",
+   "path": "/home/sal/vvf/crates/vvf-verify/src/stream.rs",
+   "severity": "warning"
+  },
+  {
+   "line": "150",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/crates/vvf-verify/src/stream.rs",
+   "severity": "error"
+  },
+  {
+   "line": "153",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/crates/vvf-verify/src/stream.rs",
+   "severity": "error"
+  },
+  {
+   "line": "176",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/crates/vvf-verify/src/stream.rs",
+   "severity": "error"
+  },
+  {
+   "line": "181",
+   "message": "error mapping discards the source error",
+   "path": "/home/sal/vvf/crates/vvf-verify/src/stream.rs",
+   "severity": "warning"
+  },
+  {
+   "line": "219",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/crates/vvf-verify/src/stream.rs",
+   "severity": "error"
+  },
+  {
+   "line": "239",
+   "message": "failure path has no nearby structured diagnostic event",
+   "path": "/home/sal/vvf/crates/vvf-verify/src/stream.rs",
+   "severity": "error"
+  }
+ ]
+}

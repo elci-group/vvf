@@ -5,7 +5,12 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
+vvf-execution = { workspace = true, optional = true, features = ["mesut"] }
 vvf-core = { workspace = true }
+
+[features]
+default = []
+mesut = ["dep:vvf-execution"]
 
 [lints]
 workspace = true

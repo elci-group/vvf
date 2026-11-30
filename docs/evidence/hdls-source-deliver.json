@@ -1,0 +1,42 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "name": "file: crates/vvf-compiler/src/hdls_source.rs",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (11760 bytes)"
+    },
+    {
+      "name": "file: apps/vvf-cli/src/hdls_source.rs",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (5145 bytes)"
+    },
+    {
+      "name": "file: crates/vvf-verify/tests/hdls_source.rs",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (8662 bytes)"
+    },
+    {
+      "name": "release workspace tests",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 15179 ms)"
+    },
+    {
+      "name": "source HDLS formatting",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 50 ms)"
+    },
+    {
+      "name": "workspace clippy",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 301 ms)"
+    }
+  ],
+  "duration_ms": 15534
+}

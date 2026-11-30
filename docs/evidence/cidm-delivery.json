@@ -1,0 +1,66 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "name": "file: crates/vvf-core/src/cidm.rs",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (13034 bytes)"
+    },
+    {
+      "name": "file: crates/vvf-container/src/cidm.rs",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (16237 bytes)"
+    },
+    {
+      "name": "file: crates/vvf-decoder/src/cidm.rs",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (7817 bytes)"
+    },
+    {
+      "name": "file: crates/vvf-compiler/src/cidm.rs",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (21443 bytes)"
+    },
+    {
+      "name": "file: docs/cidm.md",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (7749 bytes)"
+    },
+    {
+      "name": "file: specs/reference-v11.md",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (5384 bytes)"
+    },
+    {
+      "name": "file: apps/vvf-cli/examples/cidm.rs",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (4710 bytes)"
+    },
+    {
+      "name": "CIDM core, container, compiler and decoder tests",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 100 ms)"
+    },
+    {
+      "name": "CIDM CLI integration",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 200 ms)"
+    },
+    {
+      "name": "CIDM evidence example",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 351 ms)"
+    }
+  ],
+  "duration_ms": 656
+}

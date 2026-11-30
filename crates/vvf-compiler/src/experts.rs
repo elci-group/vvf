@@ -6,7 +6,7 @@
 //! does not revisit source samples or make claims about loss introduced when
 //! that scene was compiled.
 
-use std::{fmt, str::FromStr};
+use std::{borrow::Cow, fmt, str::FromStr};
 use vvf_container::{encode_scene, encode_zonal_scene, EncodeOptions};
 use vvf_core::{Error, Limits, Scene};
 
@@ -64,6 +64,18 @@ pub struct ExpertDescriptor {
     pub fidelity: FidelityRequirement,
 }
 
+/// Bytes held resident while an encoding of `capacity` bytes is retained
+/// alongside one [`CandidateMeasurement`] per registered expert.
+fn resident_bytes(capacity: usize) -> Result<usize, Error> {
+    let measurement_bytes = EXPERT_REGISTRY
+        .len()
+        .checked_mul(std::mem::size_of::<CandidateMeasurement>())
+        .ok_or(Error::Limit("expert measurement allocation"))?;
+    capacity
+        .checked_add(measurement_bytes)
+        .ok_or(Error::Limit("expert resident allocation"))
+}
+
 pub const NATIVE_REFERENCE: ExpertDescriptor = ExpertDescriptor {
     id: "native-reference",
     version: "v1-v6",
@@ -83,33 +95,43 @@ pub const PROPERTY_VIDEO: ExpertDescriptor = ExpertDescriptor {
     version: "v9",
     fidelity: FidelityRequirement::ExactInputScene,
 };
+pub const HYBRID_DOT_LINE: ExpertDescriptor = ExpertDescriptor {
+    id: "hybrid-dot-line",
+    version: "v10",
+    fidelity: FidelityRequirement::ExactInputScene,
+};
+/// Version 13 (VVF-TD-004): the field programme or the reconstructed samples,
+/// entropy-coded with prediction, whichever is smaller.
+pub const ENTROPY_CODED: ExpertDescriptor = ExpertDescriptor {
+    id: "entropy-coded",
+    version: "v13",
+    fidelity: FidelityRequirement::ExactInputScene,
+};
 pub const EXPERT_REGISTRY: &[ExpertDescriptor] = &[
     NATIVE_REFERENCE,
     ZONAL_SHARING,
     PROPERTY_VIDEO,
     TEMPORAL_BREAKS,
+    HYBRID_DOT_LINE,
+    ENTROPY_CODED,
 ];
 
 /// Result for one registered candidate. `bytes` is populated only when that
-/// candidate completed within its assigned resource budget.
+/// candidate completed within its assigned resource budget; an exhausted
+/// budget's `reason` names the limit that fired.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CandidateMeasurement {
     pub expert: ExpertDescriptor,
     pub eligible: bool,
     pub bytes: Option<usize>,
-    pub reason: Option<&'static str>,
+    pub reason: Option<Cow<'static, str>>,
+    /// Index of the measured scene alternative; `0` is the primary scene.
+    pub scene: usize,
 }
 
-/// Bytes held resident while an encoding of `capacity` bytes is retained
-/// alongside one [`CandidateMeasurement`] per registered expert.
-fn resident_bytes(capacity: usize) -> Result<usize, Error> {
-    let measurement_bytes = EXPERT_REGISTRY
-        .len()
-        .checked_mul(std::mem::size_of::<CandidateMeasurement>())
-        .ok_or(Error::Limit("expert measurement allocation"))?;
-    capacity
-        .checked_add(measurement_bytes)
-        .ok_or(Error::Limit("expert resident allocation"))
+/// A fixed measurement reason.
+fn reason(text: &'static str) -> Option<Cow<'static, str>> {
+    Some(Cow::Borrowed(text))
 }
 
 /// Chosen bytes and deterministic measurements used to make the choice.
@@ -121,6 +143,8 @@ pub struct Selection {
     pub fidelity: FidelityRequirement,
     pub reference_bytes: usize,
     pub candidates: Vec<CandidateMeasurement>,
+    /// Index of the scene alternative whose encoding was selected.
+    pub scene: usize,
 }
 
 /// Select an exact encoding of `scene` under the provided work and allocation
@@ -193,9 +217,10 @@ pub fn select_encoding_with_experts(
         .map_err(|_| Error::Limit("expert measurement allocation"))?;
     measurements.push(CandidateMeasurement {
         expert: NATIVE_REFERENCE,
+        scene: 0,
         eligible: true,
         bytes: Some(reference_bytes),
-        reason: Some("measured reference encoding"),
+        reason: reason("measured reference encoding"),
     });
 
     let field_only = scene.gain.is_none() && scene.modulation.is_none() && scene.motion.is_empty();
@@ -208,13 +233,16 @@ pub fn select_encoding_with_experts(
         (ZONAL_SHARING, stage_work, 7u16),
         (PROPERTY_VIDEO, stage_work, 9u16),
         (TEMPORAL_BREAKS, stage_work, 8u16),
+        (HYBRID_DOT_LINE, stage_work, 10u16),
+        (ENTROPY_CODED, stage_work, 13u16),
     ] {
         if !enabled.contains(&expert) {
             measurements.push(CandidateMeasurement {
                 expert,
+                scene: 0,
                 eligible: false,
                 bytes: None,
-                reason: Some("expert is disabled by caller capabilities"),
+                reason: reason("expert is disabled by caller capabilities"),
             });
             continue;
         }
@@ -223,18 +251,20 @@ pub fn select_encoding_with_experts(
         if !field_only {
             measurements.push(CandidateMeasurement {
                 expert,
+                scene: 0,
                 eligible: false,
                 bytes: None,
-                reason: Some("scene mechanism is unsupported by this field-only expert"),
+                reason: reason("scene mechanism is unsupported by this field-only expert"),
             });
             continue;
         }
         if work == 0 || available == 0 {
             measurements.push(CandidateMeasurement {
                 expert,
+                scene: 0,
                 eligible: true,
                 bytes: None,
-                reason: Some("candidate resource budget is exhausted"),
+                reason: reason("candidate resource budget is exhausted"),
             });
             continue;
         }
@@ -249,6 +279,10 @@ pub fn select_encoding_with_experts(
             encode_zonal_scene(scene, options, &candidate_limits).map(Some)
         } else if expert == PROPERTY_VIDEO {
             crate::property_video::encode_property_candidate(scene, &candidate_limits).map(Some)
+        } else if expert == HYBRID_DOT_LINE {
+            crate::hdls::compile_hybrid(scene, &candidate_limits, reference_bytes)
+        } else if expert == ENTROPY_CODED {
+            crate::coded::encode_coded(scene, None, &candidate_limits).map(Some)
         } else {
             crate::temporal::encode_temporal_candidate(
                 scene,
@@ -260,9 +294,10 @@ pub fn select_encoding_with_experts(
         match candidate {
             Ok(None) => measurements.push(CandidateMeasurement {
                 expert,
+                scene: 0,
                 eligible: true,
                 bytes: None,
-                reason: Some("expert found no exact representation smaller than the reference"),
+                reason: reason("expert found no exact representation smaller than the reference"),
             }),
             Ok(Some(bytes)) => {
                 let actual_version = bytes.get(4..6);
@@ -270,12 +305,13 @@ pub fn select_encoding_with_experts(
                 let improves = eligible_version && bytes.len() < chosen.len();
                 measurements.push(CandidateMeasurement {
                     expert,
+                    scene: 0,
                     eligible: true,
                     bytes: Some(bytes.len()),
                     reason: if !eligible_version {
-                        Some("expert retained another representation")
+                        reason("expert retained another representation")
                     } else if !improves {
-                        Some("complete file did not improve current selection")
+                        reason("complete file did not improve current selection")
                     } else {
                         None
                     },
@@ -285,17 +321,21 @@ pub fn select_encoding_with_experts(
                     chosen_expert = expert;
                 }
             }
-            Err(Error::Limit(_)) => measurements.push(CandidateMeasurement {
+            Err(Error::Limit(limit)) => measurements.push(CandidateMeasurement {
                 expert,
+                scene: 0,
                 eligible: true,
                 bytes: None,
-                reason: Some("candidate exhausted its assigned resource budget"),
+                reason: Some(Cow::Owned(format!(
+                    "candidate exhausted its assigned resource budget: {limit}"
+                ))),
             }),
             Err(Error::Unsupported(_)) => measurements.push(CandidateMeasurement {
                 expert,
+                scene: 0,
                 eligible: false,
                 bytes: None,
-                reason: Some("expert does not support this scene"),
+                reason: reason("expert does not support this scene"),
             }),
             Err(error) => return Err(error),
         }
@@ -311,7 +351,155 @@ pub fn select_encoding_with_experts(
         fidelity: FidelityRequirement::ExactInputScene,
         reference_bytes,
         candidates: measurements,
+        scene: 0,
     })
+}
+
+/// Most scene alternatives one selection compares, primary included.
+pub const MAX_SCENE_ALTERNATIVES: usize = 4;
+
+/// Measurement reason for a candidate superseded by a later, smaller file.
+const SUPERSEDED: &str = "superseded by a smaller scene-alternative file";
+
+/// Select the smallest exact encoding over alternative compilations of one
+/// source, for example a motion-cache scene and its field-only baseline.
+///
+/// `scenes[0]` is the primary scene. Each scene runs
+/// [`select_encoding_with_experts`] with an equal `max_work / scenes.len()`
+/// share, so the shares sum to at most `limits.max_work`; a later scene's
+/// output cap is reduced by the selection and measurements already retained.
+/// The primary selection must succeed; an alternative that exhausts its
+/// share is reported (as a native-reference measurement naming the limit)
+/// and skipped. Every measurement carries its scene index. An alternative is
+/// adopted only when its complete file is strictly smaller than the current
+/// choice, so the result is never larger than the primary scene's native
+/// reference, which `reference_bytes` reports.
+///
+/// Each selection is exact for its own scene. The caller asserts that the
+/// alternatives reconstruct the same frames (and should verify the chosen
+/// file against source); only their timelines and geometry are checked here.
+pub fn select_encoding_over_scenes(
+    scenes: &[&Scene],
+    options: &EncodeOptions,
+    profile: &ExpertProfile,
+    limits: &Limits,
+    enabled: &[ExpertDescriptor],
+) -> Result<Selection, Error> {
+    let (primary, alternatives) = scenes
+        .split_first()
+        .ok_or(Error::Invalid("scene alternatives"))?;
+    if scenes.len() > MAX_SCENE_ALTERNATIVES {
+        return Err(Error::Invalid("scene alternatives"));
+    }
+    let header = |scene: &Scene| {
+        let field = &scene.field;
+        (
+            field.width,
+            field.height,
+            field.frame_count,
+            field.timebase_num,
+            field.timebase_den,
+        )
+    };
+    if alternatives
+        .iter()
+        .any(|scene| header(scene) != header(primary))
+    {
+        return Err(Error::Invalid("scene alternative timeline"));
+    }
+    let share = limits.max_work / scenes.len();
+    if share == 0 {
+        return Err(Error::Limit("scene alternative work"));
+    }
+    let mut best = select_encoding_with_experts(
+        primary,
+        options,
+        profile,
+        &Limits {
+            max_work: share,
+            ..*limits
+        },
+        enabled,
+    )?;
+    let mut measurements = Vec::new();
+    measurements
+        .try_reserve_exact(
+            scenes
+                .len()
+                .checked_mul(EXPERT_REGISTRY.len())
+                .ok_or(Error::Limit("expert measurement allocation"))?,
+        )
+        .map_err(|_| Error::Limit("expert measurement allocation"))?;
+    measurements.append(&mut best.candidates);
+    // The measurement that selected the current bytes, if an optional expert:
+    // the last improving (`reason: None`) measurement of its scene.
+    let mut winner = measurements
+        .iter()
+        .rposition(|m| m.scene == 0 && m.reason.is_none());
+    let measurement_bytes = measurements
+        .capacity()
+        .checked_mul(std::mem::size_of::<CandidateMeasurement>())
+        .ok_or(Error::Limit("expert measurement allocation"))?;
+    for (offset, scene) in alternatives.iter().enumerate() {
+        let index = offset + 1;
+        let retained = resident_bytes(best.bytes.capacity())?
+            .checked_add(measurement_bytes)
+            .ok_or(Error::Limit("expert resident allocation"))?;
+        let scene_limits = Limits {
+            max_work: share,
+            max_output_bytes: limits.max_output_bytes.saturating_sub(retained),
+            ..*limits
+        };
+        let unmeasured = |reason| CandidateMeasurement {
+            expert: NATIVE_REFERENCE,
+            eligible: true,
+            bytes: None,
+            reason: Some(reason),
+            scene: index,
+        };
+        if scene_limits.max_output_bytes == 0 {
+            measurements.push(unmeasured(Cow::Borrowed(
+                "scene alternative resource budget is exhausted",
+            )));
+            continue;
+        }
+        let selection =
+            match select_encoding_with_experts(scene, options, profile, &scene_limits, enabled) {
+                Ok(selection) => selection,
+                Err(Error::Limit(limit)) => {
+                    measurements.push(unmeasured(Cow::Owned(format!(
+                        "scene alternative exhausted its assigned resource budget: {limit}"
+                    ))));
+                    continue;
+                }
+                Err(error) => return Err(error),
+            };
+        let improves = selection.bytes.len() < best.bytes.len();
+        let base = measurements.len();
+        for mut candidate in selection.candidates {
+            candidate.scene = index;
+            measurements.push(candidate);
+        }
+        let local = measurements[base..]
+            .iter()
+            .rposition(|m| m.reason.is_none())
+            .map(|position| base + position);
+        if improves {
+            if let Some(previous) = winner {
+                measurements[previous].reason = Some(Cow::Borrowed(SUPERSEDED));
+            }
+            winner = local;
+            best.bytes = selection.bytes;
+            best.expert = selection.expert;
+            best.scene = index;
+        } else if let Some(position) = local {
+            measurements[position].reason = Some(Cow::Borrowed(
+                "complete file did not improve current selection",
+            ));
+        }
+    }
+    best.candidates = measurements;
+    Ok(best)
 }
 
 /// Version-eight break rules and zonal promotion over a simplified base
@@ -365,11 +553,29 @@ mod tests {
         )
         .unwrap();
         assert!(selected.bytes.len() <= selected.reference_bytes);
-        let decoded = Decoder::new_scene(parse_scene(&selected.bytes, &limits).unwrap(), limits)
-            .unwrap()
-            .decode_sequence(0, 1)
-            .unwrap();
-        assert_eq!(decoded.frames[0], vec![[12, 34, 56]; 64]);
+        // One flat colour is a single merged v9 patch, which undercuts the
+        // zonal file; either way the selected file must decode exactly.
+        let frame = if selected.expert == PROPERTY_VIDEO {
+            let document =
+                vvf_container::property_video::parse_property_video(&selected.bytes, &limits)
+                    .unwrap();
+            vvf_decoder::property_video::PropertyDecoder::new(document, limits)
+                .unwrap()
+                .decode_frame(0)
+                .unwrap()
+        } else {
+            Decoder::new_scene(parse_scene(&selected.bytes, &limits).unwrap(), limits)
+                .unwrap()
+                .decode_sequence(0, 1)
+                .unwrap()
+                .frames
+                .remove(0)
+        };
+        assert_eq!(frame, vec![[12, 34, 56]; 64]);
+        let zonal = &selected.candidates[1];
+        assert!(zonal
+            .bytes
+            .is_some_and(|bytes| selected.bytes.len() <= bytes));
     }
 
     #[test]
@@ -539,7 +745,24 @@ mod tests {
         let limits = Limits::default();
         let options = EncodeOptions::default();
         let scene = flash_scene();
-        let selected = select_encoding(&scene, &options, &ExpertProfile::Storage, &limits).unwrap();
+        // Measured against the experts before the entropy-coded one, which
+        // is ablated here and compared below.
+        let without_coded: Vec<_> = EXPERT_REGISTRY
+            .iter()
+            .copied()
+            .filter(|expert| *expert != ENTROPY_CODED)
+            .collect();
+        let selected = select_encoding_with_experts(
+            &scene,
+            &options,
+            &ExpertProfile::Storage,
+            &limits,
+            &without_coded,
+        )
+        .unwrap();
+        let all = select_encoding(&scene, &options, &ExpertProfile::Storage, &limits).unwrap();
+        assert_eq!(all.expert, ENTROPY_CODED);
+        assert!(all.bytes.len() < selected.bytes.len());
         assert_eq!(selected.candidates.len(), EXPERT_REGISTRY.len());
         let temporal = &selected.candidates[3];
         assert_eq!(temporal.expert, TEMPORAL_BREAKS);

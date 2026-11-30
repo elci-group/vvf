@@ -1,0 +1,2035 @@
+$ cargo fmt --all --check
+Diff in /home/sal/mesut/crates/mesut-runtime/src/coordination.rs:3:
+ use mesut_core::{CancellationToken, Priority, TaskError, TaskId, TaskResult, TaskTiming, Work};
+ use mesut_executor::ArcExecutor;
+ use mesut_observe::{EventObserver, TaskEvent};
+[31m-use mesut_scheduler::{BackpressurePolicy, LatencyHistogram, SchedulingMode, ShutdownState, WorkloadObserver};
+(B[m[32m+use mesut_scheduler::{
+(B[m[32m+    BackpressurePolicy, LatencyHistogram, SchedulingMode, ShutdownState, WorkloadObserver,
+(B[m[32m+};
+(B[m use parking_lot::{Mutex, RwLock};
+ use std::collections::BTreeMap;
+ use std::collections::HashMap;
+Diff in /home/sal/mesut/crates/mesut-runtime/src/coordination.rs:234:
+                         // Adaptive classification happens once, at admission:
+                         // service bucket from the O(1) rolling-mean profile,
+                         // aging promotion scheduled through the frontier.
+[31m-                        let bucket = if matches!(self.config.scheduling, SchedulingMode::Adaptive)
+(B[m[31m-                        {
+(B[m[32m+                        let bucket = if matches!(self.config.scheduling, SchedulingMode::Adaptive) {
+(B[m                             label
+                                 .as_deref()
+                                 .and_then(|label| self.workload.profile(label))
+Diff in /home/sal/mesut/crates/mesut-runtime/src/coordination.rs:259:
+                             aging_due,
+                         );
+                         if let Some((due, duration)) = deadline {
+[31m-                            state.deadline_frontier.insert((due, sequence), (id, duration));
+(B[m[32m+                            state
+(B[m[32m+                                .deadline_frontier
+(B[m[32m+                                .insert((due, sequence), (id, duration));
+(B[m                         }
+                         state.tasks.insert(
+                             id,
+Diff in /home/sal/mesut/crates/mesut-runtime/src/coordination.rs:284:
+                                     .tasks
+                                     .iter()
+                                     .filter(|(_, e)| {
+[31m-                                        e.pending.is_some() && e.priority < work.as_ref().unwrap().priority
+(B[m[32m+                                        e.pending.is_some()
+(B[m[32m+                                            && e.priority < work.as_ref().unwrap().priority
+(B[m                                     })
+                                     .min_by_key(|(_, e)| {
+                                         (e.priority, std::cmp::Reverse(e.sequence))
+Diff in /home/sal/mesut/crates/mesut-runtime/src/coordination.rs:373:
+                 // Aging promotions: the frontier decides, no rescan.
+                 {
+                     let State { index, tasks, .. } = &mut *state;
+[31m-                    let live =
+(B[m[31m-                        |id: &mesut_core::TaskId| tasks.get(id).is_some_and(|e| e.pending.is_some());
+(B[m[32m+                    let live = |id: &mesut_core::TaskId| {
+(B[m[32m+                        tasks.get(id).is_some_and(|e| e.pending.is_some())
+(B[m[32m+                    };
+(B[m                     index.promote_aged(now, &live);
+                 }
+ 
+Diff in /home/sal/mesut/crates/mesut-runtime/src/coordination.rs:410:
+                     // Field-split borrows: the live predicate and the bucket
+                     // lookup read `tasks`; the pop mutates `index`.
+                     let State { index, tasks, .. } = &mut *state;
+[31m-                    let live =
+(B[m[31m-                        |id: &mesut_core::TaskId| tasks.get(id).is_some_and(|e| e.pending.is_some());
+(B[m[32m+                    let live = |id: &mesut_core::TaskId| {
+(B[m[32m+                        tasks.get(id).is_some_and(|e| e.pending.is_some())
+(B[m[32m+                    };
+(B[m                     let bucket_of = |id: &mesut_core::TaskId| {
+                         tasks
+                             .get(id)
+Diff in /home/sal/mesut/crates/mesut-runtime/src/coordination.rs:426:
+                         Popped::Ready(id) => match tasks.get_mut(&id) {
+                             None => Next::Again,
+                             Some(entry) => {
+[31m-                            if entry.token.is_cancelled() {
+(B[m[31m-                                // Terminal while queued: cancellation or
+(B[m[31m-                                // executor shutdown. Finish with the token's
+(B[m[31m-                                // reason (Timeout rides along in the token).
+(B[m[31m-                                entry.cancellation_sent = true;
+(B[m[31m-                                if let Some(work) = entry.pending.take() {
+(B[m[31m-                                    terminal.push((work, TaskError::Cancelled));
+(B[m[32m+                                if entry.token.is_cancelled() {
+(B[m[32m+                                    // Terminal while queued: cancellation or
+(B[m[32m+                                    // executor shutdown. Finish with the token's
+(B[m[32m+                                    // reason (Timeout rides along in the token).
+(B[m[32m+                                    entry.cancellation_sent = true;
+(B[m[32m+                                    if let Some(work) = entry.pending.take() {
+(B[m[32m+                                        terminal.push((work, TaskError::Cancelled));
+(B[m[32m+                                    }
+(B[m[32m+                                    Next::Again
+(B[m[32m+                                } else if entry.executor.is_shutdown() {
+(B[m[32m+                                    entry.cancellation_sent = true;
+(B[m[32m+                                    entry.token.cancel_with(TaskError::ExecutorUnavailable);
+(B[m[32m+                                    if let Some(work) = entry.pending.take() {
+(B[m[32m+                                        terminal.push((work, TaskError::Cancelled));
+(B[m[32m+                                    }
+(B[m[32m+                                    Next::Again
+(B[m[32m+                                } else {
+(B[m[32m+                                    entry.dispatched = true;
+(B[m[32m+                                    Next::Dispatch(
+(B[m[32m+                                        entry.pending.take(),
+(B[m[32m+                                        entry.executor.clone(),
+(B[m[32m+                                        entry.timing.clone(),
+(B[m[32m+                                    )
+(B[m                                 }
+[31m-                                Next::Again
+(B[m[31m-                            } else if entry.executor.is_shutdown() {
+(B[m[31m-                                entry.cancellation_sent = true;
+(B[m[31m-                                entry
+(B[m[31m-                                    .token
+(B[m[31m-                                    .cancel_with(TaskError::ExecutorUnavailable);
+(B[m[31m-                                if let Some(work) = entry.pending.take() {
+(B[m[31m-                                    terminal.push((work, TaskError::Cancelled));
+(B[m[31m-                                }
+(B[m[31m-                                Next::Again
+(B[m[31m-                            } else {
+(B[m[31m-                                entry.dispatched = true;
+(B[m[31m-                                Next::Dispatch(
+(B[m[31m-                                    entry.pending.take(),
+(B[m[31m-                                    entry.executor.clone(),
+(B[m[31m-                                    entry.timing.clone(),
+(B[m[31m-                                )
+(B[m                             }
+[31m-                            }
+(B[m[31m-                        }
+(B[m[32m+                        },
+(B[m                     }
+                 } else {
+                     Next::Idle
+Diff in /home/sal/mesut/crates/mesut-runtime/src/index.rs:75:
+ 
+ impl AdaptiveTier {
+     fn new() -> Self {
+[31m-        Self { aged: VecDeque::new(), fresh: BTreeMap::new() }
+(B[m[32m+        Self {
+(B[m[32m+            aged: VecDeque::new(),
+(B[m[32m+            fresh: BTreeMap::new(),
+(B[m[32m+        }
+(B[m     }
+ }
+ 
+Diff in /home/sal/mesut/crates/mesut-runtime/src/index.rs:87:
+     pub(crate) fn for_mode(mode: SchedulingMode) -> Self {
+         match mode {
+             SchedulingMode::Fifo => Self::Fifo(VecDeque::new()),
+[31m-            SchedulingMode::Priority => {
+(B[m[31m-                Self::Priority(std::array::from_fn(|_| VecDeque::new()))
+(B[m[31m-            }
+(B[m[32m+            SchedulingMode::Priority => Self::Priority(std::array::from_fn(|_| VecDeque::new())),
+(B[m             SchedulingMode::LoadAware => Self::LoadAware(BTreeMap::new()),
+             SchedulingMode::Adaptive => Self::Adaptive {
+                 tiers: std::array::from_fn(|_| AdaptiveTier::new()),
+Diff in /home/sal/mesut/crates/mesut-runtime/src/index.rs:125:
+                     .tiers[tier]
+                     .push_back((id, sequence));
+             }
+[31m-            Self::Adaptive { tiers, aging_frontier } => {
+(B[m[32m+            Self::Adaptive {
+(B[m[32m+                tiers,
+(B[m[32m+                aging_frontier,
+(B[m[32m+            } => {
+(B[m                 tiers[tier].fresh.insert((bucket, sequence), id);
+                 if let Some(due) = aging_due {
+                     aging_frontier.insert((due, sequence), (id, tier, (bucket, sequence)));
+Diff in /home/sal/mesut/crates/mesut-runtime/src/index.rs:140:
+     /// is exact; a task that relinked after admission leaves a duplicate
+     /// fresh entry behind, which the live check drops at pop time (the task
+     /// is now in `aged`, ahead of fresh work).
+[31m-    pub(crate) fn promote_aged(
+(B[m[31m-        &mut self,
+(B[m[31m-        now: Instant,
+(B[m[31m-        live: &dyn Fn(&TaskId) -> bool,
+(B[m[31m-    ) {
+(B[m[31m-        let Self::Adaptive { tiers, aging_frontier } = self else {
+(B[m[32m+    pub(crate) fn promote_aged(&mut self, now: Instant, live: &dyn Fn(&TaskId) -> bool) {
+(B[m[32m+        let Self::Adaptive {
+(B[m[32m+            tiers,
+(B[m[32m+            aging_frontier,
+(B[m[32m+        } = self
+(B[m[32m+        else {
+(B[m             return;
+         };
+         while let Some((&(due, _), _)) = aging_frontier.first_key_value() {
+Diff in /home/sal/mesut/crates/mesut-runtime/src/lib.rs:14:
+ 
+ mod config;
+ mod coordination;
+[31m-mod index;
+(B[m mod errors;
+[32m+mod index;
+(B[m mod native;
+ mod pipeline;
+ 
+Diff in /home/sal/mesut/crates/mesut-scheduler/src/adaptive.rs:45:
+                 }
+             }
+         }
+[31m-        while self
+(B[m[31m-            .max_frontier
+(B[m[31m-            .back()
+(B[m[31m-            .is_some_and(|back| *back <= ns)
+(B[m[31m-        {
+(B[m[32m+        while self.max_frontier.back().is_some_and(|back| *back <= ns) {
+(B[m             self.max_frontier.pop_back();
+         }
+         self.max_frontier.push_back(ns);
+Diff in /home/sal/mesut/crates/mesut-scheduler/src/adaptive.rs:63:
+     /// since the last reset.
+     fn mean(&self) -> Option<Duration> {
+         let count = self.samples_ns.len();
+[31m-        (count > 0).then(|| {
+(B[m[31m-            Duration::from_nanos((self.rolling_sum_ns / count as u128) as u64)
+(B[m[31m-        })
+(B[m[32m+        (count > 0).then(|| Duration::from_nanos((self.rolling_sum_ns / count as u128) as u64))
+(B[m     }
+ 
+     fn max(&self) -> Option<Duration> {
+Diff in /home/sal/mesut/crates/mesut-scheduler/src/adaptive.rs:184:
+     pub fn profile(&self, label: &str) -> Option<WorkloadProfile> {
+         let history = self.history.lock();
+         let profile = history.get(label)?;
+[31m-        if self.ttl.is_some_and(|ttl| profile.last_observed.elapsed() > ttl) {
+(B[m[32m+        if self
+(B[m[32m+            .ttl
+(B[m[32m+            .is_some_and(|ttl| profile.last_observed.elapsed() > ttl)
+(B[m[32m+        {
+(B[m             // Reads expire without mutating; record() removes the stale
+             // entry so the next sample starts a fresh window.
+             return None;
+Diff in /home/sal/mesut/crates/mesut-scheduler/src/adaptive.rs:268:
+         observer.record("m", Duration::from_millis(50));
+         observer.record("m", Duration::from_millis(10));
+         // Window (50, 10): max 50.
+[31m-        assert_eq!(observer.profile("m").unwrap().max_service_time, Duration::from_millis(50));
+(B[m[32m+        assert_eq!(
+(B[m[32m+            observer.profile("m").unwrap().max_service_time,
+(B[m[32m+            Duration::from_millis(50)
+(B[m[32m+        );
+(B[m         observer.record("m", Duration::from_millis(20));
+         // Window (10, 20): 50 rolled out.
+[31m-        assert_eq!(observer.profile("m").unwrap().max_service_time, Duration::from_millis(20));
+(B[m[32m+        assert_eq!(
+(B[m[32m+            observer.profile("m").unwrap().max_service_time,
+(B[m[32m+            Duration::from_millis(20)
+(B[m[32m+        );
+(B[m         observer.record("m", Duration::from_millis(5));
+         // Window (20, 5).
+[31m-        assert_eq!(observer.profile("m").unwrap().max_service_time, Duration::from_millis(20));
+(B[m[32m+        assert_eq!(
+(B[m[32m+            observer.profile("m").unwrap().max_service_time,
+(B[m[32m+            Duration::from_millis(20)
+(B[m[32m+        );
+(B[m     }
+ 
+     #[test]
+Diff in /home/sal/mesut/crates/mesut-scheduler/src/adaptive.rs:302:
+         observer.record("c", Duration::from_millis(1));
+         assert_eq!(observer.label_count(), 2);
+         assert_eq!(observer.evictions(), 1);
+[31m-        assert!(observer.profile("a").is_some(), "recently used label must survive");
+(B[m[32m+        assert!(
+(B[m[32m+            observer.profile("a").is_some(),
+(B[m[32m+            "recently used label must survive"
+(B[m[32m+        );
+(B[m         assert!(observer.profile("b").is_none(), "LRU label must be evicted");
+         assert!(observer.profile("c").is_some());
+     }
+Diff in /home/sal/vvf/apps/vvf-cli/examples/mesut_probe.rs:1:
+ //! Synthetic resource probe. Run via tools/mesut_benchmark.py for OS ceilings,
+ //! RSS/CPU/energy measurement and cross-backend SHA-256 equivalence checks.
+[31m-use std::{io::Write, process::{Command, Stdio}, time::Instant};
+(B[m[31m-use vvf_core::{Error, Limits, Video};
+(B[m[32m+use std::{
+(B[m[32m+    io::Write,
+(B[m[32m+    process::{Command, Stdio},
+(B[m[32m+    time::Instant,
+(B[m[32m+};
+(B[m use vvf_compiler::{compile, CompileOptions};
+[32m+use vvf_core::{Error, Limits, Video};
+(B[m use vvf_decoder::Decoder;
+ 
+ fn main() -> Result<(), Box<dyn std::error::Error>> {
+Diff in /home/sal/vvf/apps/vvf-cli/examples/mesut_probe.rs:9:
+     let args: Vec<_> = std::env::args().skip(1).collect();
+[31m-    if args.len() != 5 { return Err("expected WIDTH HEIGHT FRAMES FAMILY BUFFER_BUDGET".into()); }
+(B[m[32m+    if args.len() != 5 {
+(B[m[32m+        return Err("expected WIDTH HEIGHT FRAMES FAMILY BUFFER_BUDGET".into());
+(B[m[32m+    }
+(B[m     let width: u32 = args[0].parse()?;
+     let height: u32 = args[1].parse()?;
+     let frames: usize = args[2].parse()?;
+Diff in /home/sal/vvf/apps/vvf-cli/examples/mesut_probe.rs:14:
+     let budget: usize = args[4].parse()?;
+[31m-    let pixels = (width as usize).checked_mul(height as usize).ok_or("dimensions")?;
+(B[m[31m-    if pixels == 0 || frames == 0 { return Err("dimensions and frames must be positive".into()); }
+(B[m[31m-    let limits = Limits { max_width: width as usize, max_height: height as usize,
+(B[m[31m-        max_pixels: pixels, max_frames: frames, max_gates: pixels.saturating_mul(frames),
+(B[m[31m-        max_knots: pixels.saturating_mul(frames), max_output_bytes: budget,
+(B[m[31m-        max_file_bytes: budget, max_work: usize::MAX / 16, ..Limits::default() };
+(B[m[31m-    let mut source = Video { width, height, timebase_num: 1, timebase_den: 24, frames: Vec::new() };
+(B[m[32m+    let pixels = (width as usize)
+(B[m[32m+        .checked_mul(height as usize)
+(B[m[32m+        .ok_or("dimensions")?;
+(B[m[32m+    if pixels == 0 || frames == 0 {
+(B[m[32m+        return Err("dimensions and frames must be positive".into());
+(B[m[32m+    }
+(B[m[32m+    let limits = Limits {
+(B[m[32m+        max_width: width as usize,
+(B[m[32m+        max_height: height as usize,
+(B[m[32m+        max_pixels: pixels,
+(B[m[32m+        max_frames: frames,
+(B[m[32m+        max_gates: pixels.saturating_mul(frames),
+(B[m[32m+        max_knots: pixels.saturating_mul(frames),
+(B[m[32m+        max_output_bytes: budget,
+(B[m[32m+        max_file_bytes: budget,
+(B[m[32m+        max_work: usize::MAX / 16,
+(B[m[32m+        ..Limits::default()
+(B[m[32m+    };
+(B[m[32m+    let mut source = Video {
+(B[m[32m+        width,
+(B[m[32m+        height,
+(B[m[32m+        timebase_num: 1,
+(B[m[32m+        timebase_den: 24,
+(B[m[32m+        frames: Vec::new(),
+(B[m[32m+    };
+(B[m     for tick in 0..frames {
+         let mut frame = Vec::new();
+         frame.try_reserve_exact(pixels)?;
+Diff in /home/sal/vvf/apps/vvf-cli/examples/mesut_probe.rs:25:
+         for pixel in 0..pixels {
+[31m-            let base = [(pixel % 127) as u8, ((pixel / width as usize) % 127) as u8, 40];
+(B[m[32m+            let base = [
+(B[m[32m+                (pixel % 127) as u8,
+(B[m[32m+                ((pixel / width as usize) % 127) as u8,
+(B[m[32m+                40,
+(B[m[32m+            ];
+(B[m             let color = if args[3] == "mixed" && pixel % 1024 >= 512 {
+[31m-                let value = (pixel as u32).wrapping_mul(747796405).wrapping_add(tick as u32 * 13);
+(B[m[32m+                let value = (pixel as u32)
+(B[m[32m+                    .wrapping_mul(747796405)
+(B[m[32m+                    .wrapping_add(tick as u32 * 13);
+(B[m                 [(value >> 8) as u8, value as u8, (tick % 200) as u8]
+[31m-            } else { base };
+(B[m[32m+            } else {
+(B[m[32m+                base
+(B[m[32m+            };
+(B[m             frame.push(color);
+         }
+         source.frames.push(frame);
+Diff in /home/sal/vvf/apps/vvf-cli/examples/mesut_probe.rs:34:
+     }
+[31m-    let options = CompileOptions { max_work: limits.max_work, ..CompileOptions::default() };
+(B[m[32m+    let options = CompileOptions {
+(B[m[32m+        max_work: limits.max_work,
+(B[m[32m+        ..CompileOptions::default()
+(B[m[32m+    };
+(B[m     #[cfg(feature = "mesut")]
+     let pool = vvf_execution::pool()?;
+     let started = Instant::now();
+Diff in /home/sal/vvf/apps/vvf-cli/examples/mesut_probe.rs:43:
+     let container_ns = started.elapsed().as_nanos();
+     // Use a system SHA-256 implementation rather than introducing a runtime
+     // crypto dependency solely for a benchmark. This is outside codec timing.
+[31m-    let mut hash = Command::new("sha256sum").stdin(Stdio::piped()).stdout(Stdio::piped()).spawn()?;
+(B[m[32m+    let mut hash = Command::new("sha256sum")
+(B[m[32m+        .stdin(Stdio::piped())
+(B[m[32m+        .stdout(Stdio::piped())
+(B[m[32m+        .spawn()?;
+(B[m     hash.stdin.take().ok_or("hash stdin")?.write_all(&bytes)?;
+     let output = hash.wait_with_output()?;
+[31m-    if !output.status.success() { return Err("sha256sum failed".into()); }
+(B[m[32m+    if !output.status.success() {
+(B[m[32m+        return Err("sha256sum failed".into());
+(B[m[32m+    }
+(B[m     let digest = String::from_utf8(output.stdout)?;
+     let encoded_bytes = bytes.len();
+     drop(bytes);
+Diff in /home/sal/vvf/apps/vvf-cli/examples/mesut_probe.rs:56:
+     let started = last;
+     #[cfg(feature = "mesut")]
+     decoder.decode_sequence_to_sink(0, frames as u32, |tick, frame| {
+[31m-        latencies.push(last.elapsed().as_nanos()); last = Instant::now();
+(B[m[31m-        if frame != source.frames[tick as usize] { return Err(Error::Invalid("reconstruction mismatch")); }
+(B[m[32m+        latencies.push(last.elapsed().as_nanos());
+(B[m[32m+        last = Instant::now();
+(B[m[32m+        if frame != source.frames[tick as usize] {
+(B[m[32m+            return Err(Error::Invalid("reconstruction mismatch"));
+(B[m[32m+        }
+(B[m         Ok(())
+     })?;
+     #[cfg(not(feature = "mesut"))]
+Diff in /home/sal/vvf/apps/vvf-cli/examples/mesut_probe.rs:64:
+     for tick in 0..frames as u32 {
+         let frame = decoder.decode_frame(tick)?;
+[31m-        latencies.push(last.elapsed().as_nanos()); last = Instant::now();
+(B[m[31m-        if frame != source.frames[tick as usize] { return Err(Error::Invalid("reconstruction mismatch").into()); }
+(B[m[32m+        latencies.push(last.elapsed().as_nanos());
+(B[m[32m+        last = Instant::now();
+(B[m[32m+        if frame != source.frames[tick as usize] {
+(B[m[32m+            return Err(Error::Invalid("reconstruction mismatch").into());
+(B[m[32m+        }
+(B[m     }
+     let decode_ns = started.elapsed().as_nanos();
+     latencies.sort_unstable();
+Diff in /home/sal/vvf/apps/vvf-cli/examples/mesut_probe.rs:75:
+     {
+         let (_, peak) = pool.memory().usage();
+         let state = pool.runtime_state();
+[31m-        println!("managed_peak_bytes={peak} submitted={} completed={} failed={} cancelled={}",
+(B[m[31m-            state.total_submitted, state.total_completed, state.total_failed, state.total_cancelled);
+(B[m[32m+        println!(
+(B[m[32m+            "managed_peak_bytes={peak} submitted={} completed={} failed={} cancelled={}",
+(B[m[32m+            state.total_submitted, state.total_completed, state.total_failed, state.total_cancelled
+(B[m[32m+        );
+(B[m         let mut phases = [Vec::new(), Vec::new(), Vec::new(), Vec::new()];
+         for (_, timing) in pool.take_timings() {
+             if let Some(timing) = timing.phases() {
+Diff in /home/sal/vvf/apps/vvf-cli/examples/mesut_probe.rs:83:
+[31m-                for (values, value) in phases.iter_mut().zip([timing.queue_us, timing.dispatch_us, timing.execution_us, timing.completion_us]) {
+(B[m[32m+                for (values, value) in phases.iter_mut().zip([
+(B[m[32m+                    timing.queue_us,
+(B[m[32m+                    timing.dispatch_us,
+(B[m[32m+                    timing.execution_us,
+(B[m[32m+                    timing.completion_us,
+(B[m[32m+                ]) {
+(B[m                     values.push(value);
+                 }
+             }
+Diff in /home/sal/vvf/apps/vvf-cli/examples/mesut_probe.rs:87:
+         }
+[31m-        for (name, mut values) in ["queue", "dispatch", "execution", "completion"].into_iter().zip(phases) {
+(B[m[32m+        for (name, mut values) in ["queue", "dispatch", "execution", "completion"]
+(B[m[32m+            .into_iter()
+(B[m[32m+            .zip(phases)
+(B[m[32m+        {
+(B[m             values.sort_unstable();
+[31m-            if !values.is_empty() { println!("task_{name}_p99_us={}", values[(values.len() * 99).div_ceil(100) - 1]); }
+(B[m[32m+            if !values.is_empty() {
+(B[m[32m+                println!(
+(B[m[32m+                    "task_{name}_p99_us={}",
+(B[m[32m+                    values[(values.len() * 99).div_ceil(100) - 1]
+(B[m[32m+                );
+(B[m[32m+            }
+(B[m         }
+     }
+     Ok(())
+Diff in /home/sal/vvf/crates/vvf-compiler/src/curve_fit.rs:284:
+     #[test]
+     fn resource_limits_are_checked() {
+         let samples = [[0, 0, 0], [10, 0, 0]];
+[31m-        let mut work = super::super::Work::new(0 );
+(B[m[32m+        let mut work = super::super::Work::new(0);
+(B[m         assert_eq!(
+             fit(&samples, &limits(), &mut work),
+             Err(Error::Limit("compiler work"))
+Diff in /home/sal/vvf/crates/vvf-compiler/src/lib.rs:16:
+ mod curve_fit;
+ mod curve_opt;
+ mod gain_opt;
+[31m-mod motion;
+(B[m #[cfg(feature = "mesut")]
+ mod mesut_backend;
+[32m+mod motion;
+(B[m 
+ pub mod cidm;
+ pub mod experts;
+Diff in /home/sal/vvf/crates/vvf-compiler/src/lib.rs:102:
+ 
+     fn charge(&mut self, amount: usize) -> Result<(), Error> {
+         #[cfg(feature = "mesut")]
+[31m-        if self.cancellation.as_ref().is_some_and(|token| token.is_cancelled()) {
+(B[m[32m+        if self
+(B[m[32m+            .cancellation
+(B[m[32m+            .as_ref()
+(B[m[32m+            .is_some_and(|token| token.is_cancelled())
+(B[m[32m+        {
+(B[m             return Err(Error::Limit("Mesut compute task cancelled or failed"));
+         }
+         #[cfg(feature = "mesut")]
+Diff in /home/sal/vvf/crates/vvf-compiler/src/lib.rs:110:
+             use std::sync::atomic::Ordering;
+             let mut left = shared.load(Ordering::Relaxed);
+             loop {
+[31m-                let next = left.checked_sub(amount).ok_or(Error::Limit("compiler work"))?;
+(B[m[31m-                match shared.compare_exchange_weak(left, next, Ordering::Relaxed, Ordering::Relaxed) {
+(B[m[32m+                let next = left
+(B[m[32m+                    .checked_sub(amount)
+(B[m[32m+                    .ok_or(Error::Limit("compiler work"))?;
+(B[m[32m+                match shared.compare_exchange_weak(left, next, Ordering::Relaxed, Ordering::Relaxed)
+(B[m[32m+                {
+(B[m                     Ok(_) => return Ok(()),
+                     Err(current) => left = current,
+                 }
+Diff in /home/sal/vvf/crates/vvf-compiler/src/lib.rs:152:
+ 
+ /// Compile with cooperative cancellation checked throughout candidate fitting.
+ #[cfg(feature = "mesut")]
+[31m-pub fn compile_cancellable(video: &Video, options: &CompileOptions, limits: &Limits,
+(B[m[31m-    cancellation: vvf_execution::CancellationToken) -> Result<Programme, Error> {
+(B[m[32m+pub fn compile_cancellable(
+(B[m[32m+    video: &Video,
+(B[m[32m+    options: &CompileOptions,
+(B[m[32m+    limits: &Limits,
+(B[m[32m+    cancellation: vvf_execution::CancellationToken,
+(B[m[32m+) -> Result<Programme, Error> {
+(B[m     let mut work = Work::new(options.max_work.min(limits.max_work));
+     work.cancellation = Some(cancellation);
+     compile_pixels(video, options, limits, &mut work)
+Diff in /home/sal/vvf/crates/vvf-compiler/src/lib.rs:1886:
+     /// Whether the per-channel spread is at most `2 · max_error`, which every
+     /// interval a constant gate can reconstruct satisfies.
+     fn spread_within(&self, max_error: u8) -> bool {
+[31m-        (0..3).all(|channel| u16::from(self.max[channel] - self.min[channel]) <= 2 * u16::from(max_error))
+(B[m[32m+        (0..3).all(|channel| {
+(B[m[32m+            u16::from(self.max[channel] - self.min[channel]) <= 2 * u16::from(max_error)
+(B[m[32m+        })
+(B[m     }
+     /// Per-channel mean rounded half up: the constant gate's reference.
+     fn mean(&self) -> Rgb {
+Diff in /home/sal/vvf/crates/vvf-compiler/src/lib.rs:2387:
+             motion: Vec::new(),
+             gain: None,
+         };
+[31m-        let mut work = Work::new(1 );
+(B[m[32m+        let mut work = Work::new(1);
+(B[m         let selected = curve_fit_or_dense(
+             &video,
+             dense.clone(),
+Diff in /home/sal/vvf/crates/vvf-compiler/src/mesut_backend.rs:2:
+ //! admitted sections are copied; source frames are never cloned per worker.
+ use super::*;
+ use std::mem::size_of;
+[31m-use std::sync::{atomic::{AtomicUsize, Ordering}, Arc};
+(B[m[32m+use std::sync::{
+(B[m[32m+    atomic::{AtomicUsize, Ordering},
+(B[m[32m+    Arc,
+(B[m[32m+};
+(B[m use vvf_execution::{pool, ReadyJob, ResourceEstimate};
+ 
+ fn add(a: usize, b: usize) -> Result<usize, Error> {
+Diff in /home/sal/vvf/crates/vvf-compiler/src/mesut_backend.rs:9:
+[31m-    a.checked_add(b).ok_or(Error::Limit("Mesut compiler estimate"))
+(B[m[32m+    a.checked_add(b)
+(B[m[32m+        .ok_or(Error::Limit("Mesut compiler estimate"))
+(B[m }
+ fn mul(a: usize, b: usize) -> Result<usize, Error> {
+[31m-    a.checked_mul(b).ok_or(Error::Limit("Mesut compiler estimate"))
+(B[m[32m+    a.checked_mul(b)
+(B[m[32m+        .ok_or(Error::Limit("Mesut compiler estimate"))
+(B[m }
+ 
+ /// A deliberately conservative bound: every start can retain a full candidate
+Diff in /home/sal/vvf/crates/vvf-compiler/src/mesut_backend.rs:16:
+ /// knot vector, while output can contain one gate and payload per source tick.
+ fn costs(frames: usize, options: &CompileOptions) -> Result<(usize, usize, usize), Error> {
+     let span = frames.min(options.max_segment_frames);
+[31m-    let output = mul(frames, size_of::<Gate>() + 2 * size_of::<(u32, Rgb)>() + size_of::<Rgb>())?;
+(B[m[31m-    let choices = mul(frames, size_of::<Option<Choice>>() + size_of::<usize>()
+(B[m[31m-        + 2 * span * size_of::<(u32, Rgb)>())?;
+(B[m[31m-    let scratch = add(choices, add(mul(frames, size_of::<Rgb>())?,
+(B[m[31m-        add(mul(span, 4 * size_of::<(u32, Rgb)>())?, size_of::<usize>())?)?)?;
+(B[m[32m+    let output = mul(
+(B[m[32m+        frames,
+(B[m[32m+        size_of::<Gate>() + 2 * size_of::<(u32, Rgb)>() + size_of::<Rgb>(),
+(B[m[32m+    )?;
+(B[m[32m+    let choices = mul(
+(B[m[32m+        frames,
+(B[m[32m+        size_of::<Option<Choice>>() + size_of::<usize>() + 2 * span * size_of::<(u32, Rgb)>(),
+(B[m[32m+    )?;
+(B[m[32m+    let scratch = add(
+(B[m[32m+        choices,
+(B[m[32m+        add(
+(B[m[32m+            mul(frames, size_of::<Rgb>())?,
+(B[m[32m+            add(mul(span, 4 * size_of::<(u32, Rgb)>())?, size_of::<usize>())?,
+(B[m[32m+        )?,
+(B[m[32m+    )?;
+(B[m     let work = mul(frames, mul(span, span.max(1))?)?;
+     Ok((output, scratch, work))
+ }
+Diff in /home/sal/vvf/crates/vvf-compiler/src/mesut_backend.rs:27:
+ 
+[31m-pub(super) fn compile(video: &Video, options: &CompileOptions, limits: &Limits,
+(B[m[31m-    parent: &mut Work) -> Result<Programme, Error> {
+(B[m[32m+pub(super) fn compile(
+(B[m[32m+    video: &Video,
+(B[m[32m+    options: &CompileOptions,
+(B[m[32m+    limits: &Limits,
+(B[m[32m+    parent: &mut Work,
+(B[m[32m+) -> Result<Programme, Error> {
+(B[m     let pool = pool()?;
+     let n = video.frames.len();
+     let count = video.frames[0].len();
+Diff in /home/sal/vvf/crates/vvf-compiler/src/mesut_backend.rs:33:
+     parent.charge(mul(n, count)?)?;
+     let source = video.frames.iter().try_fold(
+         mul(video.frames.capacity(), size_of::<Vec<Rgb>>())?,
+[31m-        |bytes, frame| add(bytes, mul(frame.capacity(), size_of::<Rgb>())?))?;
+(B[m[32m+        |bytes, frame| add(bytes, mul(frame.capacity(), size_of::<Rgb>())?),
+(B[m[32m+    )?;
+(B[m     let mut output_bytes = mul(count, size_of::<Vec<Gate>>())?;
+     let mut resident = add(source, output_bytes)?;
+     let mut actual_output = output_bytes;
+Diff in /home/sal/vvf/crates/vvf-compiler/src/mesut_backend.rs:49:
+     // Both memory and fitting cost determine section size. Expensive candidate
+     // families receive smaller sections even when pixel counts are identical.
+     let section = (256 * 1024 / add(output_bound, scratch)?.max(1))
+[31m-        .min(262_144 / work_estimate.max(1)).clamp(1, 256);
+(B[m[32m+        .min(262_144 / work_estimate.max(1))
+(B[m[32m+        .clamp(1, 256);
+(B[m     let mut gates_used = 0;
+     let mut knots_used = 0;
+     let result = (|| {
+Diff in /home/sal/vvf/crates/vvf-compiler/src/mesut_backend.rs:57:
+         while cursor < count {
+             let items = section.min(count - cursor);
+             let estimate = ResourceEstimate {
+[31m-                bytes: add(mul(items, output_bound + n * size_of::<Rgb>() + (2 * size_of::<Vec<Gate>>() + size_of::<usize>()))?, scratch)?,
+(B[m[32m+                bytes: add(
+(B[m[32m+                    mul(
+(B[m[32m+                        items,
+(B[m[32m+                        output_bound
+(B[m[32m+                            + n * size_of::<Rgb>()
+(B[m[32m+                            + (2 * size_of::<Vec<Gate>>() + size_of::<usize>()),
+(B[m[32m+                    )?,
+(B[m[32m+                    scratch,
+(B[m[32m+                )?,
+(B[m                 work: mul(items, work_estimate)?,
+             };
+             let ready = (count - cursor).div_ceil(items);
+Diff in /home/sal/vvf/crates/vvf-compiler/src/mesut_backend.rs:64:
+             let local = limits.max_output_bytes.saturating_sub(output_bytes) / estimate.bytes;
+[31m-            let mut capacity = reservation.capacity(estimate, pool.workers(), ready).min(local);
+(B[m[32m+            let mut capacity = reservation
+(B[m[32m+                .capacity(estimate, pool.workers(), ready)
+(B[m[32m+                .min(local);
+(B[m             // Under a tight gate/knot envelope retain serial acceptance and
+             // ordered error handling instead of granting each worker a quota.
+             let records = mul(mul(items, capacity)?, n)?;
+Diff in /home/sal/vvf/crates/vvf-compiler/src/mesut_backend.rs:69:
+             if records > limits.max_gates.saturating_sub(gates_used)
+[31m-                || records > limits.max_knots.saturating_sub(knots_used) {
+(B[m[32m+                || records > limits.max_knots.saturating_sub(knots_used)
+(B[m[32m+            {
+(B[m                 capacity = 1;
+             }
+             let parallel = capacity > 1;
+Diff in /home/sal/vvf/crates/vvf-compiler/src/mesut_backend.rs:74:
+[31m-            let items = if parallel { items } else {
+(B[m[31m-                let available = reservation.available().min(limits.max_output_bytes.saturating_sub(output_bytes));
+(B[m[31m-                available.saturating_sub(scratch)
+(B[m[31m-                    .checked_div(output_bound + n * size_of::<Rgb>() + (2 * size_of::<Vec<Gate>>() + size_of::<usize>()))
+(B[m[31m-                    .unwrap_or(0).min(items).max(1)
+(B[m[32m+            let items = if parallel {
+(B[m[32m+                items
+(B[m[32m+            } else {
+(B[m[32m+                let available = reservation
+(B[m[32m+                    .available()
+(B[m[32m+                    .min(limits.max_output_bytes.saturating_sub(output_bytes));
+(B[m[32m+                available
+(B[m[32m+                    .saturating_sub(scratch)
+(B[m[32m+                    .checked_div(
+(B[m[32m+                        output_bound
+(B[m[32m+                            + n * size_of::<Rgb>()
+(B[m[32m+                            + (2 * size_of::<Vec<Gate>>() + size_of::<usize>()),
+(B[m[32m+                    )
+(B[m[32m+                    .unwrap_or(0)
+(B[m[32m+                    .min(items)
+(B[m[32m+                    .max(1)
+(B[m             };
+             let tasks = if parallel { capacity } else { 1 };
+[31m-            let wave_bytes = add(mul(mul(items, tasks)?, output_bound + n * size_of::<Rgb>() + (2 * size_of::<Vec<Gate>>() + size_of::<usize>()))?, mul(tasks, scratch)?)?;
+(B[m[32m+            let wave_bytes = add(
+(B[m[32m+                mul(
+(B[m[32m+                    mul(items, tasks)?,
+(B[m[32m+                    output_bound
+(B[m[32m+                        + n * size_of::<Rgb>()
+(B[m[32m+                        + (2 * size_of::<Vec<Gate>>() + size_of::<usize>()),
+(B[m[32m+                )?,
+(B[m[32m+                mul(tasks, scratch)?,
+(B[m[32m+            )?;
+(B[m             reservation.resize(add(resident, wave_bytes)?)?;
+             let mut jobs = Vec::new();
+             for _ in 0..tasks {
+Diff in /home/sal/vvf/crates/vvf-compiler/src/mesut_backend.rs:85:
+[31m-                if cursor == count { break; }
+(B[m[32m+                if cursor == count {
+(B[m[32m+                    break;
+(B[m[32m+                }
+(B[m                 let end = (cursor + items).min(count);
+                 let mut timelines = Vec::new();
+                 reserve(&mut timelines, end - cursor, limits)?;
+Diff in /home/sal/vvf/crates/vvf-compiler/src/mesut_backend.rs:102:
+                 let gate_budget = limits.max_gates - gates_used;
+                 let knot_budget = limits.max_knots - knots_used;
+                 let job = move |token: vvf_execution::CancellationToken| {
+[31m-                    let token = external.map_or_else(|| token.clone(), |external|
+(B[m[31m-                        vvf_execution::CancellationToken::with_parents(vec![token.clone(), external]));
+(B[m[31m-                    let mut work = Work { remaining: 0, shared: Some(shared), cancellation: Some(token) };
+(B[m[32m+                    let token = external.map_or_else(
+(B[m[32m+                        || token.clone(),
+(B[m[32m+                        |external| {
+(B[m[32m+                            vvf_execution::CancellationToken::with_parents(vec![
+(B[m[32m+                                token.clone(),
+(B[m[32m+                                external,
+(B[m[32m+                            ])
+(B[m[32m+                        },
+(B[m[32m+                    );
+(B[m[32m+                    let mut work = Work {
+(B[m[32m+                        remaining: 0,
+(B[m[32m+                        shared: Some(shared),
+(B[m[32m+                        cancellation: Some(token),
+(B[m[32m+                    };
+(B[m                     let mut results = Vec::new();
+                     reserve(&mut results, timelines.len(), &limits)?;
+                     for timeline in timelines {
+Diff in /home/sal/vvf/crates/vvf-compiler/src/mesut_backend.rs:111:
+[31m-                        results.push(plan_pixel(&timeline, &options, &limits, &mut work,
+(B[m[31m-                            output_budget, gate_budget, knot_budget)?);
+(B[m[32m+                        results.push(plan_pixel(
+(B[m[32m+                            &timeline,
+(B[m[32m+                            &options,
+(B[m[32m+                            &limits,
+(B[m[32m+                            &mut work,
+(B[m[32m+                            output_budget,
+(B[m[32m+                            gate_budget,
+(B[m[32m+                            knot_budget,
+(B[m[32m+                        )?);
+(B[m                     }
+                     Ok(results)
+                 };
+Diff in /home/sal/vvf/crates/vvf-compiler/src/mesut_backend.rs:116:
+[31m-                jobs.push(ReadyJob::compute(if is_static { "vvf.static-zone" } else { "vvf.curve-fit" }, estimate, job));
+(B[m[32m+                jobs.push(ReadyJob::compute(
+(B[m[32m+                    if is_static {
+(B[m[32m+                        "vvf.static-zone"
+(B[m[32m+                    } else {
+(B[m[32m+                        "vvf.curve-fit"
+(B[m[32m+                    },
+(B[m[32m+                    estimate,
+(B[m[32m+                    job,
+(B[m[32m+                ));
+(B[m                 cursor = end;
+             }
+             // A single ready section runs inline, with identical accounting.
+Diff in /home/sal/vvf/crates/vvf-compiler/src/mesut_backend.rs:120:
+[31m-            let results = if parallel { pool.run_reserved(jobs, &reservation)? }
+(B[m[31m-                else { jobs.into_iter().map(ReadyJob::inline).collect::<Result<Vec<_>, _>>()? };
+(B[m[32m+            let results = if parallel {
+(B[m[32m+                pool.run_reserved(jobs, &reservation)?
+(B[m[32m+            } else {
+(B[m[32m+                jobs.into_iter()
+(B[m[32m+                    .map(ReadyJob::inline)
+(B[m[32m+                    .collect::<Result<Vec<_>, _>>()?
+(B[m[32m+            };
+(B[m             for section in results {
+                 for (gates, bytes) in section {
+                     actual_output = add(actual_output, vvf_execution::schedule_bytes(&gates)?)?;
+Diff in /home/sal/vvf/crates/vvf-compiler/src/mesut_backend.rs:129:
+                             knots_used = add(knots_used, knots.len())?;
+                         }
+                     }
+[31m-                    if gates_used > limits.max_gates || knots_used > limits.max_knots
+(B[m[31m-                        || output_bytes > limits.max_output_bytes {
+(B[m[32m+                    if gates_used > limits.max_gates
+(B[m[32m+                        || knots_used > limits.max_knots
+(B[m[32m+                        || output_bytes > limits.max_output_bytes
+(B[m[32m+                    {
+(B[m                         return Err(Error::Limit("Mesut compiler output envelope"));
+                     }
+                     pixels.push(gates);
+Diff in /home/sal/vvf/crates/vvf-compiler/src/mesut_backend.rs:140:
+             reservation.resize(resident)?;
+         }
+         let programme = Programme {
+[31m-            width: video.width, height: video.height,
+(B[m[31m-            timebase_num: video.timebase_num, timebase_den: video.timebase_den,
+(B[m[31m-            frame_count: n as u32, pixels,
+(B[m[32m+            width: video.width,
+(B[m[32m+            height: video.height,
+(B[m[32m+            timebase_num: video.timebase_num,
+(B[m[32m+            timebase_den: video.timebase_den,
+(B[m[32m+            frame_count: n as u32,
+(B[m[32m+            pixels,
+(B[m         };
+         programme.validate(limits)?;
+         Ok(programme)
+Diff in /home/sal/vvf/crates/vvf-compiler/src/mesut_backend.rs:157:
+ 
+     #[test]
+     fn serial_equivalent_models_and_cumulative_fitting_work() {
+[31m-        let video = Video { width: 96, height: 24, timebase_num: 1, timebase_den: 24,
+(B[m[31m-            frames: (0usize..12).map(|tick| (0usize..96 * 24).map(|pixel| {
+(B[m[31m-                let value = match pixel % 4 { 0 => 30, 1 => 30 + tick * 3,
+(B[m[31m-                    2 => if tick < 5 { 10 } else { 80 }, _ => (pixel + tick * 73) % 200 };
+(B[m[31m-                [value as u8; 3]
+(B[m[31m-            }).collect()).collect() };
+(B[m[32m+        let video = Video {
+(B[m[32m+            width: 96,
+(B[m[32m+            height: 24,
+(B[m[32m+            timebase_num: 1,
+(B[m[32m+            timebase_den: 24,
+(B[m[32m+            frames: (0usize..12)
+(B[m[32m+                .map(|tick| {
+(B[m[32m+                    (0usize..96 * 24)
+(B[m[32m+                        .map(|pixel| {
+(B[m[32m+                            let value = match pixel % 4 {
+(B[m[32m+                                0 => 30,
+(B[m[32m+                                1 => 30 + tick * 3,
+(B[m[32m+                                2 => {
+(B[m[32m+                                    if tick < 5 {
+(B[m[32m+                                        10
+(B[m[32m+                                    } else {
+(B[m[32m+                                        80
+(B[m[32m+                                    }
+(B[m[32m+                                }
+(B[m[32m+                                _ => (pixel + tick * 73) % 200,
+(B[m[32m+                            };
+(B[m[32m+                            [value as u8; 3]
+(B[m[32m+                        })
+(B[m[32m+                        .collect()
+(B[m[32m+                })
+(B[m[32m+                .collect(),
+(B[m[32m+        };
+(B[m         for max_error in [0, 3, 12] {
+[31m-            let options = CompileOptions { max_error, max_work: 100_000_000, ..CompileOptions::default() };
+(B[m[32m+            let options = CompileOptions {
+(B[m[32m+                max_error,
+(B[m[32m+                max_work: 100_000_000,
+(B[m[32m+                ..CompileOptions::default()
+(B[m[32m+            };
+(B[m             let mut serial_work = Work::new(options.max_work);
+             let mut parallel_work = Work::new(options.max_work);
+[31m-            let serial = compile_pixels_serial(&video, &options, &Limits::default(), &mut serial_work).unwrap();
+(B[m[31m-            let parallel = compile(&video, &options, &Limits::default(), &mut parallel_work).unwrap();
+(B[m[32m+            let serial =
+(B[m[32m+                compile_pixels_serial(&video, &options, &Limits::default(), &mut serial_work)
+(B[m[32m+                    .unwrap();
+(B[m[32m+            let parallel =
+(B[m[32m+                compile(&video, &options, &Limits::default(), &mut parallel_work).unwrap();
+(B[m             assert_eq!(parallel, serial);
+             assert_eq!(parallel_work.remaining, serial_work.remaining);
+         }
+Diff in /home/sal/vvf/crates/vvf-compiler/src/mesut_backend.rs:176:
+ 
+     #[test]
+     fn parallel_fitting_never_multiplies_the_work_budget() {
+[31m-        let video = Video { width: 64, height: 32, timebase_num: 1, timebase_den: 24,
+(B[m[31m-            frames: vec![vec![[30; 3]; 2048]; 16] };
+(B[m[32m+        let video = Video {
+(B[m[32m+            width: 64,
+(B[m[32m+            height: 32,
+(B[m[32m+            timebase_num: 1,
+(B[m[32m+            timebase_den: 24,
+(B[m[32m+            frames: vec![vec![[30; 3]; 2048]; 16],
+(B[m[32m+        };
+(B[m         for budget in [0, 32_768, 40_000, 100_000] {
+             let mut work = Work::new(budget);
+[31m-            let result = compile(&video, &CompileOptions::default(), &Limits::default(), &mut work);
+(B[m[32m+            let result = compile(
+(B[m[32m+                &video,
+(B[m[32m+                &CompileOptions::default(),
+(B[m[32m+                &Limits::default(),
+(B[m[32m+                &mut work,
+(B[m[32m+            );
+(B[m             assert!(matches!(result, Err(Error::Limit(_))));
+             assert!(work.remaining <= budget);
+         }
+Diff in /home/sal/vvf/crates/vvf-compiler/tests/mesut.rs:5:
+ 
+ #[test]
+ fn cancellation_is_checked_before_fitting_and_does_not_poison_reuse() {
+[31m-    let source = Video { width: 64, height: 32, timebase_num: 1, timebase_den: 24,
+(B[m[31m-        frames: vec![vec![[40, 50, 60]; 2048]; 12] };
+(B[m[31m-    let token = CancellationToken::new(); token.cancel();
+(B[m[31m-    assert!(matches!(compile_cancellable(&source, &CompileOptions::default(), &Limits::default(), token), Err(Error::Limit(_))));
+(B[m[31m-    assert!(compile_cancellable(&source, &CompileOptions::default(), &Limits::default(), CancellationToken::new()).is_ok());
+(B[m[32m+    let source = Video {
+(B[m[32m+        width: 64,
+(B[m[32m+        height: 32,
+(B[m[32m+        timebase_num: 1,
+(B[m[32m+        timebase_den: 24,
+(B[m[32m+        frames: vec![vec![[40, 50, 60]; 2048]; 12],
+(B[m[32m+    };
+(B[m[32m+    let token = CancellationToken::new();
+(B[m[32m+    token.cancel();
+(B[m[32m+    assert!(matches!(
+(B[m[32m+        compile_cancellable(
+(B[m[32m+            &source,
+(B[m[32m+            &CompileOptions::default(),
+(B[m[32m+            &Limits::default(),
+(B[m[32m+            token
+(B[m[32m+        ),
+(B[m[32m+        Err(Error::Limit(_))
+(B[m[32m+    ));
+(B[m[32m+    assert!(compile_cancellable(
+(B[m[32m+        &source,
+(B[m[32m+        &CompileOptions::default(),
+(B[m[32m+        &Limits::default(),
+(B[m[32m+        CancellationToken::new()
+(B[m[32m+    )
+(B[m[32m+    .is_ok());
+(B[m }
+ 
+Diff in /home/sal/vvf/crates/vvf-container/src/lib.rs:6:
+ use std::mem::size_of;
+ use vvf_core::{Error, Gate, GateKind, Limits, Programme, Rgb};
+ 
+[31m-mod dcss;
+(B[m pub mod cidm;
+[32m+mod dcss;
+(B[m pub mod hdls;
+ pub mod hdls_archive;
+ pub mod property_video;
+Diff in /home/sal/vvf/crates/vvf-decoder/src/lib.rs:6:
+ pub mod cidm;
+ pub mod hdls;
+ pub mod hdls_paged;
+[32m+#[cfg(feature = "mesut")]
+(B[m[32m+mod mesut_backend;
+(B[m pub mod property_video;
+ pub mod temporal;
+ pub mod zonal_cache;
+Diff in /home/sal/vvf/crates/vvf-decoder/src/lib.rs:12:
+[31m-#[cfg(feature = "mesut")]
+(B[m[31m-mod mesut_backend;
+(B[m 
+ use std::mem::size_of;
+ use vvf_core::{
+Diff in /home/sal/vvf/crates/vvf-decoder/src/lib.rs:70:
+ 
+     pub fn new_scene(scene: Scene, limits: Limits) -> Result<Self, Error> {
+         scene.validate(&limits)?;
+[31m-        Ok(Self { scene: std::sync::Arc::new(scene), limits,
+(B[m[32m+        Ok(Self {
+(B[m[32m+            scene: std::sync::Arc::new(scene),
+(B[m[32m+            limits,
+(B[m             #[cfg(feature = "mesut")]
+             cancellation: None,
+         })
+Diff in /home/sal/vvf/crates/vvf-decoder/src/lib.rs:163:
+     /// curves, references and resources are validated before any work is ready.
+     #[cfg(feature = "mesut")]
+     pub fn decode_sequence_to_sink(
+[31m-        &self, start: u32, end: u32,
+(B[m[32m+        &self,
+(B[m[32m+        start: u32,
+(B[m[32m+        end: u32,
+(B[m         mut sink: impl FnMut(u32, &[Rgb]) -> Result<(), Error>,
+     ) -> Result<(), Error> {
+         mesut_backend::stream(self, start, end, 0, |tick, frame| sink(tick, &frame))
+Diff in /home/sal/vvf/crates/vvf-decoder/src/lib.rs:173:
+     /// sequence or copying a full frame into a serialization buffer.
+     #[cfg(feature = "mesut")]
+     pub fn decode_sequence_to_writer<W: std::io::Write + Send + 'static>(
+[31m-        &self, start: u32, end: u32, writer: W,
+(B[m[32m+        &self,
+(B[m[32m+        start: u32,
+(B[m[32m+        end: u32,
+(B[m[32m+        writer: W,
+(B[m     ) -> Result<W, Error> {
+         mesut_backend::write(self, start, end, writer)
+     }
+Diff in /home/sal/vvf/crates/vvf-decoder/src/lib.rs:240:
+         let mut output = reserve(count)?;
+         for y in rectangle.y..bottom {
+             #[cfg(feature = "mesut")]
+[31m-            if self.cancellation.as_ref().is_some_and(|token| token.is_cancelled()) {
+(B[m[32m+            if self
+(B[m[32m+                .cancellation
+(B[m[32m+                .as_ref()
+(B[m[32m+                .is_some_and(|token| token.is_cancelled())
+(B[m[32m+            {
+(B[m                 return Err(Error::Limit("Mesut compute task cancelled or failed"));
+             }
+             for x in rectangle.x..right {
+Diff in /home/sal/vvf/crates/vvf-decoder/src/mesut_backend.rs:8:
+     let mut work = 0;
+     for gates in &scene.field.pixels {
+         let lookup = usize::BITS as usize - gates.len().leading_zeros() as usize + 1;
+[31m-        let evaluation = gates.iter().map(|gate| match &gate.kind {
+(B[m[31m-            GateKind::PiecewiseLinear { knots } => knots.len() + 1,
+(B[m[31m-            _ => 1,
+(B[m[31m-        }).max().unwrap_or(0);
+(B[m[32m+        let evaluation = gates
+(B[m[32m+            .iter()
+(B[m[32m+            .map(|gate| match &gate.kind {
+(B[m[32m+                GateKind::PiecewiseLinear { knots } => knots.len() + 1,
+(B[m[32m+                _ => 1,
+(B[m[32m+            })
+(B[m[32m+            .max()
+(B[m[32m+            .unwrap_or(0);
+(B[m         work = checked_add(work, checked_add(lookup, evaluation)?)?;
+     }
+     if let Some(gain) = &scene.gain {
+Diff in /home/sal/vvf/crates/vvf-decoder/src/mesut_backend.rs:27:
+     let levels = usize::BITS as usize - scene.motion.len().max(1).leading_zeros() as usize;
+     work = checked_add(work, checked_mul(scene.motion.len(), levels + 1)?)?;
+     for cache in &scene.motion {
+[31m-        work = checked_add(work, checked_mul(cache.width as usize, cache.height as usize)?)?;
+(B[m[32m+        work = checked_add(
+(B[m[32m+            work,
+(B[m[32m+            checked_mul(cache.width as usize, cache.height as usize)?,
+(B[m[32m+        )?;
+(B[m     }
+     Ok(work)
+ }
+Diff in /home/sal/vvf/crates/vvf-decoder/src/mesut_backend.rs:35:
+ pub(super) fn sequence(decoder: &Decoder, start: u32, end: u32) -> Result<Video, Error> {
+     check_interval(decoder, start, end)?;
+     let count = (end - start) as usize;
+[31m-    let output = checked_add(checked_mul(checked_mul(decoder.programme().pixels.len(), count)?, 3)?,
+(B[m[31m-        checked_mul(count, size_of::<Vec<Rgb>>())?)?;
+(B[m[32m+    let output = checked_add(
+(B[m[32m+        checked_mul(checked_mul(decoder.programme().pixels.len(), count)?, 3)?,
+(B[m[32m+        checked_mul(count, size_of::<Vec<Rgb>>())?,
+(B[m[32m+    )?;
+(B[m     if checked_add(output, decoder.scratch_bytes()?)? > decoder.limits.max_output_bytes {
+         return Err(Error::Limit("sequence output bytes"));
+     }
+Diff in /home/sal/vvf/crates/vvf-decoder/src/mesut_backend.rs:43:
+     let mut frames = reserve(count)?;
+[31m-    stream(decoder, start, end, output, |_, frame| { frames.push(frame); Ok(()) })?;
+(B[m[31m-    Ok(Video { width: decoder.programme().width, height: decoder.programme().height,
+(B[m[31m-        timebase_num: decoder.programme().timebase_num, timebase_den: decoder.programme().timebase_den, frames })
+(B[m[32m+    stream(decoder, start, end, output, |_, frame| {
+(B[m[32m+        frames.push(frame);
+(B[m[32m+        Ok(())
+(B[m[32m+    })?;
+(B[m[32m+    Ok(Video {
+(B[m[32m+        width: decoder.programme().width,
+(B[m[32m+        height: decoder.programme().height,
+(B[m[32m+        timebase_num: decoder.programme().timebase_num,
+(B[m[32m+        timebase_den: decoder.programme().timebase_den,
+(B[m[32m+        frames,
+(B[m[32m+    })
+(B[m }
+ 
+ fn check_interval(decoder: &Decoder, start: u32, end: u32) -> Result<(), Error> {
+Diff in /home/sal/vvf/crates/vvf-decoder/src/mesut_backend.rs:53:
+     Ok(())
+ }
+ 
+[31m-pub(super) fn stream(decoder: &Decoder, start: u32, end: u32, retained: usize,
+(B[m[31m-    mut sink: impl FnMut(u32, Vec<Rgb>) -> Result<(), Error>) -> Result<(), Error> {
+(B[m[32m+pub(super) fn stream(
+(B[m[32m+    decoder: &Decoder,
+(B[m[32m+    start: u32,
+(B[m[32m+    end: u32,
+(B[m[32m+    retained: usize,
+(B[m[32m+    mut sink: impl FnMut(u32, Vec<Rgb>) -> Result<(), Error>,
+(B[m[32m+) -> Result<(), Error> {
+(B[m     check_interval(decoder, start, end)?;
+     let pool = pool()?;
+     let frame_bytes = checked_mul(decoder.programme().pixels.len(), 3)?;
+Diff in /home/sal/vvf/crates/vvf-decoder/src/mesut_backend.rs:67:
+     let mut reservation = pool.memory().reserve(resident)?;
+     let bound = frame_work(decoder)?;
+     let safe_parallel = checked_mul(bound, (end - start) as usize)? <= decoder.limits.max_work;
+[31m-    let rectangle = Rect { x: 0, y: 0, width: decoder.programme().width, height: decoder.programme().height };
+(B[m[32m+    let rectangle = Rect {
+(B[m[32m+        x: 0,
+(B[m[32m+        y: 0,
+(B[m[32m+        width: decoder.programme().width,
+(B[m[32m+        height: decoder.programme().height,
+(B[m[32m+    };
+(B[m     let mut total_work = 0;
+     let mut tick = start;
+     while tick < end {
+Diff in /home/sal/vvf/crates/vvf-decoder/src/mesut_backend.rs:74:
+[31m-        let estimate = ResourceEstimate { bytes: per_frame, work: bound };
+(B[m[31m-        let capacity = reservation.capacity(estimate, pool.workers(), (end - tick) as usize)
+(B[m[32m+        let estimate = ResourceEstimate {
+(B[m[32m+            bytes: per_frame,
+(B[m[32m+            work: bound,
+(B[m[32m+        };
+(B[m[32m+        let capacity = reservation
+(B[m[32m+            .capacity(estimate, pool.workers(), (end - tick) as usize)
+(B[m             .min(pool.resident_frames())
+             .min(decoder.limits.max_output_bytes / per_frame.max(1));
+         let capacity = if safe_parallel { capacity.max(1) } else { 1 };
+Diff in /home/sal/vvf/crates/vvf-decoder/src/mesut_backend.rs:87:
+                 let mut decoder = decoder.clone();
+                 let timestamp = tick;
+                 tick += 1;
+[31m-                jobs.push(ReadyJob::compute("vvf.frame-reconstruction", estimate, move |token| {
+(B[m[31m-                    if token.is_cancelled() { return Err(Error::Limit("Mesut compute task cancelled or failed")); }
+(B[m[31m-                    decoder.cancellation = Some(decoder.cancellation.take().map_or_else(|| token.clone(),
+(B[m[31m-                        |parent| vvf_execution::CancellationToken::with_parents(vec![token.clone(), parent])));
+(B[m[31m-                    let mut work = 0;
+(B[m[31m-                    let frame = decoder.region(timestamp, rectangle, &mut work)?;
+(B[m[31m-                    Ok((timestamp, frame, work))
+(B[m[31m-                }));
+(B[m[32m+                jobs.push(ReadyJob::compute(
+(B[m[32m+                    "vvf.frame-reconstruction",
+(B[m[32m+                    estimate,
+(B[m[32m+                    move |token| {
+(B[m[32m+                        if token.is_cancelled() {
+(B[m[32m+                            return Err(Error::Limit("Mesut compute task cancelled or failed"));
+(B[m[32m+                        }
+(B[m[32m+                        decoder.cancellation = Some(decoder.cancellation.take().map_or_else(
+(B[m[32m+                            || token.clone(),
+(B[m[32m+                            |parent| {
+(B[m[32m+                                vvf_execution::CancellationToken::with_parents(vec![
+(B[m[32m+                                    token.clone(),
+(B[m[32m+                                    parent,
+(B[m[32m+                                ])
+(B[m[32m+                            },
+(B[m[32m+                        ));
+(B[m[32m+                        let mut work = 0;
+(B[m[32m+                        let frame = decoder.region(timestamp, rectangle, &mut work)?;
+(B[m[32m+                        Ok((timestamp, frame, work))
+(B[m[32m+                    },
+(B[m[32m+                ));
+(B[m             }
+             let results = pool.run_reserved(jobs, &reservation)?;
+             for (timestamp, frame, work) in results {
+Diff in /home/sal/vvf/crates/vvf-decoder/src/mesut_backend.rs:101:
+                 total_work = checked_add(total_work, work)?;
+[31m-                if total_work > decoder.limits.max_work { return Err(Error::Limit("decode work")); }
+(B[m[32m+                if total_work > decoder.limits.max_work {
+(B[m[32m+                    return Err(Error::Limit("decode work"));
+(B[m[32m+                }
+(B[m                 // Synchronous consumption bounds storage backlog and prevents
+                 // admission of another wave while the sink is blocked.
+                 sink(timestamp, frame)?;
+Diff in /home/sal/vvf/crates/vvf-decoder/src/mesut_backend.rs:110:
+     Ok(())
+ }
+ 
+[31m-pub(super) fn write<W: std::io::Write + Send + 'static>(decoder: &Decoder,
+(B[m[31m-    start: u32, end: u32, writer: W) -> Result<W, Error> {
+(B[m[32m+pub(super) fn write<W: std::io::Write + Send + 'static>(
+(B[m[32m+    decoder: &Decoder,
+(B[m[32m+    start: u32,
+(B[m[32m+    end: u32,
+(B[m[32m+    writer: W,
+(B[m[32m+) -> Result<W, Error> {
+(B[m     let pool = pool()?;
+     let _writer_scratch = pool.memory().reserve(8190)?;
+     let mut writer = Some(writer);
+Diff in /home/sal/vvf/crates/vvf-decoder/src/mesut_backend.rs:118:
+     stream(decoder, start, end, 0, |_, frame| {
+[31m-        let mut target = writer.take().ok_or(Error::Invalid("missing frame writer"))?;
+(B[m[31m-        let estimate = ResourceEstimate { bytes: 8190, work: frame.len() };
+(B[m[31m-        let result = pool.run_reserved(vec![ReadyJob::blocking("vvf.frame-store", estimate, move |token| {
+(B[m[31m-            let mut buffer = [0u8; 8190];
+(B[m[31m-            for chunk in frame.chunks(buffer.len() / 3) {
+(B[m[31m-                if token.is_cancelled() { return Err(Error::Limit("Mesut compute task cancelled or failed")); }
+(B[m[31m-                for (pixel, output) in chunk.iter().zip(buffer.chunks_exact_mut(3)) { output.copy_from_slice(pixel); }
+(B[m[31m-                target.write_all(&buffer[..chunk.len() * 3]).map_err(|e| Error::Io(e.to_string()))?;
+(B[m[31m-            }
+(B[m[31m-            Ok(target)
+(B[m[31m-        })], &_writer_scratch)?;
+(B[m[32m+        let mut target = writer
+(B[m[32m+            .take()
+(B[m[32m+            .ok_or(Error::Invalid("missing frame writer"))?;
+(B[m[32m+        let estimate = ResourceEstimate {
+(B[m[32m+            bytes: 8190,
+(B[m[32m+            work: frame.len(),
+(B[m[32m+        };
+(B[m[32m+        let result = pool.run_reserved(
+(B[m[32m+            vec![ReadyJob::blocking(
+(B[m[32m+                "vvf.frame-store",
+(B[m[32m+                estimate,
+(B[m[32m+                move |token| {
+(B[m[32m+                    let mut buffer = [0u8; 8190];
+(B[m[32m+                    for chunk in frame.chunks(buffer.len() / 3) {
+(B[m[32m+                        if token.is_cancelled() {
+(B[m[32m+                            return Err(Error::Limit("Mesut compute task cancelled or failed"));
+(B[m[32m+                        }
+(B[m[32m+                        for (pixel, output) in chunk.iter().zip(buffer.chunks_exact_mut(3)) {
+(B[m[32m+                            output.copy_from_slice(pixel);
+(B[m[32m+                        }
+(B[m[32m+                        target
+(B[m[32m+                            .write_all(&buffer[..chunk.len() * 3])
+(B[m[32m+                            .map_err(|e| Error::Io(e.to_string()))?;
+(B[m[32m+                    }
+(B[m[32m+                    Ok(target)
+(B[m[32m+                },
+(B[m[32m+            )],
+(B[m[32m+            &_writer_scratch,
+(B[m[32m+        )?;
+(B[m         writer = result.into_iter().next();
+         Ok(())
+     })?;
+Diff in /home/sal/vvf/crates/vvf-decoder/tests/mesut.rs:1:
+ #![cfg(feature = "mesut")]
+[31m-use vvf_core::{Error, Gate, GateKind, GainCurve, Limits, Modulation, ModulationCurve, MotionCache, Programme, Scene};
+(B[m[32m+use vvf_core::{
+(B[m[32m+    Error, GainCurve, Gate, GateKind, Limits, Modulation, ModulationCurve, MotionCache, Programme,
+(B[m[32m+    Scene,
+(B[m[32m+};
+(B[m use vvf_decoder::Decoder;
+ 
+ fn decoder() -> Decoder {
+Diff in /home/sal/vvf/crates/vvf-decoder/tests/mesut.rs:6:
+[31m-    let scene = Scene { field: Programme { width: 96, height: 32, timebase_num: 1, timebase_den: 24,
+(B[m[31m-        frame_count: 8, pixels: (0..3072).map(|_| vec![Gate { start: 0, end: 8, reference: [30; 3],
+(B[m[31m-            kind: GateKind::Linear { end: [50; 3] } }]).collect() },
+(B[m[31m-        gain: Some(GainCurve { knots: vec![(0, [256; 3]), (7, [300; 3])] }),
+(B[m[31m-        modulation: Some(Modulation { curves: vec![ModulationCurve { parent: None,
+(B[m[31m-            knots: vec![(0, [0; 3]), (7, [7; 3])] }, ModulationCurve { parent: Some(0),
+(B[m[31m-            knots: vec![(0, [0; 3]), (7, [-3; 3])] }], assignments: vec![1; 3072] }),
+(B[m[31m-        motion: vec![MotionCache { cache_id: 0, width: 2, height: 2, pixels: vec![[200; 3]; 4],
+(B[m[31m-            mask: vec![true; 4], start_tick: 0, end_tick: 8,
+(B[m[31m-            positions: (0..8).map(|tick| (tick, 5)).collect(), priority: 0 }] };
+(B[m[32m+    let scene = Scene {
+(B[m[32m+        field: Programme {
+(B[m[32m+            width: 96,
+(B[m[32m+            height: 32,
+(B[m[32m+            timebase_num: 1,
+(B[m[32m+            timebase_den: 24,
+(B[m[32m+            frame_count: 8,
+(B[m[32m+            pixels: (0..3072)
+(B[m[32m+                .map(|_| {
+(B[m[32m+                    vec![Gate {
+(B[m[32m+                        start: 0,
+(B[m[32m+                        end: 8,
+(B[m[32m+                        reference: [30; 3],
+(B[m[32m+                        kind: GateKind::Linear { end: [50; 3] },
+(B[m[32m+                    }]
+(B[m[32m+                })
+(B[m[32m+                .collect(),
+(B[m[32m+        },
+(B[m[32m+        gain: Some(GainCurve {
+(B[m[32m+            knots: vec![(0, [256; 3]), (7, [300; 3])],
+(B[m[32m+        }),
+(B[m[32m+        modulation: Some(Modulation {
+(B[m[32m+            curves: vec![
+(B[m[32m+                ModulationCurve {
+(B[m[32m+                    parent: None,
+(B[m[32m+                    knots: vec![(0, [0; 3]), (7, [7; 3])],
+(B[m[32m+                },
+(B[m[32m+                ModulationCurve {
+(B[m[32m+                    parent: Some(0),
+(B[m[32m+                    knots: vec![(0, [0; 3]), (7, [-3; 3])],
+(B[m[32m+                },
+(B[m[32m+            ],
+(B[m[32m+            assignments: vec![1; 3072],
+(B[m[32m+        }),
+(B[m[32m+        motion: vec![MotionCache {
+(B[m[32m+            cache_id: 0,
+(B[m[32m+            width: 2,
+(B[m[32m+            height: 2,
+(B[m[32m+            pixels: vec![[200; 3]; 4],
+(B[m[32m+            mask: vec![true; 4],
+(B[m[32m+            start_tick: 0,
+(B[m[32m+            end_tick: 8,
+(B[m[32m+            positions: (0..8).map(|tick| (tick, 5)).collect(),
+(B[m[32m+            priority: 0,
+(B[m[32m+        }],
+(B[m[32m+    };
+(B[m     Decoder::new_scene(scene, Limits::default()).unwrap()
+ }
+ 
+Diff in /home/sal/vvf/crates/vvf-decoder/tests/mesut.rs:20:
+ fn streaming_and_parallel_sequences_preserve_resolved_resources_and_order() {
+     let decoder = decoder();
+     assert!(std::ptr::eq(decoder.scene(), decoder.clone().scene()));
+[31m-    let expected: Vec<_> = (0..8).map(|tick| decoder.decode_frame(tick).unwrap()).collect();
+(B[m[32m+    let expected: Vec<_> = (0..8)
+(B[m[32m+        .map(|tick| decoder.decode_frame(tick).unwrap())
+(B[m[32m+        .collect();
+(B[m     assert_eq!(decoder.decode_sequence(0, 8).unwrap().frames, expected);
+     let mut next = 0;
+[31m-    decoder.decode_sequence_to_sink(0, 8, |tick, frame| {
+(B[m[31m-        assert_eq!(tick, next); assert_eq!(frame, expected[tick as usize]); next += 1; Ok(())
+(B[m[31m-    }).unwrap();
+(B[m[32m+    decoder
+(B[m[32m+        .decode_sequence_to_sink(0, 8, |tick, frame| {
+(B[m[32m+            assert_eq!(tick, next);
+(B[m[32m+            assert_eq!(frame, expected[tick as usize]);
+(B[m[32m+            next += 1;
+(B[m[32m+            Ok(())
+(B[m[32m+        })
+(B[m[32m+        .unwrap();
+(B[m     assert_eq!(next, 8);
+     let output = decoder.decode_sequence_to_writer(0, 8, Vec::new()).unwrap();
+[31m-    assert_eq!(output, expected.into_iter().flatten().flatten().collect::<Vec<_>>());
+(B[m[32m+    assert_eq!(
+(B[m[32m+        output,
+(B[m[32m+        expected.into_iter().flatten().flatten().collect::<Vec<_>>()
+(B[m[32m+    );
+(B[m }
+ 
+ #[test]
+Diff in /home/sal/vvf/crates/vvf-decoder/tests/mesut.rs:36:
+     let decoder = decoder();
+     let mut received = 0;
+     let result = decoder.decode_sequence_to_sink(0, 8, |_, _| {
+[31m-        received += 1; Err(Error::Io("slow store failed".into()))
+(B[m[32m+        received += 1;
+(B[m[32m+        Err(Error::Io("slow store failed".into()))
+(B[m     });
+     assert_eq!(result, Err(Error::Io("slow store failed".into())));
+     assert_eq!(received, 1);
+Diff in /home/sal/vvf/crates/vvf-decoder/tests/mesut.rs:43:
+     assert!(decoder.decode_sequence(0, 8).is_ok());
+[31m-    let token = vvf_execution::CancellationToken::new(); token.cancel();
+(B[m[31m-    assert!(matches!(decoder.with_cancellation(token).decode_sequence(0, 8), Err(Error::Limit(_))));
+(B[m[32m+    let token = vvf_execution::CancellationToken::new();
+(B[m[32m+    token.cancel();
+(B[m[32m+    assert!(matches!(
+(B[m[32m+        decoder.with_cancellation(token).decode_sequence(0, 8),
+(B[m[32m+        Err(Error::Limit(_))
+(B[m[32m+    ));
+(B[m }
+ 
+Diff in /home/sal/vvf/crates/vvf-execution/src/governor.rs:18:
+     state: Arc<Mutex<State>>,
+ }
+ 
+[31m-struct State { limit: usize, used: usize, peak: usize }
+(B[m[32m+struct State {
+(B[m[32m+    limit: usize,
+(B[m[32m+    used: usize,
+(B[m[32m+    peak: usize,
+(B[m[32m+}
+(B[m 
+ impl MemoryBudget {
+     pub fn new(limit: usize) -> Self {
+Diff in /home/sal/vvf/crates/vvf-execution/src/governor.rs:25:
+[31m-        Self { state: Arc::new(Mutex::new(State { limit, used: 0, peak: 0 })) }
+(B[m[32m+        Self {
+(B[m[32m+            state: Arc::new(Mutex::new(State {
+(B[m[32m+                limit,
+(B[m[32m+                used: 0,
+(B[m[32m+                peak: 0,
+(B[m[32m+            })),
+(B[m[32m+        }
+(B[m     }
+ 
+     pub fn reserve(&self, bytes: usize) -> Result<Reservation, Error> {
+Diff in /home/sal/vvf/crates/vvf-execution/src/governor.rs:29:
+[31m-        let mut lease = Reservation { budget: self.clone(), bytes: 0 };
+(B[m[32m+        let mut lease = Reservation {
+(B[m[32m+            budget: self.clone(),
+(B[m[32m+            bytes: 0,
+(B[m[32m+        };
+(B[m         lease.resize(bytes)?;
+         Ok(lease)
+     }
+Diff in /home/sal/vvf/crates/vvf-execution/src/governor.rs:37:
+     }
+ }
+ 
+[31m-pub struct Reservation { budget: MemoryBudget, bytes: usize }
+(B[m[32m+pub struct Reservation {
+(B[m[32m+    budget: MemoryBudget,
+(B[m[32m+    bytes: usize,
+(B[m[32m+}
+(B[m 
+ impl Reservation {
+     pub(crate) fn belongs_to(&self, budget: &MemoryBudget) -> bool {
+Diff in /home/sal/vvf/crates/vvf-execution/src/governor.rs:44:
+         Arc::ptr_eq(&self.budget.state, &budget.state)
+     }
+[31m-    pub fn bytes(&self) -> usize { self.bytes }
+(B[m[32m+    pub fn bytes(&self) -> usize {
+(B[m[32m+        self.bytes
+(B[m[32m+    }
+(B[m 
+     pub fn available(&self) -> usize {
+         let state = self.budget.state.lock().unwrap_or_else(|e| e.into_inner());
+Diff in /home/sal/vvf/crates/vvf-execution/src/governor.rs:54:
+     /// the existing reservation intact. Drop releases it even on error/panic.
+     pub fn resize(&mut self, bytes: usize) -> Result<(), Error> {
+         let mut state = self.budget.state.lock().unwrap_or_else(|e| e.into_inner());
+[31m-        let used = (state.used - self.bytes).checked_add(bytes)
+(B[m[32m+        let used = (state.used - self.bytes)
+(B[m[32m+            .checked_add(bytes)
+(B[m             .filter(|used| *used <= state.limit)
+             .ok_or(Error::Limit("Mesut memory budget"))?;
+         state.used = used;
+Diff in /home/sal/vvf/crates/vvf-execution/src/governor.rs:66:
+     /// Select concurrency from cost and currently available memory, rather than
+     /// pixel count. CPU capacity is refreshed at every admission boundary.
+     pub fn capacity(&self, estimate: ResourceEstimate, max_workers: usize, ready: usize) -> usize {
+[31m-        if estimate.bytes == 0 || ready == 0 { return 0; }
+(B[m[32m+        if estimate.bytes == 0 || ready == 0 {
+(B[m[32m+            return 0;
+(B[m[32m+        }
+(B[m         let cpu = std::thread::available_parallelism().map_or(1, usize::from);
+         let memory = self.available() / estimate.bytes;
+         // Tiny jobs are cheaper to run inline than to route through Mesut.
+Diff in /home/sal/vvf/crates/vvf-execution/src/governor.rs:73:
+[31m-        let useful = if estimate.work < 1_024 { 1 } else { max_workers };
+(B[m[32m+        let useful = if estimate.work < 1_024 {
+(B[m[32m+            1
+(B[m[32m+        } else {
+(B[m[32m+            max_workers
+(B[m[32m+        };
+(B[m         memory.min(cpu).min(max_workers).min(ready).min(useful)
+     }
+ }
+Diff in /home/sal/vvf/crates/vvf-execution/src/lib.rs:3:
+ 
+ mod governor;
+ mod residency;
+[31m-pub use residency::{scene_bytes, schedule_bytes};
+(B[m pub use governor::{MemoryBudget, Reservation, ResourceEstimate};
+[32m+pub use residency::{scene_bytes, schedule_bytes};
+(B[m 
+ #[cfg(feature = "mesut")]
+ mod backend {
+Diff in /home/sal/vvf/crates/vvf-execution/src/lib.rs:11:
+     use mesut::prelude::{MesuT, RayonExecutor, Work, WorkKind};
+[31m-    use mesut::{RuntimeConfig, SchedulingMode, ResourceHint, TaskError, TaskScope, Executor};
+(B[m[32m+    pub use mesut::{CancellationToken, RuntimeState, TaskTiming};
+(B[m[32m+    use mesut::{Executor, ResourceHint, RuntimeConfig, SchedulingMode, TaskError, TaskScope};
+(B[m[32m+    use mesut_rayon::RayonExecutorConfig;
+(B[m     use std::future::Future;
+     use std::pin::Pin;
+[31m-    pub use mesut::{CancellationToken, TaskTiming, RuntimeState};
+(B[m[31m-    use mesut_rayon::RayonExecutorConfig;
+(B[m     use std::sync::{mpsc, Arc, Mutex, OnceLock};
+     use vvf_core::Error;
+ 
+Diff in /home/sal/vvf/crates/vvf-execution/src/lib.rs:34:
+         fn new() -> Result<Self, Error> {
+             let available = std::thread::available_parallelism().map_or(1, usize::from);
+             let workers = match std::env::var("VVF_MESUT_THREADS") {
+[31m-                Ok(value) => value.parse::<usize>().ok().filter(|n| (1..=64).contains(n))
+(B[m[32m+                Ok(value) => value
+(B[m[32m+                    .parse::<usize>()
+(B[m[32m+                    .ok()
+(B[m[32m+                    .filter(|n| (1..=64).contains(n))
+(B[m                     .ok_or(Error::Invalid("VVF_MESUT_THREADS must be 1..64"))?,
+                 Err(std::env::VarError::NotPresent) => available.min(8),
+                 Err(_) => return Err(Error::Invalid("VVF_MESUT_THREADS must be 1..64")),
+Diff in /home/sal/vvf/crates/vvf-execution/src/lib.rs:41:
+             };
+             let setting = |name, default| match std::env::var(name) {
+[31m-                Ok(value) => value.parse::<usize>().ok().filter(|n| *n > 0)
+(B[m[32m+                Ok(value) => value
+(B[m[32m+                    .parse::<usize>()
+(B[m[32m+                    .ok()
+(B[m[32m+                    .filter(|n| *n > 0)
+(B[m                     .ok_or(Error::Invalid("invalid Mesut resource setting")),
+                 Err(std::env::VarError::NotPresent) => Ok(default),
+                 Err(_) => Err(Error::Invalid("invalid Mesut resource setting")),
+Diff in /home/sal/vvf/crates/vvf-execution/src/lib.rs:47:
+             };
+[31m-            let memory = crate::MemoryBudget::new(setting("VVF_MESUT_MEMORY_BYTES", 512 * 1024 * 1024)?);
+(B[m[32m+            let memory =
+(B[m[32m+                crate::MemoryBudget::new(setting("VVF_MESUT_MEMORY_BYTES", 512 * 1024 * 1024)?);
+(B[m             let resident_frames = setting("VVF_MESUT_RESIDENT_FRAMES", 2)?.min(workers);
+[31m-            let executor = RayonExecutor::new(
+(B[m[31m-                RayonExecutorConfig::new().with_num_threads(workers),
+(B[m[31m-            ).map_err(|_| Error::Limit("Mesut compute workers"))?;
+(B[m[32m+            let executor = RayonExecutor::new(RayonExecutorConfig::new().with_num_threads(workers))
+(B[m[32m+                .map_err(|_| Error::Limit("Mesut compute workers"))?;
+(B[m             let coordinator = tokio::runtime::Builder::new_multi_thread()
+                 .worker_threads(1)
+                 .enable_time()
+Diff in /home/sal/vvf/crates/vvf-execution/src/lib.rs:56:
+                 .thread_name("vvf-mesut")
+                 .build()
+                 .map_err(|_| Error::Limit("Mesut coordinator"))?;
+[31m-            let direct_compute = std::env::var("VVF_MESUT_SCHEDULING").as_deref() == Ok("direct-rayon");
+(B[m[32m+            let direct_compute =
+(B[m[32m+                std::env::var("VVF_MESUT_SCHEDULING").as_deref() == Ok("direct-rayon");
+(B[m             let scheduling = match std::env::var("VVF_MESUT_SCHEDULING").as_deref() {
+                 Ok("fifo") => SchedulingMode::Fifo,
+                 Ok("direct-rayon") => SchedulingMode::Fifo,
+Diff in /home/sal/vvf/crates/vvf-execution/src/lib.rs:65:
+                 _ => return Err(Error::Invalid("invalid Mesut scheduling policy")),
+             };
+             let executor = Arc::new(executor);
+[31m-            let scheduler = MesuT::new(RuntimeConfig::new()
+(B[m[31m-                .with_max_in_flight(workers)
+(B[m[31m-                .with_max_queue_size(workers * 2)
+(B[m[31m-                .with_backpressure(mesut::BackpressurePolicy::Delay)
+(B[m[31m-                .with_scheduling(scheduling)
+(B[m[31m-                .with_animations(false)
+(B[m[31m-                .with_telemetry(true))
+(B[m[31m-                .with_compute_executor(executor.clone())
+(B[m[31m-                .with_async_executor(Arc::new(mesut::TokioExecutor::new(Default::default())))
+(B[m[31m-                .with_blocking_executor(Arc::new(mesut::BlockingExecutor::new(
+(B[m[31m-                    mesut_blocking::BlockingExecutorConfig::new().with_num_threads(1).with_max_queue_size(workers))));
+(B[m[31m-            Ok(Self { coordinator, scheduler, workers, memory, resident_frames,
+(B[m[31m-                timings: Arc::new(Mutex::new(Vec::new())), compute: executor, direct_compute })
+(B[m[32m+            let scheduler = MesuT::new(
+(B[m[32m+                RuntimeConfig::new()
+(B[m[32m+                    .with_max_in_flight(workers)
+(B[m[32m+                    .with_max_queue_size(workers * 2)
+(B[m[32m+                    .with_backpressure(mesut::BackpressurePolicy::Delay)
+(B[m[32m+                    .with_scheduling(scheduling)
+(B[m[32m+                    .with_animations(false)
+(B[m[32m+                    .with_telemetry(true),
+(B[m[32m+            )
+(B[m[32m+            .with_compute_executor(executor.clone())
+(B[m[32m+            .with_async_executor(Arc::new(mesut::TokioExecutor::new(Default::default())))
+(B[m[32m+            .with_blocking_executor(Arc::new(mesut::BlockingExecutor::new(
+(B[m[32m+                mesut_blocking::BlockingExecutorConfig::new()
+(B[m[32m+                    .with_num_threads(1)
+(B[m[32m+                    .with_max_queue_size(workers),
+(B[m[32m+            )));
+(B[m[32m+            Ok(Self {
+(B[m[32m+                coordinator,
+(B[m[32m+                scheduler,
+(B[m[32m+                workers,
+(B[m[32m+                memory,
+(B[m[32m+                resident_frames,
+(B[m[32m+                timings: Arc::new(Mutex::new(Vec::new())),
+(B[m[32m+                compute: executor,
+(B[m[32m+                direct_compute,
+(B[m[32m+            })
+(B[m         }
+ 
+[31m-        pub fn workers(&self) -> usize { self.workers }
+(B[m[31m-        pub fn resident_frames(&self) -> usize { self.resident_frames }
+(B[m[31m-        pub fn memory(&self) -> &crate::MemoryBudget { &self.memory }
+(B[m[32m+        pub fn workers(&self) -> usize {
+(B[m[32m+            self.workers
+(B[m[32m+        }
+(B[m[32m+        pub fn resident_frames(&self) -> usize {
+(B[m[32m+            self.resident_frames
+(B[m[32m+        }
+(B[m[32m+        pub fn memory(&self) -> &crate::MemoryBudget {
+(B[m[32m+            &self.memory
+(B[m[32m+        }
+(B[m 
+         /// Bounded source ingestion on Mesut's Tokio lane. Recheck length after
+         /// reading so a growing file cannot silently escape its reservation.
+Diff in /home/sal/vvf/crates/vvf-execution/src/lib.rs:89:
+[31m-        pub fn read_file(&self, path: &std::path::Path, max_bytes: usize) -> Result<Vec<u8>, Error> {
+(B[m[32m+        pub fn read_file(
+(B[m[32m+            &self,
+(B[m[32m+            path: &std::path::Path,
+(B[m[32m+            max_bytes: usize,
+(B[m[32m+        ) -> Result<Vec<u8>, Error> {
+(B[m             use tokio::io::AsyncReadExt;
+             let path = path.to_owned();
+[31m-            let size = std::fs::metadata(&path).map_err(|e| Error::Io(e.to_string()))?.len();
+(B[m[32m+            let size = std::fs::metadata(&path)
+(B[m[32m+                .map_err(|e| Error::Io(e.to_string()))?
+(B[m[32m+                .len();
+(B[m             let size = usize::try_from(size).map_err(|_| Error::Limit("input bytes"))?;
+[31m-            if size > max_bytes { return Err(Error::Limit("input bytes")); }
+(B[m[31m-            let estimate = crate::ResourceEstimate { bytes: size.checked_add(8192)
+(B[m[31m-                .ok_or(Error::Limit("input bytes"))?, work: size };
+(B[m[32m+            if size > max_bytes {
+(B[m[32m+                return Err(Error::Limit("input bytes"));
+(B[m[32m+            }
+(B[m[32m+            let estimate = crate::ResourceEstimate {
+(B[m[32m+                bytes: size.checked_add(8192).ok_or(Error::Limit("input bytes"))?,
+(B[m[32m+                work: size,
+(B[m[32m+            };
+(B[m             let reservation = self.memory.reserve(estimate.bytes)?;
+[31m-            let mut result = self.run_reserved(vec![ReadyJob::asynchronous("vvf.source-read", estimate, async move {
+(B[m[31m-                let mut file = tokio::fs::File::open(path).await.map_err(|e| Error::Io(e.to_string()))?;
+(B[m[31m-                file.set_max_buf_size(8192);
+(B[m[31m-                let mut bytes = Vec::new();
+(B[m[31m-                bytes.try_reserve_exact(size).map_err(|_| Error::Limit("input allocation"))?;
+(B[m[31m-                bytes.resize(size, 0);
+(B[m[31m-                file.read_exact(&mut bytes).await.map_err(|e| Error::Io(e.to_string()))?;
+(B[m[31m-                let mut extra = [0];
+(B[m[31m-                if file.read(&mut extra).await.map_err(|e| Error::Io(e.to_string()))? != 0 {
+(B[m[31m-                    return Err(Error::Limit("input changed during read"));
+(B[m[31m-                }
+(B[m[31m-                Ok(bytes)
+(B[m[31m-            })], &reservation)?;
+(B[m[32m+            let mut result = self.run_reserved(
+(B[m[32m+                vec![ReadyJob::asynchronous(
+(B[m[32m+                    "vvf.source-read",
+(B[m[32m+                    estimate,
+(B[m[32m+                    async move {
+(B[m[32m+                        let mut file = tokio::fs::File::open(path)
+(B[m[32m+                            .await
+(B[m[32m+                            .map_err(|e| Error::Io(e.to_string()))?;
+(B[m[32m+                        file.set_max_buf_size(8192);
+(B[m[32m+                        let mut bytes = Vec::new();
+(B[m[32m+                        bytes
+(B[m[32m+                            .try_reserve_exact(size)
+(B[m[32m+                            .map_err(|_| Error::Limit("input allocation"))?;
+(B[m[32m+                        bytes.resize(size, 0);
+(B[m[32m+                        file.read_exact(&mut bytes)
+(B[m[32m+                            .await
+(B[m[32m+                            .map_err(|e| Error::Io(e.to_string()))?;
+(B[m[32m+                        let mut extra = [0];
+(B[m[32m+                        if file
+(B[m[32m+                            .read(&mut extra)
+(B[m[32m+                            .await
+(B[m[32m+                            .map_err(|e| Error::Io(e.to_string()))?
+(B[m[32m+                            != 0
+(B[m[32m+                        {
+(B[m[32m+                            return Err(Error::Limit("input changed during read"));
+(B[m[32m+                        }
+(B[m[32m+                        Ok(bytes)
+(B[m[32m+                    },
+(B[m[32m+                )],
+(B[m[32m+                &reservation,
+(B[m[32m+            )?;
+(B[m             result.pop().ok_or(Error::Invalid("missing input bytes"))
+         }
+ 
+Diff in /home/sal/vvf/crates/vvf-execution/src/lib.rs:114:
+[31m-        pub fn runtime_state(&self) -> RuntimeState { self.scheduler.runtime_state() }
+(B[m[32m+        pub fn runtime_state(&self) -> RuntimeState {
+(B[m[32m+            self.scheduler.runtime_state()
+(B[m[32m+        }
+(B[m 
+         /// Bounded telemetry history. Callers may drain it between measurements.
+         pub fn take_timings(&self) -> Vec<(String, Arc<TaskTiming>)> {
+Diff in /home/sal/vvf/crates/vvf-execution/src/lib.rs:122:
+         /// before constructing jobs and keeps that reservation through consumption.
+         /// Every task is scoped; failures cancel siblings, and all are drained.
+         pub fn run<T: Send + 'static>(&self, jobs: Vec<ReadyJob<T>>) -> Result<Vec<T>, Error> {
+[31m-            let bytes = jobs.iter().try_fold(0usize, |sum, job| sum.checked_add(job.estimate.bytes)
+(B[m[31m-                .ok_or(Error::Limit("Mesut task memory estimate")))?;
+(B[m[32m+            let bytes = jobs.iter().try_fold(0usize, |sum, job| {
+(B[m[32m+                sum.checked_add(job.estimate.bytes)
+(B[m[32m+                    .ok_or(Error::Limit("Mesut task memory estimate"))
+(B[m[32m+            })?;
+(B[m             let reservation = self.memory.reserve(bytes)?;
+             self.run_reserved(jobs, &reservation)
+         }
+Diff in /home/sal/vvf/crates/vvf-execution/src/lib.rs:130:
+ 
+[31m-        pub fn run_reserved<T: Send + 'static>(&self, jobs: Vec<ReadyJob<T>>,
+(B[m[31m-            reservation: &crate::Reservation) -> Result<Vec<T>, Error> {
+(B[m[32m+        pub fn run_reserved<T: Send + 'static>(
+(B[m[32m+            &self,
+(B[m[32m+            jobs: Vec<ReadyJob<T>>,
+(B[m[32m+            reservation: &crate::Reservation,
+(B[m[32m+        ) -> Result<Vec<T>, Error> {
+(B[m             if !reservation.belongs_to(&self.memory) {
+[31m-                return Err(Error::Invalid("Mesut reservation belongs to another budget"));
+(B[m[32m+                return Err(Error::Invalid(
+(B[m[32m+                    "Mesut reservation belongs to another budget",
+(B[m[32m+                ));
+(B[m             }
+             if jobs.len() > self.workers {
+                 return Err(Error::Invalid("Mesut batch exceeds worker count"));
+Diff in /home/sal/vvf/crates/vvf-execution/src/lib.rs:138:
+             }
+[31m-            let needed = jobs.iter().try_fold(0usize, |sum, job| sum.checked_add(job.estimate.bytes)
+(B[m[31m-                .ok_or(Error::Limit("Mesut task memory estimate")))?;
+(B[m[31m-            if needed > reservation.bytes() { return Err(Error::Limit("Mesut unreserved work")); }
+(B[m[32m+            let needed = jobs.iter().try_fold(0usize, |sum, job| {
+(B[m[32m+                sum.checked_add(job.estimate.bytes)
+(B[m[32m+                    .ok_or(Error::Limit("Mesut task memory estimate"))
+(B[m[32m+            })?;
+(B[m[32m+            if needed > reservation.bytes() {
+(B[m[32m+                return Err(Error::Limit("Mesut unreserved work"));
+(B[m[32m+            }
+(B[m             let scope = TaskScope::new(Default::default());
+             let mut receivers = Vec::with_capacity(jobs.len());
+             for job in jobs {
+Diff in /home/sal/vvf/crates/vvf-execution/src/lib.rs:155:
+                 };
+                 let direct = self.direct_compute && job.kind == WorkKind::Compute;
+                 let direct_timing = timing.clone();
+[31m-                let mut work = Work::new(job.kind).with_label(job.label)
+(B[m[31m-                    .with_resource_hint(hint).with_scope(&scope).with_timing(timing.clone());
+(B[m[32m+                let mut work = Work::new(job.kind)
+(B[m[32m+                    .with_label(job.label)
+(B[m[32m+                    .with_resource_hint(hint)
+(B[m[32m+                    .with_scope(&scope)
+(B[m[32m+                    .with_timing(timing.clone());
+(B[m                 let token = work.cancellation.clone();
+                 let store = move |value: Result<T, Error>| {
+                     let status = if value.is_err() {
+Diff in /home/sal/vvf/crates/vvf-execution/src/lib.rs:163:
+                         Err(TaskError::ExecutionFailed("VVF task failed".into()))
+[31m-                    } else { Ok(Vec::new()) };
+(B[m[32m+                    } else {
+(B[m[32m+                        Ok(Vec::new())
+(B[m[32m+                    };
+(B[m                     *output.lock().unwrap_or_else(|e| e.into_inner()) = Some(value);
+                     status
+                 };
+Diff in /home/sal/vvf/crates/vvf-execution/src/lib.rs:168:
+                 work = match job.body {
+                     Body::Sync(body) => work.with_job(move |token| store(body(token))),
+                     Body::Async(body) => work.with_future(async move {
+[31m-                        if token.is_cancelled() { return Err(TaskError::Cancelled); }
+(B[m[32m+                        if token.is_cancelled() {
+(B[m[32m+                            return Err(TaskError::Cancelled);
+(B[m[32m+                        }
+(B[m                         store(body.await)
+                     }),
+                 };
+Diff in /home/sal/vvf/crates/vvf-execution/src/lib.rs:175:
+                 let history = self.timings.clone();
+                 work = work.on_complete(move |status| {
+[31m-                    if direct { timing.mark_completed(); }
+(B[m[32m+                    if direct {
+(B[m[32m+                        timing.mark_completed();
+(B[m[32m+                    }
+(B[m                     let value = result.lock().unwrap_or_else(|e| e.into_inner()).take();
+                     let value = match value {
+                         Some(Err(error)) => Err(error),
+Diff in /home/sal/vvf/crates/vvf-execution/src/lib.rs:182:
+                         _ => Err(Error::Limit("Mesut compute task cancelled or failed")),
+                     };
+                     let mut history = history.lock().unwrap_or_else(|e| e.into_inner());
+[31m-                    if history.len() < 4096 { history.push((job.label.to_string(), timing)); }
+(B[m[32m+                    if history.len() < 4096 {
+(B[m[32m+                        history.push((job.label.to_string(), timing));
+(B[m[32m+                    }
+(B[m                     drop(history);
+                     let _ = sender.send(value);
+                 });
+Diff in /home/sal/vvf/crates/vvf-execution/src/lib.rs:193:
+                         direct_timing.mark_submitted();
+                         direct_timing.mark_dispatched();
+                         let _ = compute.submit(work).await;
+[31m-                    } else { let _ = scheduler.submit(work).await; }
+(B[m[32m+                    } else {
+(B[m[32m+                        let _ = scheduler.submit(work).await;
+(B[m[32m+                    }
+(B[m                 });
+             }
+[31m-            let results: Vec<_> = receivers.into_iter().map(|receiver| {
+(B[m[31m-                receiver.recv().unwrap_or(Err(Error::Limit("Mesut completion channel")))
+(B[m[31m-            }).collect();
+(B[m[32m+            let results: Vec<_> = receivers
+(B[m[32m+                .into_iter()
+(B[m[32m+                .map(|receiver| {
+(B[m[32m+                    receiver
+(B[m[32m+                        .recv()
+(B[m[32m+                        .unwrap_or(Err(Error::Limit("Mesut completion channel")))
+(B[m[32m+                })
+(B[m[32m+                .collect();
+(B[m             let (done, joined) = mpsc::channel();
+             let scheduler = self.scheduler.clone();
+[31m-            self.coordinator.spawn(async move { let _ = done.send(scheduler.join_scope(&scope).await); });
+(B[m[32m+            self.coordinator.spawn(async move {
+(B[m[32m+                let _ = done.send(scheduler.join_scope(&scope).await);
+(B[m[32m+            });
+(B[m             let _ = joined.recv();
+             // Prefer the original typed failure over a sibling's cancellation.
+[31m-            if let Some(error) = results.iter().filter_map(|r| r.as_ref().err())
+(B[m[31m-                .find(|e| **e != Error::Limit("Mesut compute task cancelled or failed")) {
+(B[m[32m+            if let Some(error) = results
+(B[m[32m+                .iter()
+(B[m[32m+                .filter_map(|r| r.as_ref().err())
+(B[m[32m+                .find(|e| **e != Error::Limit("Mesut compute task cancelled or failed"))
+(B[m[32m+            {
+(B[m                 return Err(error.clone());
+             }
+             results.into_iter().collect()
+Diff in /home/sal/vvf/crates/vvf-execution/src/lib.rs:212:
+         }
+[31m-
+(B[m     }
+ 
+     enum Body<T> {
+Diff in /home/sal/vvf/crates/vvf-execution/src/lib.rs:234:
+                 Body::Async(_) => Err(Error::Invalid("async work requires Mesut runtime")),
+             }
+         }
+[31m-        pub fn compute(label: &'static str, estimate: crate::ResourceEstimate,
+(B[m[31m-            body: impl FnOnce(CancellationToken) -> Result<T, Error> + Send + 'static) -> Self {
+(B[m[31m-            Self { label, estimate, kind: WorkKind::Compute, body: Body::Sync(Box::new(body)) }
+(B[m[32m+        pub fn compute(
+(B[m[32m+            label: &'static str,
+(B[m[32m+            estimate: crate::ResourceEstimate,
+(B[m[32m+            body: impl FnOnce(CancellationToken) -> Result<T, Error> + Send + 'static,
+(B[m[32m+        ) -> Self {
+(B[m[32m+            Self {
+(B[m[32m+                label,
+(B[m[32m+                estimate,
+(B[m[32m+                kind: WorkKind::Compute,
+(B[m[32m+                body: Body::Sync(Box::new(body)),
+(B[m[32m+            }
+(B[m         }
+[31m-        pub fn blocking(label: &'static str, estimate: crate::ResourceEstimate,
+(B[m[31m-            body: impl FnOnce(CancellationToken) -> Result<T, Error> + Send + 'static) -> Self {
+(B[m[31m-            Self { label, estimate, kind: WorkKind::Blocking, body: Body::Sync(Box::new(body)) }
+(B[m[32m+        pub fn blocking(
+(B[m[32m+            label: &'static str,
+(B[m[32m+            estimate: crate::ResourceEstimate,
+(B[m[32m+            body: impl FnOnce(CancellationToken) -> Result<T, Error> + Send + 'static,
+(B[m[32m+        ) -> Self {
+(B[m[32m+            Self {
+(B[m[32m+                label,
+(B[m[32m+                estimate,
+(B[m[32m+                kind: WorkKind::Blocking,
+(B[m[32m+                body: Body::Sync(Box::new(body)),
+(B[m[32m+            }
+(B[m         }
+[31m-        pub fn asynchronous(label: &'static str, estimate: crate::ResourceEstimate,
+(B[m[31m-            body: impl Future<Output = Result<T, Error>> + Send + 'static) -> Self {
+(B[m[31m-            Self { label, estimate, kind: WorkKind::Io, body: Body::Async(Box::pin(body)) }
+(B[m[32m+        pub fn asynchronous(
+(B[m[32m+            label: &'static str,
+(B[m[32m+            estimate: crate::ResourceEstimate,
+(B[m[32m+            body: impl Future<Output = Result<T, Error>> + Send + 'static,
+(B[m[32m+        ) -> Self {
+(B[m[32m+            Self {
+(B[m[32m+                label,
+(B[m[32m+                estimate,
+(B[m[32m+                kind: WorkKind::Io,
+(B[m[32m+                body: Body::Async(Box::pin(body)),
+(B[m[32m+            }
+(B[m         }
+     }
+ 
+Diff in /home/sal/vvf/crates/vvf-execution/src/lib.rs:251:
+     pub fn pool() -> Result<&'static ComputePool, Error> {
+         static POOL: OnceLock<Result<ComputePool, Error>> = OnceLock::new();
+[31m-        POOL.get_or_init(ComputePool::new).as_ref().map_err(Clone::clone)
+(B[m[32m+        POOL.get_or_init(ComputePool::new)
+(B[m[32m+            .as_ref()
+(B[m[32m+            .map_err(Clone::clone)
+(B[m     }
+ }
+ 
+Diff in /home/sal/vvf/crates/vvf-execution/src/lib.rs:257:
+ #[cfg(feature = "mesut")]
+[31m-pub use backend::{pool, ComputePool, ReadyJob, CancellationToken, TaskTiming, RuntimeState};
+(B[m[32m+pub use backend::{pool, CancellationToken, ComputePool, ReadyJob, RuntimeState, TaskTiming};
+(B[m 
+Diff in /home/sal/vvf/crates/vvf-execution/src/residency.rs:7:
+     for gate in schedule {
+         let payload = match &gate.kind {
+             GateKind::Raw { samples } => samples.capacity().checked_mul(3),
+[31m-            GateKind::PiecewiseLinear { knots } => knots.capacity().checked_mul(size_of::<(u32, [u8; 3])>()),
+(B[m[32m+            GateKind::PiecewiseLinear { knots } => {
+(B[m[32m+                knots.capacity().checked_mul(size_of::<(u32, [u8; 3])>())
+(B[m[32m+            }
+(B[m             _ => Some(0),
+         };
+         bytes = bytes.zip(payload).and_then(|(b, p)| b.checked_add(p));
+Diff in /home/sal/vvf/crates/vvf-execution/src/residency.rs:16:
+ }
+ 
+ pub fn scene_bytes(scene: &Scene) -> Result<usize, Error> {
+[31m-    let mut bytes = scene.field.pixels.capacity().checked_mul(size_of::<Vec<Gate>>());
+(B[m[32m+    let mut bytes = scene
+(B[m[32m+        .field
+(B[m[32m+        .pixels
+(B[m[32m+        .capacity()
+(B[m[32m+        .checked_mul(size_of::<Vec<Gate>>());
+(B[m     let mut add = |count: usize, size: usize| -> Result<(), Error> {
+         bytes = bytes.and_then(|b| count.checked_mul(size).and_then(|n| b.checked_add(n)));
+[31m-        bytes.map(|_| ()).ok_or(Error::Limit("Mesut scene residency"))
+(B[m[32m+        bytes
+(B[m[32m+            .map(|_| ())
+(B[m[32m+            .ok_or(Error::Limit("Mesut scene residency"))
+(B[m     };
+     for schedule in &scene.field.pixels {
+         add(schedule.capacity(), size_of::<Gate>())?;
+Diff in /home/sal/vvf/crates/vvf-execution/src/residency.rs:26:
+         for gate in schedule {
+             match &gate.kind {
+                 GateKind::Raw { samples } => add(samples.capacity(), 3)?,
+[31m-                GateKind::PiecewiseLinear { knots } => add(knots.capacity(), size_of::<(u32, [u8; 3])>())?,
+(B[m[32m+                GateKind::PiecewiseLinear { knots } => {
+(B[m[32m+                    add(knots.capacity(), size_of::<(u32, [u8; 3])>())?
+(B[m[32m+                }
+(B[m                 _ => (),
+             }
+         }
+Diff in /home/sal/vvf/crates/vvf-execution/src/residency.rs:33:
+     }
+     if let Some(modulation) = &scene.modulation {
+[31m-        add(modulation.curves.capacity(), size_of::<vvf_core::ModulationCurve>())?;
+(B[m[32m+        add(
+(B[m[32m+            modulation.curves.capacity(),
+(B[m[32m+            size_of::<vvf_core::ModulationCurve>(),
+(B[m[32m+        )?;
+(B[m         add(modulation.assignments.capacity(), size_of::<u16>())?;
+         for curve in &modulation.curves {
+             add(curve.knots.capacity(), size_of::<(u32, [i16; 3])>())?;
+Diff in /home/sal/vvf/crates/vvf-execution/src/residency.rs:39:
+         }
+     }
+[31m-    if let Some(gain) = &scene.gain { add(gain.knots.capacity(), size_of::<(u32, [u16; 3])>())?; }
+(B[m[32m+    if let Some(gain) = &scene.gain {
+(B[m[32m+        add(gain.knots.capacity(), size_of::<(u32, [u16; 3])>())?;
+(B[m[32m+    }
+(B[m     add(scene.motion.capacity(), size_of::<vvf_core::MotionCache>())?;
+     for cache in &scene.motion {
+         add(cache.pixels.capacity(), 3)?;
+Diff in /home/sal/vvf/crates/vvf-execution/tests/governor.rs:19:
+ fn expensive_sections_reduce_admitted_concurrency() {
+     let budget = MemoryBudget::new(1000);
+     let resident = budget.reserve(200).unwrap();
+[31m-    let cheap = resident.capacity(ResourceEstimate { bytes: 100, work: 100_000 }, 8, 8);
+(B[m[31m-    let costly = resident.capacity(ResourceEstimate { bytes: 600, work: 100_000 }, 8, 8);
+(B[m[32m+    let cheap = resident.capacity(
+(B[m[32m+        ResourceEstimate {
+(B[m[32m+            bytes: 100,
+(B[m[32m+            work: 100_000,
+(B[m[32m+        },
+(B[m[32m+        8,
+(B[m[32m+        8,
+(B[m[32m+    );
+(B[m[32m+    let costly = resident.capacity(
+(B[m[32m+        ResourceEstimate {
+(B[m[32m+            bytes: 600,
+(B[m[32m+            work: 100_000,
+(B[m[32m+        },
+(B[m[32m+        8,
+(B[m[32m+        8,
+(B[m[32m+    );
+(B[m     assert!(cheap >= costly);
+     assert_eq!(costly, 1);
+[31m-    assert_eq!(resident.capacity(ResourceEstimate { bytes: 900, work: 100_000 }, 8, 8), 0);
+(B[m[32m+    assert_eq!(
+(B[m[32m+        resident.capacity(
+(B[m[32m+            ResourceEstimate {
+(B[m[32m+                bytes: 900,
+(B[m[32m+                work: 100_000
+(B[m[32m+            },
+(B[m[32m+            8,
+(B[m[32m+            8
+(B[m[32m+        ),
+(B[m[32m+        0
+(B[m[32m+    );
+(B[m }
+ 
+Diff in /home/sal/vvf/crates/vvf-execution/tests/mesut.rs:2:
+ use vvf_core::Error;
+ use vvf_execution::{pool, ReadyJob, ResourceEstimate};
+ 
+[31m-const ESTIMATE: ResourceEstimate = ResourceEstimate { bytes: 4096, work: 100_000 };
+(B[m[32m+const ESTIMATE: ResourceEstimate = ResourceEstimate {
+(B[m[32m+    bytes: 4096,
+(B[m[32m+    work: 100_000,
+(B[m[32m+};
+(B[m 
+ #[test]
+ fn heterogeneous_lanes_deliver_typed_ordered_results() {
+Diff in /home/sal/vvf/crates/vvf-execution/tests/mesut.rs:9:
+     let pool = pool().unwrap();
+[31m-    let compute = pool.run(vec![ReadyJob::compute("vvf.test-compute", ESTIMATE, |_| Ok(7))]).unwrap();
+(B[m[31m-    let asynchronous = pool.run(vec![ReadyJob::asynchronous("vvf.test-read", ESTIMATE, async { Ok(8) })]).unwrap();
+(B[m[31m-    let blocking = pool.run(vec![ReadyJob::blocking("vvf.test-store", ESTIMATE, |_| Ok(9))]).unwrap();
+(B[m[32m+    let compute = pool
+(B[m[32m+        .run(vec![ReadyJob::compute(
+(B[m[32m+            "vvf.test-compute",
+(B[m[32m+            ESTIMATE,
+(B[m[32m+            |_| Ok(7),
+(B[m[32m+        )])
+(B[m[32m+        .unwrap();
+(B[m[32m+    let asynchronous = pool
+(B[m[32m+        .run(vec![ReadyJob::asynchronous(
+(B[m[32m+            "vvf.test-read",
+(B[m[32m+            ESTIMATE,
+(B[m[32m+            async { Ok(8) },
+(B[m[32m+        )])
+(B[m[32m+        .unwrap();
+(B[m[32m+    let blocking = pool
+(B[m[32m+        .run(vec![ReadyJob::blocking("vvf.test-store", ESTIMATE, |_| {
+(B[m[32m+            Ok(9)
+(B[m[32m+        })])
+(B[m[32m+        .unwrap();
+(B[m     assert_eq!([compute, asynchronous, blocking].concat(), [7, 8, 9]);
+     assert!(pool.runtime_state().total_completed >= 3);
+ }
+Diff in /home/sal/vvf/crates/vvf-execution/tests/mesut.rs:17:
+ #[test]
+ fn typed_failure_and_panics_are_drained_and_pool_remains_usable() {
+     let pool = pool().unwrap();
+[31m-    let failed = pool.run(vec![ReadyJob::<()>::compute("vvf.test-fail", ESTIMATE,
+(B[m[31m-        |_| Err(Error::Invalid("original codec error")))]);
+(B[m[32m+    let failed = pool.run(vec![ReadyJob::<()>::compute(
+(B[m[32m+        "vvf.test-fail",
+(B[m[32m+        ESTIMATE,
+(B[m[32m+        |_| Err(Error::Invalid("original codec error")),
+(B[m[32m+    )]);
+(B[m     assert_eq!(failed, Err(Error::Invalid("original codec error")));
+[31m-    let panic = pool.run(vec![ReadyJob::<()>::compute("vvf.test-panic", ESTIMATE,
+(B[m[31m-        |_| panic!("deliberate worker failure"))]);
+(B[m[32m+    let panic = pool.run(vec![ReadyJob::<()>::compute(
+(B[m[32m+        "vvf.test-panic",
+(B[m[32m+        ESTIMATE,
+(B[m[32m+        |_| panic!("deliberate worker failure"),
+(B[m[32m+    )]);
+(B[m     assert!(panic.is_err());
+[31m-    assert_eq!(pool.run(vec![ReadyJob::compute("vvf.test-reuse", ESTIMATE, |_| Ok(11))]).unwrap(), [11]);
+(B[m[32m+    assert_eq!(
+(B[m[32m+        pool.run(vec![ReadyJob::compute("vvf.test-reuse", ESTIMATE, |_| Ok(
+(B[m[32m+            11
+(B[m[32m+        ))])
+(B[m[32m+        .unwrap(),
+(B[m[32m+        [11]
+(B[m[32m+    );
+(B[m }
+ 
+ #[test]
+Diff in /home/sal/vvf/crates/vvf-execution/tests/mesut.rs:30:
+ fn concurrent_callers_wait_for_admission_instead_of_losing_work() {
+[31m-    let threads: Vec<_> = (0..16).map(|value| std::thread::spawn(move || {
+(B[m[31m-        pool().unwrap().run(vec![ReadyJob::compute("vvf.test-admission", ESTIMATE, move |_| Ok(value))]).unwrap()[0]
+(B[m[31m-    })).collect();
+(B[m[31m-    for (value, thread) in threads.into_iter().enumerate() { assert_eq!(thread.join().unwrap(), value); }
+(B[m[32m+    let threads: Vec<_> = (0..16)
+(B[m[32m+        .map(|value| {
+(B[m[32m+            std::thread::spawn(move || {
+(B[m[32m+                pool()
+(B[m[32m+                    .unwrap()
+(B[m[32m+                    .run(vec![ReadyJob::compute(
+(B[m[32m+                        "vvf.test-admission",
+(B[m[32m+                        ESTIMATE,
+(B[m[32m+                        move |_| Ok(value),
+(B[m[32m+                    )])
+(B[m[32m+                    .unwrap()[0]
+(B[m[32m+            })
+(B[m[32m+        })
+(B[m[32m+        .collect();
+(B[m[32m+    for (value, thread) in threads.into_iter().enumerate() {
+(B[m[32m+        assert_eq!(thread.join().unwrap(), value);
+(B[m[32m+    }
+(B[m }
+ 
+ #[test]
+Diff in /home/sal/vvf/crates/vvf-execution/tests/mesut.rs:38:
+ fn nested_application_tokio_runtime_does_not_deadlock_or_panic() {
+[31m-    tokio::runtime::Builder::new_current_thread().enable_time().build().unwrap().block_on(async {
+(B[m[31m-        assert_eq!(pool().unwrap().run(vec![ReadyJob::compute("vvf.test-nested", ESTIMATE, |_| Ok(3))]).unwrap(), [3]);
+(B[m[31m-    });
+(B[m[32m+    tokio::runtime::Builder::new_current_thread()
+(B[m[32m+        .enable_time()
+(B[m[32m+        .build()
+(B[m[32m+        .unwrap()
+(B[m[32m+        .block_on(async {
+(B[m[32m+            assert_eq!(
+(B[m[32m+                pool()
+(B[m[32m+                    .unwrap()
+(B[m[32m+                    .run(vec![ReadyJob::compute(
+(B[m[32m+                        "vvf.test-nested",
+(B[m[32m+                        ESTIMATE,
+(B[m[32m+                        |_| Ok(3)
+(B[m[32m+                    )])
+(B[m[32m+                    .unwrap(),
+(B[m[32m+                [3]
+(B[m[32m+            );
+(B[m[32m+        });
+(B[m }
+ 
+
+exit_code=1

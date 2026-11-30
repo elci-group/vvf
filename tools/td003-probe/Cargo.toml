@@ -1,0 +1,21 @@
+# VVF-TD-003 Phase 0 allocation probe. Standalone (not a workspace member):
+#   cargo run --release --manifest-path tools/td003-probe/Cargo.toml -- <rgb24> <w> <h> <frames> <mode>
+# Feature `wt` enables the scene-alternatives selection path, which exists only
+# after 1e6228d. Build with --no-default-features to measure 1e6228d.
+[package]
+name = "td003-probe"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[features]
+default = ["wt"]
+wt = []
+
+[dependencies]
+vvf-core = { path = "../../crates/vvf-core" }
+vvf-compiler = { path = "../../crates/vvf-compiler" }
+vvf-container = { path = "../../crates/vvf-container" }
+vvf-decoder = { path = "../../crates/vvf-decoder" }
+
+[workspace]

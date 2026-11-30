@@ -176,7 +176,7 @@ pub(super) fn optimise(
     };
     drop(samples);
     drop(effective);
-    let dense_cost = crate::container_work_bound(dense, work)?;
+    let dense_cost = crate::container_work_bound(dense, limits, work)?;
     work.charge(dense_cost)?;
     let dense_bytes = match vvf_container::encode_scene(dense, &encoding, limits) {
         Ok(bytes) => bytes,
@@ -186,7 +186,7 @@ pub(super) fn optimise(
     let dense_size = dense_bytes.len();
     drop(dense_bytes);
 
-    let flat_cost = crate::container_work_bound(&flat, work)?;
+    let flat_cost = crate::container_work_bound(&flat, limits, work)?;
     work.charge(flat_cost)?;
     let flat_bytes = match vvf_container::encode_scene(&flat, &encoding, &optional_limits) {
         Ok(bytes) => bytes,
@@ -194,7 +194,7 @@ pub(super) fn optimise(
         Err(error) => return Err(error),
     };
     let hierarchical_bytes = if let Some(scene) = hierarchical.as_ref() {
-        let cost = crate::container_work_bound(scene, work)?;
+        let cost = crate::container_work_bound(scene, limits, work)?;
         work.charge(cost)?;
         let bytes = match vvf_container::encode_scene(scene, &encoding, &optional_limits) {
             Ok(bytes) => bytes,
@@ -257,7 +257,7 @@ pub(super) fn optimise(
             total.checked_add(per_frame)
         })
         .ok_or(Error::Limit("curve selection verification work"))?;
-    let parse_cost = crate::container_work_bound(&selected, work)?;
+    let parse_cost = crate::container_work_bound(&selected, limits, work)?;
     work.charge(
         parse_cost
             .checked_add(decode_work)
@@ -534,9 +534,7 @@ mod tests {
             motion: Vec::new(),
             gain: None,
         };
-        let mut work = Work {
-            remaining: Limits::default().max_work,
-        };
+        let mut work = Work::new(Limits::default().max_work);
         let fitted = optimise(
             &video,
             &dense,

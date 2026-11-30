@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 //! Field scene serialization: dictionary planning, exact length accounting
 //! and the exact-size v2/v3/v6 writer, with the v1 fallback.
-use super::dictionary::{self, Candidate};
+use super::dictionary::{self, Candidate, Dictionary};
 use super::{accounting, header, motion, write, EncodeOptions, Work};
 use crate::dcss::{self, ColourPlan};
 use crate::{add, crc32, encode, mul, reserve, subspace};
@@ -31,7 +31,7 @@ pub(super) fn encode_with_models(
     if mul(capacity, size_of::<Candidate<'_>>())? > limits.max_output_bytes {
         return Err(Error::Limit("dictionary planning allocation"));
     }
-    let mut entries: Vec<Candidate<'_>> = reserve(capacity)?;
+    let mut entries = Dictionary::new(reserve(capacity)?);
     if options.shared_functions {
         dictionary::gather(&mut entries, scene, capacity, work)?;
     }
@@ -66,7 +66,7 @@ fn serialize(
     scene: &Scene,
     models: &[Option<ChromaticLine>],
     colour: Option<&ColourPlan>,
-    entries: &[Candidate<'_>],
+    entries: &Dictionary<'_>,
     length: usize,
     work: &mut Work,
 ) -> Result<Vec<u8>, Error> {

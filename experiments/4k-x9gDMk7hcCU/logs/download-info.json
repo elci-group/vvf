@@ -1,0 +1,33 @@
+{
+  "id": "x9gDMk7hcCU",
+  "title": "War Expert WARNS: \"This Is Worse Than Nuclear\"",
+  "duration": 1054,
+  "uploader": "The Diary Of A CEO Clips",
+  "webpage_url": "https://www.youtube.com/watch?v=x9gDMk7hcCU",
+  "formats": [
+    {
+      "format_id": "625",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24.0,
+      "vcodec": "vp09.00.50.08",
+      "filesize": null
+    },
+    {
+      "format_id": "313",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "vcodec": "vp9",
+      "filesize": 864440774
+    },
+    {
+      "format_id": "401",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "vcodec": "av01.0.12M.08",
+      "filesize": 336030817
+    }
+  ]
+}

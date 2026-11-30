@@ -1,0 +1,20 @@
+[package]
+name = "vvf-execution"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+distributed = []
+mesut = ["dep:mesut", "dep:mesut-rayon", "dep:mesut-blocking", "dep:tokio"]
+
+[dependencies]
+vvf-core.workspace = true
+mesut = { path = "../../../mesut/crates/mesut", optional = true }
+mesut-rayon = { path = "../../../mesut/crates/mesut-rayon", optional = true }
+mesut-blocking = { path = "../../../mesut/crates/mesut-blocking", optional = true }
+tokio = { version = "1.40", features = ["rt-multi-thread", "time", "fs", "io-util"], optional = true }
+
+[lints]
+workspace = true

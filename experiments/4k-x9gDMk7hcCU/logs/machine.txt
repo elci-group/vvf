@@ -1,0 +1,8 @@
+Linux-6.18.7-76061807-generic-x86_64-with-glibc2.39
+               total        used        free      shared  buff/cache   available
+Mem:      7909969920  5036425216  2688278528   772239360  1560272896  2873544704
+Swap:    12204888064  5835722752  6369165312
+
+Filesystem        1B-blocks         Used  Available Use% Mounted on
+/dev/nvme0n1p3 493408342016 467925360640  343986176 100% /
+tmpfs            3954982912    199073792 3755909120   6% /dev/shm

@@ -1,0 +1,203 @@
+{
+ "schema": "uni.report/v3",
+ "generated_at": "2026-11-30T01:02:13.785312917+00:00",
+ "command": "uni --fail-under 80 --json .",
+ "exit_code": 1,
+ "overall": {
+  "score": 73.0,
+  "grade": "C",
+  "graded_tools": 9,
+  "total_tools": 17,
+  "weights": [
+   [
+    "amber",
+    1.0
+   ],
+   [
+    "chakra",
+    1.0
+   ],
+   [
+    "edwardian",
+    1.0
+   ],
+   [
+    "ferret",
+    1.0
+   ],
+   [
+    "fract",
+    1.0
+   ],
+   [
+    "lwoodz",
+    1.0
+   ],
+   [
+    "tempcheq",
+    1.0
+   ],
+   [
+    "viva-palestina",
+    1.0
+   ],
+   [
+    "wilder",
+    1.0
+   ]
+  ],
+  "provisional": true
+ },
+ "suite": {
+  "required_tools": 14,
+  "available_tools": 13,
+  "executed_tools": 13,
+  "valid_results": 13,
+  "analysis_coverage": 0.2780232919254658,
+  "confidence": 0.5190386173372941
+ },
+ "integrity": {
+  "status": "degraded",
+  "score": 92.85714285714286,
+  "grade": "A-"
+ },
+ "tools": [
+  {
+   "tool": "amber",
+   "status": "warn",
+   "execution": "succeeded",
+   "score": 82.0,
+   "grade": "B-",
+   "summary": "10 dependencies analyzed: 1 keep/security-block, 3 propose, 6 proceed"
+  },
+  {
+   "tool": "ami",
+   "status": "skipped",
+   "execution": "skipped",
+   "score": null,
+   "grade": null,
+   "summary": "skipped"
+  },
+  {
+   "tool": "bart",
+   "status": "unavailable",
+   "execution": "not_run",
+   "score": null,
+   "grade": null,
+   "summary": "known but not installed"
+  },
+  {
+   "tool": "catskin",
+   "status": "ok",
+   "execution": "succeeded",
+   "score": null,
+   "grade": null,
+   "summary": "4 file(s) parsed, 0 of 0 attempted rewrite(s) verified equivalent"
+  },
+  {
+   "tool": "chakra",
+   "status": "ok",
+   "execution": "succeeded",
+   "score": 100.0,
+   "grade": "A+",
+   "summary": "181 nodes, 502 flows; analyzer completeness 100.0% (101/101 supported-language files), 31.4% of all 322 files, confidence 100.0%"
+  },
+  {
+   "tool": "edwardian",
+   "status": "fail",
+   "execution": "succeeded",
+   "score": 70.0,
+   "grade": "C-",
+   "summary": "Windows readiness 70/100 (BLOCKED), 5 blocker(s), 2/10 dimension(s) below 50, 45 finding(s), 33 remediation directive(s)"
+  },
+  {
+   "tool": "ferret",
+   "status": "fail",
+   "execution": "succeeded",
+   "score": 73.0,
+   "grade": "C",
+   "summary": "20 review findings across 106 hunks: 0 critical, 1 major, 19 minor, 0 info"
+  },
+  {
+   "tool": "fract",
+   "status": "warn",
+   "execution": "succeeded",
+   "score": 85.74257425742574,
+   "grade": "B",
+   "summary": "101 modules indexed: 0 excellent, 65 healthy, 36 warning, 0 critical"
+  },
+  {
+   "tool": "isopod",
+   "status": "fail",
+   "execution": "succeeded",
+   "score": null,
+   "grade": null,
+   "summary": "1/14 controls assessed (7.1% coverage): 0 pass, 0 warn, 1 fail, 13 unknown"
+  },
+  {
+   "tool": "jeenome",
+   "status": "skipped",
+   "execution": "skipped",
+   "score": null,
+   "grade": null,
+   "summary": "skipped"
+  },
+  {
+   "tool": "lwoodz",
+   "status": "ok",
+   "execution": "succeeded",
+   "score": 97.62376237623762,
+   "grade": "A+",
+   "summary": "license=MIT, spdx_valid=true, header coverage 85/101, 0 incompatible / 0 warning issues among 0 deps"
+  },
+  {
+   "tool": "scrawny",
+   "status": "warn",
+   "execution": "succeeded",
+   "score": null,
+   "grade": null,
+   "summary": "review load 98/100, cohesion 30%, 6 concern types across 32 files"
+  },
+  {
+   "tool": "tempcheq",
+   "status": "ok",
+   "execution": "succeeded",
+   "score": 100.0,
+   "grade": "A+",
+   "summary": "2 inference actions: 0 material deviations, 2 implicit/default temperatures"
+  },
+  {
+   "tool": "traci",
+   "status": "fail",
+   "execution": "succeeded",
+   "score": null,
+   "grade": null,
+   "summary": "93 files, 1311 observability diagnostics: 370 critical, 804 error-severity, 137 warning-severity, 0 info"
+  },
+  {
+   "tool": "vamos",
+   "status": "skipped",
+   "execution": "skipped",
+   "score": null,
+   "grade": null,
+   "summary": "skipped"
+  },
+  {
+   "tool": "viva-palestina",
+   "status": "ok",
+   "execution": "succeeded",
+   "score": 100.0,
+   "grade": "A+",
+   "summary": "no dependencies discovered"
+  },
+  {
+   "tool": "wilder",
+   "status": "ok",
+   "execution": "succeeded",
+   "score": 52.0,
+   "grade": "F",
+   "summary": "coverage 22.7% (5/22 domains), 0 critical / 0 high / 12 medium / 0 low findings"
+  }
+ ],
+ "note": "Summary of the full local report; no findings reference the Phase 0c planner changes beyond two informational entropy notes."
+}

@@ -52,6 +52,21 @@ fn profiles_and_cached_decode_preserve_exact_source_and_complete_size_admission(
     };
     let bytes = vvf_verify::source_encode(&video, &Limits::default())?;
     std::fs::write(&source, &bytes)?;
+    let zero_work = run(&["encode", "--max-work", "0"], &source, None)?;
+    assert!(!zero_work.status.success());
+    assert!(String::from_utf8_lossy(&zero_work.stderr).contains("--max-work must be positive"));
+    let work_limited = dir.join("work-limited.vvf");
+    let limited = run(&["encode", "--max-work", "1"], &source, Some(&work_limited))?;
+    assert!(!limited.status.success());
+    assert!(!work_limited.exists());
+    let output_limited = dir.join("output-limited.vvf");
+    let limited = run(
+        &["encode", "--max-output-bytes", "1"],
+        &source,
+        Some(&output_limited),
+    )?;
+    assert!(!limited.status.success());
+    assert!(!output_limited.exists());
     let controls = [
         "encode",
         "--no-motion",
@@ -173,6 +188,88 @@ fn profiles_and_cached_decode_preserve_exact_source_and_complete_size_admission(
         String::from_utf8_lossy(&output.stderr)
     );
     assert!(wrapped_output.exists());
+    std::fs::remove_dir_all(dir)?;
+    Ok(())
+}
+
+#[test]
+fn storage_profile_selects_a_field_expert_alongside_a_motion_cache() -> TestResult {
+    let nonce = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)?
+        .as_nanos();
+    let dir =
+        std::env::temp_dir().join(format!("vvf-motion-profile-{}-{nonce}", std::process::id()));
+    std::fs::create_dir(&dir)?;
+    let source = dir.join("input.rgbv");
+    let encoded = dir.join("storage.vvf");
+    let decoded = dir.join("output.rgbv");
+    let video = Video {
+        width: 32,
+        height: 10,
+        timebase_num: 1,
+        timebase_den: 24,
+        frames: (0..24)
+            .map(|tick| {
+                (0..10)
+                    .flat_map(|y| {
+                        (0..32).map(move |x| {
+                            let column = (x * 255 / 31) as u8;
+                            let mut rgb = [column, 64, 255 - column];
+                            if (6..8).contains(&y) {
+                                let level = (40 + tick * 6) as u8;
+                                rgb = [level, level, 0];
+                            }
+                            let box_x = 1 + tick;
+                            if (2..4).contains(&y) && (box_x..box_x + 4).contains(&x) {
+                                rgb = [220, 30, 30];
+                            }
+                            if (10..12).contains(&tick)
+                                && (0..2).contains(&y)
+                                && (26..30).contains(&x)
+                            {
+                                rgb = [255; 3];
+                            }
+                            rgb
+                        })
+                    })
+                    .collect()
+            })
+            .collect(),
+    };
+    let source_bytes = vvf_verify::source_encode(&video, &Limits::default())?;
+    std::fs::write(&source, &source_bytes)?;
+    let source_video = vvf_verify::source_parse(&source_bytes, &Limits::default())?;
+    let primary = vvf_compiler::compile_scene(
+        &source_video,
+        &vvf_compiler::SceneCompileOptions::default(),
+        &Limits::default(),
+    )?;
+    assert_eq!(primary.motion.len(), 1);
+    let text = success(run(
+        &[
+            "encode",
+            "--profile",
+            "storage",
+            "--max-work",
+            "1000000000",
+            "--max-output-bytes",
+            "268435456",
+        ],
+        &source,
+        Some(&encoded),
+    ))?;
+    assert!(
+        text.contains("candidate=property-video eligible=true"),
+        "{text}"
+    );
+    // The field-only alternative wins over the motion scene. Since
+    // VVF-TD-004 its entropy-coded form (v13) is smaller than property video.
+    assert!(
+        text.contains("expert=entropy-coded expert_version=v13"),
+        "{text}"
+    );
+    success(run(&["decode"], &encoded, Some(&decoded)))?;
+    assert_eq!(std::fs::read(decoded)?, source_bytes);
     std::fs::remove_dir_all(dir)?;
     Ok(())
 }

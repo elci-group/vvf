@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 //! Exact length accounting for the SS-1 (v3) and colour-space contraction
 //! (v6) layouts, expressed as savings against the v2 layout.
-use super::dictionary::{self, Candidate};
+use super::dictionary::{self, Dictionary};
 use super::Work;
 use crate::dcss::ColourPlan;
 use crate::{add, mul};
@@ -34,7 +34,7 @@ pub(super) fn chromatic(
     mut length: usize,
     scene: &Scene,
     models: &[Option<ChromaticLine>],
-    entries: &[Candidate<'_>],
+    entries: &Dictionary<'_>,
     work: &mut Work,
 ) -> Result<usize, Error> {
     length = add(length, models.len())?;
@@ -66,7 +66,7 @@ pub(super) fn contracted(
     scene: &Scene,
     models: &[Option<ChromaticLine>],
     plan: &ColourPlan,
-    entries: &[Candidate<'_>],
+    entries: &Dictionary<'_>,
     work: &mut Work,
 ) -> Result<usize, Error> {
     length = add(length, 9)?;

@@ -68,6 +68,22 @@ every sampled tick. Other trajectories retain exact integer-tick knots.
 A second candidate uses modal constants with sparse replacement breaks;
 complete encoded bytes decide between the property representations.
 
+Identical trajectories are shared through an ordered dictionary, so work
+grows with samples times the logarithm of the distinct-trajectory count and
+memory with the distinct trajectories, not with every pixel channel. A pixel
+whose gate schedule equals its upper or left neighbour's reuses that
+neighbour's keys without resampling; the comparison is charged by schedule
+payload. Patches are maximal equal-key row runs that extend downwards while
+the row below repeats the same span and keys, so a frame of shared columns or
+flat regions needs a few hundred rectangles rather than one per row run. The
+partition must stay within the runtime's patch cap (the smaller of
+`max_dictionary_entries` and 65,536); a finer partition fails as
+`Limit("property compiler patches")`.
+
+When an expert exhausts its budget, the selector's measurement reason names
+the limit that fired, for example `candidate exhausted its assigned resource
+budget: property compiler patches`.
+
 Explicit `--profile storage|lossless|balanced` compares this candidate with
 the native reference and zonal sharing. The selected complete file must be
 smaller than the retained selection; hard source error and resource limits

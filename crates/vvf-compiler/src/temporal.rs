@@ -31,12 +31,18 @@
 //! strictly smaller than the reference version 1–7 file and
 //! [`TemporalScene::evaluate_region`] reproduces every pixel of every tick
 //! of the reference decode exactly. All searches charge a work counter and
-//! fail with [`Error::Limit`] beyond their share of `max_work`; allocation is
-//! preflighted against `max_output_bytes`.
+//! fail with [`Error::Limit`] beyond their share of `max_work`. Every
+//! allocation the lift makes is charged to one byte meter of
+//! `max_output_bytes` before it is made, and released when it is dropped;
+//! the reference decoder, the encoder and the verifier receive only the
+//! bytes that remain. The meter counts what is actually held, so a scene
+//! whose exceptions are few needs little more than its decoded frames, while
+//! adversarial content still fails boundedly.
 //!
 //! Scenes with motion caches (rejected by version 8), scene-wide gain or
 //! per-pixel modulation are not lifted.
 
+use std::collections::btree_map::Entry;
 use std::collections::BTreeMap;
 use std::mem::size_of;
 
@@ -47,7 +53,7 @@ use vvf_core::temporal::{
     TemporalLayer, TemporalScene, ZonalCurve, MAX_BREAK_POPULATIONS, MAX_BREAK_RULES,
     MAX_ZONAL_CURVES,
 };
-use vvf_core::{Error, Gate, GateKind, Limits, Rgb, Scene};
+use vvf_core::{Error, Gate, GateKind, Limits, Programme, Rgb, Scene};
 use vvf_decoder::Decoder;
 
 #[cfg(test)]
@@ -64,10 +70,6 @@ pub const MAX_SEGMENT_TICKS: usize = 256;
 /// Population roots probed when searching for a cheaper member deviation.
 pub const MAX_DEVIATION_PROBES: usize = 8;
 
-/// Per-pixel classification, key-index and run bookkeeping bytes reserved
-/// by the allocation preflight.
-const PIXEL_BOOKKEEPING_BYTES: usize = 64;
-
 /// One RGB sample or offset widened to the curve component type.
 type Sample = [i16; 3];
 
@@ -79,19 +81,136 @@ fn mul(a: usize, b: usize) -> Result<usize, Error> {
     a.checked_mul(b).ok_or(Error::Limit("temporal lift size"))
 }
 
-fn reserve<T>(capacity: usize) -> Result<Vec<T>, Error> {
+/// Heap bytes of a vector's buffer.
+fn vec_bytes<T>(vector: &Vec<T>) -> Result<usize, Error> {
+    mul(vector.capacity(), size_of::<T>())
+}
+
+/// Upper bound on the heap bytes one `BTreeMap<K, V>` entry occupies. A
+/// node holds at most eleven entries, every non-root node at least five,
+/// and an internal node adds twelve child pointers, so a node costs at most
+/// `(11 × entry + 112) / 5` bytes per entry it holds.
+fn entry_bytes<K, V>() -> Result<usize, Error> {
+    add(mul(size_of::<K>() + size_of::<V>(), 3)?, 24)
+}
+
+/// Upper bound on one `BTreeMap<K, V>` node, charged once per map for a root
+/// that may hold fewer than five entries.
+fn node_bytes<K, V>() -> Result<usize, Error> {
+    add(mul(size_of::<K>() + size_of::<V>(), 11)?, 112)
+}
+
+/// The bytes the lift holds at once, bounded by `max_output_bytes`. Every
+/// allocation is charged before it is made; functions that build transient
+/// tables rewind to their entry mark and charge only what they return.
+struct Memory {
+    used: usize,
+    limit: usize,
+}
+
+impl Memory {
+    fn new(limit: usize) -> Self {
+        Self { used: 0, limit }
+    }
+
+    fn charge(&mut self, bytes: usize) -> Result<(), Error> {
+        let used = add(self.used, bytes)?;
+        if used > self.limit {
+            return Err(Error::Limit("temporal lift allocation"));
+        }
+        self.used = used;
+        Ok(())
+    }
+
+    fn release(&mut self, bytes: usize) {
+        self.used = self.used.saturating_sub(bytes);
+    }
+
+    fn remaining(&self) -> usize {
+        self.limit.saturating_sub(self.used)
+    }
+
+    fn mark(&self) -> usize {
+        self.used
+    }
+
+    fn rewind(&mut self, mark: usize) {
+        self.used = self.used.min(mark);
+    }
+}
+
+fn reserve<T>(capacity: usize, memory: &mut Memory) -> Result<Vec<T>, Error> {
+    memory.charge(mul(capacity, size_of::<T>())?)?;
     let mut out = Vec::new();
     out.try_reserve_exact(capacity)
         .map_err(|_| Error::Limit("temporal lift allocation"))?;
+    // An allocator may round the buffer up; charge what it actually holds.
+    memory.charge(vec_bytes(&out)?.saturating_sub(mul(capacity, size_of::<T>())?))?;
     Ok(out)
 }
 
-fn push<T>(vector: &mut Vec<T>, item: T) -> Result<(), Error> {
-    vector
-        .try_reserve(1)
-        .map_err(|_| Error::Limit("temporal lift allocation"))?;
+/// Push with metered geometric growth: the grown buffer is charged before it
+/// is allocated and the old buffer released once it has been replaced.
+fn push<T>(vector: &mut Vec<T>, item: T, memory: &mut Memory) -> Result<(), Error> {
+    if vector.len() == vector.capacity() {
+        let old = vec_bytes(vector)?;
+        let target = vector.capacity().max(2);
+        let requested = mul(add(vector.capacity(), target)?, size_of::<T>())?;
+        memory.charge(requested)?;
+        vector
+            .try_reserve_exact(target)
+            .map_err(|_| Error::Limit("temporal lift allocation"))?;
+        memory.charge(vec_bytes(vector)?.saturating_sub(requested))?;
+        memory.release(old);
+    }
     vector.push(item);
     Ok(())
+}
+
+/// Heap bytes of a curve's knots.
+fn curve_bytes(curve: &OffsetCurve) -> Result<usize, Error> {
+    vec_bytes(&curve.knots)
+}
+
+fn zones_bytes(zones: &Vec<ZonalCurve>) -> Result<usize, Error> {
+    zones.iter().try_fold(vec_bytes(zones)?, |sum, zone| {
+        add(sum, curve_bytes(&zone.curve)?)
+    })
+}
+
+fn tables_bytes(
+    populations: &Vec<BreakPopulation>,
+    rules: &Vec<BreakRule>,
+) -> Result<usize, Error> {
+    let mut bytes = add(vec_bytes(populations)?, vec_bytes(rules)?)?;
+    for population in populations {
+        bytes = add(bytes, curve_bytes(&population.curve)?)?;
+    }
+    for rule in rules {
+        bytes = add(
+            bytes,
+            match &rule.operation {
+                BreakOperation::Replace(_) => 0,
+                BreakOperation::Trajectory(curve) | BreakOperation::Delta(curve) => {
+                    curve_bytes(curve)?
+                }
+                BreakOperation::Member { deviation, .. } => {
+                    deviation.as_ref().map_or(Ok(0), curve_bytes)?
+                }
+            },
+        )?;
+    }
+    Ok(bytes)
+}
+
+fn layer_bytes(layer: &TemporalLayer) -> Result<usize, Error> {
+    add(
+        add(
+            zones_bytes(&layer.zones)?,
+            tables_bytes(&layer.populations, &layer.rules)?,
+        )?,
+        layer.root.as_ref().map_or(Ok(0), curve_bytes)?,
+    )
 }
 
 fn log2_ceil(value: usize) -> usize {
@@ -191,13 +310,17 @@ fn segment_exact(values: &[Sample], left: usize, right: usize) -> Result<bool, E
 /// Fit an exact local-tick curve to `values`: greedy longest exact segments
 /// of at most [`MAX_SEGMENT_TICKS`] ticks. Every sample is reproduced by
 /// [`OffsetCurve::sample`]; the result is not claimed to be knot-minimal.
-fn fit_curve(values: &[Sample], budget: &mut Budget) -> Result<OffsetCurve, Error> {
+fn fit_curve(
+    values: &[Sample],
+    budget: &mut Budget,
+    memory: &mut Memory,
+) -> Result<OffsetCurve, Error> {
     let first = *values
         .first()
         .ok_or(Error::Invalid("empty temporal lift curve"))?;
     budget.charge(values.len())?;
     let last = values.len() - 1;
-    let mut knots = reserve(2)?;
+    let mut knots = reserve(2, memory)?;
     knots.push((0, first));
     if last == 0 {
         return Ok(OffsetCurve { knots });
@@ -218,7 +341,7 @@ fn fit_curve(values: &[Sample], budget: &mut Budget) -> Result<OffsetCurve, Erro
             right = candidate;
             candidate += 1;
         }
-        push(&mut knots, (to_u32(right)?, values[right]))?;
+        push(&mut knots, (to_u32(right)?, values[right]), memory)?;
         left = right;
     }
     Ok(OffsetCurve { knots })
@@ -227,11 +350,24 @@ fn fit_curve(values: &[Sample], budget: &mut Budget) -> Result<OffsetCurve, Erro
 /// Cover a row-major ascending pixel set with disjoint rectangles: maximal
 /// horizontal runs, merged downwards while consecutive rows repeat the same
 /// run. The rectangles partition the set exactly.
-fn cover(pixels: &[usize], width: usize, budget: &mut Budget) -> Result<Vec<Region>, Error> {
+///
+/// The returned rectangles stay charged to `memory`; every temporary is
+/// released.
+fn cover(
+    pixels: &[usize],
+    width: usize,
+    budget: &mut Budget,
+    memory: &mut Memory,
+) -> Result<Vec<Region>, Error> {
     if width == 0 {
         return Err(Error::Invalid("temporal lift width"));
     }
     budget.charge(mul(pixels.len(), add(log2_ceil(pixels.len()), 2)?)?)?;
+    type Open = BTreeMap<(u32, u32), (u32, u32)>;
+    let entry = entry_bytes::<(u32, u32), (u32, u32)>()?;
+    // The open and next maps are each at most one node plus their entries.
+    let maps = mul(node_bytes::<(u32, u32), (u32, u32)>()?, 2)?;
+    memory.charge(maps)?;
     let mut runs: Vec<(u32, u32, u32)> = Vec::new();
     let mut index = 0;
     while index < pixels.len() {
@@ -245,48 +381,55 @@ fn cover(pixels: &[usize], width: usize, budget: &mut Budget) -> Result<Vec<Regi
         push(
             &mut runs,
             (to_u32(row)?, to_u32(start % width)?, to_u32(end - index)?),
+            memory,
         )?;
         index = end;
     }
     let mut rectangles = Vec::new();
-    let mut open: BTreeMap<(u32, u32), (u32, u32)> = BTreeMap::new();
+    let mut open: Open = BTreeMap::new();
     let mut previous: Option<u32> = None;
     let mut index = 0;
-    let close = |open: BTreeMap<(u32, u32), (u32, u32)>,
-                 rectangles: &mut Vec<Region>|
-     -> Result<(), Error> {
-        for ((x, width), (y, height)) in open {
-            push(
-                rectangles,
-                Region {
-                    x,
-                    y,
-                    width,
-                    height,
-                },
-            )?;
-        }
-        Ok(())
-    };
+    let close =
+        |open: Open, rectangles: &mut Vec<Region>, memory: &mut Memory| -> Result<(), Error> {
+            memory.release(mul(open.len(), entry)?);
+            for ((x, width), (y, height)) in open {
+                push(
+                    rectangles,
+                    Region {
+                        x,
+                        y,
+                        width,
+                        height,
+                    },
+                    memory,
+                )?;
+            }
+            Ok(())
+        };
     while index < runs.len() {
         let row = runs[index].0;
         if previous.and_then(|p| p.checked_add(1)) != Some(row) {
-            close(std::mem::take(&mut open), &mut rectangles)?;
+            close(std::mem::take(&mut open), &mut rectangles, memory)?;
         }
         let mut next = BTreeMap::new();
         while index < runs.len() && runs[index].0 == row {
             let (_, x, run_width) = runs[index];
             let extended = match open.remove(&(x, run_width)) {
-                Some((top, height)) => (top, height + 1),
+                Some((top, height)) => {
+                    memory.release(entry);
+                    (top, height + 1)
+                }
                 None => (row, 1),
             };
+            memory.charge(entry)?;
             next.insert((x, run_width), extended);
             index += 1;
         }
-        close(std::mem::replace(&mut open, next), &mut rectangles)?;
+        close(std::mem::replace(&mut open, next), &mut rectangles, memory)?;
         previous = Some(row);
     }
-    close(open, &mut rectangles)?;
+    close(open, &mut rectangles, memory)?;
+    memory.release(add(vec_bytes(&runs)?, maps)?);
     Ok(rectangles)
 }
 
@@ -333,20 +476,45 @@ struct Analysis {
     zones: Vec<ZonalCurve>,
 }
 
+/// Heap bytes an analysis holds: classifications, runs and zones.
+fn analysis_bytes(analysis: &Analysis) -> Result<usize, Error> {
+    add(
+        add(vec_bytes(&analysis.base)?, vec_bytes(&analysis.runs)?)?,
+        zones_bytes(&analysis.zones)?,
+    )
+}
+
+/// Classify every pixel. Transient tables are released; the returned
+/// analysis stays charged to `memory`.
 fn analyse(
     frames: &[Vec<Rgb>],
     width: usize,
     limits: &Limits,
     budget: &mut Budget,
+    memory: &mut Memory,
+) -> Result<Analysis, Error> {
+    let mark = memory.mark();
+    let analysis = classify(frames, width, limits, budget, memory)?;
+    memory.rewind(mark);
+    memory.charge(analysis_bytes(&analysis)?)?;
+    Ok(analysis)
+}
+
+fn classify(
+    frames: &[Vec<Rgb>],
+    width: usize,
+    limits: &Limits,
+    budget: &mut Budget,
+    memory: &mut Memory,
 ) -> Result<Analysis, Error> {
     let frame_count = frames.len();
     let pixels = frames.first().map_or(0, Vec::len);
-    let mut base = reserve(pixels)?;
+    let mut base = reserve(pixels, memory)?;
     base.resize(pixels, None);
     let mut runs = Vec::new();
     let mut dense = Vec::new();
-    let mut sequence = reserve(frame_count)?;
-    let mut sorted = reserve(frame_count)?;
+    let mut sequence = reserve(frame_count, memory)?;
+    let mut sorted = reserve(frame_count, memory)?;
     let pixel_cost = mul(frame_count, add(log2_ceil(frame_count), 4)?)?;
     for (pixel, slot) in base.iter_mut().enumerate() {
         budget.charge(pixel_cost)?;
@@ -365,7 +533,7 @@ fn analyse(
             persistent_value(&sorted, sequence[0]).ok_or(Error::Invalid("temporal lift frame"))?;
         let exceptional = frame_count - count;
         if mul(exceptional, DENSITY_DENOMINATOR)? > mul(frame_count, DENSITY_NUMERATOR)? {
-            push(&mut dense, pixel)?;
+            push(&mut dense, pixel, memory)?;
             continue;
         }
         *slot = Some(persistent);
@@ -387,10 +555,11 @@ fn analyse(
                     end: tick,
                     persistent,
                 },
+                memory,
             )?;
         }
     }
-    let zones = promote_dense(frames, &dense, width, &mut base, limits, budget)?;
+    let zones = promote_dense(frames, &dense, width, &mut base, limits, budget, memory)?;
     Ok(Analysis { base, runs, zones })
 }
 
@@ -404,25 +573,39 @@ fn promote_dense(
     base: &mut [Option<Rgb>],
     limits: &Limits,
     budget: &mut Budget,
+    memory: &mut Memory,
 ) -> Result<Vec<ZonalCurve>, Error> {
     let cap = MAX_ZONAL_CURVES.min(limits.max_dictionary_entries);
     let first = frames
         .first()
         .ok_or(Error::Invalid("temporal lift frame"))?;
     let mut groups: BTreeMap<Vec<Sample>, Vec<usize>> = BTreeMap::new();
+    let entry = entry_bytes::<Vec<Sample>, Vec<usize>>()?;
+    memory.charge(node_bytes::<Vec<Sample>, Vec<usize>>()?)?;
     for &pixel in dense {
         budget.charge(mul(frames.len(), add(log2_ceil(groups.len() + 1), 2)?)?)?;
         let origin = *first
             .get(pixel)
             .ok_or(Error::Invalid("temporal lift frame"))?;
-        let mut key = reserve(frames.len())?;
+        let mut key = reserve(frames.len(), memory)?;
         for frame in frames {
             let value = *frame
                 .get(pixel)
                 .ok_or(Error::Invalid("temporal lift frame"))?;
             key.push(difference(value, origin));
         }
-        push(groups.entry(key).or_default(), pixel)?;
+        let key_bytes = vec_bytes(&key)?;
+        let members = match groups.entry(key) {
+            Entry::Vacant(slot) => {
+                memory.charge(entry)?;
+                slot.insert(Vec::new())
+            }
+            Entry::Occupied(slot) => {
+                memory.release(key_bytes);
+                slot.into_mut()
+            }
+        };
+        push(members, pixel, memory)?;
     }
     let mut candidates: Vec<(usize, Region, usize)> = Vec::new();
     let mut shapes: Vec<&[Sample]> = Vec::new();
@@ -431,13 +614,15 @@ fn promote_dense(
             continue;
         }
         let shape = shapes.len();
-        push(&mut shapes, key.as_slice())?;
-        for region in cover(pixels, width, budget)? {
+        push(&mut shapes, key.as_slice(), memory)?;
+        let rectangles = cover(pixels, width, budget, memory)?;
+        for region in &rectangles {
             let area = region.pixel_count()?;
             if area >= 2 {
-                push(&mut candidates, (area, region, shape))?;
+                push(&mut candidates, (area, *region, shape), memory)?;
             }
         }
+        memory.release(vec_bytes(&rectangles)?);
     }
     budget.charge(mul(candidates.len(), add(log2_ceil(candidates.len()), 1)?)?)?;
     candidates.sort_by(|a, b| {
@@ -446,19 +631,20 @@ fn promote_dense(
             .then(a.1.x.cmp(&b.1.x))
     });
     candidates.truncate(cap);
-    let mut curves: Vec<Option<OffsetCurve>> = reserve(shapes.len())?;
+    let mut curves: Vec<Option<OffsetCurve>> = reserve(shapes.len(), memory)?;
     curves.resize(shapes.len(), None);
-    let mut zones = reserve(candidates.len())?;
+    let mut zones = reserve(candidates.len(), memory)?;
     for (_, region, shape) in candidates {
         let curve = match curves.get_mut(shape) {
             Some(Some(curve)) => curve.clone(),
             Some(slot) => {
-                let fitted = fit_curve(shapes[shape], budget)?;
+                let fitted = fit_curve(shapes[shape], budget, memory)?;
                 *slot = Some(fitted.clone());
                 fitted
             }
             None => return Err(Error::Invalid("temporal lift zone shape")),
         };
+        memory.charge(curve_bytes(&curve)?)?;
         budget.charge(region.pixel_count()?)?;
         for y in region.y..region.y + region.height {
             for x in region.x..region.x + region.width {
@@ -513,9 +699,12 @@ struct Draft {
     shape: usize,
 }
 
+/// Break populations and rules of one candidate.
+type Tables = (Vec<BreakPopulation>, Vec<BreakRule>);
+
 /// Build the populations and rules of one candidate, or `None` when the
-/// tables would exceed their caps.
-#[allow(clippy::type_complexity)]
+/// tables would exceed their caps. Transient tables are released; the
+/// returned tables stay charged to `memory`.
 fn rule_tables(
     frames: &[Vec<Rgb>],
     runs: &[Run],
@@ -523,12 +712,33 @@ fn rule_tables(
     expression: Expression,
     limits: &Limits,
     budget: &mut Budget,
-) -> Result<Option<(Vec<BreakPopulation>, Vec<BreakRule>)>, Error> {
+    memory: &mut Memory,
+) -> Result<Option<Tables>, Error> {
+    let mark = memory.mark();
+    let tables = build_tables(frames, runs, width, expression, limits, budget, memory)?;
+    memory.rewind(mark);
+    if let Some((populations, rules)) = &tables {
+        memory.charge(tables_bytes(populations, rules)?)?;
+    }
+    Ok(tables)
+}
+
+fn build_tables(
+    frames: &[Vec<Rgb>],
+    runs: &[Run],
+    width: usize,
+    expression: Expression,
+    limits: &Limits,
+    budget: &mut Budget,
+    memory: &mut Memory,
+) -> Result<Option<Tables>, Error> {
     let mut keyed: BTreeMap<(usize, usize, Vec<Sample>), Vec<usize>> = BTreeMap::new();
+    let keyed_entry = entry_bytes::<(usize, usize, Vec<Sample>), Vec<usize>>()?;
+    memory.charge(node_bytes::<(usize, usize, Vec<Sample>), Vec<usize>>()?)?;
     for run in runs {
         let length = run.end - run.start;
         budget.charge(mul(length, add(log2_ceil(keyed.len() + 1), 2)?)?)?;
-        let mut values = reserve(length)?;
+        let mut values = reserve(length, memory)?;
         for frame in frames
             .get(run.start..run.end)
             .ok_or(Error::Invalid("temporal lift run"))?
@@ -541,12 +751,22 @@ fn rule_tables(
                 Expression::Delta => difference(value, run.persistent),
             });
         }
-        push(
-            keyed.entry((run.start, run.end, values)).or_default(),
-            run.pixel,
-        )?;
+        let key_bytes = vec_bytes(&values)?;
+        let members = match keyed.entry((run.start, run.end, values)) {
+            Entry::Vacant(slot) => {
+                memory.charge(keyed_entry)?;
+                slot.insert(Vec::new())
+            }
+            Entry::Occupied(slot) => {
+                memory.release(key_bytes);
+                slot.into_mut()
+            }
+        };
+        push(members, run.pixel, memory)?;
     }
     let mut shape_index: BTreeMap<&[Sample], usize> = BTreeMap::new();
+    let index_entry = entry_bytes::<&[Sample], usize>()?;
+    memory.charge(node_bytes::<&[Sample], usize>()?)?;
     let mut shapes: Vec<&[Sample]> = Vec::new();
     let mut uses: Vec<usize> = Vec::new();
     let mut drafts = Vec::new();
@@ -556,35 +776,39 @@ fn rule_tables(
             Some(shape) => *shape,
             None => {
                 let shape = shapes.len();
+                memory.charge(index_entry)?;
                 shape_index.insert(values.as_slice(), shape);
-                push(&mut shapes, values.as_slice())?;
-                push(&mut uses, 0)?;
+                push(&mut shapes, values.as_slice(), memory)?;
+                push(&mut uses, 0, memory)?;
                 shape
             }
         };
-        for region in cover(pixels, width, budget)? {
+        let rectangles = cover(pixels, width, budget, memory)?;
+        for region in &rectangles {
             uses[shape] += 1;
             push(
                 &mut drafts,
                 Draft {
-                    region,
+                    region: *region,
                     start: *start,
                     end: *end,
                     shape,
                 },
+                memory,
             )?;
         }
+        memory.release(vec_bytes(&rectangles)?);
     }
     let rule_cap = MAX_BREAK_RULES.min(limits.max_dictionary_entries);
     if drafts.len() > rule_cap {
         return Ok(None);
     }
 
-    let mut curves = reserve(shapes.len())?;
-    let mut plans = reserve(shapes.len())?;
+    let mut curves = reserve(shapes.len(), memory)?;
+    let mut plans = reserve(shapes.len(), memory)?;
     let mut planned_populations = 0usize;
     for (shape, values) in shapes.iter().enumerate() {
-        let curve = fit_curve(values, budget)?;
+        let curve = fit_curve(values, budget, memory)?;
         let constant = values.iter().all(|value| *value == values[0]);
         let count = uses[shape];
         let member = varint_len(planned_populations as u64) + 1;
@@ -605,10 +829,10 @@ fn rule_tables(
         curves.push(curve);
         plans.push(plan);
     }
-    attach_deviations(&shapes, &uses, &curves, &mut plans, budget)?;
+    attach_deviations(&shapes, &uses, &curves, &mut plans, budget, memory)?;
 
     let population_cap = MAX_BREAK_POPULATIONS.min(limits.max_dictionary_entries);
-    let mut population_of = reserve(shapes.len())?;
+    let mut population_of = reserve(shapes.len(), memory)?;
     let mut populations = Vec::new();
     for (shape, plan) in plans.iter().enumerate() {
         if matches!(plan, Plan::Population) {
@@ -618,6 +842,7 @@ fn rule_tables(
             population_of.push(Some(
                 u16::try_from(populations.len()).map_err(|_| Error::Limit("break populations"))?,
             ));
+            memory.charge(curve_bytes(&curves[shape])?)?;
             push(
                 &mut populations,
                 BreakPopulation {
@@ -627,15 +852,21 @@ fn rule_tables(
                     },
                     curve: curves[shape].clone(),
                 },
+                memory,
             )?;
         } else {
             population_of.push(None);
         }
     }
-    let mut rules = reserve(drafts.len())?;
+    let mut rules = reserve(drafts.len(), memory)?;
     for (id, draft) in drafts.into_iter().enumerate() {
         budget.charge(1)?;
         let shape = draft.shape;
+        memory.charge(match &plans[shape] {
+            Plan::Replace | Plan::Population => 0,
+            Plan::Own => curve_bytes(&curves[shape])?,
+            Plan::Deviated { deviation, .. } => curve_bytes(deviation)?,
+        })?;
         let operation = match &plans[shape] {
             Plan::Replace => {
                 let value = shapes[shape]
@@ -688,14 +919,31 @@ fn attach_deviations(
     curves: &[OffsetCurve],
     plans: &mut [Plan],
     budget: &mut Budget,
+    memory: &mut Memory,
 ) -> Result<(), Error> {
     let mut roots: BTreeMap<usize, Vec<usize>> = BTreeMap::new();
+    let entry = entry_bytes::<usize, Vec<usize>>()?;
+    memory.charge(node_bytes::<usize, Vec<usize>>()?)?;
+    let probe = |roots: &mut BTreeMap<usize, Vec<usize>>,
+                 duration: usize,
+                 shape: usize,
+                 memory: &mut Memory|
+     -> Result<(), Error> {
+        let list = match roots.entry(duration) {
+            Entry::Vacant(slot) => {
+                memory.charge(entry)?;
+                slot.insert(Vec::new())
+            }
+            Entry::Occupied(slot) => slot.into_mut(),
+        };
+        if list.len() < MAX_DEVIATION_PROBES {
+            push(list, shape, memory)?;
+        }
+        Ok(())
+    };
     for (shape, plan) in plans.iter().enumerate() {
         if matches!(plan, Plan::Population) {
-            let list = roots.entry(shapes[shape].len()).or_default();
-            if list.len() < MAX_DEVIATION_PROBES {
-                push(list, shape)?;
-            }
+            probe(&mut roots, shapes[shape].len(), shape, memory)?;
         }
     }
     for shape in 0..shapes.len() {
@@ -707,13 +955,14 @@ fn attach_deviations(
         let mut best: Option<(usize, usize, OffsetCurve)> = None;
         for &root in roots.get(&values.len()).map_or(&[][..], Vec::as_slice) {
             budget.charge(values.len())?;
-            let mut deviation = reserve(values.len())?;
+            let mut deviation = reserve(values.len(), memory)?;
             for (value, base) in values.iter().zip(shapes[root].iter()) {
                 deviation.push(std::array::from_fn(|channel| {
                     value[channel] - base[channel]
                 }));
             }
-            let curve = fit_curve(&deviation, budget)?;
+            let curve = fit_curve(&deviation, budget, memory)?;
+            memory.release(vec_bytes(&deviation)?);
             // Member payload: population index, deviation flag and curve; a
             // converted own-curve root adds its population mode byte.
             let conversion = if matches!(plans[root], Plan::Own) {
@@ -727,7 +976,12 @@ fn attach_deviations(
                 None => true,
             };
             if cost < own && cheaper {
+                if let Some((_, _, replaced)) = &best {
+                    memory.release(curve_bytes(replaced)?);
+                }
                 best = Some((root, cost, curve));
+            } else {
+                memory.release(curve_bytes(&curve)?);
             }
         }
         match best {
@@ -737,49 +991,88 @@ fn attach_deviations(
                 }
                 plans[shape] = Plan::Deviated { root, deviation };
             }
-            None => {
-                let list = roots.entry(values.len()).or_default();
-                if list.len() < MAX_DEVIATION_PROBES {
-                    push(list, shape)?;
-                }
-            }
+            None => probe(&mut roots, values.len(), shape, memory)?,
         }
     }
     Ok(())
 }
 
-/// Heap bytes a scene's field schedules occupy, for allocation preflight.
-fn field_bytes(scene: &Scene, budget: &mut Budget) -> Result<usize, Error> {
-    let field = &scene.field;
-    budget.charge(field.pixels.len())?;
-    let mut bytes = mul(field.pixels.capacity(), size_of::<Vec<Gate>>())?;
-    for schedule in &field.pixels {
-        budget.charge(schedule.len())?;
-        bytes = add(bytes, mul(schedule.capacity(), size_of::<Gate>())?)?;
-        for gate in schedule {
-            bytes = add(
-                bytes,
-                match &gate.kind {
-                    GateKind::PiecewiseLinear { knots } => {
-                        mul(knots.capacity(), size_of::<(u32, Rgb)>())?
-                    }
-                    GateKind::Raw { samples } => mul(samples.capacity(), size_of::<Rgb>())?,
-                    _ => 0,
-                },
-            )?;
-        }
+/// Heap bytes a clone of one gate schedule occupies: cloned vectors hold
+/// exactly their length.
+fn schedule_bytes(schedule: &[Gate]) -> Result<usize, Error> {
+    let mut bytes = mul(schedule.len(), size_of::<Gate>())?;
+    for gate in schedule {
+        bytes = add(
+            bytes,
+            match &gate.kind {
+                GateKind::PiecewiseLinear { knots } => mul(knots.len(), size_of::<(u32, Rgb)>())?,
+                GateKind::Raw { samples } => mul(samples.len(), size_of::<Rgb>())?,
+                _ => 0,
+            },
+        )?;
     }
     Ok(bytes)
 }
 
-/// The base scene with simplified pixels reduced to one constant gate.
-fn simplified_base(scene: &Scene, base: &[Option<Rgb>]) -> Result<Scene, Error> {
+/// Heap bytes of a clone of a scene's field schedules: the copy the
+/// reference decoder owns.
+fn field_bytes(scene: &Scene, budget: &mut Budget) -> Result<usize, Error> {
     let field = &scene.field;
-    let mut pixels = reserve(field.pixels.len())?;
+    budget.charge(field.pixels.len())?;
+    let mut bytes = mul(field.pixels.len(), size_of::<Vec<Gate>>())?;
+    for schedule in &field.pixels {
+        budget.charge(schedule.len())?;
+        bytes = add(bytes, schedule_bytes(schedule)?)?;
+    }
+    Ok(bytes)
+}
+
+/// Heap bytes of decoded frames.
+fn frames_bytes(frames: &Vec<Vec<Rgb>>) -> Result<usize, Error> {
+    frames
+        .iter()
+        .try_fold(vec_bytes(frames)?, |sum, frame| add(sum, vec_bytes(frame)?))
+}
+
+/// Unmetered fallible reservation for buffers whose bytes were charged as a
+/// whole beforehand.
+fn allocate<T>(capacity: usize) -> Result<Vec<T>, Error> {
+    let mut out = Vec::new();
+    out.try_reserve_exact(capacity)
+        .map_err(|_| Error::Limit("temporal lift allocation"))?;
+    Ok(out)
+}
+
+/// The base scene with simplified pixels reduced to one constant gate. Its
+/// bytes are charged before it is built; the source schedules are cloned
+/// only for pixels that keep them.
+fn simplified_base(
+    scene: &Scene,
+    base: &[Option<Rgb>],
+    budget: &mut Budget,
+    memory: &mut Memory,
+) -> Result<Scene, Error> {
+    let field = &scene.field;
+    if base.len() != field.pixels.len() {
+        return Err(Error::Invalid("temporal lift base"));
+    }
+    budget.charge(field.pixels.len())?;
+    let mut bytes = mul(field.pixels.len(), size_of::<Vec<Gate>>())?;
+    for (schedule, replacement) in field.pixels.iter().zip(base) {
+        bytes = add(
+            bytes,
+            match replacement {
+                Some(_) => size_of::<Gate>(),
+                None => schedule_bytes(schedule)?,
+            },
+        )?;
+    }
+    memory.charge(bytes)?;
+    let mut pixels = allocate(field.pixels.len())?;
     for (schedule, replacement) in field.pixels.iter().zip(base) {
         pixels.push(match replacement {
             Some(reference) => {
-                let mut gates = reserve(1)?;
+                let mut gates = allocate(1)?;
                 gates.push(Gate {
                     start: 0,
                     end: field.frame_count,
@@ -791,14 +1084,19 @@ fn simplified_base(scene: &Scene, base: &[Option<Rgb>]) -> Result<Scene, Error> 
             None => schedule.clone(),
         });
     }
-    let mut simplified = Scene {
-        field: field.clone(),
+    Ok(Scene {
+        field: Programme {
+            width: field.width,
+            height: field.height,
+            timebase_num: field.timebase_num,
+            timebase_den: field.timebase_den,
+            frame_count: field.frame_count,
+            pixels,
+        },
         modulation: None,
         gain: None,
         motion: Vec::new(),
-    };
-    simplified.field.pixels = pixels;
-    Ok(simplified)
+    })
 }
 
 /// Exhaustive check that every tick of `candidate` equals the reference
@@ -871,35 +1169,34 @@ fn lift(
     let eighth = limits.max_work / 8;
     let quarter = limits.max_work / 4;
     let mut analysis_budget = Budget::new(quarter);
+    let mut memory = Memory::new(limits.max_output_bytes);
 
-    // Allocation preflight: decoded frames, the decoder's scene copy and the
-    // simplified base, plus trajectory keys (at most three sample copies per
-    // pixel-tick) and per-pixel bookkeeping.
-    let samples = mul(pixels, frame_count)?;
-    let source_bytes = field_bytes(scene, &mut analysis_budget)?;
-    let frame_bytes = add(
-        mul(samples, size_of::<Rgb>())?,
+    // Reference decode. The decoder owns a copy of the scene while it writes
+    // every frame; both are charged first and form its whole output budget
+    // (a field-only scene needs no decoder scratch). The copy is released
+    // once the frames exist.
+    let copy_bytes = field_bytes(scene, &mut analysis_budget)?;
+    let expected_frames = add(
         mul(frame_count, size_of::<Vec<Rgb>>())?,
+        mul(mul(pixels, frame_count)?, size_of::<Rgb>())?,
     )?;
-    let key_bytes = mul(samples, 3 * size_of::<Sample>())?;
-    let pixel_bytes = mul(pixels, PIXEL_BOOKKEEPING_BYTES + size_of::<Gate>())?;
-    let scratch = add(
-        add(frame_bytes, mul(source_bytes, 2)?)?,
-        add(key_bytes, pixel_bytes)?,
-    )?;
-    if scratch > limits.max_output_bytes {
-        return Err(Error::Limit("temporal lift allocation"));
-    }
-
-    let decode_limits = Limits {
-        max_work: eighth,
-        ..*limits
+    memory.charge(copy_bytes)?;
+    memory.charge(expected_frames)?;
+    let frames = {
+        let decoder = Decoder::new_scene(
+            scene.clone(),
+            Limits {
+                max_work: eighth,
+                max_output_bytes: add(copy_bytes, expected_frames)?,
+                ..*limits
+            },
+        )?;
+        decoder.decode_sequence(0, field.frame_count)?.frames
     };
-    let frames = Decoder::new_scene(scene.clone(), decode_limits)?
-        .decode_sequence(0, field.frame_count)?
-        .frames;
+    memory.charge(frames_bytes(&frames)?.saturating_sub(expected_frames))?;
+    memory.release(copy_bytes);
 
-    let analysis = analyse(&frames, width, limits, &mut analysis_budget)?;
+    let analysis = analyse(&frames, width, limits, &mut analysis_budget, &mut memory)?;
     if analysis.runs.is_empty() && analysis.zones.is_empty() {
         return Ok(None);
     }
@@ -915,10 +1212,12 @@ fn lift(
             expression,
             limits,
             &mut analysis_budget,
+            &mut memory,
         )?
         else {
             continue;
         };
+        memory.charge(zones_bytes(&analysis.zones)?)?;
         let layer = TemporalLayer {
             root: None,
             zones: analysis.zones.clone(),
@@ -926,7 +1225,9 @@ fn lift(
             rules,
         };
         if !layer.is_empty() && !layers.contains(&layer) {
-            push(&mut layers, layer)?;
+            push(&mut layers, layer, &mut memory)?;
+        } else {
+            memory.release(layer_bytes(&layer)?);
         }
     }
     if layers.is_empty() {
@@ -940,53 +1241,71 @@ fn lift(
             options,
             &Limits {
                 max_work: eighth,
+                max_output_bytes: memory.remaining(),
                 ..*limits
             },
         )?
         .len(),
     };
-    let encode_limits = Limits {
-        max_work: eighth,
-        ..*limits
-    };
-    let mut base = Some(simplified_base(scene, &analysis.base)?);
-    let mut best: Option<Lifted> = None;
-    let candidates = layers.len();
-    for (index, temporal) in layers.into_iter().enumerate() {
-        let base = if index + 1 == candidates {
-            base.take()
-        } else {
-            base.clone()
-        };
-        let candidate = TemporalScene {
-            base: base.ok_or(Error::Invalid("temporal lift base"))?,
+    let mut base = simplified_base(scene, &analysis.base, &mut analysis_budget, &mut memory)?;
+    memory.release(analysis_bytes(&analysis)?);
+    drop(analysis);
+
+    // Every candidate shares the one simplified base; only the smallest
+    // admissible layer and its file are retained.
+    let mut best: Option<(TemporalLayer, Vec<u8>)> = None;
+    for temporal in layers {
+        let candidate = TemporalScene { base, temporal };
+        let encoded = encode_temporal_scene(
+            &candidate,
+            options,
+            &Limits {
+                max_work: eighth,
+                max_output_bytes: memory.remaining(),
+                ..*limits
+            },
+        );
+        let TemporalScene {
+            base: shared,
             temporal,
-        };
-        let bytes = match encode_temporal_scene(&candidate, options, &encode_limits) {
+        } = candidate;
+        base = shared;
+        let bytes = match encoded {
             Ok(bytes) => bytes,
             Err(Error::Limit(reason)) => return Err(Error::Limit(reason)),
-            Err(_) => continue,
+            Err(_) => {
+                memory.release(layer_bytes(&temporal)?);
+                continue;
+            }
         };
+        memory.charge(vec_bytes(&bytes)?)?;
         let smallest = match &best {
-            Some(chosen) => bytes.len() < chosen.bytes.len(),
+            Some((_, chosen)) => bytes.len() < chosen.len(),
             None => true,
         };
         if bytes.len() < reference && smallest {
-            best = Some(Lifted {
-                scene: candidate,
-                bytes,
-            });
+            if let Some((layer, file)) = best.take() {
+                memory.release(add(layer_bytes(&layer)?, vec_bytes(&file)?)?);
+            }
+            best = Some((temporal, bytes));
+        } else {
+            memory.release(add(layer_bytes(&temporal)?, vec_bytes(&bytes)?)?);
         }
     }
-    let Some(best) = best else {
+    let Some((temporal, bytes)) = best else {
         return Ok(None);
     };
+    let candidate = TemporalScene { base, temporal };
     let verify_limits = Limits {
         max_work: quarter,
+        max_output_bytes: memory.remaining(),
         ..*limits
     };
-    if reconstructs(&best.scene, &frames, &verify_limits)? {
-        Ok(Some(best))
+    if reconstructs(&candidate, &frames, &verify_limits)? {
+        Ok(Some(Lifted {
+            scene: candidate,
+            bytes,
+        }))
     } else {
         Ok(None)
     }

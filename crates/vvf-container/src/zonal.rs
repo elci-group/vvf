@@ -104,12 +104,34 @@ pub fn encode_zonal_scene(
     }
 }
 
+/// Greedy maximal-rectangle planner over the complete schedule field.
+///
+/// Pixels are visited in row-major order; the first uncovered pixel starts a
+/// rectangle that extends right over uncovered identical schedules and then
+/// down while every pixel of the next row segment is uncovered and identical.
+/// Top-left corners are therefore emitted in strictly increasing row-major
+/// order, rectangles never overlap, and every pixel is covered exactly once.
+/// This shares column-coherent content (a static gradient, an object's
+/// trajectory) across all of its rows, which the earlier planner could only
+/// do for full-width identical rows; on such content it emitted one zone per
+/// horizontal run per row and exhausted the zone cap.
 fn candidate(field: &Programme, limits: &Limits) -> Result<Vec<u8>, Error> {
-    // Full-width identical rows form rectangles; otherwise horizontal runs.
     // No inference, overlap, temporal refitting or lossy transformation.
     let width = field.width as usize;
     let height = field.height as usize;
-    let mut work = 0usize;
+    let pixels = field.pixels.len();
+    if mul(width, height)? != pixels {
+        return Err(Error::Invalid("zonal field geometry"));
+    }
+    // The coverage mask is resident for the whole search and is charged with
+    // the output buffer in every residency check below.
+    let mask = mul(pixels, size_of::<bool>())?;
+    check(mask, limits.max_output_bytes, "zonal coverage allocation")?;
+    // One unit per pixel for the row-major scan over the mask.
+    let mut work = pixels;
+    check(work, limits.max_work, "zonal search work")?;
+    let mut covered: Vec<bool> = reserve(pixels)?;
+    covered.resize(pixels, false);
     let mut output: Vec<u8> = reserve(HEADER_BYTES + 8)?;
     output.extend_from_slice(MAGIC);
     output.extend_from_slice(&7u16.to_le_bytes());
@@ -120,99 +142,99 @@ fn candidate(field: &Programme, limits: &Limits) -> Result<Vec<u8>, Error> {
         field.timebase_num,
         field.timebase_den,
         field.frame_count,
-        count(field.pixels.len())?,
+        count(pixels)?,
     ] {
         output.extend_from_slice(&n.to_le_bytes());
     }
     output.extend_from_slice(b"ZONE");
     output.extend_from_slice(&0u32.to_le_bytes());
     let mut zones = 0usize;
-    let mut y = 0;
-    while y < height {
-        let mut x = 0;
-        let mut next_y = y + 1;
-        while x < width {
-            let schedule = &field.pixels[y * width + x];
-            let (schedule_bytes, schedule_work, _) = cost(schedule)?;
-            let mut end = x + 1;
-            while end < width {
-                work = add(
-                    work,
-                    add(schedule_work, cost(&field.pixels[y * width + end])?.1)?,
-                )?;
-                check(work, limits.max_work, "zonal search work")?;
-                if field.pixels[y * width + end] != *schedule {
-                    break;
-                }
-                end += 1;
-            }
-            let mut bottom = y + 1;
-            if x == 0 && end == width {
-                'rows: while bottom < height {
-                    for other in &field.pixels[bottom * width..(bottom + 1) * width] {
-                        work = add(work, add(schedule_work, cost(other)?.1)?)?;
-                        check(work, limits.max_work, "zonal search work")?;
-                        if other != schedule {
-                            break 'rows;
-                        }
-                    }
-                    bottom += 1;
-                }
-                next_y = bottom;
-            }
-            zones = add(zones, 1)?;
-            check(zones, limits.max_dictionary_entries.min(4096), "zones")?;
-            let overhead = add(size_of::<Vec<Gate>>(), schedule_bytes)?;
-            check(
-                add(output.len(), mul(overhead, 2)?)?,
-                limits.max_output_bytes,
-                "zonal candidate allocation",
-            )?;
-            let mut pixels = reserve(1)?;
-            pixels.push(copy_schedule(schedule)?);
-            let single = Programme {
-                width: 1,
-                height: 1,
-                pixels,
-                timebase_num: field.timebase_num,
-                timebase_den: field.timebase_den,
-                frame_count: field.frame_count,
-            };
-            let child_limits = Limits {
-                max_output_bytes: limits
-                    .max_output_bytes
-                    .saturating_sub(add(output.len(), overhead)?),
-                max_work: limits.max_work.saturating_sub(work),
-                ..*limits
-            };
-            let child = encode(&single, &child_limits)?;
-            // Account conservative bounds for child validation/serialization.
-            work = add(work, add(mul(schedule_work, 4)?, child.len())?)?;
-            check(work, limits.max_work, "zonal encoding work")?;
-            let length = add(add(output.len(), 20)?, add(child.len(), 4)?)?;
-            check(length, limits.max_file_bytes, "zonal file bytes")?;
-            check(
-                add(add(length, child.len())?, overhead)?,
-                limits.max_output_bytes,
-                "zonal output bytes",
-            )?;
-            output
-                .try_reserve_exact(length - output.len())
-                .map_err(|_| Error::Limit("zonal allocation"))?;
-            for n in [
-                count(x)?,
-                count(y)?,
-                count(end - x)?,
-                count(bottom - y)?,
-                count(child.len())?,
-            ] {
-                output.extend_from_slice(&n.to_le_bytes());
-            }
-            output.extend_from_slice(&child);
-            x = end;
+    for start in 0..pixels {
+        if covered[start] {
+            continue;
         }
-        y = next_y;
+        let (y, x) = (start / width, start % width);
+        let schedule = &field.pixels[start];
+        let (schedule_bytes, schedule_work, _) = cost(schedule)?;
+        // Each comparison is charged for both schedules' gates and payloads.
+        let mut same = |index: usize| -> Result<bool, Error> {
+            if covered[index] {
+                return Ok(false);
+            }
+            work = add(work, add(schedule_work, cost(&field.pixels[index])?.1)?)?;
+            check(work, limits.max_work, "zonal search work")?;
+            Ok(field.pixels[index] == *schedule)
+        };
+        let mut end = x + 1;
+        while end < width && same(y * width + end)? {
+            end += 1;
+        }
+        let mut bottom = y + 1;
+        'rows: while bottom < height {
+            for col in x..end {
+                if !same(bottom * width + col)? {
+                    break 'rows;
+                }
+            }
+            bottom += 1;
+        }
+        let area = mul(end - x, bottom - y)?;
+        work = add(work, area)?;
+        check(work, limits.max_work, "zonal coverage work")?;
+        for row in y..bottom {
+            covered[row * width + x..row * width + end].fill(true);
+        }
+        zones = add(zones, 1)?;
+        check(zones, limits.max_dictionary_entries.min(4096), "zones")?;
+        let overhead = add(size_of::<Vec<Gate>>(), schedule_bytes)?;
+        check(
+            add(add(output.len(), mask)?, mul(overhead, 2)?)?,
+            limits.max_output_bytes,
+            "zonal candidate allocation",
+        )?;
+        let mut single_pixels = reserve(1)?;
+        single_pixels.push(copy_schedule(schedule)?);
+        let single = Programme {
+            width: 1,
+            height: 1,
+            pixels: single_pixels,
+            timebase_num: field.timebase_num,
+            timebase_den: field.timebase_den,
+            frame_count: field.frame_count,
+        };
+        let child_limits = Limits {
+            max_output_bytes: limits
+                .max_output_bytes
+                .saturating_sub(add(add(output.len(), mask)?, overhead)?),
+            max_work: limits.max_work.saturating_sub(work),
+            ..*limits
+        };
+        let child = encode(&single, &child_limits)?;
+        // Account conservative bounds for child validation/serialization.
+        work = add(work, add(mul(schedule_work, 4)?, child.len())?)?;
+        check(work, limits.max_work, "zonal encoding work")?;
+        let length = add(add(output.len(), 20)?, add(child.len(), 4)?)?;
+        check(length, limits.max_file_bytes, "zonal file bytes")?;
+        check(
+            add(add(add(length, child.len())?, overhead)?, mask)?,
+            limits.max_output_bytes,
+            "zonal output bytes",
+        )?;
+        output
+            .try_reserve_exact(length - output.len())
+            .map_err(|_| Error::Limit("zonal allocation"))?;
+        for n in [
+            count(x)?,
+            count(y)?,
+            count(end - x)?,
+            count(bottom - y)?,
+            count(child.len())?,
+        ] {
+            output.extend_from_slice(&n.to_le_bytes());
+        }
+        output.extend_from_slice(&child);
     }
+    drop(covered);
     output[36..40].copy_from_slice(&count(zones)?.to_le_bytes());
     work = add(work, output.len())?;
     check(work, limits.max_work, "zonal checksum work")?;

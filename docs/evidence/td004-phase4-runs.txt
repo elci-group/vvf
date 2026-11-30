@@ -1,0 +1,56 @@
+# td004_keys on the full interview, 240x135 (stdin, 25,287 frames), intervals 48,240, 200 seeks
+policy	bytes	vs_none	keys	longest_run	encode_s
+none	250032267	+0.000%	1	25287	185.1
+cuts	248495770	-0.615%	162	1076	352.3
+every48	258181918	+3.259%	527	48	185.8
+cuts+48	256070983	+2.415%	621	48	333.2
+every240	251577251	+0.618%	106	240	172.6
+cuts+240	249266447	-0.306%	209	240	342.1
+full	cuts	frames=25287	decode_s=82.3	fps=307	exact=1
+seek	cuts	seeks=200	exact=1	decoded_frames median=116 p95=490 max=1069	ms median=337.9 p95=1308.3 max=2919.1
+full	cuts+48	frames=25287	decode_s=82.3	fps=307	exact=1
+seek	cuts+48	seeks=200	exact=1	decoded_frames median=24 p95=45 max=48	ms median=68.5 p95=127.3 max=166.2
+full	cuts+240	frames=25287	decode_s=89.5	fps=282	exact=1
+seek	cuts+240	seeks=200	exact=1	decoded_frames median=72 p95=209 max=238	ms median=212.6 p95=574.4 max=663.7
+
+# td004_keys on the Phase 1 crops, interval 8, 20 seeks
+== c480x270x32
+policy	bytes	vs_none	keys	longest_run	encode_s
+none	711717	+0.000%	1	32	0.7
+cuts	711717	+0.000%	1	32	1.0
+every8	750648	+5.470%	4	8	0.6
+cuts+8	750648	+5.470%	4	8	0.9
+full	cuts	frames=32	decode_s=0.6	fps=50	exact=1
+seek	cuts	seeks=20	exact=1	decoded_frames median=16 p95=32 max=32	ms median=197.8 p95=613.0 max=662.5
+full	cuts+8	frames=32	decode_s=0.4	fps=78	exact=1
+seek	cuts+8	seeks=20	exact=1	decoded_frames median=4 p95=8 max=8	ms median=46.7 p95=94.8 max=100.3
+== c960x540x8
+policy	bytes	vs_none	keys	longest_run	encode_s
+none	79247	+0.000%	1	8	0.5
+cuts	79247	+0.000%	1	8	0.6
+every8	79247	+0.000%	1	8	0.5
+cuts+8	79247	+0.000%	1	8	0.6
+full	cuts	frames=8	decode_s=0.4	fps=21	exact=1
+seek	cuts	seeks=20	exact=1	decoded_frames median=5 p95=8 max=8	ms median=213.3 p95=316.0 max=317.9
+full	cuts+8	frames=8	decode_s=0.4	fps=21	exact=1
+seek	cuts+8	seeks=20	exact=1	decoded_frames median=4 p95=8 max=8	ms median=176.5 p95=308.1 max=309.0
+== c1920x1080x2
+policy	bytes	vs_none	keys	longest_run	encode_s
+none	374529	+0.000%	1	2	0.4
+cuts	374529	+0.000%	1	2	0.6
+every8	374529	+0.000%	1	2	0.6
+cuts+8	374529	+0.000%	1	2	0.6
+full	cuts	frames=2	decode_s=0.4	fps=5	exact=1
+seek	cuts	seeks=20	exact=1	decoded_frames median=2 p95=2 max=2	ms median=362.1 p95=368.0 max=380.4
+full	cuts+8	frames=2	decode_s=0.4	fps=5	exact=1
+seek	cuts+8	seeks=20	exact=1	decoded_frames median=2 p95=2 max=2	ms median=362.5 p95=381.6 max=394.5
+== c960x540x32
+policy	bytes	vs_none	keys	longest_run	encode_s
+none	1428650	+0.000%	1	32	2.5
+cuts	1420378	-0.579%	2	27	2.9
+every8	1506924	+5.479%	4	8	2.6
+cuts+8	1498611	+4.897%	5	8	2.9
+full	cuts	frames=32	decode_s=1.6	fps=20	exact=1
+seek	cuts	seeks=20	exact=1	decoded_frames median=11 p95=24 max=26	ms median=449.8 p95=988.0 max=1047.5
+full	cuts+8	frames=32	decode_s=1.6	fps=20	exact=1
+seek	cuts+8	seeks=20	exact=1	decoded_frames median=3 p95=8 max=8	ms median=136.7 p95=344.4 max=345.4

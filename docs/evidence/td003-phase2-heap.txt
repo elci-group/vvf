@@ -1,0 +1,53 @@
+# VVF-TD-003 Phase 2 heap audit (tools/td003-heap, TD003_HEAP_ASSERT=1, tolerance 1 MiB)
+# vvf encode <crop> --profile storage --max-work 1e11; no-ledger rows: --max-output-bytes <cap>; ledger rows: --max-output-bytes 1 GiB --memory-budget <cap>
+# heap = peak counted heap bytes for the whole process; within/OVER compares it with the budget (the OVER rows exceed it by 1,479-3,204 bytes)
+t0010-1920x1080x2    no-ledger cap= 128 exit=1 heap= 139.9 (1.09x       ) peak-stage=compile  bytes=-         VVF resource limit: compiler programme allocation
+t0010-1920x1080x2    no-ledger cap= 256 exit=0 heap= 347.4 (1.36x       ) peak-stage=verify   bytes=33569347  
+t0010-1920x1080x2    no-ledger cap=  64 exit=1 heap=  75.9 (1.19x       ) peak-stage=compile  bytes=-         VVF resource limit: compiler programme allocation
+t0010-1920x1080x2    ledger    cap= 128 exit=1 heap= 128.0 (1.00x OVER  ) peak-stage=compile  bytes=-         VVF resource limit: compiler programme allocation
+t0010-1920x1080x2    ledger    cap= 256 exit=1 heap= 154.2 (0.60x within) peak-stage=compile  bytes=-         VVF resource limit: scene allocation
+t0010-1920x1080x2    ledger    cap= 512 exit=0 heap= 347.4 (0.68x within) peak-stage=verify   bytes=33569347  I2 holds
+t0010-1920x1080x2    ledger    cap=  64 exit=1 heap=  64.0 (1.00x OVER  ) peak-stage=compile  bytes=-         VVF resource limit: compiler programme allocation
+t0010-480x270x32     no-ledger cap= 128 exit=0 heap=  74.4 (0.58x       ) peak-stage=select   bytes=3982609   
+t0010-480x270x32     no-ledger cap= 256 exit=0 heap=  74.4 (0.29x       ) peak-stage=select   bytes=3982609   
+t0010-480x270x32     no-ledger cap=  64 exit=0 heap=  59.7 (0.93x       ) peak-stage=select   bytes=4177791   
+t0010-480x270x32     ledger    cap= 128 exit=0 heap=  74.4 (0.58x within) peak-stage=select   bytes=3982609   I2 holds
+t0010-480x270x32     ledger    cap= 256 exit=0 heap=  74.4 (0.29x within) peak-stage=select   bytes=3982609   I2 holds
+t0010-480x270x32     ledger    cap= 512 exit=0 heap=  74.4 (0.15x within) peak-stage=select   bytes=3982609   I2 holds
+t0010-480x270x32     ledger    cap=  64 exit=0 heap=  57.7 (0.90x within) peak-stage=select   bytes=4177791   I2 holds
+t0010-960x540x16     no-ledger cap= 128 exit=0 heap= 136.3 (1.06x       ) peak-stage=select   bytes=13466798  
+t0010-960x540x16     no-ledger cap= 256 exit=0 heap= 164.2 (0.64x       ) peak-stage=select   bytes=13466798  
+t0010-960x540x16     no-ledger cap=  64 exit=0 heap= 135.9 (2.12x       ) peak-stage=verify   bytes=13466798  
+t0010-960x540x16     ledger    cap= 128 exit=0 heap= 127.0 (0.99x within) peak-stage=verify   bytes=13466798  I2 holds
+t0010-960x540x16     ledger    cap= 256 exit=0 heap= 164.2 (0.64x within) peak-stage=select   bytes=13466798  I2 holds
+t0010-960x540x16     ledger    cap= 512 exit=0 heap= 164.2 (0.32x within) peak-stage=select   bytes=10359490  I2 holds
+t0010-960x540x16     ledger    cap=  64 exit=1 heap=  64.0 (1.00x OVER  ) peak-stage=compile  bytes=-         VVF resource limit: compiler programme allocation
+t0010-960x540x2      no-ledger cap= 128 exit=0 heap=  98.3 (0.77x       ) peak-stage=select   bytes=634634    
+t0010-960x540x2      no-ledger cap= 256 exit=0 heap= 101.5 (0.40x       ) peak-stage=compile  bytes=634634    
+t0010-960x540x2      no-ledger cap=  64 exit=0 heap=  79.1 (1.24x       ) peak-stage=select   bytes=634634    
+t0010-960x540x2      ledger    cap= 128 exit=0 heap=  79.1 (0.62x within) peak-stage=select   bytes=634634    I2 holds
+t0010-960x540x2      ledger    cap= 256 exit=0 heap= 101.5 (0.40x within) peak-stage=compile  bytes=634634    I2 holds
+t0010-960x540x2      ledger    cap= 512 exit=0 heap= 101.5 (0.20x within) peak-stage=compile  bytes=634634    I2 holds
+t0010-960x540x2      ledger    cap=  64 exit=1 heap=  38.6 (0.60x within) peak-stage=compile  bytes=-         VVF resource limit: scene allocation
+t0010-960x540x32     no-ledger cap= 128 exit=0 heap= 191.5 (1.50x       ) peak-stage=verify   bytes=24372514  
+t0010-960x540x32     no-ledger cap= 256 exit=0 heap= 202.4 (0.79x       ) peak-stage=select   bytes=24372514  
+t0010-960x540x32     no-ledger cap=  64 exit=1 heap= 111.5 (1.74x       ) peak-stage=compile  bytes=-         VVF resource limit: compiler programme allocation
+t0010-960x540x32     ledger    cap= 128 exit=1 heap= 113.3 (0.89x within) peak-stage=compile  bytes=-         VVF resource limit: scene allocation
+t0010-960x540x32     ledger    cap= 256 exit=0 heap= 202.4 (0.79x within) peak-stage=select   bytes=24372514  I2 holds
+t0010-960x540x32     ledger    cap= 512 exit=0 heap= 219.5 (0.43x within) peak-stage=select   bytes=24176370  I2 holds
+t0010-960x540x32     ledger    cap=  64 exit=1 heap=  49.9 (0.78x within) peak-stage=ingest   bytes=-         VVF resource limit: source allocation
+t0010-960x540x8      no-ledger cap= 128 exit=0 heap= 111.6 (0.87x       ) peak-stage=verify   bytes=10850741  
+t0010-960x540x8      no-ledger cap= 256 exit=0 heap= 133.3 (0.52x       ) peak-stage=select   bytes=10850741  
+t0010-960x540x8      no-ledger cap=  64 exit=0 heap= 111.6 (1.74x       ) peak-stage=verify   bytes=10850741  
+t0010-960x540x8      ledger    cap= 128 exit=0 heap= 111.6 (0.87x within) peak-stage=verify   bytes=10850741  I2 holds
+t0010-960x540x8      ledger    cap= 256 exit=0 heap= 133.3 (0.52x within) peak-stage=select   bytes=10850741  I2 holds
+t0010-960x540x8      ledger    cap= 512 exit=0 heap= 133.3 (0.26x within) peak-stage=select   bytes=7358751   I2 holds
+t0010-960x540x8      ledger    cap=  64 exit=1 heap=  53.8 (0.84x within) peak-stage=compile  bytes=-         VVF resource limit: scene allocation
+
+# Native 4K (3840x2160), --max-work 1e11 --max-output-bytes 3 GiB, default profile
+4k-x2.1GiB     heap=  617.0 MiB rss=764068 KiB VVF resource limit: scene allocation
+4k-x2.2GiB     heap= 1363.9 MiB rss=1658776 KiB I2 holds
+4k-x2.none     heap= 1363.9 MiB rss=1658764 KiB 
+4k-x8.2GiB     heap= 1747.2 MiB rss=2076664 KiB I2 holds
+4k-x8.3GiB     heap= 1747.2 MiB rss=2076464 KiB I2 holds
+4k-x8.none     heap= 1747.2 MiB rss=2076696 KiB 

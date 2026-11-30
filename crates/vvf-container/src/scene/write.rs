@@ -1,7 +1,7 @@
 // Copyright (c) 2026 VVF contributors
 // SPDX-License-Identifier: MIT
 //! Pixel table serialization for the v2/v3/v6 field layouts.
-use super::dictionary::{self, Candidate};
+use super::dictionary::{self, Dictionary};
 use super::Work;
 use crate::dcss::{self, ColourPlan};
 use crate::{count, subspace};
@@ -12,7 +12,7 @@ pub(super) fn write_pixels(
     scene: &Scene,
     models: &[Option<ChromaticLine>],
     colour: Option<&ColourPlan>,
-    entries: &[Candidate<'_>],
+    entries: &Dictionary<'_>,
     work: &mut Work,
 ) -> Result<(), Error> {
     for (index, pixel) in scene.field.pixels.iter().enumerate() {
@@ -33,7 +33,7 @@ fn write_gate(
     gate: &Gate,
     model: Option<ChromaticLine>,
     colour: Option<&ColourPlan>,
-    entries: &[Candidate<'_>],
+    entries: &Dictionary<'_>,
     work: &mut Work,
 ) -> Result<(), Error> {
     output.extend_from_slice(&gate.start.to_le_bytes());

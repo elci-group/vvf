@@ -1,0 +1,39 @@
+# VVF-TD-003 Phase 6: 15 s native 4K (3840x2160x360) at --memory-profile consumer (512 MiB)
+# command: see td003-phase6.md §2; run under tools/td003-heap with TD003_HEAP_ASSERT=1
+## encode stdout
+tiled=v12 width=3840 height=2160 frames=360 tile=256x256 window_frames=64 tiles=135 windows=6 bricks=810 container_bytes=4362326373 payload_bytes=4362319829 brick_bytes_min=926078 brick_bytes_max=13848756 brick_max_error=0
+passes=2 spill_window_frames=8 spill_bricks=6075 spill_bytes=9090053455 spans=6 span_frames=64 spill_peak_bytes=1713674694
+verification=bricks+readback source_sha256=e9b038f8d24c168fd290eddb361995435ee70667d58df29471d0ef19e5e13d50
+seconds_pass1=525.763 seconds_pass2=4117.724 seconds_verify=21.190 frames_per_second=0.0772
+memory_budget=536870912 ledger_peak_bytes=231596143
+## encode GNU time: seconds max_rss_kib
+4664.73 294844
+## heap probe (last stages)
+stage=spill live_start_bytes=27011000 ledger_start_bytes=26999856 peak_bytes=227134008
+stage=consolidate live_start_bytes=27011000 ledger_start_bytes=26999856 peak_bytes=28085544
+stage=spill live_start_bytes=27025560 ledger_start_bytes=26999856 peak_bytes=227148568
+stage=consolidate live_start_bytes=27025560 ledger_start_bytes=26999856 peak_bytes=28100104
+stage=spill live_start_bytes=27034200 ledger_start_bytes=26999856 peak_bytes=227157208
+stage=consolidate live_start_bytes=27034200 ledger_start_bytes=26999856 peak_bytes=28108744
+stage=spill live_start_bytes=27054680 ledger_start_bytes=26999856 peak_bytes=227177688
+stage=consolidate live_start_bytes=27054680 ledger_start_bytes=26999856 peak_bytes=28129224
+stage=spill live_start_bytes=27071960 ledger_start_bytes=26999856 peak_bytes=227191728
+stage=consolidate live_start_bytes=27071960 ledger_start_bytes=26999856 peak_bytes=28136784
+stage=verify live_start_bytes=85080 ledger_start_bytes=0 peak_bytes=14995372
+stage=end live_start_bytes=86104 ledger_start_bytes=0 peak_bytes=86113
+heap_peak_bytes=245599450 heap_final_bytes=50724 allocations=1796798272
+I2 holds: heap_peak_bytes=245599450 <= budget 536870912 + tolerance 1048576
+## raw RGB sha256 (ffmpeg tee); the 15 s experiment recorded 66a9cc05…
+66a9cc054fdb469431d3b9a0208b667a0e26379e8abed17429dfbc3dc7bf8d2f  -
+## wall seconds
+4665
+## sampled process-group RSS max (KiB; encoder + ffmpeg + tee + sha256sum)
+1102176
+## df before / after (bytes: size used available)
+/dev/nvme0n1p3 493408342016 460862283776 7407063040  99% /
+/dev/nvme0n1p3 493408342016 465358110720 2911236096 100% /
+## independent verify: vvf verify --source - --window-frames 8
+frames=360 windows=45 window_frames=8 max_error=0 mse=0 psnr=inf source_sha256=e9b038f8d24c168fd290eddb361995435ee70667d58df29471d0ef19e5e13d50 decoded_sha256=e9b038f8d24c168fd290eddb361995435ee70667d58df29471d0ef19e5e13d50
+valid: reconstruction within max_error=0 of the source
+## verify GNU time: seconds max_rss_kib
+648.27 313228

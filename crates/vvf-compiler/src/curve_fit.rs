@@ -205,9 +205,7 @@ mod tests {
     }
 
     fn run(samples: &[[i16; 3]]) -> Vec<Knot> {
-        let mut work = super::super::Work {
-            remaining: usize::MAX,
-        };
+        let mut work = super::super::Work::new(usize::MAX);
         fit(samples, &limits(), &mut work).expect("fit")
     }
 
@@ -286,7 +284,7 @@ mod tests {
     #[test]
     fn resource_limits_are_checked() {
         let samples = [[0, 0, 0], [10, 0, 0]];
-        let mut work = super::super::Work { remaining: 0 };
+        let mut work = super::super::Work::new(0 );
         assert_eq!(
             fit(&samples, &limits(), &mut work),
             Err(Error::Limit("compiler work"))
@@ -294,9 +292,7 @@ mod tests {
 
         let mut constrained = limits();
         constrained.max_frames = 1;
-        let mut work = super::super::Work {
-            remaining: usize::MAX,
-        };
+        let mut work = super::super::Work::new(usize::MAX);
         assert_eq!(
             fit(&samples, &constrained, &mut work),
             Err(Error::Limit("modulation frame count"))
@@ -304,9 +300,7 @@ mod tests {
 
         constrained = limits();
         constrained.max_knots = 1;
-        let mut work = super::super::Work {
-            remaining: usize::MAX,
-        };
+        let mut work = super::super::Work::new(usize::MAX);
         assert_eq!(
             fit(&samples, &constrained, &mut work),
             Err(Error::Limit("modulation knot count"))
@@ -318,9 +312,7 @@ mod tests {
         let samples = [[-2, 4, 8], [3, -1, 0]];
         let mut constrained = limits();
         constrained.max_output_bytes = 2 * size_of::<Knot>();
-        let mut work = super::super::Work {
-            remaining: usize::MAX,
-        };
+        let mut work = super::super::Work::new(usize::MAX);
         let knots = fit(&samples, &constrained, &mut work).expect("two-knot output fits");
         assert_eq!(knots.len(), 2);
         compare_dense(&samples, &knots);
