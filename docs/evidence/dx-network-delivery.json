@@ -1,0 +1,36 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "name": "file: docs/evidence/dx-network-smoke.json",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (191 bytes)"
+    },
+    {
+      "name": "Installed worker executable",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 50 ms)"
+    },
+    {
+      "name": "Installed administrator executable",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 50 ms)"
+    },
+    {
+      "name": "Optional worker network tests",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 251 ms)"
+    },
+    {
+      "name": "Optional worker lint",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 251 ms)"
+    }
+  ],
+  "duration_ms": 604
+}

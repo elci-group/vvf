@@ -9,6 +9,7 @@ use vvf_core::Error;
 /// head, so suffix results cannot prevent progress. Callers must bound active
 /// tasks and apply dispatch backpressure before accepting results.
 pub struct ResultStore {
+    transaction_job: Option<crate::leases::JobId>,
     order: Vec<TaskId>,
     slots: BTreeMap<TaskId, (usize, Option<Vec<u8>>)>,
     cursor: usize,
@@ -37,6 +38,7 @@ impl ResultStore {
             }
         }
         Ok(Self {
+            transaction_job: None,
             order: order.to_vec(),
             slots,
             cursor: 0,
@@ -86,6 +88,39 @@ impl ResultStore {
         self.retained += bytes.capacity();
         slot.1 = Some(bytes);
         Ok(true)
+    }
+
+    /// Atomically retain payload bytes with lease completion. If identity,
+    /// dependency or capacity checks fail, the store and task state are unchanged.
+    /// The caller must validate the complete operation result before invoking.
+    pub fn accept_result(
+        &mut self,
+        coordinator: &mut crate::leases::LeaseCoordinator<'_>,
+        assignment: crate::leases::Assignment,
+        now_ms: u64,
+        bytes: Vec<u8>,
+    ) -> Result<bool, Error> {
+        if self
+            .transaction_job
+            .is_some_and(|job| job != assignment.job)
+        {
+            return Err(Error::Invalid("DX result store job mismatch"));
+        }
+        if self.transaction_job.is_none() && (self.retained != 0 || self.cursor != 0) {
+            return Err(Error::Invalid(
+                "DX result store already used outside transaction",
+            ));
+        }
+        let mut payload = Some(bytes);
+        let accepted = coordinator.accept_verified_with(assignment, now_ms, || {
+            let bytes = payload
+                .take()
+                .ok_or(Error::Invalid("DX missing result payload"))?;
+            self.insert_verified(assignment.task, bytes)?;
+            Ok(())
+        })?;
+        self.transaction_job = Some(assignment.job);
+        Ok(accepted)
     }
 
     /// Moves the next result to the assembler. The caller then owns its memory;

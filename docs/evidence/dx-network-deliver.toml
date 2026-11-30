@@ -1,0 +1,17 @@
+[[command]]
+name = "Installed worker executable"
+cmd = ["test", "-x", "bin/vvfd"]
+[[command]]
+name = "Installed administrator executable"
+cmd = ["test", "-x", "bin/vvfctl"]
+[[file]]
+path = "docs/evidence/dx-network-smoke.json"
+require_regex = ['"lan_discovery": true', '"remote_encode_source_verified": true']
+[[command]]
+name = "Optional worker network tests"
+cmd = ["cargo", "test", "-p", "vvf-network", "--locked", "--offline"]
+timeout_secs = 120
+[[command]]
+name = "Optional worker lint"
+cmd = ["cargo", "clippy", "-p", "vvf-network", "--all-targets", "--locked", "--offline", "--", "-D", "warnings"]
+timeout_secs = 120

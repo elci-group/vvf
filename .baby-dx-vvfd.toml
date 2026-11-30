@@ -1,0 +1,5 @@
+schema = "baby.install/v1"
+build_system = "cargo"
+binary = "vvfd"
+artifact = "target/release/vvfd"
+commands = [["cargo", "build", "--release", "--locked", "--offline", "-p", "vvf-network", "--bin", "vvfd"]]

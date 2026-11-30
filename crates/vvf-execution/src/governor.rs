@@ -18,15 +18,28 @@ pub struct MemoryBudget {
     state: Arc<Mutex<State>>,
 }
 
-struct State { limit: usize, used: usize, peak: usize }
+struct State {
+    limit: usize,
+    used: usize,
+    peak: usize,
+}
 
 impl MemoryBudget {
     pub fn new(limit: usize) -> Self {
-        Self { state: Arc::new(Mutex::new(State { limit, used: 0, peak: 0 })) }
+        Self {
+            state: Arc::new(Mutex::new(State {
+                limit,
+                used: 0,
+                peak: 0,
+            })),
+        }
     }
 
     pub fn reserve(&self, bytes: usize) -> Result<Reservation, Error> {
-        let mut lease = Reservation { budget: self.clone(), bytes: 0 };
+        let mut lease = Reservation {
+            budget: self.clone(),
+            bytes: 0,
+        };
         lease.resize(bytes)?;
         Ok(lease)
     }
@@ -49,7 +62,10 @@ impl MemoryBudget {
     }
 }
 
-pub struct Reservation { budget: MemoryBudget, bytes: usize }
+pub struct Reservation {
+    budget: MemoryBudget,
+    bytes: usize,
+}
 
 impl Reservation {
     // Only the Mesut backend checks reservation ownership.
@@ -57,7 +73,9 @@ impl Reservation {
     pub(crate) fn belongs_to(&self, budget: &MemoryBudget) -> bool {
         Arc::ptr_eq(&self.budget.state, &budget.state)
     }
-    pub fn bytes(&self) -> usize { self.bytes }
+    pub fn bytes(&self) -> usize {
+        self.bytes
+    }
 
     pub fn available(&self) -> usize {
         let state = self.budget.state.lock().unwrap_or_else(|e| e.into_inner());
@@ -68,7 +86,8 @@ impl Reservation {
     /// the existing reservation intact. Drop releases it even on error/panic.
     pub fn resize(&mut self, bytes: usize) -> Result<(), Error> {
         let mut state = self.budget.state.lock().unwrap_or_else(|e| e.into_inner());
-        let used = (state.used - self.bytes).checked_add(bytes)
+        let used = (state.used - self.bytes)
+            .checked_add(bytes)
             .filter(|used| *used <= state.limit)
             .ok_or(Error::Limit("Mesut memory budget"))?;
         state.used = used;
@@ -80,11 +99,17 @@ impl Reservation {
     /// Select concurrency from cost and currently available memory, rather than
     /// pixel count. CPU capacity is refreshed at every admission boundary.
     pub fn capacity(&self, estimate: ResourceEstimate, max_workers: usize, ready: usize) -> usize {
-        if estimate.bytes == 0 || ready == 0 { return 0; }
+        if estimate.bytes == 0 || ready == 0 {
+            return 0;
+        }
         let cpu = std::thread::available_parallelism().map_or(1, usize::from);
         let memory = self.available() / estimate.bytes;
         // Tiny jobs are cheaper to run inline than to route through Mesut.
-        let useful = if estimate.work < 1_024 { 1 } else { max_workers };
+        let useful = if estimate.work < 1_024 {
+            1
+        } else {
+            max_workers
+        };
         memory.min(cpu).min(max_workers).min(ready).min(useful)
     }
 }

@@ -1,8 +1,8 @@
 #![cfg(feature = "distributed")]
 use std::io::{Cursor, Read};
 use vvf_execution::protocol::{
-    negotiate, read_frame, write_frame, Envelope, FrameLimits, MessageType, SequenceGuard, Version,
-    HEADER_BYTES, MAX_PAYLOAD_BYTES, VERSION,
+    negotiate, read_frame, read_frame_checked, write_frame, Envelope, FrameLimits, MessageType,
+    SequenceGuard, Version, HEADER_BYTES, MAX_PAYLOAD_BYTES, VERSION,
 };
 
 fn envelope() -> Envelope {
@@ -231,4 +231,52 @@ fn stream_io_faults_propagate_including_partial_headers_and_payloads() {
         assert_eq!(writer.bytes.len(), count);
     }
     assert!(read_frame(&mut FaultReader, VERSION, FrameLimits::default()).is_err());
+}
+
+#[test]
+fn checked_reader_rejects_session_and_sequence_before_payload_read() {
+    let limits = FrameLimits::default();
+    let guard = SequenceGuard::new([1; 16]);
+    for env in [
+        Envelope {
+            session_id: [2; 16],
+            payload_length: 3,
+            ..envelope()
+        },
+        Envelope {
+            sequence: 1,
+            payload_length: 3,
+            ..envelope()
+        },
+    ] {
+        let mut wire = Vec::new();
+        write_frame(&mut wire, env, b"abc", VERSION, limits).unwrap();
+        let mut reader = Cursor::new(wire);
+        assert!(read_frame_checked(&mut reader, VERSION, limits, &guard).is_err());
+        assert_eq!(reader.position(), HEADER_BYTES as u64);
+    }
+}
+
+#[test]
+fn checked_reader_does_not_advance_until_payload_validated_and_permit_committed() {
+    let limits = FrameLimits::default();
+    let env = Envelope {
+        message_type: MessageType::TaskOffer,
+        session_id: [1; 16],
+        sequence: 0,
+        payload_length: 3,
+        ..envelope()
+    };
+    let mut wire = Vec::new();
+    write_frame(&mut wire, env, b"abc", VERSION, limits).unwrap();
+    let guard = SequenceGuard::new([1; 16]);
+    let mut truncated = Cursor::new(&wire[..HEADER_BYTES + 2]);
+    assert!(read_frame_checked(&mut truncated, VERSION, limits, &guard).is_err());
+    let mut good = Cursor::new(&wire);
+    let (got, payload, permit) = read_frame_checked(&mut good, VERSION, limits, &guard).unwrap();
+    assert_eq!(payload, b"abc");
+    assert!(guard.check(&got).is_ok());
+    let mut guard = guard;
+    guard.commit(permit).unwrap();
+    assert!(guard.check(&Envelope { sequence: 0, ..got }).is_err());
 }

@@ -2,7 +2,7 @@
 
 Submitted 2026-11-30. Classification: core infrastructure; priority P0;
 encoder, decoder, runtime and networking; cross-platform, LAN-first.
-Status: proposed architecture; DX-0 experiment and local execution foundations implemented.
+Status: DX-0/local foundations implemented; experimental DX-1 TCP worker and remote brick operation available.
 This is the repository reconciliation of the submitted directive, not a claim
 that its deployment contracts or performance targets have been delivered.
 
@@ -21,7 +21,9 @@ transport integrity, not computational correctness.
 Extend `vvf-execution` rather than duplicating its shared encoder/decoder
 execution and memory governor. Its `distributed` feature provides a bounded DAG,
 coordinator-local task leases, canonical result buffering, envelope framing and
-playback merge/stability policies. It defaults off, has no networking dependencies,
+playback merge/stability policies, local worker admission, explicit pairing and
+capacity placement. [Worker integration evidence](../evidence/dx-worker.md) records
+the current limits and review fixes. It defaults off, has no networking dependencies,
 opens no sockets and is not connected to the CLI. Its estimates do not enforce
 remote resource limits. [Swarm increment evidence](../evidence/dx-foundations.md)
 describes fault tests, limits and remaining network work. The experimental
@@ -45,8 +47,9 @@ with existing v13 payload choices; no new media format is necessary.
 - VVF-NP: language-neutral explicit envelope encoding (never Rust layout),
   canonical CBOR control, versioned binary bulk records, cryptographic content
   identifiers, maximum lengths, replay protection, operation-version negotiation,
-  independent control/telemetry/workload/asset/result channels. Wire byte order,
-  message IDs, canonical rules and limits must be specified before deployment.
+  independent control/telemetry/workload/asset/result channels. Envelope byte order,
+  message IDs and per-frame limits now have a local framing profile; canonical
+  payload rules and authenticated session/channel semantics remain unspecified.
 - DX-2: allowlisted versioned operations, bounded leases, cancellation, retries,
   idempotent acceptance, source-based result verification, bounded canonical
   reorder/spill assembly and encoding checkpoints. No shell or native-code upload.
@@ -65,18 +68,24 @@ with existing v13 payload choices; no new media format is necessary.
   Unsupported operations are excluded before allocation; unknown telemetry is
   explicit. Policies: fastest, efficient, balanced, burst, idle-only, deadline,
   local-only.
-- DX-6: enforce foreground/resource budgets, thermal recovery and measured burst
-  rotation benefits without overriding OS/manufacturer limits.
+- DX-6: caller-fed thermal burst state, recovery, pressure drain and capacity-cost
+  estimation now exist as optional local policies. Sensor collection, enforced OS
+  budgets, measured rotation benefit and platform limits remain pending.
 - DX-7: explicit peers, unicast discovery, registries, subnet coordinators,
-  managed trust/groups and bounded fan-out. Validate 100–1,000-worker targets.
+  managed trust/groups and bounded fan-out. Local pairing/pinning and explicit
+  group allowlists exist, but depend on an authenticated adapter and secure token
+  source. Validate 100–1,000-worker targets.
 - DX-8: sandboxing, rate limits, dependency/release security, malformed-input and
   fault-injection tests, cross-platform interoperability and matched AV1/HEVC
   comparisons. Preserve negative benchmark results.
 
-Proposed commands remain contracts: `vvfd serve --lan`, policy/role options,
+The [Luna network sprint](../dx-luna-sprint.md) now delivers experimental `vvfd`
+and `vvfctl` init/trust/discover/capabilities/encode commands over mutual TLS TCP.
+Their precise implemented interface and limits are documented there. The broader
+proposed commands remain contracts: `vvfd serve --lan`, policy/role options,
 `vvfctl` peers/jobs/capacity/network/thermal/cache/drain administration,
 `vvf encode --distributed auto`, and `vvf play --distributed auto`.
-They must not be documented as runnable functionality yet. P0 platforms are
+Commands outside the sprint interface must not be documented as runnable functionality yet. P0 platforms are
 Linux x86-64/ARM64, Windows and macOS ARM64; mobile persistence requires platform
 permission and must not be presumed. Portfolio integrations require demonstrated
 implementation overlap, not dependencies on unrelated application runtimes.

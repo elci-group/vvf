@@ -1,0 +1,63 @@
+    Checking vvf-execution v0.0.1 (/home/sal/vvf/crates/vvf-execution)
+    Checking vvf-compiler v0.0.1 (/home/sal/vvf/crates/vvf-compiler)
+    Checking vvf-verify v0.0.1 (/home/sal/vvf/crates/vvf-verify)
+error: casting to the same type is unnecessary (`u32` -> `u32`)
+  --> crates/vvf-verify/tests/keyed.rs:35:35
+   |
+35 |                         let v = ((x as u32 * 37 + y as u32 * 11 + (x as u32 * y as u32) % 29) % 200) as u8;
+   |                                   ^^^^^^^^ help: try: `x`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#unnecessary_cast
+   = note: `-D clippy::unnecessary-cast` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::unnecessary_cast)]`
+
+error: casting to the same type is unnecessary (`u32` -> `u32`)
+  --> crates/vvf-verify/tests/keyed.rs:35:51
+   |
+35 |                         let v = ((x as u32 * 37 + y as u32 * 11 + (x as u32 * y as u32) % 29) % 200) as u8;
+   |                                                   ^^^^^^^^ help: try: `y`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#unnecessary_cast
+
+error: casting to the same type is unnecessary (`u32` -> `u32`)
+  --> crates/vvf-verify/tests/keyed.rs:35:68
+   |
+35 |                         let v = ((x as u32 * 37 + y as u32 * 11 + (x as u32 * y as u32) % 29) % 200) as u8;
+   |                                                                    ^^^^^^^^ help: try: `x`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#unnecessary_cast
+
+error: casting to the same type is unnecessary (`u32` -> `u32`)
+  --> crates/vvf-verify/tests/keyed.rs:35:79
+   |
+35 |                         let v = ((x as u32 * 37 + y as u32 * 11 + (x as u32 * y as u32) % 29) % 200) as u8;
+   |                                                                               ^^^^^^^^ help: try: `y`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#unnecessary_cast
+
+error: casting to the same type is unnecessary (`u32` -> `u32`)
+  --> crates/vvf-verify/tests/keyed.rs:38:35
+   |
+38 |                         let v = ((x as u32 * 5 + y as u32 * 53 + (x ^ y) as u32 * 7) % 220) as u8;
+   |                                   ^^^^^^^^ help: try: `x`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#unnecessary_cast
+
+error: casting to the same type is unnecessary (`u32` -> `u32`)
+  --> crates/vvf-verify/tests/keyed.rs:38:50
+   |
+38 |                         let v = ((x as u32 * 5 + y as u32 * 53 + (x ^ y) as u32 * 7) % 220) as u8;
+   |                                                  ^^^^^^^^ help: try: `y`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#unnecessary_cast
+
+error: casting to the same type is unnecessary (`u32` -> `u32`)
+  --> crates/vvf-verify/tests/keyed.rs:38:66
+   |
+38 |                         let v = ((x as u32 * 5 + y as u32 * 53 + (x ^ y) as u32 * 7) % 220) as u8;
+   |                                                                  ^^^^^^^^^^^^^^ help: try: `((x ^ y))`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#unnecessary_cast
+
+error: could not compile `vvf-verify` (test "keyed") due to 7 previous errors
+warning: build failed, waiting for other jobs to finish...

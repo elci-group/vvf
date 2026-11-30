@@ -1,0 +1,9 @@
+{
+  "lan_discovery": true,
+  "persistent_identity": true,
+  "unknown_client_rejected": true,
+  "reconnect_capabilities": true,
+  "remote_encode_source_verified": true,
+  "out_of_profile_request_rejected": true,
+  "result_bytes": 92
+}

@@ -77,3 +77,47 @@ The session found the local locksmith coordination service absent. The swarm
 started a loopback-only transient `vvf-dx-locksmith.service`, using the temporary
 `/tmp/vvf-dx-locksmith.db` database. This service coordinates development edits;
 it is unrelated to the VVF worker or protocol and its database is temporary.
+
+## Validation outcome
+
+- Standalone release workspace suite: **367 tests passed**.
+- Feature-enabled execution suite: **25 tests passed**, including the existing
+  two memory-governor tests and two DAG tests.
+- Release real-codec integration: **2 tests passed**, covering five fixtures,
+  reordered execution/reassignment and invalid source contexts.
+- Targeted Clippy for all execution targets and the new verification integration
+  test passed with warnings denied. Formatting of all new Rust modules/tests and
+  the changed brick verifier passed.
+- Broader verification `--all-targets` Clippy failed on seven pre-existing
+  unnecessary u32 casts in `crates/vvf-verify/tests/keyed.rs`. Those unrelated
+  test edits were preserved; the broader check is not reported as passed.
+- [Delivery report](dx-foundations-delivery.json): all four checks passed.
+- [Repository analysis](dx-foundations-uni.json): **73/100 provisional**, below
+  the required 80; exit 1. The report retains Windows portability blockers,
+  whole-tree review/hygiene findings and observability diagnostics. It also
+  reports missing Bart and a Poka/Traci setup mismatch (`unknown tool 'traci'`).
+  No threshold was lowered and no distributed release qualification is claimed.
+
+Raw standalone results: [release test log](dx-foundations-tests.txt). The
+[broader Clippy failure](dx-foundations-clippy.txt) is retained separately from
+the successful targeted checks.
+
+## Swarm increment 3
+
+Added caller-fed pairing/pinning/revocation, operation-specific capacity costs,
+thermal burst policy, early reliable-frame sequence checks, and atomic in-memory
+result retention with lease completion. All remain default-off local primitives.
+The frame reader checks session/sequence after the bounded header and before
+payload reads, returning a permit that advances only after caller validation.
+The thermal state machine consumes supplied telemetry, fails closed on unknown
+resource state, and leaves sensor acquisition and OS limits to a future platform
+adapter. Capacity placement is a deterministic greedy estimate; it is not a
+measured global scheduler. Pairing still relies on caller-provided CSPRNG tokens
+and authenticated credential fingerprints.
+
+Validation of this increment: 34 feature-enabled execution tests passed, 9
+protocol tests passed, 2 real-codec integration tests passed, targeted execution
+Clippy passed with warnings denied, and changed execution files passed rustfmt.
+The coordinator's `accept_result` retains bytes through a checked lease callback;
+quota/stale failures leave assignment retryable, and repeated delivery remains
+idempotent. This is in-memory atomicity within one process, not durable commit.

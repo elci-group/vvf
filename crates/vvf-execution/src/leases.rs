@@ -225,6 +225,47 @@ impl<'a> LeaseCoordinator<'a> {
         Ok(accepted)
     }
 
+    /// Validate a result assignment, let the caller retain its verified bytes,
+    /// then commit dependency completion. A failed retention callback leaves
+    /// the lease active and the task incomplete. Callers must use this method
+    /// when result durability is required; `accept_verified` alone only tracks
+    /// graph state.
+    pub fn accept_verified_with(
+        &mut self,
+        assignment: Assignment,
+        now_ms: u64,
+        retain: impl FnOnce() -> Result<(), Error>,
+    ) -> Result<bool, Error> {
+        self.advance(now_ms)?;
+        let slot = self
+            .slots
+            .get(&assignment.task)
+            .ok_or(Error::Invalid("DX unknown task"))?;
+        if slot.accepted == Some(assignment) {
+            retain()?;
+            return Ok(false);
+        }
+        self.active_slot(assignment)?;
+        if !self
+            .execution
+            .ready()
+            .iter()
+            .any(|task| task.id == assignment.task)
+        {
+            return Err(Error::Invalid("DX incomplete prerequisites"));
+        }
+        // No mutation to coordinator state occurs unless retention succeeds.
+        retain()?;
+        let accepted = self.execution.mark_verified(assignment.task)?;
+        let slot = self
+            .slots
+            .get_mut(&assignment.task)
+            .ok_or(Error::Invalid("DX unknown task"))?;
+        slot.accepted = Some(assignment);
+        slot.active = None;
+        Ok(accepted)
+    }
+
     pub fn is_complete(&self) -> bool {
         self.execution.is_complete()
     }

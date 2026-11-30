@@ -1,0 +1,30 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "name": "file: specs/vvf-np-v1.md",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (4144 bytes)"
+    },
+    {
+      "name": "file: docs/evidence/dx-foundations.md",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (5515 bytes)"
+    },
+    {
+      "name": "Distributed foundation tests",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 1356 ms)"
+    },
+    {
+      "name": "Brick recovery and deterministic assembly",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 2659 ms)"
+    }
+  ],
+  "duration_ms": 4016
+}

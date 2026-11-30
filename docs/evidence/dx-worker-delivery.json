@@ -1,0 +1,24 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "name": "file: docs/evidence/dx-worker.md",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (3053 bytes)"
+    },
+    {
+      "name": "Execution primitives",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 456 ms)"
+    },
+    {
+      "name": "Codec checked transport and result transaction",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 2155 ms)"
+    }
+  ],
+  "duration_ms": 2612
+}

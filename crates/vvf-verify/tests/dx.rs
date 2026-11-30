@@ -12,7 +12,7 @@ use vvf_execution::{
     distributed::{TaskBoundary, TaskGraph},
     leases::LeaseCoordinator,
     protocol::{
-        read_frame, write_frame, Envelope, FrameLimits, MessageType, SequenceGuard, VERSION,
+        read_frame_checked, write_frame, Envelope, FrameLimits, MessageType, SequenceGuard, VERSION,
     },
     result_store::ResultStore,
 };
@@ -98,15 +98,25 @@ fn recovered_encoding(video: &Video, workers: u8, reverse: bool) -> Vec<u8> {
             FrameLimits::default(),
         )
         .unwrap();
-        let (header, payload) =
-            read_frame(&mut Cursor::new(&stream), VERSION, FrameLimits::default()).unwrap();
+        let (header, payload, permit) = read_frame_checked(
+            &mut Cursor::new(&stream),
+            VERSION,
+            FrameLimits::default(),
+            &guard,
+        )
+        .unwrap();
+        assert_eq!(header.job_id, assignment.job);
         verify_brick(&payload, &samples, 0, &limits).unwrap();
-        guard.accept(&header).unwrap();
+        guard.commit(permit).unwrap();
         assert!(results.can_insert(id, payload.capacity()).unwrap());
         assert!(coordinator.accept_verified(lost.assignment, 11).is_err());
-        assert!(coordinator.accept_verified(assignment, 11).unwrap());
-        assert!(results.insert_verified(id, payload).unwrap());
-        assert!(!coordinator.accept_verified(assignment, 11).unwrap());
+        let repeated = payload.clone();
+        assert!(results
+            .accept_result(&mut coordinator, assignment, 11, payload)
+            .unwrap());
+        assert!(!results
+            .accept_result(&mut coordinator, assignment, 11, repeated)
+            .unwrap());
     }
     assert!(coordinator.is_complete());
     let mut writer = TiledWriter::new(

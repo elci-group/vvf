@@ -1,6 +1,6 @@
 # VVF — Vectoral Video Format
 
-Experimental Rust reference implementation of Sprints VVF-001 and VVF-002, with restricted SS-1 storage and additive shared-curve experiments. This repository tests independently gated pixel timelines; it does not claim a production codec or general compression advantage. All runtime crates use safe Rust and the standard library only.
+Experimental Rust reference implementation of Sprints VVF-001 and VVF-002, with restricted SS-1 storage and additive shared-curve experiments. This repository tests independently gated pixel timelines; it does not claim a production codec or general compression advantage. Core codec runtime crates use safe Rust and the standard library only; the separate optional network worker uses TLS and discovery libraries.
 
 The compiler fits constant section means, endpoint-linear functions and piecewise-linear curves, and falls back to exact raw samples. A deterministic byte-cost dynamic programme selects gate boundaries separately for every pixel. An optional container dictionary shares normalized temporal functions while preserving each gate’s reference and interval. Optional opaque translated sprites composite over a persistent field. The container parser and decoder require no compiler, inference system, filesystem or network access. Integer-tick frame/region/sequence queries seek directly into validated pixel schedules.
 
@@ -172,3 +172,12 @@ it opens no sockets. [Swarm integration evidence](docs/evidence/dx-foundations.m
 covers simulated expiry/retry, real brick verification and canonical assembly. A [local DX-0 probe](docs/evidence/dx0.md) checks reverse
 brick execution, canonical v12 assembly and exact reconstruction. Workers,
 authenticated discovery and distributed encode/play commands remain proposed.
+
+## Optional network worker
+
+The [DX Luna sprint](docs/dx-luna-sprint.md) provides build recipes and commands
+for `vvfd` and `vvfctl`: persistent identities, explicit certificate enrollment,
+mutual TLS 1.3, mDNS discovery and bounded remote exact brick encoding.
+Networking lives in the optional `vvf-network` package; default codec builds
+exclude it. Automatic distributed encode/play and release qualification remain
+pending.

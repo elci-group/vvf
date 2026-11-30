@@ -222,6 +222,32 @@ pub fn read_frame(
     Ok((envelope, payload))
 }
 
+/// Reads a frame while checking its session and stream sequence immediately
+/// after the fixed header, before allocating or reading the declared payload.
+/// The returned permit advances the guard only after the caller validates the
+/// complete payload. A truncated or rejected payload therefore does not
+/// consume a sequence number.
+pub fn read_frame_checked(
+    reader: &mut impl Read,
+    negotiated: Version,
+    limits: FrameLimits,
+    guard: &SequenceGuard,
+) -> Result<(Envelope, Vec<u8>, SequencePermit), Error> {
+    let mut header = [0; HEADER_BYTES];
+    reader.read_exact(&mut header).map_err(io)?;
+    let envelope = Envelope::decode(&header, negotiated, limits)?;
+    let permit = guard.check(&envelope)?;
+    let length = usize::try_from(envelope.payload_length)
+        .map_err(|_| Error::Limit("NP payload allocation"))?;
+    let mut payload = Vec::new();
+    payload
+        .try_reserve_exact(length)
+        .map_err(|_| Error::Limit("NP payload allocation"))?;
+    payload.resize(length, 0);
+    reader.read_exact(&mut payload).map_err(io)?;
+    Ok((envelope, payload, permit))
+}
+
 /// Checks header and exact payload length before writing any bytes.
 pub fn write_frame(
     writer: &mut impl Write,
@@ -246,6 +272,14 @@ pub struct SequenceGuard {
     next: Option<u64>,
 }
 
+/// A checked but uncommitted sequence. It is bound to one session and number;
+/// committing it after another permit has advanced the guard fails closed.
+#[derive(Clone, Copy, Debug)]
+pub struct SequencePermit {
+    session_id: [u8; 16],
+    sequence: u64,
+}
+
 impl SequenceGuard {
     pub fn new(session_id: [u8; 16]) -> Self {
         Self {
@@ -255,10 +289,28 @@ impl SequenceGuard {
     }
     /// Invoke only after payload validation. Invalid input never advances state.
     pub fn accept(&mut self, envelope: &Envelope) -> Result<(), Error> {
+        let permit = self.check(envelope)?;
+        self.commit(permit)?;
+        Ok(())
+    }
+
+    pub fn check(&self, envelope: &Envelope) -> Result<SequencePermit, Error> {
         if envelope.session_id != self.session_id || self.next != Some(envelope.sequence) {
             return Err(Error::Invalid("NP session or sequence mismatch"));
         }
-        self.next = envelope.sequence.checked_add(1);
+        Ok(SequencePermit {
+            session_id: self.session_id,
+            sequence: envelope.sequence,
+        })
+    }
+
+    /// Call after complete payload validation. Failed reads/checks never
+    /// advance. Concurrent/reordered permits cannot skip a sequence.
+    pub fn commit(&mut self, permit: SequencePermit) -> Result<(), Error> {
+        if permit.session_id != self.session_id || self.next != Some(permit.sequence) {
+            return Err(Error::Invalid("NP stale sequence permit"));
+        }
+        self.next = permit.sequence.checked_add(1);
         Ok(())
     }
 }
