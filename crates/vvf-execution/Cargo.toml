@@ -11,9 +11,9 @@ mesut = ["dep:mesut", "dep:mesut-rayon", "dep:mesut-blocking", "dep:tokio"]
 
 [dependencies]
 vvf-core.workspace = true
-mesut = { path = "../../../mesut/crates/mesut", optional = true }
-mesut-rayon = { path = "../../../mesut/crates/mesut-rayon", optional = true }
-mesut-blocking = { path = "../../../mesut/crates/mesut-blocking", optional = true }
+mesut = { git = "https://github.com/elci-group/mesut.git", rev = "29af515f4c460e0e0c8a9b9406d3d20286a0763b", optional = true }
+mesut-rayon = { git = "https://github.com/elci-group/mesut.git", rev = "29af515f4c460e0e0c8a9b9406d3d20286a0763b", optional = true }
+mesut-blocking = { git = "https://github.com/elci-group/mesut.git", rev = "29af515f4c460e0e0c8a9b9406d3d20286a0763b", optional = true }
 tokio = { version = "1.40", features = ["rt-multi-thread", "time", "fs", "io-util"], optional = true }
 
 [lints]

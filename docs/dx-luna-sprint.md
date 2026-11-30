@@ -20,7 +20,11 @@ and enterprise scaling remain later integration and qualification work.
 
 ## Delivered workflow
 
-Build/install the optional binaries from the repository root:
+Build/install the optional binaries from the repository root. A fresh clone
+needs `cargo fetch --locked` once before the offline Baby recipes. Mesut is pinned
+to its upstream revision; no sibling checkout is required. If Baby is unavailable,
+`cargo build --release --locked -p vvf-network --bins` produces both binaries in
+`target/release/`.
 
 ```sh
 baby --recipe .baby-dx-vvfd.toml --install-dir "$PWD/bin" --no-clean --no-boar

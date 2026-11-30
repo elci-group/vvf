@@ -314,6 +314,7 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 [[package]]
 name = "mesut"
 version = "0.1.0"
+source = "git+https://github.com/elci-group/mesut.git?rev=29af515f4c460e0e0c8a9b9406d3d20286a0763b#29af515f4c460e0e0c8a9b9406d3d20286a0763b"
 dependencies = [
  "async-trait",
  "mesut-blocking",
@@ -332,6 +333,7 @@ dependencies = [
 [[package]]
 name = "mesut-blocking"
 version = "0.1.0"
+source = "git+https://github.com/elci-group/mesut.git?rev=29af515f4c460e0e0c8a9b9406d3d20286a0763b#29af515f4c460e0e0c8a9b9406d3d20286a0763b"
 dependencies = [
  "async-trait",
  "mesut-core",
@@ -347,6 +349,7 @@ dependencies = [
 [[package]]
 name = "mesut-core"
 version = "0.1.0"
+source = "git+https://github.com/elci-group/mesut.git?rev=29af515f4c460e0e0c8a9b9406d3d20286a0763b#29af515f4c460e0e0c8a9b9406d3d20286a0763b"
 dependencies = [
  "libc",
  "parking_lot",
@@ -359,6 +362,7 @@ dependencies = [
 [[package]]
 name = "mesut-executor"
 version = "0.1.0"
+source = "git+https://github.com/elci-group/mesut.git?rev=29af515f4c460e0e0c8a9b9406d3d20286a0763b#29af515f4c460e0e0c8a9b9406d3d20286a0763b"
 dependencies = [
  "async-trait",
  "mesut-core",
@@ -371,6 +375,7 @@ dependencies = [
 [[package]]
 name = "mesut-observe"
 version = "0.1.0"
+source = "git+https://github.com/elci-group/mesut.git?rev=29af515f4c460e0e0c8a9b9406d3d20286a0763b#29af515f4c460e0e0c8a9b9406d3d20286a0763b"
 dependencies = [
  "mesut-core",
  "parking_lot",
@@ -383,6 +388,7 @@ dependencies = [
 [[package]]
 name = "mesut-rayon"
 version = "0.1.0"
+source = "git+https://github.com/elci-group/mesut.git?rev=29af515f4c460e0e0c8a9b9406d3d20286a0763b#29af515f4c460e0e0c8a9b9406d3d20286a0763b"
 dependencies = [
  "async-trait",
  "mesut-core",
@@ -398,6 +404,7 @@ dependencies = [
 [[package]]
 name = "mesut-router"
 version = "0.1.0"
+source = "git+https://github.com/elci-group/mesut.git?rev=29af515f4c460e0e0c8a9b9406d3d20286a0763b#29af515f4c460e0e0c8a9b9406d3d20286a0763b"
 dependencies = [
  "mesut-core",
  "mesut-executor",
@@ -409,6 +416,7 @@ dependencies = [
 [[package]]
 name = "mesut-runtime"
 version = "0.1.0"
+source = "git+https://github.com/elci-group/mesut.git?rev=29af515f4c460e0e0c8a9b9406d3d20286a0763b#29af515f4c460e0e0c8a9b9406d3d20286a0763b"
 dependencies = [
  "async-trait",
  "mesut-core",
@@ -426,6 +434,7 @@ dependencies = [
 [[package]]
 name = "mesut-scheduler"
 version = "0.1.0"
+source = "git+https://github.com/elci-group/mesut.git?rev=29af515f4c460e0e0c8a9b9406d3d20286a0763b#29af515f4c460e0e0c8a9b9406d3d20286a0763b"
 dependencies = [
  "async-trait",
  "mesut-core",
@@ -438,6 +447,7 @@ dependencies = [
 [[package]]
 name = "mesut-tokio"
 version = "0.1.0"
+source = "git+https://github.com/elci-group/mesut.git?rev=29af515f4c460e0e0c8a9b9406d3d20286a0763b#29af515f4c460e0e0c8a9b9406d3d20286a0763b"
 dependencies = [
  "async-trait",
  "mesut-core",

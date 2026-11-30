@@ -30,6 +30,10 @@ network_push = true
 enabled = true
 branch = "main"
 
+# Explicit direct-to-main workflow authorised for this repository.
+[push.safety]
+protect_branches = []
+
 [ratelimit]
 min_commit_interval = 10
 
