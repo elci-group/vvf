@@ -9,6 +9,7 @@ pub mod capacity;
 /// Durable job checkpoints for coordinator recovery; default off.
 #[cfg(feature = "distributed")]
 pub mod checkpoint;
+mod delegation;
 /// Distributed execution primitives; this feature opens no sockets and grants no trust.
 #[cfg(feature = "distributed")]
 pub mod digest;
@@ -40,6 +41,9 @@ pub mod thermal;
 pub mod trust;
 #[cfg(feature = "distributed")]
 pub mod worker;
+pub use delegation::{
+    evaluate, ideal_speedup_ppm, optimal_delegated_ppm, sweep, IndependentWork, Outcome, Sweep, PPM,
+};
 pub use governor::{MemoryBudget, Reservation, ResourceEstimate};
 pub use residency::{scene_bytes, schedule_bytes};
 
