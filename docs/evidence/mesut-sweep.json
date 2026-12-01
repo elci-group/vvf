@@ -1,0 +1,349 @@
+{
+  "status": "complete",
+  "frames": 1440,
+  "dimensions": [
+    240,
+    135
+  ],
+  "fps": 24,
+  "start_seconds": 10,
+  "source_sha256": "0de2bffea13a9abeb890abd0a1036fb6464c485ba8c58170a18d9aad10676566",
+  "runs": [
+    {
+      "label": "ordinary",
+      "workers": null,
+      "binary_sha256": "30b5cf51b61143920f21d8fb1e8c1fb087aa58e7bb1fb061ada4885a73f4e11b",
+      "operations": [
+        {
+          "operation": "encode",
+          "command": [
+            "/tmp/vvf-sweep-ordinary",
+            "encode",
+            "/dev/shm/vvf-mesut-sweep/source.rgbv",
+            "-o",
+            "/dev/shm/vvf-mesut-sweep/ordinary.vvf",
+            "--no-motion",
+            "--no-gain-curves",
+            "--no-entropy-coding",
+            "--max-work",
+            "1000000000000000",
+            "--max-output-bytes",
+            "1073741824"
+          ],
+          "exit_code": 0,
+          "wall_seconds": 141.88211769299232,
+          "phases": {
+            "planning": 127.504379932,
+            "candidate_selection": 0.846009958,
+            "verification": 12.278101209,
+            "encode_write": 0.022631509
+          },
+          "log": "phase=planning seconds=127.504379932\nphase=candidate_selection seconds=0.846009958\nphase=verification seconds=12.278101209\nphase=encode_write seconds=0.022631509\ndimensions=240x135 frames=1440 gates=2379820 constant=1890399 linear=169075 piecewise=87 raw=320259 gate_bytes=28557840 logical_coefficient_payload_bytes=30800167 container_bytes=59232879\nzones=0 zone_bytes=0\nwire_version=6 motion_caches=0 motion_visual_samples=0\ndictionary_entries=229 dictionary_bytes=1693 dictionary_references=165134 motion_bytes=4\nsubspace_rows=0 subspace_regions=0 subspace_bytes=135\nmodulation_curves=0 modulation_bytes=0\nmodulation_knots=0 modulation_parents=0\ngain_knots=0 gain_bytes=0\ndcss_bytes=9 null_references=30447\nshared_functions_enabled=true motion_enabled=false subspacing_enabled=true max_break_diff_depth=2 curve_fitting_enabled=true gain_curves_enabled=false dcss_enabled=true null_classing_enabled=true\nverification=frames windows=5 window_frames=345 source_sha256=ba00ed8e1eda7e6a5b6d96a9fa8cc18d22def28c213cfa7b88c4c3e3d0652e63 decoded_sha256=ba00ed8e1eda7e6a5b6d96a9fa8cc18d22def28c213cfa7b88c4c3e3d0652e63\nmemory_budget=unbounded ledger_peak_bytes=382157669\n",
+          "peak_rss_kib": 387104,
+          "bytes": 59232879,
+          "sha256": "cd27fb8eb9852af702b5ff91c94bf3ad22a0a48edcfcab47a5c694e9da784c6d"
+        },
+        {
+          "operation": "decode",
+          "command": [
+            "/tmp/vvf-sweep-ordinary",
+            "decode",
+            "/dev/shm/vvf-mesut-sweep/ordinary.vvf",
+            "-o",
+            "/dev/shm/vvf-mesut-sweep/ordinary.rgbv",
+            "--max-work",
+            "1000000000000000",
+            "--max-output-bytes",
+            "1073741824"
+          ],
+          "exit_code": 0,
+          "wall_seconds": 11.751026887999615,
+          "phases": {
+            "parse": 0.584555305,
+            "reconstruction": 10.964693934,
+            "rgbv_serialization": 0.074212319,
+            "decode_write": 0.037143288
+          },
+          "log": "phase=parse seconds=0.584555305\nphase=reconstruction seconds=10.964693934\nphase=rgbv_serialization seconds=0.074212319\nphase=decode_write seconds=0.037143288\n",
+          "peak_rss_kib": 480068,
+          "bytes": 139968024,
+          "sha256": "ba00ed8e1eda7e6a5b6d96a9fa8cc18d22def28c213cfa7b88c4c3e3d0652e63"
+        }
+      ],
+      "exact_source_match": true
+    },
+    {
+      "label": "mesut1",
+      "workers": 1,
+      "binary_sha256": "f3c81bb62868a056d25a919c193894a410719a3ba1ebd56d1c76663219a637ca",
+      "operations": [
+        {
+          "operation": "encode",
+          "command": [
+            "/tmp/vvf-sweep-mesut",
+            "encode",
+            "/dev/shm/vvf-mesut-sweep/source.rgbv",
+            "-o",
+            "/dev/shm/vvf-mesut-sweep/mesut1.vvf",
+            "--no-motion",
+            "--no-gain-curves",
+            "--no-entropy-coding",
+            "--max-work",
+            "1000000000000000",
+            "--max-output-bytes",
+            "1073741824"
+          ],
+          "exit_code": 0,
+          "wall_seconds": 192.83398947400565,
+          "phases": {
+            "planning": 179.736341208,
+            "candidate_selection": 0.936058467,
+            "verification": 10.909588072,
+            "encode_write": 0.024564111
+          },
+          "log": "phase=planning seconds=179.736341208\nphase=candidate_selection seconds=0.936058467\nphase=verification seconds=10.909588072\nphase=encode_write seconds=0.024564111\ndimensions=240x135 frames=1440 gates=2379820 constant=1890399 linear=169075 piecewise=87 raw=320259 gate_bytes=28557840 logical_coefficient_payload_bytes=30800167 container_bytes=59232879\nzones=0 zone_bytes=0\nwire_version=6 motion_caches=0 motion_visual_samples=0\ndictionary_entries=229 dictionary_bytes=1693 dictionary_references=165134 motion_bytes=4\nsubspace_rows=0 subspace_regions=0 subspace_bytes=135\nmodulation_curves=0 modulation_bytes=0\nmodulation_knots=0 modulation_parents=0\ngain_knots=0 gain_bytes=0\ndcss_bytes=9 null_references=30447\nshared_functions_enabled=true motion_enabled=false subspacing_enabled=true max_break_diff_depth=2 curve_fitting_enabled=true gain_curves_enabled=false dcss_enabled=true null_classing_enabled=true\nverification=frames windows=5 window_frames=345 source_sha256=ba00ed8e1eda7e6a5b6d96a9fa8cc18d22def28c213cfa7b88c4c3e3d0652e63 decoded_sha256=ba00ed8e1eda7e6a5b6d96a9fa8cc18d22def28c213cfa7b88c4c3e3d0652e63\nmemory_budget=unbounded ledger_peak_bytes=382157669\n",
+          "peak_rss_kib": 388408,
+          "bytes": 59232879,
+          "sha256": "cd27fb8eb9852af702b5ff91c94bf3ad22a0a48edcfcab47a5c694e9da784c6d"
+        },
+        {
+          "operation": "decode",
+          "command": [
+            "/tmp/vvf-sweep-mesut",
+            "decode",
+            "/dev/shm/vvf-mesut-sweep/mesut1.vvf",
+            "-o",
+            "/dev/shm/vvf-mesut-sweep/mesut1.rgbv",
+            "--max-work",
+            "1000000000000000",
+            "--max-output-bytes",
+            "1073741824"
+          ],
+          "exit_code": 0,
+          "wall_seconds": 10.079295891002403,
+          "phases": {
+            "parse": 0.495835163,
+            "reconstruction": 9.269022888,
+            "rgbv_serialization": 0.075804561,
+            "decode_write": 0.059886082
+          },
+          "log": "phase=parse seconds=0.495835163\nphase=reconstruction seconds=9.269022888\nphase=rgbv_serialization seconds=0.075804561\nphase=decode_write seconds=0.059886082\n",
+          "peak_rss_kib": 481540,
+          "bytes": 139968024,
+          "sha256": "ba00ed8e1eda7e6a5b6d96a9fa8cc18d22def28c213cfa7b88c4c3e3d0652e63"
+        }
+      ],
+      "exact_source_match": true
+    },
+    {
+      "label": "mesut2",
+      "workers": 2,
+      "binary_sha256": "f3c81bb62868a056d25a919c193894a410719a3ba1ebd56d1c76663219a637ca",
+      "operations": [
+        {
+          "operation": "encode",
+          "command": [
+            "/tmp/vvf-sweep-mesut",
+            "encode",
+            "/dev/shm/vvf-mesut-sweep/source.rgbv",
+            "-o",
+            "/dev/shm/vvf-mesut-sweep/mesut2.vvf",
+            "--no-motion",
+            "--no-gain-curves",
+            "--no-entropy-coding",
+            "--max-work",
+            "1000000000000000",
+            "--max-output-bytes",
+            "1073741824"
+          ],
+          "exit_code": 0,
+          "wall_seconds": 320.9808465910028,
+          "phases": {
+            "planning": 308.594103203,
+            "candidate_selection": 1.343887288,
+            "verification": 9.621674629,
+            "encode_write": 0.020471852
+          },
+          "log": "phase=planning seconds=308.594103203\nphase=candidate_selection seconds=1.343887288\nphase=verification seconds=9.621674629\nphase=encode_write seconds=0.020471852\ndimensions=240x135 frames=1440 gates=2379820 constant=1890399 linear=169075 piecewise=87 raw=320259 gate_bytes=28557840 logical_coefficient_payload_bytes=30800167 container_bytes=59232879\nzones=0 zone_bytes=0\nwire_version=6 motion_caches=0 motion_visual_samples=0\ndictionary_entries=229 dictionary_bytes=1693 dictionary_references=165134 motion_bytes=4\nsubspace_rows=0 subspace_regions=0 subspace_bytes=135\nmodulation_curves=0 modulation_bytes=0\nmodulation_knots=0 modulation_parents=0\ngain_knots=0 gain_bytes=0\ndcss_bytes=9 null_references=30447\nshared_functions_enabled=true motion_enabled=false subspacing_enabled=true max_break_diff_depth=2 curve_fitting_enabled=true gain_curves_enabled=false dcss_enabled=true null_classing_enabled=true\nverification=frames windows=5 window_frames=345 source_sha256=ba00ed8e1eda7e6a5b6d96a9fa8cc18d22def28c213cfa7b88c4c3e3d0652e63 decoded_sha256=ba00ed8e1eda7e6a5b6d96a9fa8cc18d22def28c213cfa7b88c4c3e3d0652e63\nmemory_budget=unbounded ledger_peak_bytes=382157669\n",
+          "peak_rss_kib": 389988,
+          "bytes": 59232879,
+          "sha256": "cd27fb8eb9852af702b5ff91c94bf3ad22a0a48edcfcab47a5c694e9da784c6d"
+        },
+        {
+          "operation": "decode",
+          "command": [
+            "/tmp/vvf-sweep-mesut",
+            "decode",
+            "/dev/shm/vvf-mesut-sweep/mesut2.vvf",
+            "-o",
+            "/dev/shm/vvf-mesut-sweep/mesut2.rgbv",
+            "--max-work",
+            "1000000000000000",
+            "--max-output-bytes",
+            "1073741824"
+          ],
+          "exit_code": 0,
+          "wall_seconds": 7.374145680994843,
+          "phases": {
+            "parse": 0.590227691,
+            "reconstruction": 6.411558181,
+            "rgbv_serialization": 0.116890872,
+            "decode_write": 0.054217453
+          },
+          "log": "phase=parse seconds=0.590227691\nphase=reconstruction seconds=6.411558181\nphase=rgbv_serialization seconds=0.116890872\nphase=decode_write seconds=0.054217453\n",
+          "peak_rss_kib": 481676,
+          "bytes": 139968024,
+          "sha256": "ba00ed8e1eda7e6a5b6d96a9fa8cc18d22def28c213cfa7b88c4c3e3d0652e63"
+        }
+      ],
+      "exact_source_match": true
+    },
+    {
+      "label": "mesut4",
+      "workers": 4,
+      "binary_sha256": "f3c81bb62868a056d25a919c193894a410719a3ba1ebd56d1c76663219a637ca",
+      "operations": [
+        {
+          "operation": "encode",
+          "command": [
+            "/tmp/vvf-sweep-mesut",
+            "encode",
+            "/dev/shm/vvf-mesut-sweep/source.rgbv",
+            "-o",
+            "/dev/shm/vvf-mesut-sweep/mesut4.vvf",
+            "--no-motion",
+            "--no-gain-curves",
+            "--no-entropy-coding",
+            "--max-work",
+            "1000000000000000",
+            "--max-output-bytes",
+            "1073741824"
+          ],
+          "exit_code": 0,
+          "wall_seconds": 351.74303419499483,
+          "phases": {
+            "planning": 336.00967257,
+            "candidate_selection": 3.838690787,
+            "verification": 10.048541213,
+            "encode_write": 0.030579605
+          },
+          "log": "phase=planning seconds=336.009672570\nphase=candidate_selection seconds=3.838690787\nphase=verification seconds=10.048541213\nphase=encode_write seconds=0.030579605\ndimensions=240x135 frames=1440 gates=2379820 constant=1890399 linear=169075 piecewise=87 raw=320259 gate_bytes=28557840 logical_coefficient_payload_bytes=30800167 container_bytes=59232879\nzones=0 zone_bytes=0\nwire_version=6 motion_caches=0 motion_visual_samples=0\ndictionary_entries=229 dictionary_bytes=1693 dictionary_references=165134 motion_bytes=4\nsubspace_rows=0 subspace_regions=0 subspace_bytes=135\nmodulation_curves=0 modulation_bytes=0\nmodulation_knots=0 modulation_parents=0\ngain_knots=0 gain_bytes=0\ndcss_bytes=9 null_references=30447\nshared_functions_enabled=true motion_enabled=false subspacing_enabled=true max_break_diff_depth=2 curve_fitting_enabled=true gain_curves_enabled=false dcss_enabled=true null_classing_enabled=true\nverification=frames windows=5 window_frames=345 source_sha256=ba00ed8e1eda7e6a5b6d96a9fa8cc18d22def28c213cfa7b88c4c3e3d0652e63 decoded_sha256=ba00ed8e1eda7e6a5b6d96a9fa8cc18d22def28c213cfa7b88c4c3e3d0652e63\nmemory_budget=unbounded ledger_peak_bytes=382157669\n",
+          "peak_rss_kib": 388840,
+          "bytes": 59232879,
+          "sha256": "cd27fb8eb9852af702b5ff91c94bf3ad22a0a48edcfcab47a5c694e9da784c6d"
+        },
+        {
+          "operation": "decode",
+          "command": [
+            "/tmp/vvf-sweep-mesut",
+            "decode",
+            "/dev/shm/vvf-mesut-sweep/mesut4.vvf",
+            "-o",
+            "/dev/shm/vvf-mesut-sweep/mesut4.rgbv",
+            "--max-work",
+            "1000000000000000",
+            "--max-output-bytes",
+            "1073741824"
+          ],
+          "exit_code": 0,
+          "wall_seconds": 4.153446590993553,
+          "phases": {
+            "parse": 0.599657991,
+            "reconstruction": 2.963679424,
+            "rgbv_serialization": 0.118663552,
+            "decode_write": 0.216083869
+          },
+          "log": "phase=parse seconds=0.599657991\nphase=reconstruction seconds=2.963679424\nphase=rgbv_serialization seconds=0.118663552\nphase=decode_write seconds=0.216083869\n",
+          "peak_rss_kib": 481612,
+          "bytes": 139968024,
+          "sha256": "ba00ed8e1eda7e6a5b6d96a9fa8cc18d22def28c213cfa7b88c4c3e3d0652e63"
+        }
+      ],
+      "exact_source_match": true
+    },
+    {
+      "label": "mesut8",
+      "workers": 8,
+      "binary_sha256": "f3c81bb62868a056d25a919c193894a410719a3ba1ebd56d1c76663219a637ca",
+      "operations": [
+        {
+          "operation": "encode",
+          "command": [
+            "/tmp/vvf-sweep-mesut",
+            "encode",
+            "/dev/shm/vvf-mesut-sweep/source.rgbv",
+            "-o",
+            "/dev/shm/vvf-mesut-sweep/mesut8.vvf",
+            "--no-motion",
+            "--no-gain-curves",
+            "--no-entropy-coding",
+            "--max-work",
+            "1000000000000000",
+            "--max-output-bytes",
+            "1073741824"
+          ],
+          "exit_code": 0,
+          "wall_seconds": 397.1595985120075,
+          "phases": {
+            "planning": 389.801300453,
+            "candidate_selection": 1.317931483,
+            "verification": 4.703623228,
+            "encode_write": 0.015156749
+          },
+          "log": "phase=planning seconds=389.801300453\nphase=candidate_selection seconds=1.317931483\nphase=verification seconds=4.703623228\nphase=encode_write seconds=0.015156749\ndimensions=240x135 frames=1440 gates=2379820 constant=1890399 linear=169075 piecewise=87 raw=320259 gate_bytes=28557840 logical_coefficient_payload_bytes=30800167 container_bytes=59232879\nzones=0 zone_bytes=0\nwire_version=6 motion_caches=0 motion_visual_samples=0\ndictionary_entries=229 dictionary_bytes=1693 dictionary_references=165134 motion_bytes=4\nsubspace_rows=0 subspace_regions=0 subspace_bytes=135\nmodulation_curves=0 modulation_bytes=0\nmodulation_knots=0 modulation_parents=0\ngain_knots=0 gain_bytes=0\ndcss_bytes=9 null_references=30447\nshared_functions_enabled=true motion_enabled=false subspacing_enabled=true max_break_diff_depth=2 curve_fitting_enabled=true gain_curves_enabled=false dcss_enabled=true null_classing_enabled=true\nverification=frames windows=5 window_frames=345 source_sha256=ba00ed8e1eda7e6a5b6d96a9fa8cc18d22def28c213cfa7b88c4c3e3d0652e63 decoded_sha256=ba00ed8e1eda7e6a5b6d96a9fa8cc18d22def28c213cfa7b88c4c3e3d0652e63\nmemory_budget=unbounded ledger_peak_bytes=382157669\n",
+          "peak_rss_kib": 391536,
+          "bytes": 59232879,
+          "sha256": "cd27fb8eb9852af702b5ff91c94bf3ad22a0a48edcfcab47a5c694e9da784c6d"
+        },
+        {
+          "operation": "decode",
+          "command": [
+            "/tmp/vvf-sweep-mesut",
+            "decode",
+            "/dev/shm/vvf-mesut-sweep/mesut8.vvf",
+            "-o",
+            "/dev/shm/vvf-mesut-sweep/mesut8.rgbv",
+            "--max-work",
+            "1000000000000000",
+            "--max-output-bytes",
+            "1073741824"
+          ],
+          "exit_code": 0,
+          "wall_seconds": 2.930672169008176,
+          "phases": {
+            "parse": 0.688028098,
+            "reconstruction": 1.922475683,
+            "rgbv_serialization": 0.084684943,
+            "decode_write": 0.042000641
+          },
+          "log": "phase=parse seconds=0.688028098\nphase=reconstruction seconds=1.922475683\nphase=rgbv_serialization seconds=0.084684943\nphase=decode_write seconds=0.042000641\n",
+          "peak_rss_kib": 481948,
+          "bytes": 139968024,
+          "sha256": "ba00ed8e1eda7e6a5b6d96a9fa8cc18d22def28c213cfa7b88c4c3e3d0652e63"
+        }
+      ],
+      "exact_source_match": true
+    }
+  ],
+  "settings": [
+    "--no-motion",
+    "--no-gain-curves",
+    "--no-entropy-coding",
+    "--max-work",
+    "1000000000000000",
+    "--max-output-bytes",
+    "1073741824"
+  ],
+  "timing_scope": "Timing mode uses materialized sequence decoding for both builds. Verification includes its internal parse. Candidate selection includes native container serialization; entropy candidates disabled to match prior run.",
+  "environment": {
+    "VVF_MESUT_MEMORY_BYTES": "2147483648",
+    "VVF_MESUT_RESIDENT_FRAMES": "8"
+  },
+  "extraction_seconds": 23.17478917099652,
+  "source_rgbv_sha256": "ba00ed8e1eda7e6a5b6d96a9fa8cc18d22def28c213cfa7b88c4c3e3d0652e63",
+  "encoded_hashes_identical": true,
+  "validation": {
+    "cli_contract_tests": "2 passed with release Mesut build",
+    "uni": "73/100, below required 80; Poka unknown traci tool"
+  }
+}

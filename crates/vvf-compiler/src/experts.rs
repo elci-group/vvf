@@ -107,6 +107,12 @@ pub const ENTROPY_CODED: ExpertDescriptor = ExpertDescriptor {
     version: "v13",
     fidelity: FidelityRequirement::ExactInputScene,
 };
+/// ARG-HDLS Phase 2: v10 with conditional dot scopes (flag bit 0, `SCOP`).
+pub const HYBRID_SCOPED_DOTS: ExpertDescriptor = ExpertDescriptor {
+    id: "hybrid-scoped-dots",
+    version: "v10+SCOP",
+    fidelity: FidelityRequirement::ExactInputScene,
+};
 pub const EXPERT_REGISTRY: &[ExpertDescriptor] = &[
     NATIVE_REFERENCE,
     ZONAL_SHARING,
@@ -114,6 +120,7 @@ pub const EXPERT_REGISTRY: &[ExpertDescriptor] = &[
     TEMPORAL_BREAKS,
     HYBRID_DOT_LINE,
     ENTROPY_CODED,
+    HYBRID_SCOPED_DOTS,
 ];
 
 /// Result for one registered candidate. `bytes` is populated only when that
@@ -223,7 +230,7 @@ pub fn select_encoding_with_experts(
         reason: reason("measured reference encoding"),
     });
 
-    let field_only = scene.gain.is_none() && scene.modulation.is_none() && scene.motion.is_empty();
+    let field_only = scene.is_field_only();
     let remaining_work = limits.max_work - reference_work;
     let optional_count = enabled.len().saturating_sub(1).max(1);
     let stage_work = remaining_work / optional_count;
@@ -235,6 +242,7 @@ pub fn select_encoding_with_experts(
         (TEMPORAL_BREAKS, stage_work, 8u16),
         (HYBRID_DOT_LINE, stage_work, 10u16),
         (ENTROPY_CODED, stage_work, 13u16),
+        (HYBRID_SCOPED_DOTS, stage_work, 10u16),
     ] {
         if !enabled.contains(&expert) {
             measurements.push(CandidateMeasurement {
@@ -281,6 +289,13 @@ pub fn select_encoding_with_experts(
             crate::property_video::encode_property_candidate(scene, &candidate_limits).map(Some)
         } else if expert == HYBRID_DOT_LINE {
             crate::hdls::compile_hybrid(scene, &candidate_limits, reference_bytes)
+        } else if expert == HYBRID_SCOPED_DOTS {
+            crate::hdls_scoped::compile_scoped(
+                scene,
+                &candidate_limits,
+                reference_bytes,
+                crate::hdls_scoped::ScopePolicy::default(),
+            )
         } else if expert == ENTROPY_CODED {
             crate::coded::encode_coded(scene, None, &candidate_limits).map(Some)
         } else {
@@ -537,6 +552,7 @@ mod tests {
             },
             modulation: None,
             gain: None,
+            regional_gain: None,
             motion: Vec::new(),
         }
     }
@@ -736,6 +752,7 @@ mod tests {
             },
             modulation: None,
             gain: None,
+            regional_gain: None,
             motion: Vec::new(),
         }
     }
@@ -746,11 +763,13 @@ mod tests {
         let options = EncodeOptions::default();
         let scene = flash_scene();
         // Measured against the experts before the entropy-coded one, which
-        // is ablated here and compared below.
+        // is ablated here and compared below. Scoped dots (ARG-HDLS Phase 2)
+        // also beat v8 on this fixture, so they are ablated to keep v8 the
+        // subject of the test.
         let without_coded: Vec<_> = EXPERT_REGISTRY
             .iter()
             .copied()
-            .filter(|expert| *expert != ENTROPY_CODED)
+            .filter(|expert| *expert != ENTROPY_CODED && *expert != HYBRID_SCOPED_DOTS)
             .collect();
         let selected = select_encoding_with_experts(
             &scene,

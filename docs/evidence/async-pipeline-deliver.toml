@@ -1,0 +1,29 @@
+[[file]]
+path = "apps/vvf-cli/src/span_pipeline.rs"
+required = true
+forbid_regex = ["TODO", "unimplemented!"]
+require_regex = ["drop\\(current\\)", "helpers::eligible", "span output address"]
+
+[[file]]
+path = "docs/evidence/async-pipeline.md"
+required = true
+require_regex = ["Remaining failures", "two runs", "64 MiB"]
+
+[[command]]
+name = "normal workspace CLI compilation"
+cmd = ["cargo", "check", "--offline", "-p", "vvf-cli"]
+expect_exit = 0
+timeout_secs = 60
+
+[[command]]
+name = "real CLI pipeline and canonical output tests"
+cmd = ["cargo", "test", "--offline", "--release", "-p", "vvf-cli", "--bin", "vvf", "--test", "tiled", "--test", "async_pipeline", "--", "--test-threads=1"]
+expect_exit = 0
+timeout_secs = 120
+stdout_contains = ["5 passed; 0 failed", "4 passed; 0 failed", "6 passed; 0 failed"]
+
+[[command]]
+name = "retained performance and fidelity evidence"
+cmd = ["python3", "-c", "import json; r=json.load(open('docs/evidence/async-pipeline-benchmark.json')); runs=r['runs']; assert len(runs)==8; assert all(x['exit']==0 for x in runs); assert len({x['sha256'] for x in runs})==1; assert r['external_verification']['exit']==0; assert 'max_error=0' in r['external_verification']['stdout']; assert all('overlapped_pairs=3' in x['log'] for x in runs if x['label'].endswith('_overlap')); assert all('overlapped_pairs=0' in x['log'] for x in runs if x['label'].endswith('_serial')); print('eight byte-identical encodes; reconstruction exact; admission exercised')"]
+expect_exit = 0
+timeout_secs = 10

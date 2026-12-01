@@ -35,6 +35,7 @@ fn base() -> Scene {
         },
         modulation: None,
         gain: None,
+        regional_gain: None,
         motion: Vec::new(),
     }
 }

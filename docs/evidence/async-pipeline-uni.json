@@ -1,0 +1,936 @@
+{
+  "schema": "uni.report/v3",
+  "target": "/home/sal/vvf/apps/vvf-cli",
+  "generated_at": "2026-12-01T14:02:02.043366372+00:00",
+  "tools_dir": "/home/sal",
+  "tools": [
+    {
+      "tool": "amber",
+      "purpose": "dependency bloat / replaceability",
+      "status": "skipped",
+      "availability": "not_checked",
+      "execution": "skipped",
+      "evidence": {
+        "coverage": null,
+        "confidence": null,
+        "observations": null
+      },
+      "binary": null,
+      "score": null,
+      "grade": null,
+      "exit_code": null,
+      "duration_ms": null,
+      "summary": "skipped",
+      "findings": [],
+      "note": "excluded via --only/--skip",
+      "raw": null
+    },
+    {
+      "tool": "ami",
+      "purpose": "project profile completeness (market-intelligence readiness)",
+      "status": "skipped",
+      "availability": "not_checked",
+      "execution": "skipped",
+      "evidence": {
+        "coverage": null,
+        "confidence": null,
+        "observations": null
+      },
+      "binary": null,
+      "score": null,
+      "grade": null,
+      "exit_code": null,
+      "duration_ms": null,
+      "summary": "skipped",
+      "findings": [],
+      "note": "ami is opt-in because project profiling is not code health; use `--only ami` when its installed build exposes JSON output",
+      "raw": null
+    },
+    {
+      "tool": "bart",
+      "purpose": "filesystem size & hotspots (informational)",
+      "status": "skipped",
+      "availability": "not_checked",
+      "execution": "skipped",
+      "evidence": {
+        "coverage": null,
+        "confidence": null,
+        "observations": null
+      },
+      "binary": null,
+      "score": null,
+      "grade": null,
+      "exit_code": null,
+      "duration_ms": null,
+      "summary": "skipped",
+      "findings": [],
+      "note": "excluded via --only/--skip",
+      "raw": null
+    },
+    {
+      "tool": "catskin",
+      "purpose": "verified-equivalent code rewrite candidates (informational)",
+      "status": "skipped",
+      "availability": "not_checked",
+      "execution": "skipped",
+      "evidence": {
+        "coverage": null,
+        "confidence": null,
+        "observations": null
+      },
+      "binary": null,
+      "score": null,
+      "grade": null,
+      "exit_code": null,
+      "duration_ms": null,
+      "summary": "skipped",
+      "findings": [],
+      "note": "excluded via --only/--skip",
+      "raw": null
+    },
+    {
+      "tool": "chakra",
+      "purpose": "data-flow / architecture map coverage",
+      "status": "skipped",
+      "availability": "not_checked",
+      "execution": "skipped",
+      "evidence": {
+        "coverage": null,
+        "confidence": null,
+        "observations": null
+      },
+      "binary": null,
+      "score": null,
+      "grade": null,
+      "exit_code": null,
+      "duration_ms": null,
+      "summary": "skipped",
+      "findings": [],
+      "note": "excluded via --only/--skip",
+      "raw": null
+    },
+    {
+      "tool": "edwardian",
+      "purpose": "Windows release-readiness: platform-dependency findings, dimension scores, and remediation directives (analysis; revision/fork commands are opt-in, not run by `uni analyze`)",
+      "status": "skipped",
+      "availability": "not_checked",
+      "execution": "skipped",
+      "evidence": {
+        "coverage": null,
+        "confidence": null,
+        "observations": null
+      },
+      "binary": null,
+      "score": null,
+      "grade": null,
+      "exit_code": null,
+      "duration_ms": null,
+      "summary": "skipped",
+      "findings": [],
+      "note": "excluded via --only/--skip",
+      "raw": null
+    },
+    {
+      "tool": "ferret",
+      "purpose": "repository-specific review findings (hunt)",
+      "status": "skipped",
+      "availability": "not_checked",
+      "execution": "skipped",
+      "evidence": {
+        "coverage": null,
+        "confidence": null,
+        "observations": null
+      },
+      "binary": null,
+      "score": null,
+      "grade": null,
+      "exit_code": null,
+      "duration_ms": null,
+      "summary": "skipped",
+      "findings": [],
+      "note": "excluded via --only/--skip",
+      "raw": null
+    },
+    {
+      "tool": "fract",
+      "purpose": "module entropy, cohesion, duplication",
+      "status": "warn",
+      "availability": "installed",
+      "execution": "succeeded",
+      "evidence": {
+        "coverage": null,
+        "confidence": null,
+        "observations": null
+      },
+      "binary": "/home/sal/.local/bin/fract",
+      "score": 90.4,
+      "grade": "A-",
+      "exit_code": 0,
+      "duration_ms": 14,
+      "summary": "25 modules indexed: 0 excellent, 19 healthy, 6 warning, 0 critical",
+      "findings": [
+        "src/main.rs: entropy 0.80 — Within entropy budget (0.80)",
+        "src/tiled.rs: entropy 0.78 — Within entropy budget (0.78)",
+        "src/span_pipeline.rs: entropy 0.71 — Within entropy budget (0.71)",
+        "tests/tiled.rs: entropy 0.71 — Within entropy budget (0.71)",
+        "src/hdls_source.rs: entropy 0.68 — Within entropy budget (0.68)"
+      ],
+      "note": null,
+      "raw": {
+        "findings": [
+          {
+            "confidence": null,
+            "entropy": 0.7996712763567597,
+            "evidence": {
+              "cyclomatic": "219",
+              "duplicates": "189",
+              "fan_in": "0",
+              "fan_out": "24",
+              "functions": "59",
+              "health": "Warning",
+              "lines": "2120",
+              "public_api": "0"
+            },
+            "id": "src/main.rs",
+            "kind": "Split responsibilities into submodules",
+            "message": "Within entropy budget (0.80)",
+            "module": "src/main.rs",
+            "next_action": "No action required",
+            "severity": "info",
+            "why": "entropy 0.80 below threshold 0.82"
+          },
+          {
+            "confidence": null,
+            "entropy": 0.7847339608069493,
+            "evidence": {
+              "cyclomatic": "100",
+              "duplicates": "70",
+              "fan_in": "0",
+              "fan_out": "13",
+              "functions": "30",
+              "health": "Warning",
+              "lines": "1394",
+              "public_api": "0"
+            },
+            "id": "src/tiled.rs",
+            "kind": "Remove duplicated code",
+            "message": "Within entropy budget (0.78)",
+            "module": "src/tiled.rs",
+            "next_action": "No action required",
+            "severity": "info",
+            "why": "entropy 0.78 below threshold 0.82"
+          },
+          {
+            "confidence": null,
+            "entropy": 0.7084214309682577,
+            "evidence": {
+              "cyclomatic": "21",
+              "duplicates": "15",
+              "fan_in": "0",
+              "fan_out": "2",
+              "functions": "4",
+              "health": "Warning",
+              "lines": "384",
+              "public_api": "12"
+            },
+            "id": "src/span_pipeline.rs",
+            "kind": "Remove duplicated code",
+            "message": "Within entropy budget (0.71)",
+            "module": "src/span_pipeline.rs",
+            "next_action": "No action required",
+            "severity": "info",
+            "why": "entropy 0.71 below threshold 0.82"
+          },
+          {
+            "confidence": null,
+            "entropy": 0.7059466812978276,
+            "evidence": {
+              "cyclomatic": "29",
+              "duplicates": "53",
+              "fan_in": "0",
+              "fan_out": "3",
+              "functions": "13",
+              "health": "Warning",
+              "lines": "658",
+              "public_api": "0"
+            },
+            "id": "tests/tiled.rs",
+            "kind": "Remove duplicated code",
+            "message": "Within entropy budget (0.71)",
+            "module": "tests/tiled.rs",
+            "next_action": "No action required",
+            "severity": "info",
+            "why": "entropy 0.71 below threshold 0.82"
+          },
+          {
+            "confidence": null,
+            "entropy": 0.6781192682943028,
+            "evidence": {
+              "cyclomatic": "14",
+              "duplicates": "17",
+              "fan_in": "0",
+              "fan_out": "6",
+              "functions": "2",
+              "health": "Warning",
+              "lines": "231",
+              "public_api": "0"
+            },
+            "id": "src/hdls_source.rs",
+            "kind": "Remove duplicated code",
+            "message": "Within entropy budget (0.68)",
+            "module": "src/hdls_source.rs",
+            "next_action": "No action required",
+            "severity": "info",
+            "why": "entropy 0.68 below threshold 0.82"
+          },
+          {
+            "confidence": null,
+            "entropy": 0.6711680002892357,
+            "evidence": {
+              "cyclomatic": "37",
+              "duplicates": "7",
+              "fan_in": "0",
+              "fan_out": "3",
+              "functions": "4",
+              "health": "Warning",
+              "lines": "257",
+              "public_api": "1"
+            },
+            "id": "src/audio.rs",
+            "kind": "Extract cohesive functions",
+            "message": "Within entropy budget (0.67)",
+            "module": "src/audio.rs",
+            "next_action": "No action required",
+            "severity": "info",
+            "why": "entropy 0.67 below threshold 0.82"
+          },
+          {
+            "confidence": null,
+            "entropy": 0.6472253987179282,
+            "evidence": {
+              "cyclomatic": "25",
+              "duplicates": "53",
+              "fan_in": "0",
+              "fan_out": "2",
+              "functions": "10",
+              "health": "Healthy",
+              "lines": "378",
+              "public_api": "0"
+            },
+            "id": "tests/async_pipeline.rs",
+            "kind": "Remove duplicated code",
+            "message": "Within entropy budget (0.65)",
+            "module": "tests/async_pipeline.rs",
+            "next_action": "No action required",
+            "severity": "info",
+            "why": "entropy 0.65 below threshold 0.82"
+          },
+          {
+            "confidence": null,
+            "entropy": 0.6454673761141622,
+            "evidence": {
+              "cyclomatic": "7",
+              "duplicates": "26",
+              "fan_in": "0",
+              "fan_out": "3",
+              "functions": "4",
+              "health": "Healthy",
+              "lines": "287",
+              "public_api": "0"
+            },
+            "id": "tests/directive_profiles.rs",
+            "kind": "Remove duplicated code",
+            "message": "Within entropy budget (0.65)",
+            "module": "tests/directive_profiles.rs",
+            "next_action": "No action required",
+            "severity": "info",
+            "why": "entropy 0.65 below threshold 0.82"
+          },
+          {
+            "confidence": null,
+            "entropy": 0.644305272180121,
+            "evidence": {
+              "cyclomatic": "17",
+              "duplicates": "4",
+              "fan_in": "0",
+              "fan_out": "4",
+              "functions": "1",
+              "health": "Healthy",
+              "lines": "94",
+              "public_api": "0"
+            },
+            "id": "examples/mesut_probe.rs",
+            "kind": "Extract cohesive functions",
+            "message": "Within entropy budget (0.64)",
+            "module": "examples/mesut_probe.rs",
+            "next_action": "No action required",
+            "severity": "info",
+            "why": "entropy 0.64 below threshold 0.82"
+          },
+          {
+            "confidence": null,
+            "entropy": 0.60863439334954,
+            "evidence": {
+              "cyclomatic": "3",
+              "duplicates": "15",
+              "fan_in": "0",
+              "fan_out": "2",
+              "functions": "3",
+              "health": "Healthy",
+              "lines": "198",
+              "public_api": "0"
+            },
+            "id": "tests/hdls.rs",
+            "kind": "Remove duplicated code",
+            "message": "Within entropy budget (0.61)",
+            "module": "tests/hdls.rs",
+            "next_action": "No action required",
+            "severity": "info",
+            "why": "entropy 0.61 below threshold 0.82"
+          },
+          {
+            "confidence": null,
+            "entropy": 0.6071532582523943,
+            "evidence": {
+              "cyclomatic": "29",
+              "duplicates": "13",
+              "fan_in": "1",
+              "fan_out": "5",
+              "functions": "11",
+              "health": "Healthy",
+              "lines": "321",
+              "public_api": "0"
+            },
+            "id": "src/spill.rs",
+            "kind": "Remove duplicated code",
+            "message": "Within entropy budget (0.61)",
+            "module": "src/spill.rs",
+            "next_action": "No action required",
+            "severity": "info",
+            "why": "entropy 0.61 below threshold 0.82"
+          },
+          {
+            "confidence": null,
+            "entropy": 0.5847676439961577,
+            "evidence": {
+              "cyclomatic": "7",
+              "duplicates": "11",
+              "fan_in": "0",
+              "fan_out": "4",
+              "functions": "5",
+              "health": "Healthy",
+              "lines": "227",
+              "public_api": "0"
+            },
+            "id": "tests/property_video.rs",
+            "kind": "Remove duplicated code",
+            "message": "Within entropy budget (0.58)",
+            "module": "tests/property_video.rs",
+            "next_action": "No action required",
+            "severity": "info",
+            "why": "entropy 0.58 below threshold 0.82"
+          },
+          {
+            "confidence": null,
+            "entropy": 0.5629568224205188,
+            "evidence": {
+              "cyclomatic": "6",
+              "duplicates": "2",
+              "fan_in": "0",
+              "fan_out": "5",
+              "functions": "3",
+              "health": "Healthy",
+              "lines": "145",
+              "public_api": "0"
+            },
+            "id": "examples/cidm.rs",
+            "kind": "Extract cohesive functions",
+            "message": "Within entropy budget (0.56)",
+            "module": "examples/cidm.rs",
+            "next_action": "No action required",
+            "severity": "info",
+            "why": "entropy 0.56 below threshold 0.82"
+          },
+          {
+            "confidence": null,
+            "entropy": 0.5612099514089139,
+            "evidence": {
+              "cyclomatic": "0",
+              "duplicates": "7",
+              "fan_in": "0",
+              "fan_out": "2",
+              "functions": "3",
+              "health": "Healthy",
+              "lines": "156",
+              "public_api": "0"
+            },
+            "id": "tests/cidm.rs",
+            "kind": "Extract cohesive functions",
+            "message": "Within entropy budget (0.56)",
+            "module": "tests/cidm.rs",
+            "next_action": "No action required",
+            "severity": "info",
+            "why": "entropy 0.56 below threshold 0.82"
+          },
+          {
+            "confidence": null,
+            "entropy": 0.5408803260500059,
+            "evidence": {
+              "cyclomatic": "1",
+              "duplicates": "5",
+              "fan_in": "0",
+              "fan_out": "1",
+              "functions": "2",
+              "health": "Healthy",
+              "lines": "89",
+              "public_api": "0"
+            },
+            "id": "tests/cli.rs",
+            "kind": "Extract cohesive functions",
+            "message": "Within entropy budget (0.54)",
+            "module": "tests/cli.rs",
+            "next_action": "No action required",
+            "severity": "info",
+            "why": "entropy 0.54 below threshold 0.82"
+          },
+          {
+            "confidence": null,
+            "entropy": 0.5397634268466542,
+            "evidence": {
+              "cyclomatic": "0",
+              "duplicates": "3",
+              "fan_in": "0",
+              "fan_out": "1",
+              "functions": "1",
+              "health": "Healthy",
+              "lines": "47",
+              "public_api": "0"
+            },
+            "id": "tests/audio.rs",
+            "kind": "Extract cohesive functions",
+            "message": "Within entropy budget (0.54)",
+            "module": "tests/audio.rs",
+            "next_action": "No action required",
+            "severity": "info",
+            "why": "entropy 0.54 below threshold 0.82"
+          },
+          {
+            "confidence": null,
+            "entropy": 0.5222188447235822,
+            "evidence": {
+              "cyclomatic": "6",
+              "duplicates": "5",
+              "fan_in": "0",
+              "fan_out": "3",
+              "functions": "8",
+              "health": "Healthy",
+              "lines": "215",
+              "public_api": "0"
+            },
+            "id": "tests/streaming.rs",
+            "kind": "Extract cohesive functions",
+            "message": "Within entropy budget (0.52)",
+            "module": "tests/streaming.rs",
+            "next_action": "No action required",
+            "severity": "info",
+            "why": "entropy 0.52 below threshold 0.82"
+          },
+          {
+            "confidence": null,
+            "entropy": 0.5214975065336163,
+            "evidence": {
+              "cyclomatic": "8",
+              "duplicates": "8",
+              "fan_in": "0",
+              "fan_out": "2",
+              "functions": "8",
+              "health": "Healthy",
+              "lines": "187",
+              "public_api": "0"
+            },
+            "id": "tests/keyed.rs",
+            "kind": "Extract cohesive functions",
+            "message": "Within entropy budget (0.52)",
+            "module": "tests/keyed.rs",
+            "next_action": "No action required",
+            "severity": "info",
+            "why": "entropy 0.52 below threshold 0.82"
+          },
+          {
+            "confidence": null,
+            "entropy": 0.5192556737945102,
+            "evidence": {
+              "cyclomatic": "5",
+              "duplicates": "1",
+              "fan_in": "0",
+              "fan_out": "0",
+              "functions": "1",
+              "health": "Healthy",
+              "lines": "40",
+              "public_api": "0"
+            },
+            "id": "src/audio_main.rs",
+            "kind": "Extract cohesive functions",
+            "message": "Within entropy budget (0.52)",
+            "module": "src/audio_main.rs",
+            "next_action": "No action required",
+            "severity": "info",
+            "why": "entropy 0.52 below threshold 0.82"
+          },
+          {
+            "confidence": null,
+            "entropy": 0.49867278843952617,
+            "evidence": {
+              "cyclomatic": "4",
+              "duplicates": "4",
+              "fan_in": "0",
+              "fan_out": "2",
+              "functions": "7",
+              "health": "Healthy",
+              "lines": "164",
+              "public_api": "0"
+            },
+            "id": "tests/default_coded.rs",
+            "kind": "Extract cohesive functions",
+            "message": "Within entropy budget (0.50)",
+            "module": "tests/default_coded.rs",
+            "next_action": "No action required",
+            "severity": "info",
+            "why": "entropy 0.50 below threshold 0.82"
+          },
+          {
+            "confidence": null,
+            "entropy": 0.4972480627041399,
+            "evidence": {
+              "cyclomatic": "16",
+              "duplicates": "0",
+              "fan_in": "0",
+              "fan_out": "2",
+              "functions": "6",
+              "health": "Healthy",
+              "lines": "107",
+              "public_api": "0"
+            },
+            "id": "tests/zone_tree.rs",
+            "kind": "Extract cohesive functions",
+            "message": "Within entropy budget (0.50)",
+            "module": "tests/zone_tree.rs",
+            "next_action": "No action required",
+            "severity": "info",
+            "why": "entropy 0.50 below threshold 0.82"
+          },
+          {
+            "confidence": null,
+            "entropy": 0.4961456955632942,
+            "evidence": {
+              "cyclomatic": "4",
+              "duplicates": "8",
+              "fan_in": "0",
+              "fan_out": "2",
+              "functions": "6",
+              "health": "Healthy",
+              "lines": "105",
+              "public_api": "0"
+            },
+            "id": "tests/ledger.rs",
+            "kind": "Extract cohesive functions",
+            "message": "Within entropy budget (0.50)",
+            "module": "tests/ledger.rs",
+            "next_action": "No action required",
+            "severity": "info",
+            "why": "entropy 0.50 below threshold 0.82"
+          },
+          {
+            "confidence": null,
+            "entropy": 0.4882639896216197,
+            "evidence": {
+              "cyclomatic": "4",
+              "duplicates": "1",
+              "fan_in": "0",
+              "fan_out": "2",
+              "functions": "4",
+              "health": "Healthy",
+              "lines": "103",
+              "public_api": "0"
+            },
+            "id": "tests/hdls_scopes.rs",
+            "kind": "Extract cohesive functions",
+            "message": "Within entropy budget (0.49)",
+            "module": "tests/hdls_scopes.rs",
+            "next_action": "No action required",
+            "severity": "info",
+            "why": "entropy 0.49 below threshold 0.82"
+          },
+          {
+            "confidence": null,
+            "entropy": 0.4712637714890002,
+            "evidence": {
+              "cyclomatic": "2",
+              "duplicates": "3",
+              "fan_in": "0",
+              "fan_out": "1",
+              "functions": "7",
+              "health": "Healthy",
+              "lines": "125",
+              "public_api": "0"
+            },
+            "id": "tests/temporal.rs",
+            "kind": "Extract cohesive functions",
+            "message": "Within entropy budget (0.47)",
+            "module": "tests/temporal.rs",
+            "next_action": "No action required",
+            "severity": "info",
+            "why": "entropy 0.47 below threshold 0.82"
+          },
+          {
+            "confidence": null,
+            "entropy": 0.4556115826415969,
+            "evidence": {
+              "cyclomatic": "1",
+              "duplicates": "0",
+              "fan_in": "0",
+              "fan_out": "1",
+              "functions": "3",
+              "health": "Healthy",
+              "lines": "64",
+              "public_api": "0"
+            },
+            "id": "tests/candidate_exclusion.rs",
+            "kind": "Extract cohesive functions",
+            "message": "Within entropy budget (0.46)",
+            "module": "tests/candidate_exclusion.rs",
+            "next_action": "No action required",
+            "severity": "info",
+            "why": "entropy 0.46 below threshold 0.82"
+          }
+        ],
+        "root": "/home/sal/vvf/apps/vvf-cli",
+        "schema": "fract.report/v1",
+        "summary": {
+          "critical": 0,
+          "excellent": 0,
+          "healthy": 19,
+          "score": 90.4,
+          "total": 25,
+          "warning": 6
+        }
+      }
+    },
+    {
+      "tool": "isopod",
+      "purpose": "ISO27001/27002 compliance posture",
+      "status": "skipped",
+      "availability": "not_checked",
+      "execution": "skipped",
+      "evidence": {
+        "coverage": null,
+        "confidence": null,
+        "observations": null
+      },
+      "binary": null,
+      "score": null,
+      "grade": null,
+      "exit_code": null,
+      "duration_ms": null,
+      "summary": "skipped",
+      "findings": [],
+      "note": "excluded via --only/--skip",
+      "raw": null
+    },
+    {
+      "tool": "jeenome",
+      "purpose": "behavioural trace analysis (opt-in)",
+      "status": "skipped",
+      "availability": "not_checked",
+      "execution": "skipped",
+      "evidence": {
+        "coverage": null,
+        "confidence": null,
+        "observations": null
+      },
+      "binary": null,
+      "score": null,
+      "grade": null,
+      "exit_code": null,
+      "duration_ms": null,
+      "summary": "skipped",
+      "findings": [],
+      "note": "jeenome is opt-in (needs an strace trace, not just a project path); pass --jeenome to include it",
+      "raw": null
+    },
+    {
+      "tool": "lwoodz",
+      "purpose": "license / SPDX compliance",
+      "status": "skipped",
+      "availability": "not_checked",
+      "execution": "skipped",
+      "evidence": {
+        "coverage": null,
+        "confidence": null,
+        "observations": null
+      },
+      "binary": null,
+      "score": null,
+      "grade": null,
+      "exit_code": null,
+      "duration_ms": null,
+      "summary": "skipped",
+      "findings": [],
+      "note": "excluded via --only/--skip",
+      "raw": null
+    },
+    {
+      "tool": "scrawny",
+      "purpose": "review-hostility of current changes",
+      "status": "skipped",
+      "availability": "not_checked",
+      "execution": "skipped",
+      "evidence": {
+        "coverage": null,
+        "confidence": null,
+        "observations": null
+      },
+      "binary": null,
+      "score": null,
+      "grade": null,
+      "exit_code": null,
+      "duration_ms": null,
+      "summary": "skipped",
+      "findings": [],
+      "note": "excluded via --only/--skip",
+      "raw": null
+    },
+    {
+      "tool": "tempcheq",
+      "purpose": "LLM sampling-temperature correctness",
+      "status": "skipped",
+      "availability": "not_checked",
+      "execution": "skipped",
+      "evidence": {
+        "coverage": null,
+        "confidence": null,
+        "observations": null
+      },
+      "binary": null,
+      "score": null,
+      "grade": null,
+      "exit_code": null,
+      "duration_ms": null,
+      "summary": "skipped",
+      "findings": [],
+      "note": "excluded via --only/--skip",
+      "raw": null
+    },
+    {
+      "tool": "traci",
+      "purpose": "observability/telemetry completeness",
+      "status": "skipped",
+      "availability": "not_checked",
+      "execution": "skipped",
+      "evidence": {
+        "coverage": null,
+        "confidence": null,
+        "observations": null
+      },
+      "binary": null,
+      "score": null,
+      "grade": null,
+      "exit_code": null,
+      "duration_ms": null,
+      "summary": "skipped",
+      "findings": [],
+      "note": "excluded via --only/--skip",
+      "raw": null
+    },
+    {
+      "tool": "vamos",
+      "purpose": "terminal workflow regression coverage",
+      "status": "skipped",
+      "availability": "not_checked",
+      "execution": "skipped",
+      "evidence": {
+        "coverage": null,
+        "confidence": null,
+        "observations": null
+      },
+      "binary": null,
+      "score": null,
+      "grade": null,
+      "exit_code": null,
+      "duration_ms": null,
+      "summary": "skipped",
+      "findings": [],
+      "note": "excluded via --only/--skip",
+      "raw": null
+    },
+    {
+      "tool": "viva-palestina",
+      "purpose": "ethical vendor / dependency policy compliance",
+      "status": "skipped",
+      "availability": "not_checked",
+      "execution": "skipped",
+      "evidence": {
+        "coverage": null,
+        "confidence": null,
+        "observations": null
+      },
+      "binary": null,
+      "score": null,
+      "grade": null,
+      "exit_code": null,
+      "duration_ms": null,
+      "summary": "skipped",
+      "findings": [],
+      "note": "excluded via --only/--skip",
+      "raw": null
+    },
+    {
+      "tool": "wilder",
+      "purpose": "repository evidence & coverage orchestration",
+      "status": "skipped",
+      "availability": "not_checked",
+      "execution": "skipped",
+      "evidence": {
+        "coverage": null,
+        "confidence": null,
+        "observations": null
+      },
+      "binary": null,
+      "score": null,
+      "grade": null,
+      "exit_code": null,
+      "duration_ms": null,
+      "summary": "skipped",
+      "findings": [],
+      "note": "excluded via --only/--skip",
+      "raw": null
+    }
+  ],
+  "overall": {
+    "score": 90.4,
+    "grade": "A-",
+    "graded_tools": 1,
+    "total_tools": 17,
+    "weights": [
+      [
+        "fract",
+        1.0
+      ]
+    ],
+    "provisional": false
+  },
+  "suite": {
+    "required_tools": 1,
+    "available_tools": 1,
+    "executed_tools": 1,
+    "valid_results": 1,
+    "analysis_coverage": null,
+    "confidence": null
+  },
+  "integrity": {
+    "status": "healthy",
+    "score": 100.0,
+    "grade": "A+",
+    "defects": []
+  }
+}

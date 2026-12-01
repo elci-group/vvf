@@ -41,6 +41,7 @@ fn field_only(field: Programme) -> Scene {
         field,
         modulation: None,
         gain: None,
+        regional_gain: None,
         motion: Vec::new(),
     }
 }
@@ -167,6 +168,7 @@ fn compiled_scenes_and_samples_round_trip_and_shrink() {
     let encoding = EncodeOptions {
         shared_functions: native.shared_functions,
         subspacing: native.subspacing,
+        regions: native.regions,
         dcss: native.dcss,
         null_classing: native.null_classing,
     };
@@ -349,12 +351,14 @@ fn programme_costs_account_for_every_part_and_match_the_coder() {
         assert_eq!(parts, costs.total, "{name}");
         let gates: usize = scene.field.pixels.iter().map(Vec::len).sum();
         assert_eq!(costs.gates.iter().sum::<u64>(), gates as u64, "{name}");
-        // The estimate is the coder's, a little low: the coder's flush and
-        // the coarse probability buckets of very rare symbols.
+        // The estimate is the coder's, a little low: the coder's flush, the
+        // coarse probability buckets of very rare symbols, and the range
+        // coder's truncation on near-certain decisions, which trained
+        // priors (Phase 3b) make common from the first sample.
         let bytes = encode_programme(&scene, &limits).unwrap().len() as f64 - 45.0;
         let estimate = costs.total as f64 / 2048.0;
         assert!(
-            estimate <= bytes && bytes - estimate <= bytes * 0.05 + 8.0,
+            estimate <= bytes && bytes - estimate <= bytes * 0.10 + 8.0,
             "{name}: {estimate} vs {bytes}"
         );
     }

@@ -8,6 +8,8 @@ rust-version.workspace = true
 [features]
 default = []
 distributed = ["dep:vvf-execution", "vvf-execution/distributed"]
+# The planner profile probe (`examples/planner_profile.rs`).
+planner-profile = ["vvf-compiler/planner-profile"]
 
 [dependencies]
 vvf-core = { workspace = true }
@@ -15,6 +17,10 @@ vvf-compiler = { workspace = true }
 vvf-container = { workspace = true }
 vvf-decoder = { workspace = true }
 vvf-execution = { workspace = true, optional = true }
+
+[[example]]
+name = "planner_profile"
+required-features = ["planner-profile"]
 
 [lints]
 workspace = true

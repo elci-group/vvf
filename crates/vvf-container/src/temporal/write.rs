@@ -142,7 +142,16 @@ pub fn encode_temporal_scene(
         max_work: base_work,
         ..*limits
     };
-    let base = encode_scene(&scene.base, options, &base_limits)?;
+    // Version-eight parsing accepts only versions 1-7 embedded bases, so the
+    // base encode keeps the SS-R region candidates off and stays parseable.
+    let base = encode_scene(
+        &scene.base,
+        &EncodeOptions {
+            regions: false,
+            ..*options
+        },
+        &base_limits,
+    )?;
     let base_len = u32::try_from(base.len()).map_err(|_| Error::Limit("embedded base bytes"))?;
     let length = add(base.len(), overhead)?;
     if length > limits.max_file_bytes || add(base.len(), length)? > limits.max_output_bytes {

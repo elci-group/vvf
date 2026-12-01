@@ -172,6 +172,74 @@ impl ChromaticLine {
     }
 }
 
+/// Upper bound on the regions a version-14 file may carry; the wire count is
+/// a u32 but the profile reserves only one byte of region identifiers.
+pub const MAX_REGIONS: usize = 255;
+
+/// SS-R rectangular storage region: a half-open axis-aligned rectangle whose
+/// stored colours share one clip-persistent chromatic line.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ChromaticRegion {
+    x: u32,
+    y: u32,
+    width: u32,
+    height: u32,
+    line: ChromaticLine,
+}
+
+impl ChromaticRegion {
+    /// Build a region from its origin, extent and line basis. The extent must
+    /// be positive and must not overflow; the line is validated as usual.
+    pub fn new(
+        x: u32,
+        y: u32,
+        width: u32,
+        height: u32,
+        baseline: Rgb,
+        direction: [i16; 3],
+    ) -> Result<Self, Error> {
+        if width == 0 || height == 0 || x.checked_add(width).is_none() {
+            return Err(Error::Invalid("chromatic region extent"));
+        }
+        if y.checked_add(height).is_none() {
+            return Err(Error::Invalid("chromatic region extent"));
+        }
+        Ok(Self {
+            x,
+            y,
+            width,
+            height,
+            line: ChromaticLine::new(baseline, direction)?,
+        })
+    }
+
+    /// Half-open origin `(x, y)`: the region covers `[x, x + width) × [y, y + height)`.
+    pub fn origin(&self) -> (u32, u32) {
+        (self.x, self.y)
+    }
+
+    /// Positive extent `(width, height)`.
+    pub fn extent(&self) -> (u32, u32) {
+        (self.width, self.height)
+    }
+
+    /// The region's clip-persistent line basis.
+    pub fn line(&self) -> ChromaticLine {
+        self.line
+    }
+
+    /// Whether the half-open region owns the pixel at `(x, y)`.
+    pub fn contains(&self, x: u32, y: u32) -> bool {
+        let Some(x_end) = self.x.checked_add(self.width) else {
+            return false;
+        };
+        let Some(y_end) = self.y.checked_add(self.height) else {
+            return false;
+        };
+        x >= self.x && x < x_end && y >= self.y && y < y_end
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -233,5 +301,43 @@ mod tests {
             .unwrap()
             .reconstruct(1)
             .is_err());
+    }
+
+    #[test]
+    fn regions_own_half_open_rectangles_and_validate_bases() {
+        let region = ChromaticRegion::new(2, 3, 4, 5, [10, 40, 60], [1, 2, 0]).unwrap();
+        assert_eq!(region.origin(), (2, 3));
+        assert_eq!(region.extent(), (4, 5));
+        assert_eq!(region.line().direction(), [1, 2, 0]);
+        assert!(region.contains(2, 3));
+        assert!(region.contains(5, 7));
+        assert!(!region.contains(6, 3));
+        assert!(!region.contains(5, 8));
+        assert!(!region.contains(1, 3));
+        assert!(!region.contains(2, 2));
+        assert_eq!(
+            ChromaticRegion::new(0, 0, 0, 5, [0; 3], [1, 0, 0]),
+            Err(Error::Invalid("chromatic region extent"))
+        );
+        assert_eq!(
+            ChromaticRegion::new(0, 0, 5, 0, [0; 3], [1, 0, 0]),
+            Err(Error::Invalid("chromatic region extent"))
+        );
+        assert_eq!(
+            ChromaticRegion::new(u32::MAX, 0, 2, 5, [0; 3], [1, 0, 0]),
+            Err(Error::Invalid("chromatic region extent"))
+        );
+        assert_eq!(
+            ChromaticRegion::new(0, u32::MAX, 2, 5, [0; 3], [1, 0, 0]),
+            Err(Error::Invalid("chromatic region extent"))
+        );
+        assert_eq!(
+            ChromaticRegion::new(0, 0, 2, 5, [0; 3], [0; 3]),
+            Err(Error::Invalid("chromatic direction"))
+        );
+        assert_eq!(
+            ChromaticRegion::new(0, 0, 2, 5, [0; 3], [i16::MIN, 1, 0]),
+            Err(Error::Invalid("chromatic direction"))
+        );
     }
 }

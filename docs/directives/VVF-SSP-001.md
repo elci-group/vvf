@@ -2,7 +2,7 @@
 
 **Directive:** VVF-SSP-001 (proposed architecture, priority high as submitted)
 **Classification:** Structural-temporal encoding optimisation
-**Status:** Phase P0 measurement done (uncommitted, [probe](../evidence/ssp-probe.md)). **Not admitted** for implementation on the evidence so far. The cross-shot mechanism (P1–P7) is deferred, gated on a corpus with exact recurrence. The probe's one measurable win, intra coding at cuts, needs no SSP and is handed to [VVF-TD-004](VVF-TD-004.md).
+**Status:** Phase P0 measurement done ([probe](../evidence/ssp-probe.md)). **Phase A gate met** on a synthetic exact-recurrence corpus ([corpus evidence](../evidence/ssp-corpus.md)): the P1 entry condition (≥10% real-coder whole-file saving, clean negative control, ≥5 admitted shots) holds on `ssp-broadcast` at 31.75%. **Phase B1 (v15 long-term-reference wrapper, presentation order = structural order, flat references, lossless reuse only) is authorized and in implementation**, gated on the same economic rule at emission time. The probe's one measured real-footage win, intra coding at cuts, landed as [VVF-TD-004](VVF-TD-004.md) Phase 4.
 **Depends on:** [VVF-TD-003](VVF-TD-003.md) (bounded encoding, v12 bricks), [VVF-TD-004](VVF-TD-004.md) (v13 coder, used as the economic oracle).
 
 ## 1. Mandate as submitted
@@ -40,7 +40,8 @@ On the full 17.5-minute multi-camera interview (130 shots, cameras alternating t
 | --- | --- | --- |
 | **P0. Architecture and baseline** (**done**, uncommitted) | Reconciliation (§2), probe, shot detection, Tier 0 screening, economic oracle on the v13 coder | Met for the real interview corpus. Release gates G03 (economic rejection) and G07 (demonstrable compression gain) are answered *negatively* for this content. |
 | → TD-004 (**done** as [TD-004 Phase 4](../evidence/td004-phase4.md)) | **Cut-aware samples mode**: key frames (intra, fresh models) at estimated cuts, which are restart points | Size on the interview at least 0.5% smaller. Exact round trips. Seek from any shot start without decoding earlier shots. **Status:** met. 0.61% smaller at 240×135, 162 keys, exact at 200 random seeks. |
-| P1. Exact recurring-shot reuse (**gated**) | Long-term reference to a retained earlier frame, as a v14 wrapper over v13 children; presentation map; bounded residency | **Entry condition:** a corpus where the probe shows at least 10% savings (screen recordings, slides, animation, broadcast graphics, synthetic recurrence). Without one, do not start. |
+| → Phase A (**done**, [corpus evidence](../evidence/ssp-corpus.md)) | Exact-recurrence corpus generator (broadcast/slides/mixed + independent control) and the P1 entry gate measured on the real v13 coder | **Met on ssp-broadcast: 31.75% whole-file saving, negative control −0.02%, 7 admitted shots at ≈35.6% each.** Synthetic exact recurrence only; no real-footage claim. |
+| P1 → Phase B1 (**authorized**, in implementation) | v15 long-term-reference wrapper over v13 children; causal references, flat depth ≤ 1; presentation order = structural order (B1); bounded residency; economic admission with the independent encoding retained; `--no-ssp` ablation | Whole v15 file strictly smaller than the best independent keyed-v13 file on the gate corpus; exact reconstruction; byte determinism; random access from shot starts; v15 rejected on any fault. Reordered presentation (PORD) and deeper reference chains remain gated on future evidence. |
 | P2–P7 | Fingerprinting, differential classes, governance, integration, hardening, streaming | Inherit P1's gate. Re-plan from P1 evidence. |
 
 ## 5. Retained principles

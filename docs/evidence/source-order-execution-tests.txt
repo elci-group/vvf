@@ -1,0 +1,212 @@
+   Compiling vvf-execution v0.0.1 (/home/sal/vvf/crates/vvf-execution)
+    Finished `release` profile [optimized] target(s) in 0.58s
+     Running unittests src/lib.rs (target/release/deps/vvf_execution-d2817781627a33e6)
+
+running 3 tests
+test digest::tests::domain_separation_binds_lengths_domains_and_order ... ok
+test digest::tests::split_updates_match_one_update ... ok
+test digest::tests::fips_180_4_vectors ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/cache.rs (target/release/deps/cache-dd05b524d665aab5)
+
+running 14 tests
+test backwards_clock_samples_are_rejected_on_every_entry_point ... ok
+test duplicate_insert_replaces_value_and_recounts_capacity ... ok
+test derive_key_binds_every_declared_field ... ok
+test derive_key_rejects_unset_namespaces_and_oversized_parts ... ok
+test eviction_ties_break_toward_the_lowest_key ... ok
+test exhausted_eviction_budget_returns_limit_until_retain ... ok
+test insert_applies_expiry_before_making_room ... ok
+test insert_get_roundtrip_counts_hits_and_misses ... ok
+test limits_and_policy_validation_rejects_zero_and_inverted_bounds ... ok
+test lru_eviction_prefers_untouched_entries_and_lowest_key_ties ... ok
+test namespaces_isolate_storage_and_purges ... ok
+test oversized_values_are_rejected_before_any_mutation ... ok
+test purge_removes_exactly_one_entry_and_confidential_wipe_keeps_books ... ok
+test retain_expires_aged_entries_and_get_purges_on_reach ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/capacity.rs (target/release/deps/capacity-f1d93a4b4d1123c4)
+
+running 5 tests
+test chooses_remote_only_when_supported_measurably_better_and_deterministically ... ok
+test rejects_unknown_or_ineligible_telemetry_and_unsupported_operations ... ok
+test scheduling_uses_current_completion_state_and_rejects_duplicate_worker_ids ... ok
+test unused_metrics_remain_unknown_and_queue_wait_is_explicit ... ok
+test validates_nonfinite_cost_inputs_and_resource_limits ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint.rs (target/release/deps/checkpoint-1acf68430250826a)
+
+running 5 tests
+test decode_rejects_wrong_version_kind_and_lengths ... ok
+test encoded_records_roundtrip_with_exact_lengths_and_field_offsets ... ok
+test replay_rejects_invalid_sequences ... ok
+test replay_preserves_acceptance_order_and_supports_lookup ... ok
+test result_digests_pass_through_unmodified ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/distributed.rs (target/release/deps/distributed-78e5f8f4cc427182)
+
+running 2 tests
+test dependency_readiness_and_canonical_order_survive_reordered_completion ... ok
+test rejects_ambiguous_unbounded_or_cyclic_graphs ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/governor.rs (target/release/deps/governor-8430df6419c7d1fc)
+
+running 2 tests
+test competing_operations_share_one_ceiling_and_failures_release_reservations ... ok
+test expensive_sections_reduce_admitted_concurrency ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/journal.rs (target/release/deps/journal-04050e03f66a6a55)
+
+running 7 tests
+test limits_validation_rejects_zero_and_unfittable_bounds ... ok
+test create_existing_wrong_magic_and_empty_file_recovery ... ok
+test roundtrip_replay_includes_zero_length_record ... ok
+test append_bounds_reject_without_mutating_journal ... ok
+test corrupted_payload_drops_last_record_on_reopen ... ok
+test reopen_replays_identical_payloads_and_accumulates ... ok
+test torn_tail_truncates_to_last_good_frame ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/leases.rs (target/release/deps/leases-83a45306225dcb92)
+
+running 4 tests
+test expired_attempt_cannot_complete_or_renew_a_reassigned_task ... ok
+test renewal_and_cancellation_obey_exclusive_deadlines ... ok
+test result_identity_includes_job_task_worker_and_attempt ... ok
+test zero_excessive_overflow_and_backwards_times_leave_work_retryable ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mesut.rs (target/release/deps/mesut-9f639c60137f5d53)
+
+running 4 tests
+test nested_application_tokio_runtime_does_not_deadlock_or_panic ... ok
+test heterogeneous_lanes_deliver_typed_ordered_results ... ok
+test concurrent_callers_wait_for_admission_instead_of_losing_work ... ok
+test typed_failure_and_panics_are_drained_and_pool_remains_usable ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/playback.rs (target/release/deps/playback-5076175df23f52eb)
+
+running 7 tests
+test bounded_fidelity_can_stabilize_and_regress_without_rewriting_first_tors ... ok
+test invalid_targets_fail_without_constructing_tracker ... ok
+test late_results_do_not_wait_and_lossless_never_implicitly_falls_back_to_lossy ... ok
+test quality_oscillation_deadlines_discontinuity_and_silence_reset_the_window ... ok
+test rejects_stale_or_unverified_results_even_when_late_caching_is_permitted ... ok
+test stale_generations_and_backward_clocks_do_not_corrupt_current_run ... ok
+test tors_requires_a_full_continuous_window_and_counts_startup_delay ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/protocol.rs (target/release/deps/protocol-3052702a2c292d8a)
+
+running 9 tests
+test checked_reader_does_not_advance_until_payload_validated_and_permit_committed ... ok
+test checked_reader_rejects_session_and_sequence_before_payload_read ... ok
+test fixed_wire_layout_and_registry_round_trip ... ok
+test oversized_header_is_rejected_before_payload_read ... ok
+test rejects_truncated_headers_reserved_flags_versions_and_lengths ... ok
+test reliable_stream_handles_short_reads_and_consecutive_frames ... ok
+test stream_io_faults_propagate_including_partial_headers_and_payloads ... ok
+test unsupported_negotiated_minor_never_enables_a_future_wire_profile ... ok
+test version_negotiation_and_session_replay_checks_are_explicit ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/recovery.rs (target/release/deps/recovery-577dbe728579e51d)
+
+running 6 tests
+test duplicate_restore_counts_nothing_new ... ok
+test completed_job_restores_fully_and_becomes_idempotent ... ok
+test live_lease_blocks_restore_until_cancelled ... ok
+test partial_restore_leaves_dependents_ready ... ok
+test recover_job_replays_from_any_record_source ... ok
+test restore_rejects_out_of_dependency_order ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/result_store.rs (target/release/deps/result_store-04329b12467bdee7)
+
+running 6 tests
+test enforces_capacity_and_retries_without_losing_existing_results ... ok
+test out_of_order_results_drain_once_in_canonical_order ... ok
+test result_and_lease_commit_together_and_duplicate_delivery_is_idempotent ... ok
+test stale_and_quota_rejected_results_change_neither_side_of_transaction ... ok
+test suffix_results_cannot_exhaust_space_reserved_for_the_missing_head ... ok
+test transaction_store_cannot_mix_jobs_with_identical_task_ids ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/retention.rs (target/release/deps/retention-f88551b43ec80c63)
+
+running 5 tests
+test sweep_arguments_are_validated_before_the_filesystem ... ok
+test missing_directory_is_an_io_error ... ok
+test examination_cap_leaves_the_rest_for_the_next_call ... ok
+test removal_budget_stops_between_calls ... ok
+test sweep_removes_rejected_files_in_sorted_order_and_skips_others ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/source_order.rs (target/release/deps/source_order-de247dc9699d52be)
+
+running 5 tests
+test diamond_and_duplicate_completions_release_only_affected_dependencies ... ok
+test invalid_source_addresses_are_rejected_before_scheduling ... ok
+test lease_policy_changes_respect_dependencies_live_assignments_and_expiry ... ok
+test every_valid_completion_permutation_assembles_the_same_bytes ... ok
+test source_position_dispatch_priority_and_output_order_are_independent ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/thermal.rs (target/release/deps/thermal-489c8a28b769e6e6)
+
+running 5 tests
+test burst_boundary_enters_recovery_until_cooldown_completes ... ok
+test explicit_drain_without_active_work_returns_to_standby ... ok
+test invalid_policies_clock_reversal_and_recovery_overflow_fail ... ok
+test pressure_change_stops_new_work_and_drain_finishes_current_task ... ok
+test unknown_or_out_of_range_telemetry_fails_closed ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/trust.rs (target/release/deps/trust-0c1a52775f58bc0b)
+
+running 4 tests
+test expiry_capacity_replacement_and_monotonic_time_are_bounded ... ok
+test managed_group_is_explicit_and_idempotent ... ok
+test pairing_requires_token_and_pins_identity_then_revocation_is_immediate ... ok
+test replacing_pairing_invalidates_old_token_and_identity_binding ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/worker.rs (target/release/deps/worker-3737795cb70b43d1)
+
+running 3 tests
+test limits_replay_cancellation_and_drain_keep_accounting_bounded ... ok
+test missing_telemetry_and_clock_reversal_are_rejected ... ok
+test unauthorised_or_unsupported_requests_cannot_reserve_resources ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests vvf_execution
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

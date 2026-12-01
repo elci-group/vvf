@@ -1,0 +1,154 @@
+# VVF-DTS-001 Phase 0 raw runs (240x24x1440 strip of the Mesut sweep fixture, rows 56-79)
+# Batch 1 (ablation sweep)
+== ord  load=12.13 sha=8450070c5fe19967
+p0 compile_pixels pixels=5760 frames=1440 seconds=70.572 charge_calls=349120013 charge_units=18046892107
+phase=planning seconds=70.576858740
+time user=67.79 sys=0.36 wall=72.85 rss=90796
+== m1 VVF_MESUT_THREADS=1 load=11.13 sha=8450070c5fe19967
+p0 mesut workers=1 section=1 waves=5760 tasks=5760 prep_s=0.091 run_wall_s=64.901 busy_s=64.893 account_s=0.008 loop_s=65.424
+p0 compile_pixels pixels=5760 frames=1440 seconds=65.432 charge_calls=349120013 charge_units=18046892107
+phase=planning seconds=65.437143804
+time user=67.44 sys=0.51 wall=68.26 rss=91624
+== m8 VVF_MESUT_THREADS=8 load=13.31 sha=8450070c5fe19967
+p0 mesut workers=8 section=1 waves=720 tasks=5760 prep_s=0.051 run_wall_s=46.935 busy_s=259.900 account_s=0.005 loop_s=47.053
+p0 compile_pixels pixels=5760 frames=1440 seconds=47.062 charge_calls=349120013 charge_units=18046892107
+phase=planning seconds=47.066022194
+time user=147.71 sys=0.64 wall=49.06 rss=94964
+== m8_notok VVF_MESUT_THREADS=8 VVF_P0_NOTOKEN=1 load=14.61 sha=8450070c5fe19967
+p0 mesut workers=8 section=1 waves=720 tasks=5760 prep_s=0.050 run_wall_s=29.839 busy_s=147.382 account_s=0.005 loop_s=29.952
+p0 compile_pixels pixels=5760 frames=1440 seconds=29.960 charge_calls=349120013 charge_units=18046892107
+phase=planning seconds=29.963344372
+time user=89.24 sys=0.56 wall=31.84 rss=94724
+== m8_local VVF_MESUT_THREADS=8 VVF_P0_LOCALWORK=1 load=14.81 sha=8450070c5fe19967
+p0 mesut workers=8 section=1 waves=720 tasks=5760 prep_s=0.050 run_wall_s=41.497 busy_s=225.839 account_s=0.005 loop_s=41.613
+p0 compile_pixels pixels=5760 frames=1440 seconds=41.618 charge_calls=349120013 charge_units=18046892107
+phase=planning seconds=41.621253613
+time user=129.29 sys=0.58 wall=43.42 rss=94804
+== m8_both VVF_MESUT_THREADS=8 VVF_P0_NOTOKEN=1 VVF_P0_LOCALWORK=1 load=14.38 sha=8450070c5fe19967
+p0 mesut workers=8 section=1 waves=720 tasks=5760 prep_s=0.056 run_wall_s=24.590 busy_s=93.980 account_s=0.005 loop_s=24.713
+p0 compile_pixels pixels=5760 frames=1440 seconds=24.721 charge_calls=349120013 charge_units=18046892107
+phase=planning seconds=24.725913854
+time user=62.35 sys=0.63 wall=26.70 rss=94780
+== m8_both_reuse VVF_MESUT_THREADS=8 VVF_P0_NOTOKEN=1 VVF_P0_LOCALWORK=1 VVF_P0_REUSE=1 load=15.27 sha=8450070c5fe19967
+p0 mesut workers=8 section=1 waves=720 tasks=5760 prep_s=0.051 run_wall_s=20.955 busy_s=82.497 account_s=0.005 loop_s=21.067
+p0 compile_pixels pixels=5760 frames=1440 seconds=21.074 charge_calls=349120013 charge_units=18046892107
+phase=planning seconds=21.078044098
+time user=56.11 sys=0.60 wall=22.84 rss=94680
+== m8_all_s64 VVF_MESUT_THREADS=8 VVF_P0_NOTOKEN=1 VVF_P0_LOCALWORK=1 VVF_P0_REUSE=1 VVF_P0_SECTION=64 load=15.07 sha=8450070c5fe19967
+p0 mesut workers=8 section=64 waves=12 tasks=90 prep_s=0.030 run_wall_s=13.795 busy_s=78.696 account_s=0.004 loop_s=13.830
+p0 compile_pixels pixels=5760 frames=1440 seconds=13.838 charge_calls=349120013 charge_units=18046892107
+phase=planning seconds=13.842344214
+time user=58.02 sys=0.24 wall=15.75 rss=94204
+== m8_asis_s64 VVF_MESUT_THREADS=8 VVF_P0_SECTION=64 load=15.43 sha=8450070c5fe19967
+p0 mesut workers=8 section=64 waves=12 tasks=90 prep_s=0.029 run_wall_s=52.140 busy_s=333.722 account_s=0.004 loop_s=52.174
+p0 compile_pixels pixels=5760 frames=1440 seconds=52.180 charge_calls=349120013 charge_units=18046892107
+phase=planning seconds=52.182583543
+time user=248.58 sys=0.33 wall=53.78 rss=93948
+== m1_all VVF_MESUT_THREADS=1 VVF_P0_NOTOKEN=1 VVF_P0_LOCALWORK=1 VVF_P0_REUSE=1 load=11.84 sha=8450070c5fe19967
+p0 mesut workers=1 section=1 waves=5760 tasks=5760 prep_s=0.061 run_wall_s=54.909 busy_s=54.880 account_s=0.007 loop_s=55.322
+p0 compile_pixels pixels=5760 frames=1440 seconds=55.329 charge_calls=349120013 charge_units=18046892107
+phase=planning seconds=55.333741234
+time user=57.77 sys=0.40 wall=58.19 rss=92192
+== m4_all_s64 VVF_MESUT_THREADS=4 VVF_P0_NOTOKEN=1 VVF_P0_LOCALWORK=1 VVF_P0_REUSE=1 VVF_P0_SECTION=64 load=11.21 sha=8450070c5fe19967
+p0 mesut workers=4 section=64 waves=23 tasks=90 prep_s=0.027 run_wall_s=14.902 busy_s=43.927 account_s=0.004 loop_s=14.936
+p0 compile_pixels pixels=5760 frames=1440 seconds=14.940 charge_calls=349120013 charge_units=18046892107
+phase=planning seconds=14.942289615
+time user=45.32 sys=0.22 wall=16.41 rss=93188
+== m2_all_s64 VVF_MESUT_THREADS=2 VVF_P0_NOTOKEN=1 VVF_P0_LOCALWORK=1 VVF_P0_REUSE=1 VVF_P0_SECTION=64 load=9.86 sha=8450070c5fe19967
+p0 mesut workers=2 section=64 waves=45 tasks=90 prep_s=0.026 run_wall_s=22.547 busy_s=37.677 account_s=0.004 loop_s=22.582
+p0 compile_pixels pixels=5760 frames=1440 seconds=22.586 charge_calls=349120013 charge_units=18046892107
+phase=planning seconds=22.588022853
+time user=39.82 sys=0.21 wall=24.21 rss=92172
+== ord2  load=9.06 sha=8450070c5fe19967
+p0 compile_pixels pixels=5760 frames=1440 seconds=29.986 charge_calls=349120013 charge_units=18046892107
+phase=planning seconds=29.989114160
+time user=31.12 sys=0.21 wall=31.34 rss=90808
+DONE
+
+# Batch 2 (interleaved repeats, rounds a and b)
+== ord_a  load=9.61 sha=8450070c5fe19967
+p0 compile_pixels pixels=5760 frames=1440 seconds=40.104 charge_calls=349120013 charge_units=18046892107
+phase=planning seconds=40.108298963
+time user=41.95 sys=0.11 wall=42.12 rss=91156
+== m8_a VVF_MESUT_THREADS=8 load=15.13 sha=8450070c5fe19967
+p0 mesut workers=8 section=1 waves=720 tasks=5760 prep_s=0.060 run_wall_s=55.280 busy_s=293.799 account_s=0.006 loop_s=55.427
+p0 compile_pixels pixels=5760 frames=1440 seconds=55.435 charge_calls=349120013 charge_units=18046892107
+phase=planning seconds=55.439899207
+time user=153.90 sys=0.82 wall=57.54 rss=94572
+== m8fix_a VVF_MESUT_THREADS=8 VVF_P0_NOTOKEN=1 VVF_P0_LOCALWORK=1 VVF_P0_REUSE=1 load=15.31 sha=8450070c5fe19967
+p0 mesut workers=8 section=1 waves=720 tasks=5760 prep_s=0.057 run_wall_s=22.337 busy_s=88.900 account_s=0.005 loop_s=22.460
+p0 compile_pixels pixels=5760 frames=1440 seconds=22.468 charge_calls=349120013 charge_units=18046892107
+phase=planning seconds=22.472112858
+time user=58.23 sys=0.59 wall=24.59 rss=94760
+== m8fix64_a VVF_MESUT_THREADS=8 VVF_P0_NOTOKEN=1 VVF_P0_LOCALWORK=1 VVF_P0_REUSE=1 VVF_P0_SECTION=64 load=15.06 sha=8450070c5fe19967
+p0 mesut workers=8 section=64 waves=12 tasks=90 prep_s=0.030 run_wall_s=13.928 busy_s=79.696 account_s=0.004 loop_s=13.964
+p0 compile_pixels pixels=5760 frames=1440 seconds=13.969 charge_calls=349120013 charge_units=18046892107
+phase=planning seconds=13.972278890
+time user=58.92 sys=0.29 wall=15.92 rss=94160
+== m8fix720_a VVF_MESUT_THREADS=8 VVF_P0_NOTOKEN=1 VVF_P0_LOCALWORK=1 VVF_P0_REUSE=1 VVF_P0_SECTION=720 load=15.51 sha=8450070c5fe19967
+p0 mesut workers=8 section=720 waves=1 tasks=8 prep_s=0.044 run_wall_s=10.922 busy_s=78.507 account_s=0.004 loop_s=10.971
+p0 compile_pixels pixels=5760 frames=1440 seconds=10.978 charge_calls=349120013 charge_units=18046892107
+phase=planning seconds=10.982477124
+time user=59.60 sys=0.24 wall=12.82 rss=105332
+== m1_a VVF_MESUT_THREADS=1 load=12.71 sha=8450070c5fe19967
+p0 mesut workers=1 section=1 waves=5760 tasks=5760 prep_s=0.070 run_wall_s=53.522 busy_s=53.515 account_s=0.006 loop_s=53.909
+p0 compile_pixels pixels=5760 frames=1440 seconds=53.916 charge_calls=349120013 charge_units=18046892107
+phase=planning seconds=53.920510590
+time user=55.70 sys=0.43 wall=57.28 rss=91704
+== m1fix_a VVF_MESUT_THREADS=1 VVF_P0_NOTOKEN=1 VVF_P0_LOCALWORK=1 VVF_P0_REUSE=1 load=13.74 sha=8450070c5fe19967
+p0 mesut workers=1 section=1 waves=5760 tasks=5760 prep_s=0.076 run_wall_s=57.243 busy_s=57.210 account_s=0.009 loop_s=57.717
+p0 compile_pixels pixels=5760 frames=1440 seconds=57.725 charge_calls=349120013 charge_units=18046892107
+phase=planning seconds=57.736398053
+time user=60.09 sys=0.73 wall=63.66 rss=91732
+== ord_b  load=17.09 sha=8450070c5fe19967
+p0 compile_pixels pixels=5760 frames=1440 seconds=64.677 charge_calls=349120013 charge_units=18046892107
+phase=planning seconds=64.681199104
+time user=62.57 sys=0.19 wall=67.07 rss=90788
+== m8_b VVF_MESUT_THREADS=8 load=17.02 sha=8450070c5fe19967
+p0 mesut workers=8 section=1 waves=720 tasks=5760 prep_s=0.055 run_wall_s=54.022 busy_s=289.321 account_s=0.005 loop_s=54.162
+p0 compile_pixels pixels=5760 frames=1440 seconds=54.173 charge_calls=349120013 charge_units=18046892107
+phase=planning seconds=54.184141005
+time user=149.56 sys=0.64 wall=56.58 rss=94652
+== m8fix_b VVF_MESUT_THREADS=8 VVF_P0_NOTOKEN=1 VVF_P0_LOCALWORK=1 VVF_P0_REUSE=1 load=20.56 sha=8450070c5fe19967
+p0 mesut workers=8 section=1 waves=720 tasks=5760 prep_s=0.061 run_wall_s=33.919 busy_s=124.127 account_s=0.024 loop_s=34.079
+p0 compile_pixels pixels=5760 frames=1440 seconds=34.092 charge_calls=349120013 charge_units=18046892107
+phase=planning seconds=34.102579515
+time user=64.47 sys=0.50 wall=36.94 rss=94516
+== m8fix64_b VVF_MESUT_THREADS=8 VVF_P0_NOTOKEN=1 VVF_P0_LOCALWORK=1 VVF_P0_REUSE=1 VVF_P0_SECTION=64 load=21.16 sha=8450070c5fe19967
+p0 mesut workers=8 section=64 waves=12 tasks=90 prep_s=0.043 run_wall_s=21.038 busy_s=118.303 account_s=0.005 loop_s=21.087
+p0 compile_pixels pixels=5760 frames=1440 seconds=21.093 charge_calls=349120013 charge_units=18046892107
+phase=planning seconds=21.096975349
+time user=67.33 sys=0.34 wall=23.48 rss=94224
+== m8fix720_b VVF_MESUT_THREADS=8 VVF_P0_NOTOKEN=1 VVF_P0_LOCALWORK=1 VVF_P0_REUSE=1 VVF_P0_SECTION=720 load=20.10 sha=8450070c5fe19967
+p0 mesut workers=8 section=720 waves=1 tasks=8 prep_s=0.092 run_wall_s=12.369 busy_s=83.913 account_s=0.003 loop_s=12.464
+p0 compile_pixels pixels=5760 frames=1440 seconds=12.473 charge_calls=349120013 charge_units=18046892107
+phase=planning seconds=12.479686982
+time user=61.19 sys=0.31 wall=15.08 rss=105196
+== m1_b VVF_MESUT_THREADS=1 load=17.85 sha=8450070c5fe19967
+p0 mesut workers=1 section=1 waves=5760 tasks=5760 prep_s=0.114 run_wall_s=75.191 busy_s=75.178 account_s=0.008 loop_s=75.754
+p0 compile_pixels pixels=5760 frames=1440 seconds=75.770 charge_calls=349120013 charge_units=18046892107
+phase=planning seconds=75.774436943
+time user=69.62 sys=0.48 wall=79.40 rss=91568
+== m1fix_b VVF_MESUT_THREADS=1 VVF_P0_NOTOKEN=1 VVF_P0_LOCALWORK=1 VVF_P0_REUSE=1 load=22.03 sha=8450070c5fe19967
+p0 mesut workers=1 section=1 waves=5760 tasks=5760 prep_s=0.184 run_wall_s=81.837 busy_s=81.759 account_s=0.016 loop_s=82.723
+p0 compile_pixels pixels=5760 frames=1440 seconds=82.737 charge_calls=349120013 charge_units=18046892107
+phase=planning seconds=82.747470249
+time user=63.68 sys=0.56 wall=87.32 rss=91648
+DONE
+
+# Batch 3 (full fixture /dev/shm/vvf-mesut-sweep/source.rgbv, 240x135x1440)
+== full_m8fix4050 VVF_MESUT_THREADS=8 VVF_P0_NOTOKEN=1 VVF_P0_LOCALWORK=1 VVF_P0_REUSE=1 VVF_P0_SECTION=4050 load=14.69 sha=cd27fb8eb9852af7
+p0 mesut workers=8 section=4050 waves=4 tasks=8 prep_s=1.429 run_wall_s=215.852 busy_s=408.377 account_s=0.035 loop_s=217.318
+p0 compile_pixels pixels=32400 frames=1440 seconds=217.343 charge_calls=2146716585 charge_units=112903308293
+phase=planning seconds=217.354638759
+time user=390.53 sys=3.33 wall=232.24 rss=389500
+== full_ord  load=12.80 sha=cd27fb8eb9852af7
+p0 compile_pixels pixels=32400 frames=1440 seconds=406.762 charge_calls=2146716585 charge_units=112903308293
+phase=planning seconds=406.777044491
+time user=349.06 sys=2.49 wall=419.79 rss=387280
+== full_m8fix64 VVF_MESUT_THREADS=8 VVF_P0_NOTOKEN=1 VVF_P0_LOCALWORK=1 VVF_P0_REUSE=1 VVF_P0_SECTION=64 load=14.52 sha=cd27fb8eb9852af7
+p0 mesut workers=8 section=64 waves=64 tasks=507 prep_s=0.719 run_wall_s=98.980 busy_s=543.399 account_s=0.023 loop_s=99.730
+p0 compile_pixels pixels=32400 frames=1440 seconds=99.758 charge_calls=2146716585 charge_units=112903308293
+phase=planning seconds=99.770274728
+time user=381.91 sys=1.04 wall=115.38 rss=390616
+DONE

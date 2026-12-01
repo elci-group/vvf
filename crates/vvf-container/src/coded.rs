@@ -176,6 +176,10 @@ trait Coder {
 
     /// Attributes the following bits to a cost category (`CostCoder` only).
     fn category(&mut self, _slot: usize) {}
+
+    /// Whether this is the real encoder (for collecting training
+    /// statistics, [`collect_residuals`]).
+    const ENCODER: bool = false;
 }
 
 /// Cost categories of programme mode, per gate kind tag (0 constant,
@@ -197,6 +201,8 @@ impl Coder for RangeEncoder {
         RangeEncoder::bit(self, probability, bit);
         Ok(bit)
     }
+
+    const ENCODER: bool = true;
 }
 
 impl Coder for RangeDecoder<'_> {
@@ -313,20 +319,180 @@ fn rct(rgb: Rgb) -> [i32; 3] {
     [g, i32::from(rgb[0]) - g, i32::from(rgb[2]) - g]
 }
 
+/// The colour context of a prediction from neighbours (or neighbours'
+/// changes) `a`, `b`, `c`: the fine activity bucket of their spread
+/// `max − min` in the low four bits (the version 13 bucket is
+/// [`COARSE_BUCKET`] of it), and the bias context of the signed gradients
+/// `a − c` and `b − c` above them.
 fn activity(a: i32, b: i32, c: i32) -> usize {
-    match (a - b).abs() + (b - c).abs() + (a - c).abs() {
+    let spread = a.max(b).max(c) - a.min(b).min(c);
+    let fine = match spread {
         0 => 0,
-        1..=2 => 1,
-        3..=5 => 2,
-        6..=10 => 3,
-        11..=20 => 4,
-        21..=40 => 5,
-        41..=80 => 6,
-        _ => 7,
+        1 => 1,
+        2 => 2,
+        3 => 3,
+        4..=5 => 4,
+        6..=7 => 5,
+        8..=10 => 6,
+        11..=14 => 7,
+        15..=20 => 8,
+        21..=28 => 9,
+        29..=40 => 10,
+        41..=56 => 11,
+        57..=80 => 12,
+        81..=112 => 13,
+        113..=160 => 14,
+        _ => 15,
+    };
+    fine | (gradient(a - c) * BIAS_LEVELS + gradient(b - c)) << 4
+}
+
+/// Fine buckets per channel and context set.
+const FINE_BUCKETS: usize = 16;
+
+/// Version 13's activity buckets of `|a−b| + |b−c| + |a−c|` at 0, 1–2, 3–5,
+/// 6–10, 11–20, 21–40, 41–80 and above, from the fine bucket (that sum is
+/// twice the spread).
+const COARSE_BUCKET: [u8; FINE_BUCKETS] = [0, 1, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 7, 7, 7];
+
+/// Quantised levels of a signed gradient, for bias contexts.
+const BIAS_LEVELS: usize = 5;
+const BIAS_CONTEXTS: usize = BIAS_LEVELS * BIAS_LEVELS;
+
+fn gradient(d: i32) -> usize {
+    match d {
+        i32::MIN..=-7 => 0,
+        -6..=-1 => 1,
+        0 => 2,
+        1..=6 => 3,
+        _ => 4,
     }
 }
 
-/// A prediction in transformed space and an activity context per channel.
+/// Which Phase 3b coder refinements are used (VVF-TD-004): `priors`, fixed
+/// initial probabilities for the colour trees; `buckets`, the 16 fine
+/// activity buckets instead of 8; `bias`, LOCO-I style per-context bias
+/// correction of samples-mode colour predictions (a clamped running mean;
+/// programme mode, where it was measured worse, never corrects). Only [`Refinements::V13`] writes and
+/// reads version 13 files; the others exist to measure each refinement.
+#[doc(hidden)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Refinements {
+    pub priors: bool,
+    pub buckets: bool,
+    pub bias: bool,
+}
+
+impl Refinements {
+    pub const NONE: Self = Self {
+        priors: false,
+        buckets: false,
+        bias: false,
+    };
+    /// Version 13: trained priors and samples-mode bias correction, with
+    /// the 8 coarse buckets (16 measured no better).
+    pub const V13: Self = Self {
+        priors: true,
+        buckets: false,
+        bias: true,
+    };
+}
+
+thread_local! {
+    static REFINEMENTS: std::cell::Cell<Refinements> =
+        const { std::cell::Cell::new(Refinements::V13) };
+    static RESIDUALS: std::cell::RefCell<Option<Vec<u64>>> = const { std::cell::RefCell::new(None) };
+    static PRIOR_PARAMS: std::cell::RefCell<Option<Vec<u16>>> = const { std::cell::RefCell::new(None) };
+    static PRIOR_TABLE: std::cell::RefCell<Option<Vec<u16>>> = const { std::cell::RefCell::new(None) };
+    static TRACE: std::cell::RefCell<Option<Vec<u32>>> = const { std::cell::RefCell::new(None) };
+}
+
+/// Starts (`true`) or stops recording this thread's colour residual
+/// sequence while really encoding: one `tree << 8 | residual` per coded
+/// channel, in coding order (VVF-CPE-001 Phase 0, `cpe_probe`).
+#[doc(hidden)]
+pub fn trace_residuals(on: bool) {
+    TRACE.with(|t| *t.borrow_mut() = on.then(Vec::new));
+}
+
+/// The sequence recorded since [`trace_residuals`]`(true)`.
+#[doc(hidden)]
+pub fn take_residual_trace() -> Vec<u32> {
+    TRACE.with(|t| t.borrow_mut().take().unwrap_or_default())
+}
+
+/// The initial probabilities of a fresh colour model's trees, `sets × 3 ×
+/// 16` trees of 256 (measurement only, for replaying a trace).
+#[doc(hidden)]
+pub fn colour_priors(sets: usize) -> Vec<u16> {
+    Colours::with_bias(sets, false).trees.probabilities
+}
+
+/// Overrides this thread's priors with whole trees (measurement only, to
+/// bound what a parametric prior can recover): 256 probabilities per tree
+/// context, `2 × 3 × 16 × 256`.
+#[doc(hidden)]
+pub fn set_prior_table(table: Option<Vec<u16>>) {
+    PRIOR_TABLE.with(|p| *p.borrow_mut() = table);
+}
+
+/// Sets this thread's refinements (measurement only).
+#[doc(hidden)]
+pub fn set_refinements(refinements: Refinements) {
+    REFINEMENTS.with(|r| r.set(refinements));
+}
+
+/// Starts (`true`) or stops collecting this thread's colour residual
+/// histogram while really encoding: counts per tree context
+/// (`(set × 3 + channel) × 16 + bucket`) and residual symbol, for training
+/// priors (`td004_priors`).
+#[doc(hidden)]
+pub fn collect_residuals(on: bool) {
+    RESIDUALS.with(|r| *r.borrow_mut() = on.then(|| vec![0; 2 * 3 * FINE_BUCKETS * 256]));
+}
+
+/// The histogram collected since [`collect_residuals`]`(true)`.
+#[doc(hidden)]
+pub fn take_residuals() -> Vec<u64> {
+    RESIDUALS.with(|r| r.borrow_mut().take().unwrap_or_default())
+}
+
+/// Overrides this thread's prior parameters (measurement only): one Q16
+/// ratio per tree context, `2 × 3 × 16`.
+#[doc(hidden)]
+pub fn set_prior_params(params: Option<Vec<u16>>) {
+    PRIOR_PARAMS.with(|p| *p.borrow_mut() = params);
+}
+
+/// Initial probabilities of one 8-bit tree whose residual symbols follow a
+/// two-sided geometric distribution with ratio `ratio` / 2^16 per unit of
+/// distance from 0 (modulo 256): each node's probability of a 0 is the
+/// weight of its left subtree over its own, in 1/2^15, clamped to
+/// 32…2^15 − 32.
+fn geometric_tree(ratio: u16) -> [u16; 256] {
+    let mut weight = [0u64; 129];
+    weight[0] = 1 << 40;
+    for d in 1..129 {
+        weight[d] = ((weight[d - 1] * u64::from(ratio)) >> 16).max(1);
+    }
+    // Leaf weights, then subtree sums bottom-up in a heap layout.
+    let mut sums = [0u64; 512];
+    for v in 0..256usize {
+        sums[256 + v] = weight[v.min(256 - v)];
+    }
+    for node in (1..256).rev() {
+        sums[node] = sums[2 * node] + sums[2 * node + 1];
+    }
+    let mut out = [PROBABILITY_ONE / 2; 256];
+    for node in 1..256 {
+        let p = (sums[2 * node] << PROBABILITY_BITS) / sums[node];
+        out[node] = p.clamp(32, u64::from(PROBABILITY_ONE) - 32) as u16;
+    }
+    out
+}
+
+/// A prediction in transformed space and a colour context ([`activity`])
+/// per channel.
 type Prediction = ([i32; 3], [usize; 3]);
 
 fn spatial(left: Option<Rgb>, up: Option<Rgb>, up_left: Option<Rgb>) -> Prediction {
@@ -344,21 +510,123 @@ fn spatial(left: Option<Rgb>, up: Option<Rgb>, up_left: Option<Rgb>) -> Predicti
 
 /// Colour residuals: one 8-bit tree per context set, channel and activity
 /// bucket. Red and blue are coded as differences from the pixel's own
-/// green, modulo 256.
+/// green, modulo 256. With bias correction, each prediction is first
+/// offset by its bias context's correction.
 #[derive(Clone)]
 struct Colours {
     trees: BitTree,
+    refinements: Refinements,
+    /// Per set, channel and bias context: correction, accumulated error
+    /// and count (bias correction only).
+    bias: Vec<[i32; 3]>,
+    collect: bool,
+    trace: bool,
 }
 
+/// Count at which bias accumulators halve, and the largest error one
+/// sample contributes.
+const BIAS_RESET: i32 = 32;
+const BIAS_CLAMP: i32 = 4;
+
 impl Colours {
+    /// Programme-mode colours: never bias-corrected (measured worse).
+    fn new(sets: usize) -> Self {
+        Self::with_bias(sets, false)
+    }
+
+    /// Samples-mode colours, bias-corrected when [`Refinements::bias`].
+    fn for_samples(sets: usize) -> Self {
+        Self::with_bias(sets, REFINEMENTS.with(std::cell::Cell::get).bias)
+    }
+
+    fn with_bias(sets: usize, bias: bool) -> Self {
+        let refinements = REFINEMENTS.with(std::cell::Cell::get);
+        let mut trees = BitTree::new(8, sets * 3 * FINE_BUCKETS);
+        let table = PRIOR_TABLE.with(|p| p.borrow().clone());
+        if let Some(table) = table.filter(|_| refinements.priors) {
+            let n = trees.probabilities.len().min(table.len());
+            trees.probabilities[..n].copy_from_slice(&table[..n]);
+        } else if refinements.priors {
+            let params = PRIOR_PARAMS.with(|p| p.borrow().clone());
+            let table: &[u16] = match &params {
+                Some(params) => params,
+                None if refinements.buckets => &PRIOR_RATIOS_FINE,
+                None => &PRIOR_RATIOS_COARSE,
+            };
+            for context in 0..sets * 3 * FINE_BUCKETS {
+                let ratio = table.get(context).copied().unwrap_or(0);
+                if ratio != 0 {
+                    trees.probabilities[context << 8..(context + 1) << 8]
+                        .copy_from_slice(&geometric_tree(ratio));
+                }
+            }
+        }
+        Self {
+            trees,
+            refinements,
+            bias: if bias {
+                vec![[0, 0, 0]; sets * 3 * BIAS_CONTEXTS]
+            } else {
+                Vec::new()
+            },
+            collect: RESIDUALS.with(|r| r.borrow().is_some()),
+            trace: TRACE.with(|t| t.borrow().is_some()),
+        }
+    }
+
+    /// The tree context and, with bias correction, the corrected
+    /// prediction of channel `ch`.
+    fn context(&self, set: usize, ch: usize, context: usize, predicted: i32) -> (usize, i32) {
+        let fine = context & 15;
+        let bucket = if self.refinements.buckets {
+            fine
+        } else {
+            usize::from(COARSE_BUCKET[fine])
+        };
+        let tree = (set * 3 + ch) * FINE_BUCKETS + bucket;
+        if self.bias.is_empty() {
+            return (tree, predicted);
+        }
+        let state = self.bias[(set * 3 + ch) * BIAS_CONTEXTS + (context >> 4)];
+        (tree, predicted + state[0])
+    }
+
+    /// Bias update after coding `residual` against the corrected
+    /// prediction. The uncorrected prediction's error (the residual plus
+    /// the correction, as a signed value), clamped to ±`BIAS_CLAMP`, is
+    /// accumulated over a window halved at `BIAS_RESET` samples, and the
+    /// correction becomes the accumulated mean rounded to the nearest
+    /// integer. The clamp keeps one outlier from biasing a flat context.
+    fn learn(&mut self, set: usize, ch: usize, context: usize, residual: u32) {
+        if self.bias.is_empty() {
+            return;
+        }
+        let index = (set * 3 + ch) * BIAS_CONTEXTS + (context >> 4);
+        let [c, mut b, mut n] = self.bias[index];
+        let signed = if residual < 128 {
+            residual as i32
+        } else {
+            residual as i32 - 256
+        };
+        b += (signed + c).clamp(-BIAS_CLAMP, BIAS_CLAMP);
+        n += 1;
+        if n == BIAS_RESET {
+            b >>= 1;
+            n >>= 1;
+        }
+        let c = (2 * b + n).div_euclid(2 * n);
+        self.bias[index] = [c, b, n];
+    }
+
     /// The code length (1/256 bit) `value` would take under the current
     /// probabilities, without adapting them.
     fn cost(&self, (set, (predicted, contexts)): (usize, Prediction), value: Rgb) -> u32 {
         let v = rct(value);
         let mut total = 0u32;
         for ch in 0..3 {
-            let residual = (v[ch] - predicted[ch]).rem_euclid(256) as usize;
-            let base = ((set * 3 + ch) * 8 + contexts[ch]) << 8;
+            let (tree, predicted) = self.context(set, ch, contexts[ch], predicted[ch]);
+            let residual = (v[ch] - predicted).rem_euclid(256) as usize;
+            let base = tree << 8;
             let mut node = 1usize;
             for shift in (0..8).rev() {
                 let bit = (residual >> shift) & 1;
@@ -371,55 +639,91 @@ impl Colours {
         total
     }
 
-    fn new(sets: usize) -> Self {
-        Self {
-            trees: BitTree::new(8, sets * 3 * 8),
-        }
-    }
-
     /// Codes `value` given a context set and a prediction.
-    fn code(
+    fn code<C: Coder>(
         &mut self,
-        coder: &mut impl Coder,
+        coder: &mut C,
         prediction: (usize, Prediction),
         value: Rgb,
     ) -> Result<Rgb, Error> {
-        let (set, (predicted, contexts)) = prediction;
-        let v = rct(value);
-        let mut out = [0i32; 3];
-        for ch in 0..3 {
-            let residual = (v[ch] - predicted[ch]).rem_euclid(256) as u32;
-            let context = (set * 3 + ch) * 8 + contexts[ch];
-            out[ch] = self.trees.code(coder, context, residual)? as i32;
-        }
-        let g = (predicted[0] + out[0]).rem_euclid(256);
-        let r = (g + predicted[1] + out[1]).rem_euclid(256);
-        let b = (g + predicted[2] + out[2]).rem_euclid(256);
-        Ok([r as u8, g as u8, b as u8])
+        self.code_inner::<C, false>(coder, prediction, value, &mut 0)
     }
 
     /// [`Colours::code`], also adding the value's code length (1/256 bit,
     /// from the probabilities before they adapt) to `cost`.
-    fn code_costed(
+    fn code_costed<C: Coder>(
         &mut self,
-        coder: &mut impl Coder,
+        coder: &mut C,
+        prediction: (usize, Prediction),
+        value: Rgb,
+        cost: &mut u32,
+    ) -> Result<Rgb, Error> {
+        self.code_inner::<C, true>(coder, prediction, value, cost)
+    }
+
+    fn code_inner<C: Coder, const COSTED: bool>(
+        &mut self,
+        coder: &mut C,
         (set, (predicted, contexts)): (usize, Prediction),
         value: Rgb,
         cost: &mut u32,
     ) -> Result<Rgb, Error> {
         let v = rct(value);
+        let mut corrected = [0i32; 3];
         let mut out = [0i32; 3];
         for ch in 0..3 {
-            let residual = (v[ch] - predicted[ch]).rem_euclid(256) as u32;
-            let context = (set * 3 + ch) * 8 + contexts[ch];
-            out[ch] = self.trees.code_costed(coder, context, residual, cost)? as i32;
+            let (tree, prediction) = self.context(set, ch, contexts[ch], predicted[ch]);
+            corrected[ch] = prediction;
+            let residual = (v[ch] - prediction).rem_euclid(256) as u32;
+            let coded = if COSTED {
+                self.trees.code_costed(coder, tree, residual, cost)?
+            } else {
+                self.trees.code(coder, tree, residual)?
+            };
+            if C::ENCODER && self.collect {
+                RESIDUALS.with(|r| {
+                    if let Some(h) = r.borrow_mut().as_mut() {
+                        h[(tree << 8) + coded as usize] += 1;
+                    }
+                });
+            }
+            if C::ENCODER && self.trace {
+                TRACE.with(|t| {
+                    if let Some(trace) = t.borrow_mut().as_mut() {
+                        trace.push(((tree as u32) << 8) | coded);
+                    }
+                });
+            }
+            self.learn(set, ch, contexts[ch], coded);
+            out[ch] = coded as i32;
         }
-        let g = (predicted[0] + out[0]).rem_euclid(256);
-        let r = (g + predicted[1] + out[1]).rem_euclid(256);
-        let b = (g + predicted[2] + out[2]).rem_euclid(256);
+        let g = (corrected[0] + out[0]).rem_euclid(256);
+        let r = (g + corrected[1] + out[1]).rem_euclid(256);
+        let b = (g + corrected[2] + out[2]).rem_euclid(256);
         Ok([r as u8, g as u8, b as u8])
     }
 }
+
+/// Prior ratios (Q16) per tree context `(set × 3 + channel) × 16 + bucket`,
+/// for 8 buckets and for 16. Zero leaves a context at even odds.
+#[rustfmt::skip]
+const PRIOR_RATIOS_COARSE: [u16; 2 * 3 * FINE_BUCKETS] = [
+    2531, 12699, 21312, 32808, 43997, 49772, 52845, 61800, 0, 0, 0, 0, 0, 0, 0, 0,
+    947, 10465, 12385, 19299, 29576, 37476, 45290, 55829, 0, 0, 0, 0, 0, 0, 0, 0,
+    983, 10949, 13573, 23202, 33102, 39266, 45775, 52757, 0, 0, 0, 0, 0, 0, 0, 0,
+    849, 19521, 30173, 43102, 54239, 58817, 61402, 62922, 0, 0, 0, 0, 0, 0, 0, 0,
+    733, 20417, 26157, 33807, 46871, 55171, 58843, 60220, 0, 0, 0, 0, 0, 0, 0, 0,
+    626, 18552, 25094, 33540, 46370, 51910, 55774, 62310, 0, 0, 0, 0, 0, 0, 0, 0,
+];
+#[rustfmt::skip]
+const PRIOR_RATIOS_FINE: [u16; 2 * 3 * FINE_BUCKETS] = [
+    2532, 12703, 21316, 28690, 35909, 41767, 45765, 48964, 50496, 51986, 54480, 60385, 61981, 62689, 64022, 64101,
+    948, 10468, 12388, 15487, 23708, 27884, 31400, 35433, 39909, 43219, 48588, 55136, 58491, 60718, 0, 0,
+    984, 10958, 13578, 19577, 26414, 31245, 34829, 37898, 40775, 43799, 48707, 53021, 50749, 62014, 0, 0,
+    848, 19501, 30167, 38913, 46638, 52473, 55579, 57781, 59606, 60864, 61870, 62474, 62813, 63278, 64102, 64568,
+    732, 20407, 26106, 30269, 37472, 44764, 48989, 53629, 56596, 58365, 59294, 59968, 60730, 61844, 0, 0,
+    624, 18506, 25061, 30970, 37890, 44283, 48969, 51325, 52718, 54519, 59027, 62017, 0, 0, 0, 0,
+];
 
 fn kind_tag(kind: &GateKind) -> u32 {
     match kind {
@@ -590,9 +894,53 @@ fn code_programme(
     )
 }
 
+/// Probabilities in the structure prior: the mode tree, end decisions, raw
+/// predictor bits, then the bit-length trees of durations and of knot
+/// counts and steps.
+const STRUCTURE_PRIOR_LEN: usize = 25 * 4 + 24 + 4 + 4 * 64 + 2 * 64;
+
+/// The structure prior ([`STRUCTURE_PRIOR_LEN`] probabilities, in the
+/// order of [`ProgrammeModels::structure_mut`]): the mean state that
+/// training bricks leave after coding (`td004_priors --structure`).
+#[rustfmt::skip]
+const STRUCTURE_PRIORS: [u16; STRUCTURE_PRIOR_LEN] = [
+    16384, 29025, 30050, 8213, 16384, 21561, 18096, 14688, 16384, 16384, 16384, 16384, 16384, 19055, 26149, 6685,
+    16384, 26394, 27085, 15017, 16384, 21616, 18261, 14721, 16384, 21010, 13272, 14640, 16384, 16385, 16384, 16383,
+    16384, 17803, 14765, 12996, 16384, 17571, 16004, 16199, 16384, 16386, 16385, 16384, 16384, 16384, 16384, 16384,
+    16384, 16384, 16384, 16384, 16384, 16381, 16384, 16381, 16384, 16384, 16384, 16384, 16384, 19237, 26279, 6568,
+    16384, 18192, 14635, 13042, 16384, 16383, 16385, 16382, 16384, 5825, 21743, 3081, 16384, 10127, 17697, 8190,
+    16384, 24127, 24613, 15324, 16384, 17630, 15849, 16221, 16384, 16384, 16384, 16384, 16384, 10761, 17415, 9203,
+    16384, 16545, 16703, 16177, 6588, 16384, 3521, 16384, 17567, 12233, 15293, 16384, 12503, 16384, 17632, 14152,
+    16384, 16384, 16384, 16384, 16386, 16383, 6878, 16384, 3353, 16384, 17411, 13322, 17272, 21386, 20494, 22990,
+    16384, 23304, 23304, 16384, 23304, 16384, 16384, 16384, 22121, 16384, 16384, 16384, 16384, 16384, 16384, 16384,
+    13352, 19223, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384,
+    11176, 17062, 19223, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384,
+    16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384,
+    16384, 21341, 21341, 16384, 21341, 16384, 16384, 16384, 21070, 16384, 16384, 16384, 16384, 16384, 16384, 16384,
+    11464, 16952, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384,
+    16384, 18489, 16952, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384,
+    16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384,
+    16384, 16385, 16385, 16384, 16385, 16384, 16384, 16384, 16383, 16384, 16384, 16384, 16384, 16384, 16384, 16384,
+    16384, 16385, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384,
+    16384, 16384, 16385, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384,
+    16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384,
+    16384, 21047, 21047, 16384, 21047, 16384, 16384, 16384, 17047, 16384, 16384, 16384, 16384, 16384, 16384, 16384,
+    12770, 18930, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384,
+    16384, 14428, 18930, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384,
+    16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384,
+    16384, 16387, 16387, 16384, 16387, 16384, 16384, 16384, 16387, 16384, 16384, 16384, 16384, 16384, 16384, 16384,
+    16387, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384,
+    16381, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384,
+    16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384,
+    16384, 16387, 16387, 16384, 16387, 16384, 16384, 16384, 16387, 16384, 16384, 16384, 16384, 16384, 16384, 16384,
+    16381, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384,
+    16384, 16387, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384,
+    16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384, 16384,
+];
+
 impl ProgrammeModels {
     fn new() -> Self {
-        Self {
+        let mut models = Self {
             counts: Unsigned::new(4),
             kinds: BitTree::new(2, 25),
             ends: vec![PROBABILITY_ONE / 2; 4 * 3 * 2],
@@ -600,8 +948,74 @@ impl ProgrammeModels {
             durations: Unsigned::new(4),
             knots: Unsigned::new(2),
             colours: Colours::new(2),
+        };
+        if models.colours.refinements.priors {
+            match STRUCTURE_PRIOR.with(|p| p.borrow().clone()) {
+                Some(prior) => models.load_structure(&prior),
+                None => models.load_structure(&STRUCTURE_PRIORS),
+            }
+        }
+        models
+    }
+
+    fn structure_mut(&mut self) -> [&mut [u16]; 5] {
+        [
+            &mut self.kinds.probabilities,
+            &mut self.ends,
+            &mut self.raw_choice,
+            &mut self.durations.lengths.probabilities,
+            &mut self.knots.lengths.probabilities,
+        ]
+    }
+
+    fn load_structure(&mut self, prior: &[u16]) {
+        let mut at = 0;
+        for part in self.structure_mut() {
+            part.copy_from_slice(&prior[at..at + part.len()]);
+            at += part.len();
         }
     }
+
+    fn structure(&mut self) -> Vec<u16> {
+        self.structure_mut().concat()
+    }
+}
+
+thread_local! {
+    static STRUCTURE_PRIOR: std::cell::RefCell<Option<Vec<u16>>> = const { std::cell::RefCell::new(None) };
+}
+
+/// Overrides this thread's structure prior (measurement only).
+#[doc(hidden)]
+pub fn set_structure_prior(prior: Option<Vec<u16>>) {
+    STRUCTURE_PRIOR.with(|p| *p.borrow_mut() = prior);
+}
+
+/// The structure probabilities after coding `scene`'s field with fresh
+/// models (for training the structure prior, `td004_priors`).
+#[doc(hidden)]
+pub fn structure_state(scene: &Scene, limits: &Limits) -> Result<Vec<u16>, Error> {
+    let field = &scene.field;
+    let header = Header {
+        width: field.width,
+        height: field.height,
+        timebase_num: field.timebase_num,
+        timebase_den: field.timebase_den,
+        frame_count: field.frame_count,
+    };
+    let mut models = ProgrammeModels::new();
+    let mut coder = CostCoder::default();
+    code_programme_in(
+        &mut coder,
+        &mut models,
+        &header,
+        Some(field),
+        ProgrammeModel::V13,
+        limits,
+    )?;
+    let state = models.structure();
+    debug_assert_eq!(state.len(), STRUCTURE_PRIOR_LEN);
+    Ok(state)
 }
 
 /// [`code_programme`] with models that may already have adapted (to
@@ -899,6 +1313,10 @@ fn code_programme_in(
         if start != frames {
             return Err(Error::Invalid("incomplete gate coverage"));
         }
+        // Exact capacity, as the compiler leaves it (VVF-TD-003 Phase 0b):
+        // the budget charged one gate per gate, and a decoder holds every
+        // schedule, so growth slack would triple a parsed scene's residency.
+        schedule.shrink_to_fit();
         decoded.push(schedule);
     }
     let programme = Programme {
@@ -1022,7 +1440,7 @@ impl Samples {
         Self {
             width,
             pixels,
-            colours: Colours::new(2),
+            colours: Colours::for_samples(2),
             previous: Vec::new(),
             current: Vec::new(),
             errors: Vec::new(),
@@ -1032,7 +1450,7 @@ impl Samples {
     }
 
     fn restart(&mut self) {
-        self.colours = Colours::new(2);
+        self.colours = Colours::for_samples(2);
         self.previous.clear();
         self.errors.clear();
         self.relearning = 0;
@@ -1102,14 +1520,14 @@ impl Samples {
     fn is_cut(&mut self, frame: &[Rgb]) -> Result<bool, Error> {
         let height = self.pixels / self.width;
         let step = (height / 64).max(1);
-        let mut fresh = (CostCoder::default(), Colours::new(2));
+        let mut fresh = (CostCoder::default(), Colours::for_samples(2));
         let mut trained = (CostCoder::default(), self.colours.clone());
         let mut predicted = (CostCoder::default(), self.colours.clone());
         // The frame after a key predicts temporally everywhere until the
         // selection errors are relearned.
         let mut unselected = (CostCoder::default(), self.colours.clone());
         // Predicted frames after a key also relearn their models.
-        let mut relearned = (CostCoder::default(), Colours::new(2));
+        let mut relearned = (CostCoder::default(), Colours::for_samples(2));
         for y in (0..height).step_by(step) {
             for index in y * self.width..(y + 1) * self.width {
                 let value = frame[index];
@@ -1282,7 +1700,7 @@ pub fn encode_programme_with(
     model: ProgrammeModel,
     limits: &Limits,
 ) -> Result<Vec<u8>, Error> {
-    if scene.modulation.is_some() || scene.gain.is_some() || !scene.motion.is_empty() {
+    if !scene.is_field_only() {
         return Err(Error::Unsupported(
             "coded programmes hold field-only scenes",
         ));
@@ -1341,7 +1759,7 @@ pub fn programme_costs_with(
     model: ProgrammeModel,
     limits: &Limits,
 ) -> Result<ProgrammeCosts, Error> {
-    if scene.modulation.is_some() || scene.gain.is_some() || !scene.motion.is_empty() {
+    if !scene.is_field_only() {
         return Err(Error::Unsupported(
             "coded programmes hold field-only scenes",
         ));
@@ -1501,6 +1919,9 @@ pub struct SamplesEncoder {
     coder: RangeEncoder,
     frames: u32,
     segment_start: u32,
+    /// Whether the current segment began at an interval key (a cut may then
+    /// follow at once).
+    segment_on_interval: bool,
     payload: Vec<u8>,
     index: Vec<u8>,
     keys: u32,
@@ -1534,6 +1955,7 @@ impl SamplesEncoder {
             coder: RangeEncoder::new(),
             frames: 0,
             segment_start: 0,
+            segment_on_interval: false,
             payload: Vec::new(),
             index: Vec::new(),
             keys: 0,
@@ -1548,18 +1970,25 @@ impl SamplesEncoder {
         if self.frames as usize >= self.max_frames {
             return Err(Error::Limit("frames"));
         }
+        let interval = self
+            .policy
+            .max_interval
+            .is_some_and(|interval| self.frames - self.segment_start >= interval);
+        // A cut needs a predicted frame since frame 0 or the last cut:
+        // until one is coded, the temporal models and selection sums are
+        // untrained, and the estimate would favour a key at every frame.
         let key = self.frames == 0
-            || self
-                .policy
-                .max_interval
-                .is_some_and(|interval| self.frames - self.segment_start >= interval)
-            || self.policy.cuts && self.samples.is_cut(frame)?;
+            || interval
+            || self.policy.cuts
+                && (self.frames - self.segment_start >= 2 || self.segment_on_interval)
+                && self.samples.is_cut(frame)?;
         if key {
             if self.frames > 0 {
                 self.close_segment();
                 self.samples.restart();
             }
             self.segment_start = self.frames;
+            self.segment_on_interval = interval;
         }
         self.samples.code(&mut self.coder, Some(frame))?;
         self.frames += 1;
@@ -1686,7 +2115,7 @@ pub fn encode_smallest(
     limits: &Limits,
 ) -> Result<Vec<u8>, Error> {
     let mut best = crate::encode_scene(scene, options, limits)?;
-    let field_only = scene.modulation.is_none() && scene.gain.is_none() && scene.motion.is_empty();
+    let field_only = scene.is_field_only();
     if field_only {
         let coded = encode_programme(scene, limits)?;
         if coded.len() < best.len() {
@@ -1945,6 +2374,92 @@ pub fn key_frames(bytes: &[u8], limits: &Limits) -> Result<Option<Vec<u32>>, Err
     ))
 }
 
+/// Encodes a **primed payload** (version 15's bare child, VVF-SSP-001): the
+/// range-coded continuation of samples mode whose frame 0 is predicted
+/// temporally from `prime` (the declared foundation frame's samples, never
+/// emitted or paid for). Models and error counts are fresh, exactly like a
+/// mode 2 segment's, and frames 1… continue as samples mode verbatim
+/// (per-pixel predictor selection with counters from zero). The output is
+/// the bare range-coded byte string, without v13 framing: identity and
+/// integrity come from the version 15 index. Decoding needs no hidden state
+/// beyond the foundation samples, which the declared predictor is a
+/// function of.
+pub fn encode_primed_payload(
+    prime: &[Rgb],
+    frames: &[&[Rgb]],
+    width: u32,
+    height: u32,
+    timebase_num: u32,
+    timebase_den: u32,
+    limits: &Limits,
+) -> Result<Vec<u8>, Error> {
+    let frame_count = u32::try_from(frames.len()).map_err(|_| Error::Limit("frames"))?;
+    let header = Header {
+        width,
+        height,
+        timebase_num,
+        timebase_den,
+        frame_count,
+    };
+    header.check(limits)?;
+    let pixels = header.pixels();
+    if prime.len() != pixels || frames.iter().any(|frame| frame.len() != pixels) {
+        return Err(Error::Invalid("primed frame size"));
+    }
+    // Fresh models with the foundation as the previous frame: frame 0's
+    // selection counters are zero, so every pixel predicts temporally from
+    // `prime`, and the counters then train exactly as samples mode does.
+    let mut samples = Samples::new(width as usize, pixels);
+    samples.previous = prime.to_vec();
+    let mut coder = RangeEncoder::new();
+    for frame in frames {
+        samples.code(&mut coder, Some(frame))?;
+    }
+    Ok(coder.finish())
+}
+
+/// Decodes a primed payload (see [`encode_primed_payload`]) against the
+/// same foundation samples its encoder used, calling `emit(local tick,
+/// frame)` for each of `frames` frames in order. The payload must be
+/// consumed exactly by its range decoder, like a v13 segment.
+pub fn decode_primed_payload(
+    payload: &[u8],
+    prime: &[Rgb],
+    width: u32,
+    height: u32,
+    frames: u32,
+    limits: &Limits,
+    mut emit: impl FnMut(u32, &[Rgb]) -> Result<(), Error>,
+) -> Result<(), Error> {
+    let header = Header {
+        width,
+        height,
+        timebase_num: 1,
+        timebase_den: 1,
+        frame_count: frames,
+    };
+    header.check(limits)?;
+    if prime.len() != header.pixels() {
+        return Err(Error::Invalid("primed reference size"));
+    }
+    // Two frames resident, as in samples mode.
+    let frame_bytes = header
+        .pixels()
+        .checked_mul(2 * std::mem::size_of::<Rgb>())
+        .ok_or(Error::Limit("frame allocation"))?;
+    if frame_bytes > limits.max_output_bytes {
+        return Err(Error::Limit("frame allocation"));
+    }
+    let mut samples = Samples::new(width as usize, header.pixels());
+    samples.previous = prime.to_vec();
+    let mut decoder = RangeDecoder::new(payload)?;
+    for tick in 0..frames {
+        let frame = samples.code(&mut decoder, None)?;
+        emit(tick, frame)?;
+    }
+    decoder.finish()
+}
+
 /// Parses a version 13 file into a field-only scene.
 pub(crate) fn parse(bytes: &[u8], limits: &Limits) -> Result<(Scene, ContainerStats), Error> {
     let (header, mode, payload) = framing(bytes, limits)?;
@@ -2006,6 +2521,7 @@ pub(crate) fn parse(bytes: &[u8], limits: &Limits) -> Result<(Scene, ContainerSt
             field,
             modulation: None,
             gain: None,
+            regional_gain: None,
             motion: Vec::new(),
         },
         ContainerStats {
@@ -2249,6 +2765,90 @@ mod tests {
                 assert_eq!(&decoded, programme, "{model:?}");
             }
         }
+    }
+
+    #[test]
+    fn every_refinement_combination_round_trips() {
+        let limits = Limits::default();
+        let mut state = 0x5EED_u64;
+        let programmes: Vec<Programme> = (0..8).map(|_| correlated_programme(&mut state)).collect();
+        // A small noisy video with a cut, so samples mode uses both
+        // predictors, keys and bias contexts.
+        let (width, height) = (9u32, 7u32);
+        let frames: Vec<Vec<Rgb>> = (0..14u32)
+            .map(|t| {
+                (0..width * height)
+                    .map(|i| {
+                        let (x, y) = (i % width, i / width);
+                        let shot = u32::from(t >= 7);
+                        let n = (rng(&mut state) % 9) as u8;
+                        [
+                            (x * 20 + t + shot * 90) as u8 ^ n,
+                            (y * 30 + shot * 40) as u8,
+                            (x * y * 3) as u8 + n,
+                        ]
+                    })
+                    .collect()
+            })
+            .collect();
+        let video = Video {
+            width,
+            height,
+            timebase_num: 1,
+            timebase_den: 24,
+            frames,
+        };
+        for bits in 0..8 {
+            set_refinements(Refinements {
+                priors: bits & 1 != 0,
+                buckets: bits & 2 != 0,
+                bias: bits & 4 != 0,
+            });
+            for programme in &programmes {
+                let scene = Scene {
+                    field: programme.clone(),
+                    modulation: None,
+                    gain: None,
+                    regional_gain: None,
+                    motion: Vec::new(),
+                };
+                let bytes = encode_programme(&scene, &limits).unwrap();
+                assert_eq!(
+                    parse(&bytes, &limits).unwrap().0,
+                    scene,
+                    "refinements {bits}"
+                );
+            }
+            for policy in [KeyPolicy::default(), KeyPolicy::CUTS] {
+                let bytes = encode_samples_with(&video, policy, &limits).unwrap();
+                let parsed = parse(&bytes, &limits).unwrap().0;
+                for (index, gates) in parsed.field.pixels.iter().enumerate() {
+                    let GateKind::Raw { samples } = &gates[0].kind else {
+                        panic!("samples parse");
+                    };
+                    for (t, frame) in video.frames.iter().enumerate() {
+                        assert_eq!(samples[t], frame[index], "refinements {bits}");
+                    }
+                }
+            }
+        }
+        set_refinements(Refinements::V13);
+    }
+
+    #[test]
+    fn geometric_priors_are_valid_probabilities() {
+        for ratio in [1u16, 2532, 32768, 64101, 65535] {
+            let tree = geometric_tree(ratio);
+            assert!(tree[1..]
+                .iter()
+                .all(|&p| (32..=PROBABILITY_ONE - 32).contains(&p)));
+        }
+        // Symmetric weights put the top decision (0 to 127 against 128 to
+        // 255) slightly above even odds.
+        assert!(geometric_tree(40000)[1] > PROBABILITY_ONE / 2);
+        assert!(STRUCTURE_PRIORS
+            .iter()
+            .all(|&p| (32..=PROBABILITY_ONE - 32).contains(&p)));
     }
 
     #[test]

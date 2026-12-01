@@ -3,15 +3,19 @@
 //! Experimental, bounded little-endian VVF reference container.
 #![forbid(unsafe_code)]
 
+pub mod audio;
+
 use std::mem::size_of;
 use vvf_core::{Error, Gate, GateKind, Limits, Programme, Rgb};
 
-mod dcss;
 pub mod cidm;
 pub mod coded;
+mod dcss;
 pub mod hdls;
 pub mod hdls_archive;
 pub mod property_video;
+pub mod regional_gain;
+pub mod ssp;
 mod zonal;
 pub use zonal::encode_zonal_scene;
 mod gain;
@@ -20,6 +24,7 @@ mod subspace;
 pub use scene::{encode_scene, inspect_scene, parse_scene, ContainerStats, EncodeOptions};
 pub mod temporal;
 pub mod tiled;
+pub mod zoned;
 pub use temporal::{
     encode_temporal_scene, inspect_temporal_scene, parse_temporal_scene, TemporalStats,
 };

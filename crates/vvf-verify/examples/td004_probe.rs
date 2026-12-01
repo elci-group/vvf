@@ -40,6 +40,7 @@ fn compile(video: &Video, max_error: u8, limits: &Limits) -> Result<(Scene, usiz
     let encoding = EncodeOptions {
         shared_functions: options.shared_functions,
         subspacing: options.subspacing,
+        regions: options.regions,
         dcss: options.dcss,
         null_classing: options.null_classing,
     };

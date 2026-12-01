@@ -1,5 +1,8 @@
 # DX-1 Luna sprint
 
+Historical TCP-first sprint record. The subsequent [networking guide](networking.md)
+supersedes its transport/pairing limitations and documents current commands.
+
 Goal: deliver runnable vvfd/vvfctl with persistent identity, mutual TLS 1.3,
 explicit certificate enrollment, LAN advertisement/discovery, capability negotiation
 and a bounded exact brick operation over the TCP fallback transport.

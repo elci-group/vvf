@@ -36,8 +36,11 @@ guarded by a debug assertion; any future mutability must revisit that
 directive §15.2 invalidation contract. The `--cache-zones` CLI flag falls
 back to the standard decoder with a notice for wrapped scenes or when the
 cache's bounded envelope would reject what the reference accepts, so cached
-acceptance never diverges from the reference. Arbitrary boundaries,
-hierarchy, serialized procedural break records, NVVF payloads, external
+acceptance never diverges from the reference. Version 15 zone trees
+(`--zone-tree`, [spec](../specs/reference-v15.md)) now serialise zone
+descriptors with hierarchy, dependencies and composition rules, each zone
+drawing a fill or a nested v1–v7/v13 file. Arbitrary boundaries,
+planned hierarchy, serialized procedural break records, NVVF payloads, external
 codec selection and distributed workers remain unimplemented.
 
 The separate logical zone registry now rejects cycles through dependency

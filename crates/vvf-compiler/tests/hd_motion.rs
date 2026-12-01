@@ -75,6 +75,7 @@ fn encoding(options: &SceneCompileOptions) -> EncodeOptions {
     EncodeOptions {
         shared_functions: options.shared_functions,
         subspacing: options.subspacing,
+        regions: options.regions,
         dcss: options.dcss,
         null_classing: options.null_classing,
     }
@@ -107,8 +108,13 @@ fn compare(clip: &Clip) -> Result<(Scene, usize, usize), Error> {
 }
 
 fn assert_box_cache(scene: &Scene, clip: &Clip) {
-    assert_eq!(scene.motion.len(), 1, "the translating box must be cached");
-    let cache = &scene.motion[0];
+    // Residual discovery may retain further exact sprites (the flash block);
+    // the translating box itself must be one of them.
+    let cache = scene
+        .motion
+        .iter()
+        .find(|cache| cache.pixels.first() == Some(&[220, 30, 30]))
+        .expect("the translating box must be cached");
     assert_eq!((cache.width, cache.height), clip.box_size);
     assert!(cache.mask.iter().all(|&opaque| opaque));
     assert_eq!((cache.start_tick, cache.end_tick), (0, clip.frames));

@@ -1,0 +1,34 @@
+[[file]]
+path = "crates/vvf-core/src/lib.rs"
+required = true
+require_regex = ["pub fn is_field_only", "self\\.regional_gain\\.is_none\\(\\)"]
+
+[[file]]
+path = "crates/vvf-verify/src/media.rs"
+required = true
+forbid_regex = ["TODO", "unimplemented!"]
+require_regex = ["frame_count: Option<u32>"]
+
+[[file]]
+path = "docs/evidence/qualification.md"
+required = true
+require_regex = ["Not covered", "max_error=0", "128 MiB"]
+
+[[command]]
+name = "focused media, Y4M and regional-coding tests"
+cmd = ["cargo", "test", "--offline", "--release", "-p", "vvf-verify", "--lib", "--test", "media_stream", "--test", "coded_regional", "--test", "tiled", "--", "--test-threads=1"]
+expect_exit = 0
+timeout_secs = 300
+stdout_contains = ["8 passed; 0 failed", "6 passed; 0 failed"]
+
+[[command]]
+name = "retained workspace test log has no failures"
+cmd = ["python3", "-c", "import re; s=open('docs/evidence/qualification-workspace-tests.txt').read(); p=sum(map(int,re.findall(r'test result: \\w+\\. (\\d+) passed',s))); f=sum(map(int,re.findall(r'\\d+ passed; (\\d+) failed',s))); assert f==0 and p>600 and 'error[' not in s, (p,f); print(p,'passed 0 failed')"]
+expect_exit = 0
+timeout_secs = 10
+
+[[command]]
+name = "retained native-4K residency and fidelity evidence"
+cmd = ["python3", "-c", "import json,re; r=json.load(open('docs/evidence/qualification-4k.json')); assert r['encode_exit']==0 and r['verify_exit']==0; assert 'max_error=0' in r['verify_stdout']; rss=int(re.search(r'rss_kib=(\\d+)',r['encode_log']).group(1)); assert rss*1024 < 134217728, rss; print('4K exact; rss_kib', rss)"]
+expect_exit = 0
+timeout_secs = 10

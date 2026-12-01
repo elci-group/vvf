@@ -1,0 +1,15 @@
+[[file]]
+path = "docs/evidence/dts-resume.md"
+required = true
+require_regex = ["Helper offer lifetime correction", "78 passed", "blocked at compilation"]
+
+[[file]]
+path = "docs/evidence/dts-resume-runs.json"
+required = true
+min_size_bytes = 1000
+
+[[command]]
+name = "bounded measurement integrity"
+cmd = ["python3", "-c", "import json; r=json.load(open('docs/evidence/dts-resume-runs.json')); runs=r['runs']; assert len(runs)==10; assert all(x['exit']==0 for x in runs); assert len({x['sha256'] for x in runs if x['name'].startswith('p1_')})==1; assert len({x['sha256'] for x in runs if x['name'].startswith('p2_')})==1; assert all('verification=' in x['log'] for x in runs); assert all('source_sha256='+r['sources'][x['command'][2]] in x['log'] and 'decoded_sha256='+r['sources'][x['command'][2]] in x['log'] for x in runs); assert any('brick_help plans=' in x['log'] for x in runs if x['name']=='p2_w8'); print('ten encodes passed; both groups byte identical, with exact reconstruction and helpers observed')"]
+expect_exit = 0
+timeout_secs = 10

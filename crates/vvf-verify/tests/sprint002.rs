@@ -19,9 +19,11 @@ fn feature_ablations_preserve_source_quality_and_byte_determinism() {
                 shared_functions,
                 motion_cache,
                 subspacing: false,
+                regions: false,
                 max_break_diff_depth: 0,
                 curve_fitting: false,
                 gain_curves: false,
+                regional_gain: false,
                 dcss: false,
                 null_classing: false,
             };
@@ -32,6 +34,7 @@ fn feature_ablations_preserve_source_quality_and_byte_determinism() {
             let wire = EncodeOptions {
                 shared_functions,
                 subspacing: false,
+                regions: false,
                 dcss: false,
                 null_classing: false,
             };
@@ -95,6 +98,7 @@ fn lossy_scene_compilation_obeys_hard_channel_error_limit() {
             &EncodeOptions {
                 shared_functions: true,
                 subspacing: true,
+                regions: false,
                 dcss: false,
                 null_classing: false,
             },
@@ -143,6 +147,7 @@ fn cache_reveals_persistent_field_and_overlap_tie_breaks_by_identifier() {
     let scene = Scene {
         gain: None,
         modulation: None,
+        regional_gain: None,
         field,
         motion: vec![
             cache(2, [0, 0, 200], vec![(0, 0), (1, 0)]),
@@ -154,6 +159,7 @@ fn cache_reveals_persistent_field_and_overlap_tie_breaks_by_identifier() {
         &EncodeOptions {
             shared_functions: true,
             subspacing: true,
+            regions: false,
             dcss: false,
             null_classing: false,
         },
@@ -190,6 +196,7 @@ fn v2_scene_parser_rejects_truncation_and_mutation_without_panics() {
         &EncodeOptions {
             shared_functions: true,
             subspacing: true,
+            regions: false,
             dcss: false,
             null_classing: false,
         },
@@ -251,6 +258,7 @@ fn normalized_dictionary_preserves_different_gate_boundaries_and_durations() {
     let scene = Scene {
         gain: None,
         modulation: None,
+        regional_gain: None,
         field: Programme {
             width: 32,
             height: 1,
@@ -266,6 +274,7 @@ fn normalized_dictionary_preserves_different_gate_boundaries_and_durations() {
         &EncodeOptions {
             shared_functions: false,
             subspacing: false,
+            regions: false,
             dcss: false,
             null_classing: false,
         },
@@ -277,6 +286,7 @@ fn normalized_dictionary_preserves_different_gate_boundaries_and_durations() {
         &EncodeOptions {
             shared_functions: true,
             subspacing: false,
+            regions: false,
             dcss: false,
             null_classing: false,
         },

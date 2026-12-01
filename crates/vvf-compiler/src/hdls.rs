@@ -14,7 +14,7 @@ pub fn compile_hybrid(
     limits: &Limits,
     reference_bytes: usize,
 ) -> Result<Option<Vec<u8>>, Error> {
-    if scene.gain.is_some() || scene.modulation.is_some() || !scene.motion.is_empty() {
+    if !scene.is_field_only() {
         return Err(Error::Unsupported("HDLS scene layers"));
     }
     scene.validate(limits)?;

@@ -1,5 +1,6 @@
 [package]
 name = "vvf-cli"
+default-run = "vvf"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -16,10 +17,17 @@ vvf-compiler = { workspace = true }
 vvf-container = { workspace = true }
 vvf-decoder = { workspace = true }
 vvf-verify = { workspace = true }
+vvf-accelerators = { workspace = true, optional = true }
 
 [lints]
 workspace = true
 
 [features]
 default = []
+acceleration = ["dep:vvf-accelerators", "vvf-decoder/acceleration"]
+gpu = ["acceleration", "vvf-accelerators/gpu", "vvf-decoder/gpu"]
 mesut = ["vvf-compiler/mesut", "vvf-decoder/mesut", "vvf-execution/mesut"]
+
+[[bin]]
+name = "vvf-audio"
+path = "src/audio_main.rs"

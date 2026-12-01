@@ -81,6 +81,7 @@ fn scene(field: Programme) -> Scene {
     Scene {
         field,
         gain: None,
+        regional_gain: None,
         modulation: None,
         motion: vec![],
     }

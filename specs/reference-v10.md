@@ -89,9 +89,9 @@ a storage criterion, not calibrated J-cost arbitration. Conversion from a legacy
 programme has an intermediate allocation; direct construction and v10 parsing
 do not require one. Compiler source ingestion remains whole-video `Video`.
 
-Conditional scopes, promotion/demotion hysteresis, deferred/inferred dots,
-shared modulation, overlays, tiled/GPU/sparse eviction policies and geometric
-resources are not encoded in v10. Existing layered scenes retain their existing
+Deferred/inferred dots, shared modulation, overlays, tiled/GPU/sparse
+eviction policies and geometric resources are not encoded in v10. Conditional
+scopes are an optional flagged extension (below). Existing layered scenes retain their existing
 representation. These boundaries prevent an experimental residency increment
 from claiming directive-wide qualification.
 
@@ -146,3 +146,61 @@ error bound. Admission requires a strictly smaller complete file, unchanged
 source digest, exact serialization round-trip and the final source-fidelity
 check. Limits retain the prior baseline rather than forcing this representation.
 `--no-hdls` disables pursuit. No existing parser or version meaning changes.
+
+## Conditional dot scopes (flag bit 0, ARG-HDLS Phase 2)
+
+Flag bit 0 (`flags = 1`) adds one section between `DOTS` and `LINE`. All
+other flag bits remain reserved and rejected. A file with flags 0 has exactly
+the meaning above, and a reader that does not implement scopes rejects a
+flagged file instead of misreading it (`parse_hybrid` returns `Unsupported`;
+`parse_scoped` reads both).
+
+| Field | Bytes / interpretation |
+| --- | --- |
+| Scope section | `SCOP`, u32 byte length, payload below |
+
+`SCOP` payload, all u32 little endian unless stated:
+
+1. Scope count `S`, `1 ≤ S ≤ pixel count`.
+2. `S` row-major addresses, strictly increasing, below pixel count, and none
+   equal to a `LINE` address.
+3. `S` interval counts, each at least 1. `I` is their sum.
+4. `I` intervals as (start, end) pairs, in address order and, per pixel,
+   increasing: `1 ≤ start < end ≤ frame_count`, and each start greater than
+   the previous interval's end. Tick 0 and at least one tick between two
+   intervals show the dot value.
+5. Exactly `Σ (end − start)` RGB8 triples: the exception samples, in the
+   same order.
+
+The section length is exact: `4 + 8S + 8I + 3T` bytes for `T` exception
+ticks. A scoped dot at tick `t` shows its `DOTS` value, except inside one of
+its intervals `[s, e)`, where it shows that interval's sample `t − s`. Lines
+are unchanged. The complete file size is
+`68 + 3 × pixels + 4 × lines + child_bytes + 4 + 8S + 8I + 3T`.
+A writer emits flags 0 when there are no scopes.
+
+**Decoding.** `ScopedDecoder` evaluates a frame or region exactly as
+`HybridDecoder`, then, for each scoped address in the requested rows (binary
+search), finds the interval containing the tick (binary search) and replaces
+the sample. A query depends only on the tick and the resources. Residency is
+the field, the scopes and two index arrays (one u32 per scope plus one, and
+one per interval). The file-backed paged decoder does not implement scopes
+and rejects flagged files.
+
+**Encoder policy (not normative).** `ScopePolicy` has `max_run` (64) and
+`merge_gap` (2).
+- The `hybrid-scoped-dots` expert converts each line whose samples equal its
+  first value except for intervals no longer than `max_run`, after merging
+  intervals separated by at most `merge_gap` ticks. A pixel converts only
+  when its scope bytes are strictly fewer than its line bytes. An interval
+  costs 8 bytes and a bridged tick 3, so bridging up to 2 ticks never costs
+  more.
+- Admission is by complete file size against the reference and the current
+  selection, after an exact encode/parse round trip.
+- `--no-hdls-scopes` ablates the expert and the scoped source builder;
+  `--no-hdls` disables both HDLS experts.
+- `ScopedSourceBuilder` (`--hdls-source`) keeps each changed pixel's
+  exception samples only. An open interval is at most `max_run` ticks: the
+  pixel's history window. A pixel whose open interval would exceed it is
+  promoted once to a line and keeps its full history from then on. At the
+  end, a scoped pixel whose line form is smaller becomes a line.

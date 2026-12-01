@@ -46,6 +46,9 @@ pub fn brick_model_bytes(pixels: usize, frames: u32) -> usize {
     )
 }
 
+/// Receives a streamed brick's frames: `(tick, samples)`, in tick order.
+pub type FrameSink<'a> = dyn FnMut(u32, &[crate::Rgb]) -> Result<(), Error> + 'a;
+
 /// Supplies the parsed bricks of a tiled file, by brick index, to a decoder
 /// that does not depend on the container format.
 pub trait BrickSource {
@@ -53,6 +56,23 @@ pub trait BrickSource {
     fn timebase(&self) -> (u32, u32);
     /// Loads brick `brick`: its scene covers the brick's tile and window.
     fn load_brick(&mut self, brick: usize, limits: &Limits) -> Result<crate::Scene, Error>;
+
+    /// Decodes ticks `from..to` of brick `brick` (relative to its window)
+    /// without loading it as a scene, calling `emit(tick, samples)` for each
+    /// in order, where the source can stream that brick's representation.
+    /// `None`: it cannot, and the caller loads the brick instead. The default
+    /// streams nothing.
+    fn stream_brick(
+        &mut self,
+        brick: usize,
+        from: u32,
+        to: u32,
+        limits: &Limits,
+        emit: &mut FrameSink<'_>,
+    ) -> Option<Result<(), Error>> {
+        let _ = (brick, from, to, limits, emit);
+        None
+    }
 }
 
 /// One tile's pixel rectangle.

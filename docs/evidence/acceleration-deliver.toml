@@ -1,0 +1,51 @@
+[[file]]
+path = "crates/vvf-accelerators/src/lib.rs"
+required = true
+min_size_bytes = 1000
+require_regex = ["pub enum Backend", "pub struct Accelerators", "MAX_BATCH_SAMPLES"]
+forbid_regex = ["TODO", "FIXME", "unimplemented!"]
+
+[[file]]
+path = "crates/vvf-accelerators/src/gpu.rs"
+required = true
+min_size_bytes = 1000
+require_regex = ["wgpu::ComputePipeline", "fn reconstruct"]
+forbid_regex = ["TODO", "FIXME", "unimplemented!"]
+
+[[file]]
+path = "crates/vvf-accelerators/examples/benchmark.rs"
+required = true
+min_size_bytes = 1000
+require_regex = ["DEFAULT_ITERATIONS", "median_us"]
+forbid_regex = ["TODO", "FIXME", "unimplemented!"]
+
+[[file]]
+path = "crates/vvf-decoder/src/accelerated.rs"
+required = true
+min_size_bytes = 1000
+require_regex = ["decode_frame_with_accelerators", "accelerated_samples"]
+forbid_regex = ["TODO", "FIXME", "unimplemented!"]
+
+[[file]]
+path = "apps/vvf-cli/src/main.rs"
+required = true
+min_size_bytes = 1000
+require_regex = ["--backend requires the acceleration build feature", "frames_without_acceleration"]
+
+[[file]]
+path = "crates/vvf-network/src/session.rs"
+required = true
+min_size_bytes = 1000
+require_regex = ["decode_request_with_backend", "explicit_packed_decode_matches_local_scalar_output"]
+
+[[file]]
+path = "docs/hardware-acceleration.md"
+required = true
+min_size_bytes = 1000
+require_regex = ["Interview run", "does not yet offload", "resolves to"]
+
+[[file]]
+path = "docs/evidence/acceleration-benchmark.json"
+required = true
+min_size_bytes = 1000
+require_regex = ["370.8", "16.07", "1529512", "known_gaps"]

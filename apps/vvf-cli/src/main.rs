@@ -4,37 +4,63 @@
 #![forbid(unsafe_code)]
 use std::{env, fs, io::Write, path::Path, process::ExitCode, time::Instant};
 use vvf_compiler::experts::{
-    select_encoding_over_scenes, select_encoding_with_experts, ExpertProfile, EXPERT_REGISTRY,
-    ENTROPY_CODED, HYBRID_DOT_LINE, PROPERTY_VIDEO, TEMPORAL_BREAKS,
+    select_encoding_over_scenes, select_encoding_with_experts, ExpertProfile, ENTROPY_CODED,
+    EXPERT_REGISTRY, HYBRID_DOT_LINE, HYBRID_SCOPED_DOTS, PROPERTY_VIDEO, TEMPORAL_BREAKS,
 };
 use vvf_compiler::{
     compile_scene, compile_scene_alternatives, CompileOptions, SceneCompileOptions,
 };
 use vvf_container::cidm::parse_cidm;
 use vvf_container::coded::{coded_mode, decode_samples_range, key_frames, rekey, KeyPolicy};
-use vvf_container::hdls::parse_hybrid;
+use vvf_container::hdls::{is_scoped, parse_hybrid, parse_scoped};
 use vvf_container::hdls_archive::{open_hybrid_archive, DEFAULT_TILE_PIXELS};
 use vvf_container::property_video::parse_property_video;
 use vvf_container::temporal::{inspect_temporal_scene, parse_temporal_scene};
+use vvf_container::zoned::{parse_zone_tree, ZONED_VERSION};
 use vvf_container::{encode_scene, encode_zonal_scene, inspect_scene, parse_scene, EncodeOptions};
 use vvf_core::{Error, GateKind, Limits, Programme, Scene};
 use vvf_decoder::cidm::CidmDecoder;
 use vvf_decoder::hdls::HybridDecoder;
 use vvf_decoder::hdls_paged::PagedHybridDecoder;
+use vvf_decoder::hdls_scoped::ScopedDecoder;
 use vvf_decoder::property_video::PropertyDecoder;
 use vvf_decoder::temporal::TemporalDecoder;
 use vvf_decoder::zonal_cache::ZonalDecoder;
 use vvf_decoder::Decoder;
 use vvf_verify::sha256::{hex, Sha256};
 
+#[path = "audio.rs"]
+mod audio;
+
 // Explicit paths also resolve when tools/td003-heap compiles this as a module.
 #[path = "hdls_source.rs"]
 mod hdls_source;
+#[path = "spill.rs"]
+mod spill;
 #[path = "tiled.rs"]
 mod tiled;
 use vvf_verify::{
     quality, source_encode, source_read, synthetic, window_frames, QualityAccumulator, SourceStream,
 };
+
+/// The standard decoder. `VVF_NO_GATE_CURSOR` disables the sequential gate
+/// cursor (VVF-SSA-001 Phase 1) for ablation. `VVF_NO_BLOCK_HEADERS` disables
+/// row block headers. Output is identical either way.
+fn standard_decoder(scene: vvf_core::Scene, limits: Limits) -> Result<Decoder, Error> {
+    Ok(Decoder::new_scene(scene, limits)?
+        .with_gate_cursor(env::var_os("VVF_NO_GATE_CURSOR").is_none())
+        .with_block_headers(env::var_os("VVF_NO_BLOCK_HEADERS").is_none()))
+}
+
+fn phase_time(name: &str, started: Instant) {
+    if env::var_os("VVF_PHASE_TIMING").is_some() {
+        eprintln!(
+            "phase={} seconds={:.9}",
+            name,
+            started.elapsed().as_secs_f64()
+        );
+    }
+}
 
 fn read(path: &str, limits: &Limits) -> Result<Vec<u8>, Error> {
     #[cfg(feature = "mesut")]
@@ -268,6 +294,8 @@ struct Ledger {
     budget: vvf_execution::MemoryBudget,
     declared: Option<usize>,
     limits: Limits,
+    /// Whether stage boundaries are reported (not for child ledgers).
+    observed: bool,
 }
 
 impl Ledger {
@@ -276,7 +304,24 @@ impl Ledger {
             budget: vvf_execution::MemoryBudget::new(declared.unwrap_or(usize::MAX)),
             declared,
             limits,
+            observed: true,
         }
+    }
+
+    /// A ledger of its own `bytes` for work that runs beside this ledger's
+    /// stages (pass 1 of the next span while pass 2 consolidates this one),
+    /// with those bytes held here. Unbounded when this ledger is. It never
+    /// reports stage boundaries: the bytes it holds are already counted here.
+    fn child(&self, bytes: usize, what: &'static str) -> Result<(Ledger, Held), Error> {
+        let bounded = self.declared.is_some();
+        let held = self.reserve(if bounded { bytes } else { 0 }, what)?;
+        let ledger = Ledger {
+            budget: vvf_execution::MemoryBudget::new(if bounded { bytes } else { usize::MAX }),
+            declared: self.declared.map(|_| bytes),
+            limits: self.limits,
+            observed: false,
+        };
+        Ok((ledger, held))
     }
 
     fn reserve(&self, bytes: usize, what: &'static str) -> Result<Held, Error> {
@@ -303,6 +348,9 @@ impl Ledger {
 
     /// Marks the start of a stage for an observer.
     fn boundary(&self, stage: &'static str) {
+        if !self.observed {
+            return;
+        }
         if let Some(observer) = STAGE_OBSERVER.get() {
             observer(stage, self.budget.usage().0);
         }
@@ -587,6 +635,11 @@ fn output(args: &[String]) -> Result<&str, Error> {
         .map(|a| a[1].as_str())
         .ok_or(Error::Invalid("missing -o output"))
 }
+fn option<'a>(args: &'a [String], flag: &str) -> Option<&'a str> {
+    args.windows(2)
+        .find(|pair| pair[0] == flag)
+        .map(|pair| pair[1].as_str())
+}
 fn error_bound(args: &[String]) -> Result<u8, Error> {
     match args.windows(2).find(|a| a[0] == "--max-error") {
         Some(a) => a[1]
@@ -692,27 +745,95 @@ fn scene_options(args: &[String]) -> Result<SceneCompileOptions, Error> {
     if let Some(max_work) = positive_limit(args, "--max-work", "--max-work must be positive")? {
         pixels.max_work = max_work;
     }
+    pixels.piecewise = args.iter().any(|a| a == "--piecewise");
+    // Scene-level temporal searches are intended for animation and other
+    // deliberately staged sources. Keep ordinary CLI encodes on the native
+    // field path unless the caller opts in with --animation.
+    let animation = args.iter().any(|a| a == "--animation");
     Ok(SceneCompileOptions {
         pixels,
-        motion_cache: !args.iter().any(|a| a == "--no-motion"),
+        motion_cache: animation && !args.iter().any(|a| a == "--no-motion"),
         shared_functions: !args.iter().any(|a| a == "--no-shared-functions"),
         subspacing: !args.iter().any(|a| a == "--no-subspacing"),
-        curve_fitting: !args.iter().any(|a| a == "--no-curve-fitting"),
-        gain_curves: !args.iter().any(|a| a == "--no-gain-curves"),
+        regions: !args.iter().any(|a| a == "--no-regions"),
+        curve_fitting: animation && !args.iter().any(|a| a == "--no-curve-fitting"),
+        gain_curves: animation && !args.iter().any(|a| a == "--no-gain-curves"),
+        regional_gain: animation && !args.iter().any(|a| a == "--no-regional-gain"),
         dcss: !args.iter().any(|a| a == "--no-dcss"),
         null_classing: !args.iter().any(|a| a == "--no-null-classing"),
         max_break_diff_depth: match args.windows(2).find(|a| a[0] == "--max-break-diff-depth") {
-            Some(a) => a[1]
-                .parse()
-                .map_err(|_| Error::Invalid("--max-break-diff-depth must be 0..2"))?,
-            None => 2,
+            Some(a) => {
+                let depth = a[1]
+                    .parse()
+                    .map_err(|_| Error::Invalid("--max-break-diff-depth must be 0..2"))?;
+                if animation {
+                    depth
+                } else {
+                    0
+                }
+            }
+            None if animation => 2,
+            None => 0,
         },
     })
 }
 
+/// Encodes `scene` as the CLI's output file. With `--profile`, the expert
+/// registry measures every candidate. With `--zones`, the zonal layout is
+/// written as requested. Otherwise (the default path, VVF-TD-004 Phase 5) the
+/// native file is the reference and the version 13 candidates (programme,
+/// gate-sparse re-plan, samples) are measured against it; the smaller
+/// complete file wins, ties keep the native file, and `--no-entropy-coding`
+/// ablates. `reconstruction`, when given, must be exactly what `scene`
+/// decodes to (a lossless compile's source); otherwise the scene is decoded.
+/// [`encode_selected_base`], then, with `--zone-tree`, the version 15
+/// zone-tree candidate (VVF-TD-002 Phase 03), kept only when smaller.
 fn encode_selected(
     scene: &Scene,
     field_only: Option<&Scene>,
+    reconstruction: Option<&vvf_core::Video>,
+    options: &SceneCompileOptions,
+    args: &[String],
+    limits: &Limits,
+) -> Result<Vec<u8>, Error> {
+    let bytes = encode_selected_base(scene, field_only, reconstruction, options, args, limits)?;
+    if !args.iter().any(|arg| arg == "--zone-tree") {
+        return Ok(bytes);
+    }
+    let remaining = Limits {
+        max_output_bytes: limits.max_output_bytes.saturating_sub(bytes.capacity()),
+        ..*limits
+    };
+    let entropy = !args.iter().any(|arg| arg == "--no-entropy-coding");
+    let (bytes, report) =
+        vvf_compiler::zoned::select_zone_tree(scene, bytes, options, entropy, &remaining)?;
+    println!(
+        "zone_tree={} zones={} candidate_bytes={:?} current_bytes={} reason={}",
+        if report.admitted {
+            "selected"
+        } else {
+            "retained"
+        },
+        report.zones,
+        report.candidate_bytes,
+        report.current_bytes,
+        report.reason
+    );
+    Ok(bytes)
+}
+
+/// Whether the compile keeps the field-only scene a native-size stage
+/// displaced: under a profile (expert selection over both scenes) and on the
+/// default path whenever it measures version 13 candidates.
+fn retains_field_only(args: &[String]) -> Result<bool, Error> {
+    let has = |flag: &str| args.iter().any(|arg| arg == flag);
+    Ok(requested_profile(args)?.is_some() || !(has("--zones") || has("--no-entropy-coding")))
+}
+
+fn encode_selected_base(
+    scene: &Scene,
+    field_only: Option<&Scene>,
+    reconstruction: Option<&vvf_core::Video>,
     options: &SceneCompileOptions,
     args: &[String],
     limits: &Limits,
@@ -720,6 +841,7 @@ fn encode_selected(
     let encoding = EncodeOptions {
         shared_functions: options.shared_functions,
         subspacing: options.subspacing,
+        regions: options.regions,
         dcss: options.dcss,
         null_classing: options.null_classing,
     };
@@ -738,6 +860,8 @@ fn encode_selected(
                     !(expert.id == PROPERTY_VIDEO.id && has("--no-property-video")
                         || expert.id == TEMPORAL_BREAKS.id && has("--no-temporal-breaks")
                         || expert.id == HYBRID_DOT_LINE.id && has("--no-hdls")
+                        || expert.id == HYBRID_SCOPED_DOTS.id
+                            && (has("--no-hdls") || has("--no-hdls-scopes"))
                         || expert.id == ENTROPY_CODED.id && has("--no-entropy-coding"))
                 })
                 .collect()
@@ -770,13 +894,54 @@ fn encode_selected(
     } else if args.iter().any(|arg| arg == "--zones") {
         encode_zonal_scene(scene, &encoding, limits)
     } else {
-        encode_scene(scene, &encoding, limits)
+        let native = encode_scene(scene, &encoding, limits)?;
+        if args.iter().any(|arg| arg == "--no-entropy-coding") {
+            return Ok(native);
+        }
+        let remaining = Limits {
+            max_output_bytes: limits.max_output_bytes.saturating_sub(native.capacity()),
+            ..*limits
+        };
+        // Version 13 codes only field-only programmes, so the field-only
+        // scene a native-size stage displaced is coded too (coded-size stage
+        // selection, as in tiled bricks and under the profiles).
+        let scenes: Vec<&Scene> = std::iter::once(scene).chain(field_only).collect();
+        match vvf_compiler::coded::encode_coded_over(&scenes, reconstruction, &remaining) {
+            Ok(coded) if coded.len() < native.len() => {
+                println!(
+                    "entropy_coded=selected native_bytes={} coded_bytes={}",
+                    native.len(),
+                    coded.len()
+                );
+                Ok(coded)
+            }
+            Ok(coded) => {
+                println!(
+                    "entropy_coded=retained native_bytes={} coded_bytes={}",
+                    native.len(),
+                    coded.len()
+                );
+                Ok(native)
+            }
+            // A candidate that exceeds the limits is skipped, as under the
+            // profiles; the native reference always remains.
+            Err(Error::Limit(limit)) => {
+                println!(
+                    "entropy_coded=skipped reason=resource-limit limit={limit:?} native_bytes={}",
+                    native.len()
+                );
+                Ok(native)
+            }
+            Err(error) => Err(error),
+        }
     }
 }
 
 enum Playback {
+    Zoned(vvf_decoder::zoned::ZonedDecoder),
     Cidm(CidmDecoder),
     Hybrid(HybridDecoder),
+    Scoped(ScopedDecoder),
     Standard(Decoder),
     Cached(ZonalDecoder),
     Properties(PropertyDecoder),
@@ -785,6 +950,12 @@ enum Playback {
 
 impl Playback {
     fn open(bytes: &[u8], cached: bool, limits: Limits) -> Result<Self, Error> {
+        if bytes.get(4..6) == Some(&ZONED_VERSION.to_le_bytes()) {
+            return Ok(Self::Zoned(vvf_decoder::zoned::ZonedDecoder::new(
+                parse_zone_tree(bytes, &limits)?,
+                limits,
+            )?));
+        }
         if bytes.get(4..6) == Some(&11u16.to_le_bytes()) {
             if cached {
                 eprintln!(
@@ -793,6 +964,12 @@ impl Playback {
             }
             return Ok(Self::Cidm(CidmDecoder::new(
                 parse_cidm(bytes, &limits)?,
+                limits,
+            )?));
+        }
+        if is_scoped(bytes) {
+            return Ok(Self::Scoped(ScopedDecoder::new(
+                parse_scoped(bytes, &limits)?,
                 limits,
             )?));
         }
@@ -826,7 +1003,7 @@ impl Playback {
         }
         let scene = parse_scene(bytes, &limits)?;
         if !cached {
-            return Ok(Self::Standard(Decoder::new_scene(scene, limits)?));
+            return Ok(Self::Standard(standard_decoder(scene, limits)?));
         }
         // The cache is a bounded accelerator for field-only programmes.
         // Scenes and resources it cannot represent fall back to the standard
@@ -835,7 +1012,7 @@ impl Playback {
             eprintln!(
                 "vvf: --cache-zones scene uses gain, modulation or motion; decoding with the standard decoder"
             );
-            return Ok(Self::Standard(Decoder::new_scene(scene, limits)?));
+            return Ok(Self::Standard(standard_decoder(scene, limits)?));
         }
         match ZonalDecoder::new(scene.field, limits) {
             Ok(decoder) => Ok(Self::Cached(decoder)),
@@ -844,7 +1021,7 @@ impl Playback {
                     "vvf: --cache-zones exceeded a limit ({reason}); decoding with the standard decoder"
                 );
                 let scene = parse_scene(bytes, &limits)?;
-                Ok(Self::Standard(Decoder::new_scene(scene, limits)?))
+                Ok(Self::Standard(standard_decoder(scene, limits)?))
             }
             Err(error) => Err(error),
         }
@@ -852,8 +1029,10 @@ impl Playback {
 
     fn frame_count(&self) -> u32 {
         match self {
+            Self::Zoned(decoder) => decoder.frame_count(),
             Self::Cidm(decoder) => decoder.scene().cameras.len() as u32,
             Self::Hybrid(decoder) => decoder.field().frame_count,
+            Self::Scoped(decoder) => decoder.field().frame_count,
             Self::Standard(decoder) => decoder.programme().frame_count,
             Self::Cached(decoder) => decoder.programme().frame_count,
             Self::Properties(decoder) => decoder.video().frame_count,
@@ -863,8 +1042,10 @@ impl Playback {
 
     fn decode_sequence(&mut self, start: u32, end: u32) -> Result<vvf_core::Video, Error> {
         match self {
+            Self::Zoned(decoder) => decoder.decode_sequence(start, end),
             Self::Cidm(decoder) => decoder.decode_sequence(start, end),
             Self::Hybrid(decoder) => decoder.decode_sequence(start, end),
+            Self::Scoped(decoder) => decoder.decode_sequence(start, end),
             Self::Standard(decoder) => decoder.decode_sequence(start, end),
             Self::Cached(decoder) => decoder.decode_sequence(start, end),
             Self::Properties(decoder) => decoder.decode_sequence(start, end),
@@ -876,8 +1057,10 @@ impl Playback {
     /// decoder's layer is not measured; its base scene is.
     fn resident_bytes(&self) -> Result<usize, Error> {
         Ok(match self {
+            Self::Zoned(decoder) => decoder.resident_bytes()?,
             Self::Cidm(decoder) => decoder.resident_bytes(),
             Self::Hybrid(decoder) => decoder.resident_bytes(),
+            Self::Scoped(decoder) => decoder.resident_bytes(),
             Self::Standard(decoder) => vvf_execution::scene_bytes(decoder.scene())?,
             Self::Cached(decoder) => {
                 let programme = decoder.programme();
@@ -897,8 +1080,10 @@ impl Playback {
 
     fn decode_frame(&mut self, timestamp: u32) -> Result<Vec<vvf_core::Rgb>, Error> {
         match self {
+            Self::Zoned(decoder) => decoder.decode_frame(timestamp),
             Self::Cidm(decoder) => decoder.decode_frame(timestamp),
             Self::Hybrid(decoder) => decoder.decode_frame(timestamp),
+            Self::Scoped(decoder) => decoder.decode_frame(timestamp),
             Self::Standard(decoder) => decoder.decode_frame(timestamp),
             Self::Cached(decoder) => decoder.decode_frame(timestamp),
             Self::Properties(decoder) => decoder.decode_frame(timestamp),
@@ -917,6 +1102,32 @@ impl Playback {
     }
 }
 
+/// Inspect lines for a version 15 zone tree.
+fn report_zone_tree(tree: &vvf_core::zone_tree::ZoneTree, bytes: usize) -> Result<(), Error> {
+    let nested = tree
+        .zones
+        .iter()
+        .filter(|zone| {
+            matches!(
+                zone.payload,
+                vvf_core::zone_tree::ZonePayload::Nested { .. }
+            )
+        })
+        .count();
+    println!(
+        "wire_version=15 dimensions={}x{} frames={} container_bytes={} zones={} fill_zones={} nested_zones={} background={:?}",
+        tree.width,
+        tree.height,
+        tree.frame_count,
+        bytes,
+        tree.zones.len(),
+        tree.zones.len() - nested,
+        nested,
+        tree.background
+    );
+    Ok(())
+}
+
 /// Reports an encoded scene. `limits` must be those the container was
 /// produced or read under, so the report parses whatever was admitted.
 fn report_scene(
@@ -925,6 +1136,12 @@ fn report_scene(
     options: Option<&SceneCompileOptions>,
     limits: &Limits,
 ) -> Result<(), Error> {
+    if bytes.get(4..6) == Some(&ZONED_VERSION.to_le_bytes()) {
+        return report_zone_tree(&parse_zone_tree(bytes, limits)?, bytes.len());
+    }
+    if is_scoped(bytes) {
+        return report_scoped(&parse_scoped(bytes, limits)?, bytes.len());
+    }
     if bytes.get(4..6) == Some(&10u16.to_le_bytes()) {
         return report_hybrid(&parse_hybrid(bytes, limits)?, bytes.len());
     }
@@ -957,8 +1174,8 @@ fn report_scene(
         stats.motion_bytes
     );
     println!(
-        "subspace_rows={} subspace_bytes={}",
-        stats.subspace_rows, stats.subspace_bytes
+        "subspace_rows={} subspace_regions={} subspace_bytes={}",
+        stats.subspace_rows, stats.subspace_regions, stats.subspace_bytes
     );
     println!(
         "modulation_curves={} modulation_bytes={}",
@@ -1016,6 +1233,16 @@ fn report_hybrid(field: &vvf_core::hdls::HybridField, bytes: usize) -> Result<()
     println!("wire_version=10 dimensions={}x{} frames={} container_bytes={} persistent_dots={} pixel_lines={} resident_bytes={}",
         field.width, field.height, field.frame_count, bytes,
         field.dots.len() - field.line_pixels.len(), field.line_pixels.len(), field.allocation_bytes()?);
+    Ok(())
+}
+
+fn report_scoped(scoped: &vvf_core::hdls_scopes::ScopedField, bytes: usize) -> Result<(), Error> {
+    let field = &scoped.field;
+    let scopes = &scoped.scopes;
+    println!("wire_version=10 hdls_scopes=1 dimensions={}x{} frames={} container_bytes={} persistent_dots={} scoped_dots={} scope_intervals={} scope_samples={} pixel_lines={} resident_bytes={}",
+        field.width, field.height, field.frame_count, bytes,
+        field.dots.len() - field.line_pixels.len() - scopes.pixels.len(), scopes.pixels.len(),
+        scopes.intervals.len(), scopes.samples.len(), field.line_pixels.len(), scoped.allocation_bytes()?);
     Ok(())
 }
 
@@ -1100,6 +1327,12 @@ fn decode_paged(
 
 pub(crate) fn run() -> Result<(), Error> {
     let args: Vec<_> = env::args().skip(1).collect();
+    if args
+        .first()
+        .is_some_and(|a| a == "audio-encode" || a == "audio-decode")
+    {
+        return audio::run(&args);
+    }
     let limits = Limits::default();
     if args.first().is_some_and(|arg| arg == "--version") {
         println!(
@@ -1109,12 +1342,15 @@ pub(crate) fn run() -> Result<(), Error> {
         return Ok(());
     }
     if args.is_empty() || args[0] == "--help" {
+        println!("Audio: vvf audio-encode input.pcm -o output.vvfa --rate 48000 --channels 2 [--format i32|f32-bits] [--no-sse] [--no-trp] [--no-aadc] [--no-psdr] [--block-frames N] [--max-samples N] [--max-bytes N]");
+        println!("Audio: vvf audio-decode input.vvfa -o output.pcm [--max-samples N] [--max-bytes N] (little-endian 32-bit samples)");
         println!(
-            "Source HDLS candidate: vvf encode input.rgbv -o output.vvf --hdls-source [--no-hdls]"
+            "Source HDLS candidate: vvf encode input.rgbv -o output.vvf --hdls-source [--no-hdls-scopes] [--no-hdls]"
         );
         println!("File-backed v10 decoding: vvf decode input.vvf -o output.rgbv --hdls-cache-bytes N [--max-output-bytes N] [--max-work N]");
+        println!("Optional exact field acceleration: vvf decode input.vvf -o output.rgbv --backend scalar|packed|gpu|auto (build with acceleration or gpu feature)");
         println!("CIDM experiment: vvf encode-cidm input.rgbv --geometry seed.vvf -o output.vvf [--max-error 0..255] [--max-work N] [--max-output-bytes N]");
-        println!("VVF 0.0.1 experimental Sprint002 + SS-1 + modulation + DCSS/nulls\nvvf generate static|gradient|flash|cut|noise|repeat|moving|overlap|illumination|exceptions|correlated|exposure|colour-gain -o input.rgbv\nvvf encode input.rgbv|- -o output.vvf [--max-error 0..255] [--max-work N] [--max-output-bytes N] [--profile balanced|lossless|storage] [--no-shared-functions] [--no-motion] [--no-subspacing] [--no-curve-fitting] [--no-gain-curves] [--zones] [--no-property-video] [--no-temporal-breaks] [--no-hdls] [--no-entropy-coding] [--no-dcss] [--no-null-classing] [--max-break-diff-depth 0..2] [--memory-budget N[KiB|MiB|GiB] | --memory-profile micro|low|consumer|balanced|performance|workstation] [--key-interval N] [--tiled [--tile-edge N] [--window-frames N] [--span-frames N] [--spill-dir DIR] [--spill-quota BYTES] [--no-spill] [--workers 1..64]]\nvvf decode input.vvf -o reconstructed.rgbv [--cache-zones] [--window-frames N (tiled)] [--start N] [--end N]\nvvf inspect input.vvf|input.rgbv|- [--gates] [--functions] [--motion] [--max-work N] [--max-output-bytes N]\nvvf verify input.vvf [--conformance] [--source input.rgbv|- [--max-error 0..255]] [--max-work N] [--max-output-bytes N] [--window-frames N (tiled)]\nvvf benchmark input.rgbv [--profile balanced|lossless|storage] [--cache-zones] [--max-error 0..255] [--max-work N] [--max-output-bytes N] [--no-shared-functions] [--no-motion] [--no-subspacing] [--no-curve-fitting] [--no-gain-curves] [--zones] [--no-property-video] [--no-temporal-breaks] [--no-hdls] [--no-entropy-coding] [--no-dcss] [--no-null-classing] [--max-break-diff-depth 0..2]\nConventional lossless comparison: python3 tools/benchmark.py --vvf PATH --output DIR");
+        println!("VVF 0.0.1 experimental Sprint002 + SS-1 + modulation + DCSS/nulls\nvvf generate static|gradient|flash|cut|noise|repeat|moving|overlap|two-objects|illumination|exceptions|correlated|exposure|colour-gain|columns|baseshift -o input.rgbv\nvvf encode input.rgbv|- -o output.vvf [--max-error 0..255] [--max-work N] [--max-output-bytes N] [--profile balanced|lossless|storage] [--animation] [--no-shared-functions] [--no-motion] [--no-subspacing] [--no-regions] [--no-curve-fitting] [--no-gain-curves] [--zones] [--no-property-video] [--no-temporal-breaks] [--no-hdls] [--no-hdls-scopes] [--no-entropy-coding] [--no-dcss] [--no-null-classing] [--max-break-diff-depth 0..2] [--memory-budget N[KiB|MiB|GiB] | --memory-profile micro|low|consumer|balanced|performance|workstation] [--key-interval N] [--zone-tree] [--tiled [--tile-edge N] [--window-frames N] [--span-frames N] [--spill-dir DIR] [--spill-quota BYTES] [--spill-memory BYTES] [--no-span-overlap] [--no-tail-order] [--tail-lookahead] [--no-late-help] [--no-plan-reuse] [--no-spill] [--workers 1..64] [--no-candidate-exclusion] [--piecewise]]\nvvf decode input.vvf -o reconstructed.rgbv [--cache-zones] [--window-frames N (tiled)] [--start N] [--end N]\nvvf inspect input.vvf|input.rgbv|- [--gates] [--functions] [--motion] [--max-work N] [--max-output-bytes N]\nvvf verify input.vvf [--conformance] [--source input.rgbv|- [--max-error 0..255]] [--max-work N] [--max-output-bytes N] [--window-frames N (tiled)]\nvvf benchmark input.rgbv [--profile balanced|lossless|storage] [--animation] [--cache-zones] [--max-error 0..255] [--max-work N] [--max-output-bytes N] [--no-shared-functions] [--no-motion] [--no-subspacing] [--no-regions] [--no-curve-fitting] [--no-gain-curves] [--zones] [--no-property-video] [--no-temporal-breaks] [--no-hdls] [--no-hdls-scopes] [--no-entropy-coding] [--no-dcss] [--no-null-classing] [--max-break-diff-depth 0..2] [--piecewise]\nConventional lossless comparison: python3 tools/benchmark.py --vvf PATH --output DIR");
         return Ok(());
     }
     if args.len() < 2 {
@@ -1195,15 +1431,20 @@ pub(crate) fn run() -> Result<(), Error> {
                     ("--max-work", true),
                     ("--max-output-bytes", true),
                     ("--profile", true),
+                    ("--animation", false),
                     ("--no-shared-functions", false),
                     ("--no-subspacing", false),
+                    ("--no-regions", false),
                     ("--no-curve-fitting", false),
                     ("--no-gain-curves", false),
+                    ("--no-regional-gain", false),
                     ("--no-motion", false),
                     ("--zones", false),
+                    ("--zone-tree", false),
                     ("--no-property-video", false),
                     ("--no-temporal-breaks", false),
                     ("--no-hdls", false),
+                    ("--no-hdls-scopes", false),
                     ("--no-entropy-coding", false),
                     ("--hdls-source", false),
                     ("--no-dcss", false),
@@ -1217,6 +1458,15 @@ pub(crate) fn run() -> Result<(), Error> {
                     ("--no-spill", false),
                     ("--spill-dir", true),
                     ("--spill-quota", true),
+                    ("--spill-search", false),
+                    ("--spill-memory", true),
+                    ("--no-span-overlap", false),
+                    ("--no-tail-order", false),
+                    ("--tail-lookahead", false),
+                    ("--no-late-help", false),
+                    ("--no-plan-reuse", false),
+                    ("--no-candidate-exclusion", false),
+                    ("--piecewise", false),
                     ("--span-frames", true),
                     ("--workers", true),
                     ("--key-interval", true),
@@ -1242,6 +1492,9 @@ pub(crate) fn run() -> Result<(), Error> {
                 ));
             }
             let options = scene_options(tail)?;
+            // VVF-BB P1: lossless plans reuse their timeline twins' plans.
+            vvf_compiler::plan_reuse::set_enabled(!tail.iter().any(|a| a == "--no-plan-reuse"));
+            vvf_compiler::plan_reuse::take_stats();
             if hdls_source::enabled(tail) && (args[1] == "-" || tail.iter().any(|a| a == "--tiled"))
             {
                 return Err(Error::Invalid(
@@ -1282,12 +1535,14 @@ pub(crate) fn run() -> Result<(), Error> {
             let (source, source_digest) = stream.into_video(&limits)?;
             ingest.set(video_bytes);
             ledger.boundary("compile");
-            let (scene, field_only) = if requested_profile(tail)?.is_some() {
+            let phase_started = Instant::now();
+            let (scene, field_only) = if retains_field_only(tail)? {
                 let alternatives = compile_scene_alternatives(&source, &options, &ledger.stage())?;
                 (alternatives.primary, alternatives.field_only)
             } else {
                 (compile_scene(&source, &options, &ledger.stage())?, None)
             };
+            phase_time("planning", phase_started);
             let primary_bytes = vvf_execution::scene_bytes(&scene)?;
             let field_only_bytes = field_only
                 .as_ref()
@@ -1297,17 +1552,38 @@ pub(crate) fn run() -> Result<(), Error> {
             // Selection and verification need the scene, not the source. A file
             // is re-read for verification, and a lossless stdin source is
             // checked by digest; only a lossy stdin source stays resident.
-            let resident = match input {
-                SourceInput::Stdin if options.pixels.max_error > 0 => Some(source),
+            // The default path's version 13 candidates (VVF-TD-004 Phase 5)
+            // code a lossless source's samples directly, so it stays resident
+            // through selection instead of being decoded again from the scene.
+            let coding_source = requested_profile(tail)?.is_none()
+                && options.pixels.max_error == 0
+                && !tail
+                    .iter()
+                    .any(|arg| arg == "--zones" || arg == "--no-entropy-coding");
+            let (resident, coding) = match input {
+                SourceInput::Stdin if options.pixels.max_error > 0 => (Some(source), None),
+                _ if coding_source => (None, Some(source)),
                 _ => {
                     drop(source);
                     ingest.set(0);
-                    None
+                    (None, None)
                 }
             };
             ledger.boundary("select");
-            let bytes =
-                encode_selected(&scene, field_only.as_ref(), &options, tail, &ledger.stage())?;
+            let phase_started = Instant::now();
+            let bytes = encode_selected(
+                &scene,
+                field_only.as_ref(),
+                coding.as_ref(),
+                &options,
+                tail,
+                &ledger.stage(),
+            )?;
+            phase_time("candidate_selection", phase_started);
+            if coding.is_some() {
+                drop(coding);
+                ingest.set(0);
+            }
             let mut output_bytes =
                 ledger.reserve(bytes.capacity(), "memory budget: encoded output")?;
             drop(field_only);
@@ -1319,6 +1595,7 @@ pub(crate) fn run() -> Result<(), Error> {
                     bytes,
                     &ledger,
                     options.pixels.max_work,
+                    hdls_source::scopes(tail),
                 )?
             } else {
                 bytes
@@ -1351,6 +1628,7 @@ pub(crate) fn run() -> Result<(), Error> {
             };
             output_bytes.set(bytes.capacity());
             ledger.boundary("verify");
+            let phase_started = Instant::now();
             // Verification holds one source frame (raw and parsed), the
             // digest's frame buffer and the stream's reader, then the decoder's
             // parse, then a window of decoded frames sized from what is left.
@@ -1377,6 +1655,7 @@ pub(crate) fn run() -> Result<(), Error> {
                 "memory budget: verification window",
             )?;
             let verification = verify_windowed(&mut playback, reference, window_bytes)?;
+            phase_time("verification", phase_started);
             drop(playback);
             if verification
                 .quality
@@ -1386,7 +1665,9 @@ pub(crate) fn run() -> Result<(), Error> {
                 return Err(Error::Invalid("compiler error bound violated"));
             }
             ledger.boundary("report");
+            let phase_started = Instant::now();
             write(output(tail)?, &bytes)?;
+            phase_time("encode_write", phase_started);
             report_scene(&scene, &bytes, Some(&options), &limits)?;
             ledger.boundary("end");
             println!(
@@ -1419,6 +1700,7 @@ pub(crate) fn run() -> Result<(), Error> {
                     ("--window-frames", true),
                     ("--start", true),
                     ("--end", true),
+                    ("--backend", true),
                 ],
             )?;
             let limits = compile_limits(tail, &limits)?;
@@ -1437,38 +1719,79 @@ pub(crate) fn run() -> Result<(), Error> {
                 "--hdls-cache-bytes",
                 "--hdls-cache-bytes must be positive",
             )? {
+                if option(tail, "--backend").is_some() {
+                    return Err(Error::Invalid(
+                        "--backend is not supported for paged decode",
+                    ));
+                }
                 if tail.iter().any(|a| a == "--cache-zones") {
                     return Err(Error::Invalid("select one decode residency policy"));
                 }
                 return decode_paged(&args[1], output(tail)?, cache_bytes, &limits);
             }
             if tiled::is_tiled_file(&args[1])? {
+                if option(tail, "--backend").is_some() {
+                    return Err(Error::Invalid(
+                        "--backend is not supported for tiled decode",
+                    ));
+                }
                 return tiled::decode(&args[1], output(tail)?, decode_window, &limits);
             }
             let bytes = read(&args[1], &limits)?;
             if matches!(coded_mode(&bytes), Some("samples" | "keyed-samples"))
                 && !tail.iter().any(|a| a == "--cache-zones")
             {
+                if option(tail, "--backend").is_some() {
+                    return Err(Error::Invalid(
+                        "--backend is not supported for coded-samples decode",
+                    ));
+                }
                 // Version 13 samples stream frame by frame from the nearest
                 // key, without expanding the file (VVF-TD-004 Phase 4).
                 return decode_coded_samples(&bytes, requested, output(tail)?, &limits);
             }
+            let phase_started = Instant::now();
             let mut decoder =
                 Playback::open(&bytes, tail.iter().any(|a| a == "--cache-zones"), limits)?;
+            phase_time("parse", phase_started);
             let (start, end) = resolve_range(requested, decoder.frame_count())?;
-            #[cfg(feature = "mesut")]
-            let count = end - start;
-            #[cfg(feature = "mesut")]
-            if let Playback::Standard(native) = &decoder {
+            #[cfg(feature = "acceleration")]
+            if let Some(name) = option(tail, "--backend") {
+                use vvf_accelerators::Backend;
+                let backend = match name {
+                    "scalar" => Backend::Scalar,
+                    "packed" => Backend::Packed,
+                    "gpu" => Backend::Gpu,
+                    "auto" => Backend::Auto,
+                    _ => return Err(Error::Invalid("--backend must be scalar|packed|gpu|auto")),
+                };
+                let native = match &decoder {
+                    Playback::Standard(native) => native.clone(),
+                    _ => {
+                        return Err(Error::Invalid(
+                            "--backend supports standard VVF scenes only",
+                        ))
+                    }
+                };
+                let accelerators = vvf_accelerators::Accelerators::new(backend)
+                    .map_err(|e| Error::Io(e.to_string()))?;
                 let programme = native.programme();
-                let size = (programme.width as usize)
+                let frame_pixels = (programme.width as usize)
                     .checked_mul(programme.height as usize)
-                    .and_then(|n| n.checked_mul(count as usize))
-                    .and_then(|n| n.checked_mul(3))
+                    .ok_or(Error::Limit("decode output size"))?;
+                let output_bytes = frame_pixels
+                    .checked_mul(3)
+                    .and_then(|n| n.checked_mul((end - start) as usize))
                     .and_then(|n| n.checked_add(24))
-                    .ok_or(Error::Limit("source bytes"))?;
-                if size > limits.max_file_bytes {
-                    return Err(Error::Limit("source bytes"));
+                    .ok_or(Error::Limit("decode output size"))?;
+                if output_bytes > limits.max_file_bytes {
+                    return Err(Error::Limit("decode output bytes"));
+                }
+                if frame_pixels
+                    .checked_mul((end - start) as usize)
+                    .map_or(true, |samples| samples > limits.max_work)
+                {
+                    return Err(Error::Limit("decode work"));
                 }
                 let file = fs::OpenOptions::new()
                     .write(true)
@@ -1482,18 +1805,91 @@ pub(crate) fn run() -> Result<(), Error> {
                     programme.height,
                     programme.timebase_num,
                     programme.timebase_den,
-                    count,
+                    end - start,
                 ] {
                     writer.write_all(&n.to_le_bytes()).map_err(io_error)?;
                 }
-                native
-                    .decode_sequence_to_writer(start, end, writer)?
-                    .flush()
-                    .map_err(io_error)?;
+                let mut accelerated_samples = 0usize;
+                let mut frames_without_acceleration = 0u32;
+                let mut resolved_backend = vvf_accelerators::Backend::Scalar;
+                for tick in start..end {
+                    let frame =
+                        native.decode_frame_with_accelerators(tick, backend, &accelerators)?;
+                    accelerated_samples =
+                        accelerated_samples.saturating_add(frame.accelerated_samples);
+                    if frame.accelerated_samples > 0 {
+                        resolved_backend = frame.resolved_backend;
+                    }
+                    if frame.accelerated_samples == 0 {
+                        frames_without_acceleration += 1;
+                    }
+                    for pixel in frame.pixels {
+                        writer.write_all(&pixel).map_err(io_error)?;
+                    }
+                }
+                writer.flush().map_err(io_error)?;
+                let capability = (accelerated_samples > 0)
+                    .then(|| accelerators.capabilities().into_iter().next())
+                    .flatten();
+                println!("requested_backend={name} resolved_backend={resolved_backend:?} device={} software={} accelerated_samples={} frames_without_acceleration={} frames={}",
+                    capability.as_ref().map_or("no eligible samples", |c| c.device.as_str()),
+                    capability.as_ref().map_or_else(|| "n/a".to_owned(), |c| c.software.to_string()),
+                    accelerated_samples, frames_without_acceleration, end-start);
                 return Ok(());
             }
+            #[cfg(not(feature = "acceleration"))]
+            if option(tail, "--backend").is_some() {
+                return Err(Error::Invalid(
+                    "--backend requires the acceleration build feature",
+                ));
+            }
+            #[cfg(feature = "mesut")]
+            let count = end - start;
+            #[cfg(feature = "mesut")]
+            if let Playback::Standard(native) = &decoder {
+                if env::var_os("VVF_PHASE_TIMING").is_none() {
+                    let programme = native.programme();
+                    let size = (programme.width as usize)
+                        .checked_mul(programme.height as usize)
+                        .and_then(|n| n.checked_mul(count as usize))
+                        .and_then(|n| n.checked_mul(3))
+                        .and_then(|n| n.checked_add(24))
+                        .ok_or(Error::Limit("source bytes"))?;
+                    if size > limits.max_file_bytes {
+                        return Err(Error::Limit("source bytes"));
+                    }
+                    let file = fs::OpenOptions::new()
+                        .write(true)
+                        .create_new(true)
+                        .open(output(tail)?)
+                        .map_err(io_error)?;
+                    let mut writer = std::io::BufWriter::new(file);
+                    writer.write_all(b"RGBV").map_err(io_error)?;
+                    for n in [
+                        programme.width,
+                        programme.height,
+                        programme.timebase_num,
+                        programme.timebase_den,
+                        count,
+                    ] {
+                        writer.write_all(&n.to_le_bytes()).map_err(io_error)?;
+                    }
+                    native
+                        .decode_sequence_to_writer(start, end, writer)?
+                        .flush()
+                        .map_err(io_error)?;
+                    return Ok(());
+                }
+            }
+            let phase_started = Instant::now();
             let video = decoder.decode_sequence(start, end)?;
-            write(output(tail)?, &source_encode(&video, &limits)?)?;
+            phase_time("reconstruction", phase_started);
+            let phase_started = Instant::now();
+            let encoded = source_encode(&video, &limits)?;
+            phase_time("rgbv_serialization", phase_started);
+            let phase_started = Instant::now();
+            write(output(tail)?, &encoded)?;
+            phase_time("decode_write", phase_started);
             decoder.report_cache("sequence");
         }
         "inspect" | "verify" => {
@@ -1568,6 +1964,17 @@ pub(crate) fn run() -> Result<(), Error> {
                 println!("valid: reconstruction within max_error={max_error} of the source");
                 return Ok(());
             }
+            if bytes.get(4..6) == Some(&ZONED_VERSION.to_le_bytes()) {
+                let tree = parse_zone_tree(&bytes, &limits)?;
+                report_zone_tree(&tree, bytes.len())?;
+                if args[0] == "verify" {
+                    let count = tree.frame_count;
+                    let decoder = vvf_decoder::zoned::ZonedDecoder::new(tree, limits)?;
+                    decode_in_windows(count, |start, end| decoder.decode_sequence(start, end))?;
+                    println!("valid experimental zone tree; all frames reconstructed");
+                }
+                return Ok(());
+            }
             if bytes.get(4..6) == Some(&11u16.to_le_bytes()) {
                 let scene = parse_cidm(&bytes, &limits)?;
                 report_cidm(&scene, bytes.len())?;
@@ -1578,6 +1985,19 @@ pub(crate) fn run() -> Result<(), Error> {
                         decoder.decode_frame(tick)?;
                     }
                     println!("valid experimental CIDM scene; all frames reconstructed");
+                }
+                return Ok(());
+            }
+            if is_scoped(&bytes) {
+                let scoped = parse_scoped(&bytes, &limits)?;
+                report_scoped(&scoped, bytes.len())?;
+                if args[0] == "verify" {
+                    let count = scoped.field.frame_count;
+                    let decoder = ScopedDecoder::new(scoped, limits)?;
+                    for tick in 0..count {
+                        decoder.decode_frame(tick)?;
+                    }
+                    println!("valid experimental scoped hybrid field; all frames reconstructed");
                 }
                 return Ok(());
             }
@@ -1639,19 +2059,25 @@ pub(crate) fn run() -> Result<(), Error> {
                     ("--max-work", true),
                     ("--max-output-bytes", true),
                     ("--profile", true),
+                    ("--animation", false),
                     ("--cache-zones", false),
                     ("--no-shared-functions", false),
                     ("--no-subspacing", false),
+                    ("--no-regions", false),
                     ("--no-curve-fitting", false),
                     ("--no-gain-curves", false),
+                    ("--no-regional-gain", false),
                     ("--no-motion", false),
                     ("--zones", false),
+                    ("--zone-tree", false),
                     ("--no-property-video", false),
                     ("--no-temporal-breaks", false),
                     ("--no-hdls", false),
+                    ("--no-hdls-scopes", false),
                     ("--no-entropy-coding", false),
                     ("--no-dcss", false),
                     ("--no-null-classing", false),
+                    ("--piecewise", false),
                     ("--max-break-diff-depth", true),
                 ],
             )?;
@@ -1659,13 +2085,21 @@ pub(crate) fn run() -> Result<(), Error> {
             let source = read_source(&args[1], &limits)?;
             let options = scene_options(tail)?;
             let start = Instant::now();
-            let (scene, field_only) = if requested_profile(tail)?.is_some() {
+            let (scene, field_only) = if retains_field_only(tail)? {
                 let alternatives = compile_scene_alternatives(&source, &options, &limits)?;
                 (alternatives.primary, alternatives.field_only)
             } else {
                 (compile_scene(&source, &options, &limits)?, None)
             };
-            let bytes = encode_selected(&scene, field_only.as_ref(), &options, tail, &limits)?;
+            let reconstruction = (options.pixels.max_error == 0).then_some(&source);
+            let bytes = encode_selected(
+                &scene,
+                field_only.as_ref(),
+                reconstruction,
+                &options,
+                tail,
+                &limits,
+            )?;
             let encode_ns = start.elapsed().as_nanos();
             let start = Instant::now();
             let mut decoder =

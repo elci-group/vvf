@@ -2,7 +2,7 @@
 
 **Directive:** VVF-TD-002
 **Classification:** Core architecture and implementation mandate
-**Status:** Proposed for implementation
+**Status:** Proposed for implementation. Implemented increments are tracked in the [reconciliation](VVF-TD-002-reconciliation.md): v6–v9 (Phases 02 and 04 in part) and v15 zone trees (Phase 03, 2026-12-01).
 **Scope:** Compiler, bitstream, decoder, chromatic representation, procedural reconstruction, heterogeneous encoding and distributed execution.
 
 ## 1. Executive mandate

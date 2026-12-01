@@ -1,0 +1,68 @@
+[[file]]
+path = "crates/vvf-container/src/audio.rs"
+min_size_bytes = 10000
+forbid_regex = ["unimplemented!", "todo!"]
+[[file]]
+path = "specs/audio-v1.md"
+min_size_bytes = 2000
+[[command]]
+name = "audio reconstruction and hostile input"
+cmd = ["cargo", "test", "-p", "vvf-container", "--test", "audio", "--release", "--locked", "--offline"]
+timeout_secs = 120
+[[command]]
+name = "audio format"
+cmd = ["rustfmt", "--check", "--edition", "2021", "crates/vvf-container/src/audio.rs", "crates/vvf-container/tests/audio.rs", "crates/vvf-container/examples/audio_baseline.rs", "crates/vvf-container/src/audio/stream.rs", "crates/vvf-container/src/audio/parallel.rs", "crates/vvf-container/src/audio/lane.rs", "crates/vvf-container/src/audio/clock.rs", "crates/vvf-container/src/audio/rice.rs", "crates/vvf-container/src/audio/adaptive.rs", "crates/vvf-container/tests/audio_residual.rs", "crates/vvf-container/examples/audio_residual_probe.rs", "crates/vvf-container/tests/audio_lane.rs", "crates/vvf-container/examples/audio_lane_probe.rs", "crates/vvf-container/src/audio/seek.rs", "crates/vvf-container/tests/audio_parallel.rs", "crates/vvf-container/examples/audio_parallel_probe.rs", "apps/vvf-cli/src/audio.rs", "apps/vvf-cli/src/audio_main.rs", "crates/vvf-container/src/audio/lpc.rs", "crates/vvf-container/tests/audio_lpc.rs"]
+timeout_secs = 20
+
+[[command]]
+name = "standalone audio frontend"
+cmd = ["cargo", "test", "-p", "vvf-cli", "--bin", "vvf-audio", "--locked", "--offline"]
+timeout_secs = 120
+[[command]]
+name = "audio clippy"
+cmd = ["cargo", "clippy", "-p", "vvf-container", "--test", "audio", "--test", "audio_parallel", "--test", "audio_lane", "--test", "audio_residual", "--test", "audio_lpc", "--example", "audio_residual_probe", "--example", "audio_baseline", "--locked", "--offline", "--", "-D", "warnings"]
+timeout_secs = 60
+[[file]]
+path = "docs/evidence/audio-reference.json"
+min_size_bytes = 5000
+
+[[command]]
+name = "parallel queue and seek reconstruction"
+cmd = ["cargo", "test", "-p", "vvf-container", "--test", "audio_parallel", "--release", "--locked", "--offline"]
+timeout_secs = 120
+[[command]]
+name = "hostile workers and existing container library"
+cmd = ["cargo", "test", "-p", "vvf-container", "--lib", "--release", "--locked", "--offline"]
+timeout_secs = 120
+[[command]]
+name = "standalone frontend clippy"
+cmd = ["cargo", "clippy", "-p", "vvf-cli", "--bin", "vvf-audio", "--no-deps", "--locked", "--offline", "--", "-D", "warnings"]
+timeout_secs = 120
+
+[[command]]
+name = "audio decode lane lifecycle and exact timeline"
+cmd = ["cargo", "test", "-p", "vvf-container", "--test", "audio_lane", "--release", "--locked", "--offline"]
+timeout_secs = 120
+[[file]]
+path = "docs/evidence/audio-lane.json"
+min_size_bytes = 500
+
+[[command]]
+name = "Rice feature negotiation and adaptive block coverage"
+cmd = ["cargo", "test", "-p", "vvf-container", "--test", "audio_residual", "--release", "--locked", "--offline"]
+timeout_secs = 120
+[[file]]
+path = "docs/evidence/audio-residual.json"
+min_size_bytes = 2000
+
+[[command]]
+name = "LPC and partitioned Rice reconstruction, negotiation and hostile payloads"
+cmd = ["cargo", "test", "-p", "vvf-container", "--test", "audio_lpc", "--release", "--locked", "--offline"]
+timeout_secs = 120
+[[file]]
+path = "crates/vvf-container/src/audio/lpc.rs"
+min_size_bytes = 2000
+forbid_regex = ["unimplemented!", "todo!"]
+[[file]]
+path = "docs/evidence/audio-corpus-nba.json"
+min_size_bytes = 5000

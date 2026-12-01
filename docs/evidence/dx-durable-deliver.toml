@@ -1,0 +1,11 @@
+[[file]]
+path = "docs/evidence/dx-durable.md"
+min_size_bytes = 500
+[[command]]
+name = "Durable execution tests"
+cmd = ["cargo", "test", "-p", "vvf-execution", "--features", "distributed", "--locked", "--offline"]
+timeout_secs = 120
+[[command]]
+name = "Durable brick integration"
+cmd = ["cargo", "test", "-p", "vvf-verify", "--features", "distributed", "--test", "dx_durable", "--release", "--locked", "--offline"]
+timeout_secs = 120

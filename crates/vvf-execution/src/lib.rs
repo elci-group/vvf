@@ -1,27 +1,45 @@
 //! Optional shared compute execution for the encoder and decoder.
 #![forbid(unsafe_code)]
 
+/// Durable asset/result caching for distributed execution; default off.
+#[cfg(feature = "distributed")]
+pub mod cache;
 #[cfg(feature = "distributed")]
 pub mod capacity;
+/// Durable job checkpoints for coordinator recovery; default off.
+#[cfg(feature = "distributed")]
+pub mod checkpoint;
+/// Distributed execution primitives; this feature opens no sockets and grants no trust.
+#[cfg(feature = "distributed")]
+pub mod digest;
 /// Distributed execution primitives; this feature opens no sockets and grants no trust.
 #[cfg(feature = "distributed")]
 pub mod distributed;
 mod governor;
+/// Bounded append-only durability primitive; default off.
+#[cfg(feature = "distributed")]
+pub mod journal;
 #[cfg(feature = "distributed")]
 pub mod leases;
 #[cfg(feature = "distributed")]
 pub mod playback;
 #[cfg(feature = "distributed")]
 pub mod protocol;
+/// Coordinator recovery from durable checkpoints; default off.
+#[cfg(feature = "distributed")]
+pub mod recovery;
 mod residency;
 #[cfg(feature = "distributed")]
 pub mod result_store;
+/// Retention and purge policy for durable state; default off.
+#[cfg(feature = "distributed")]
+pub mod retention;
+#[cfg(feature = "distributed")]
+pub mod thermal;
 #[cfg(feature = "distributed")]
 pub mod trust;
 #[cfg(feature = "distributed")]
 pub mod worker;
-#[cfg(feature = "distributed")]
-pub mod thermal;
 pub use governor::{MemoryBudget, Reservation, ResourceEstimate};
 pub use residency::{scene_bytes, schedule_bytes};
 

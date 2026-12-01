@@ -1,12 +1,13 @@
 // Copyright (c) 2026 VVF contributors
 // SPDX-License-Identifier: MIT
-//! Exact length accounting for the SS-1 (v3) and colour-space contraction
-//! (v6) layouts, expressed as savings against the v2 layout.
+//! Exact length accounting for the SS-1 (v3), colour-space contraction
+//! (v6) and SS-R regional (v14) layouts, expressed as savings against the
+//! v2 layout.
 use super::dictionary::{self, Dictionary};
 use super::Work;
 use crate::dcss::ColourPlan;
 use crate::{add, mul};
-use vvf_core::{ChromaticLine, Error, Gate, GateKind, Scene};
+use vvf_core::{ChromaticLine, ChromaticRegion, Error, Gate, GateKind, Scene};
 
 /// Inline colours a gate carries when it is not a dictionary reference:
 /// its reference plus every payload colour.
@@ -56,6 +57,41 @@ pub(super) fn chromatic(
         length,
         mul(models.iter().filter(|m| m.is_some()).count(), 9)?,
     )?;
+    Ok(length)
+}
+
+/// Version 14: the region table (`u32` count plus 26 bytes per region) and
+/// the fixed nine-byte property block, then scalar savings on covered pixels
+/// and residual savings on uncovered pixels against the v2 layout.
+pub(super) fn regional(
+    mut length: usize,
+    scene: &Scene,
+    regions: &[ChromaticRegion],
+    resolved: &[Option<ChromaticLine>],
+    plan: &ColourPlan,
+    entries: &Dictionary<'_>,
+    work: &mut Work,
+) -> Result<usize, Error> {
+    length = add(length, add(4, mul(regions.len(), 26)?)?)?;
+    length = add(length, 9)?;
+    let residual = plan.space.residual_bytes();
+    for (index, schedule) in scene.field.pixels.iter().enumerate() {
+        let model = resolved[index];
+        let colour_width = if model.is_some() { 1 } else { residual };
+        for gate in schedule {
+            let referenced = dictionary::find(gate, entries, work)?.is_some();
+            let reference_width = plan.reference_width(model, gate.reference)?;
+            length = length
+                .checked_sub(3usize.saturating_sub(reference_width))
+                .ok_or(Error::Limit("regional savings"))?;
+            if !referenced {
+                let payload = payload_colours(gate);
+                length = length
+                    .checked_sub(mul(payload, 3usize.saturating_sub(colour_width))?)
+                    .ok_or(Error::Limit("regional savings"))?;
+            }
+        }
+    }
     Ok(length)
 }
 

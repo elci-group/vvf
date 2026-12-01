@@ -1,0 +1,14 @@
+[[file]]
+path = "docs/networking.md"
+min_size_bytes = 1000
+[[file]]
+path = "docs/evidence/networking-smoke.json"
+require_regex = ['"quic": true', '"live_revocation": true', '"remote_encode_decode_exact": true']
+[[command]]
+name = "Authenticated network tests"
+cmd = ["cargo", "test", "-p", "vvf-network", "--locked", "--offline"]
+timeout_secs = 120
+[[command]]
+name = "Network Clippy"
+cmd = ["cargo", "clippy", "-p", "vvf-network", "--all-targets", "--locked", "--offline", "--", "-D", "warnings"]
+timeout_secs = 120

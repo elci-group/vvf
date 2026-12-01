@@ -1,0 +1,59 @@
+# vvf c07ff1ffb60895e2 (release build of the working tree, 2026-12-01 14:31)
+# source crop.rgbv sha256 28fcab39a8453e49 (1024x512x128, ffmpeg -ss 10 crop=1024:512 of the 4K interview)
+# vvf encode crop.rgbv --tiled --memory-profile consumer --window-frames 8 --span-frames 64 --spill-dir spill --max-work 1e11 --max-output-bytes 4GiB [flags]
+# round config exit wall_s maxrss_kib output_sha256 load1
+1	disk_serial	0	49.29 534068	3732feaf1715cfca	5.93
+1	ram_serial	0	46.38 527080	3732feaf1715cfca	5.69
+1	ram_overlap	0	46.44 527584	3732feaf1715cfca	5.73
+2	ram_overlap	0	46.33 527316	3732feaf1715cfca	6.10
+2	ram_serial	0	47.01 527144	3732feaf1715cfca	6.21
+2	disk_serial	0	47.45 533960	3732feaf1715cfca	6.31
+DONE
+## disk_serial.1.log
+candidates programme=16/10/10.5s replan=0/0/0.0s samples=16/6/32.3s replan_skipped=16
+passes=2 spill_window_frames=8 spill_bricks=128 spill_bytes=6092693 spans=2 span_frames=64 spill_peak_bytes=3116324
+pipeline=bounded-spans overlapped_pairs=0 ram_spans=0 disk_spans=2 peak_spill_ram_bytes=0 max_live_spans=2
+seconds_pass1=8.556 seconds_pass2=40.704 seconds_verify=0.020 frames_per_second=2.5969
+schedule=pass1 bricks=128 concurrency=8 peak_in_flight=8 worker_busy_percent=83.2 slowest_brick_seconds=0.544 peak_pending=8 reorder_limit=8
+schedule=pass2 bricks=16 concurrency=8 peak_in_flight=8 worker_busy_percent=63.9 slowest_brick_seconds=22.027 peak_pending=8 reorder_limit=8
+memory_budget=536870912 ledger_peak_bytes=498649376 workers=8
+## disk_serial.2.log
+candidates programme=16/10/10.0s replan=0/0/0.0s samples=16/6/27.9s replan_skipped=16
+passes=2 spill_window_frames=8 spill_bricks=128 spill_bytes=6092693 spans=2 span_frames=64 spill_peak_bytes=3116324
+pipeline=bounded-spans overlapped_pairs=0 ram_spans=0 disk_spans=2 peak_spill_ram_bytes=0 max_live_spans=2
+seconds_pass1=9.122 seconds_pass2=38.289 seconds_verify=0.023 frames_per_second=2.6979
+schedule=pass1 bricks=128 concurrency=8 peak_in_flight=8 worker_busy_percent=82.7 slowest_brick_seconds=0.861 peak_pending=8 reorder_limit=8
+schedule=pass2 bricks=16 concurrency=8 peak_in_flight=8 worker_busy_percent=65.6 slowest_brick_seconds=20.597 peak_pending=8 reorder_limit=8
+memory_budget=536870912 ledger_peak_bytes=498649376 workers=8
+## ram_overlap.1.log
+candidates programme=16/10/10.2s replan=0/0/0.0s samples=16/6/28.0s replan_skipped=16
+passes=2 spill_window_frames=8 spill_bricks=128 spill_bytes=6092693 spans=2 span_frames=64 spill_peak_bytes=3116324
+pipeline=bounded-spans overlapped_pairs=0 ram_spans=2 disk_spans=0 peak_spill_ram_bytes=3145728 max_live_spans=2
+seconds_pass1=8.519 seconds_pass2=37.882 seconds_verify=0.024 frames_per_second=2.7564
+schedule=pass1 bricks=128 concurrency=8 peak_in_flight=8 worker_busy_percent=83.6 slowest_brick_seconds=0.571 peak_pending=8 reorder_limit=8
+schedule=pass2 bricks=16 concurrency=8 peak_in_flight=8 worker_busy_percent=63.6 slowest_brick_seconds=21.710 peak_pending=8 reorder_limit=8
+memory_budget=536870912 ledger_peak_bytes=501795104 workers=8
+## ram_overlap.2.log
+candidates programme=16/10/11.2s replan=0/0/0.0s samples=16/6/29.9s replan_skipped=16
+passes=2 spill_window_frames=8 spill_bricks=128 spill_bytes=6092693 spans=2 span_frames=64 spill_peak_bytes=3116324
+pipeline=bounded-spans overlapped_pairs=0 ram_spans=2 disk_spans=0 peak_spill_ram_bytes=3145728 max_live_spans=2
+seconds_pass1=8.659 seconds_pass2=37.640 seconds_verify=0.025 frames_per_second=2.7626
+schedule=pass1 bricks=128 concurrency=8 peak_in_flight=8 worker_busy_percent=81.5 slowest_brick_seconds=0.656 peak_pending=8 reorder_limit=8
+schedule=pass2 bricks=16 concurrency=8 peak_in_flight=8 worker_busy_percent=65.0 slowest_brick_seconds=21.374 peak_pending=8 reorder_limit=8
+memory_budget=536870912 ledger_peak_bytes=501795104 workers=8
+## ram_serial.1.log
+candidates programme=16/10/10.3s replan=0/0/0.0s samples=16/6/28.0s replan_skipped=16
+passes=2 spill_window_frames=8 spill_bricks=128 spill_bytes=6092693 spans=2 span_frames=64 spill_peak_bytes=3116324
+pipeline=bounded-spans overlapped_pairs=0 ram_spans=2 disk_spans=0 peak_spill_ram_bytes=3145728 max_live_spans=2
+seconds_pass1=8.288 seconds_pass2=38.055 seconds_verify=0.027 frames_per_second=2.7599
+schedule=pass1 bricks=128 concurrency=8 peak_in_flight=8 worker_busy_percent=84.4 slowest_brick_seconds=0.534 peak_pending=8 reorder_limit=8
+schedule=pass2 bricks=16 concurrency=8 peak_in_flight=8 worker_busy_percent=63.5 slowest_brick_seconds=20.732 peak_pending=8 reorder_limit=8
+memory_budget=536870912 ledger_peak_bytes=501795104 workers=8
+## ram_serial.2.log
+candidates programme=16/10/8.6s replan=0/0/0.0s samples=16/6/27.6s replan_skipped=16
+passes=2 spill_window_frames=8 spill_bricks=128 spill_bytes=6092693 spans=2 span_frames=64 spill_peak_bytes=3116324
+pipeline=bounded-spans overlapped_pairs=0 ram_spans=2 disk_spans=0 peak_spill_ram_bytes=3145728 max_live_spans=2
+seconds_pass1=7.727 seconds_pass2=39.260 seconds_verify=0.016 frames_per_second=2.7227
+schedule=pass1 bricks=128 concurrency=8 peak_in_flight=8 worker_busy_percent=82.2 slowest_brick_seconds=0.509 peak_pending=8 reorder_limit=8
+schedule=pass2 bricks=16 concurrency=8 peak_in_flight=8 worker_busy_percent=59.5 slowest_brick_seconds=22.018 peak_pending=8 reorder_limit=8
+memory_budget=536870912 ledger_peak_bytes=501795104 workers=8

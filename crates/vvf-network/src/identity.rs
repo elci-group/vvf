@@ -10,7 +10,7 @@ use std::sync::Arc;
 
 const CERT_FILE: &str = "cert.der";
 const KEY_FILE: &str = "key.der";
-const ALPN: &[u8] = b"vvf-np/1";
+const ALPN: &[u8] = b"vvf-np/1-cbor";
 type IdentityResult<T> = Result<T, Box<dyn Error + Send + Sync>>;
 
 /// A persistent self-signed node identity. Trust is granted only by explicitly

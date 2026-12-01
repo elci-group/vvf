@@ -1,0 +1,127 @@
+    Blocking waiting for file lock on build directory
+warning: method `code` is never used
+   --> /home/sal/vvf/crates/vvf-decoder/src/ssp.rs:205:8
+    |
+197 | impl BitTree {
+    | ------------ method in this implementation
+...
+205 |     fn code(&mut self, decoder: &mut RangeDecoder, context: usize) -> Result<u32, Error> {
+    |        ^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `vvf-decoder` (lib) generated 1 warning
+warning: unused variable: `limits`
+   --> /home/sal/vvf/crates/vvf-compiler/src/ssp.rs:134:32
+    |
+134 | fn detect_shots(video: &Video, limits: &Limits) -> Result<Vec<(usize, usize)>, Error> {
+    |                                ^^^^^^ help: if this is intentional, prefix it with an underscore: `_limits`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `V13_FRAMING_BYTES` is never used
+  --> /home/sal/vvf/crates/vvf-compiler/src/ssp.rs:80:7
+   |
+80 | const V13_FRAMING_BYTES: usize = 45;
+   |       ^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `vvf-compiler` (lib) generated 2 warnings (run `cargo fix --lib -p vvf-compiler` to apply 1 suggestion)
+   Compiling vvf-cli v0.0.1 (/tmp/vvf-async-check/cli)
+warning: unused import: `super::spill::SpillStore`
+  --> /home/sal/vvf/apps/vvf-cli/src/tiled.rs:15:5
+   |
+15 | use super::spill::SpillStore;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `child` is never used
+   --> /home/sal/vvf/apps/vvf-cli/src/main.rs:310:8
+    |
+296 | impl Ledger {
+    | ----------- method in this implementation
+...
+310 |     fn child(&self, bytes: usize, what: &'static str) -> Result<(Ledger, Held), Error> {
+    |        ^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `CHUNK` is never used
+  --> /home/sal/vvf/apps/vvf-cli/src/spill.rs:18:18
+   |
+18 | pub(crate) const CHUNK: usize = 1 << 20;
+   |                  ^^^^^
+
+warning: struct `SpillStore` is never constructed
+  --> /home/sal/vvf/apps/vvf-cli/src/spill.rs:22:19
+   |
+22 | pub(crate) struct SpillStore {
+   |                   ^^^^^^^^^^
+
+warning: associated items `new`, `in_memory`, `memory_bytes`, `seal`, `reader`, and `to_disk` are never used
+  --> /home/sal/vvf/apps/vvf-cli/src/spill.rs:40:19
+   |
+36 | impl SpillStore {
+   | --------------- associated items in this implementation
+...
+40 |     pub(crate) fn new(
+   |                   ^^^
+...
+59 |     pub(crate) fn in_memory(&self) -> bool {
+   |                   ^^^^^^^^^
+...
+64 |     pub(crate) fn memory_bytes(&self) -> usize {
+   |                   ^^^^^^^^^^^^
+...
+70 |     pub(crate) fn seal(&mut self) -> Result<(), Error> {
+   |                   ^^^^
+...
+85 |     pub(crate) fn reader(&self) -> Result<SpillReader<'_>, Error> {
+   |                   ^^^^^^
+...
+99 |     fn to_disk(&mut self) -> io::Result<()> {
+   |        ^^^^^^^
+
+warning: enum `SpillReader` is never used
+   --> /home/sal/vvf/apps/vvf-cli/src/spill.rs:163:17
+    |
+163 | pub(crate) enum SpillReader<'a> {
+    |                 ^^^^^^^^^^^
+
+warning: fields `fixed` and `bounded` are never read
+   --> /home/sal/vvf/apps/vvf-cli/src/tiled.rs:328:5
+    |
+316 | struct BrickBudget {
+    |        ----------- fields in this struct
+...
+328 |     fixed: usize,
+    |     ^^^^^
+329 |     /// Whether a budget is declared.
+330 |     bounded: bool,
+    |     ^^^^^^^
+
+warning: method `spare` is never used
+   --> /home/sal/vvf/apps/vvf-cli/src/tiled.rs:379:8
+    |
+333 | impl BrickBudget {
+    | ---------------- method in this implementation
+...
+379 |     fn spare(&self, headroom: usize) -> usize {
+    |        ^^^^^
+
+warning: `vvf-cli` (bin "vvf") generated 8 warnings (run `cargo fix --bin "vvf" -p vvf-cli` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 5.34s
+     Running /home/sal/vvf/apps/vvf-cli/tests/tiled.rs (target/release/deps/tiled-06cf57c0fa50709f)
+
+running 6 tests
+test budgets_choose_plans_and_unsealed_files_are_rejected ... ok
+test spans_bound_the_spill_and_match_single_pass_windows ... ok
+test spill_quota_and_failures_remove_every_file ... ok
+test tiled_encodes_round_trip_from_files_and_stdin ... ok
+test two_passes_equal_one_window_over_the_clip ... ok
+test worker_counts_never_change_the_file ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.37s
+

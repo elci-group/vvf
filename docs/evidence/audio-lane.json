@@ -1,0 +1,23 @@
+{
+  "scope": "single-run synthetic in-memory; startup includes thread spawn; wait quantiles include queue waits; reservation is not RSS",
+  "frames": 32768,
+  "sample_rate": 48000,
+  "channels": 2,
+  "encoded_bytes": 159800,
+  "buffer_blocks": 4,
+  "first_block_ns": 431235,
+  "total_decode_and_consume_ns": 3833158,
+  "p95_consumer_wait_ns": 139092,
+  "p99_consumer_wait_ns": 156272,
+  "full_queue_cancel_and_join_ns": 53996,
+  "decoded_blocks": 32,
+  "peak_queue_blocks": 1,
+  "reserved_bytes": 729600,
+  "end_video_ticks": 20,
+  "end_video_tick_remainder": 22080000,
+  "end_video_tick_denominator": 48048000,
+  "exact": true,
+  "platform": "Linux-6.18.7-76061807-generic-x86_64-with-glibc2.39",
+  "cpu": "Intel(R) Core(TM) 5 120U",
+  "rustc": "rustc 1.99.0 (b940084d7 2026-09-28)"
+}

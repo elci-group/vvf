@@ -10,6 +10,8 @@ use crate::{CompileOptions, GateCosts};
 use vvf_container::coded::{encode_programme, encode_samples, ProgrammeCosts};
 use vvf_core::{Error, Limits, Scene, Video};
 use vvf_decoder::Decoder;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::time::Instant;
 
 /// The smallest version 13 encoding of `scene`. `reconstruction`, when
 /// given, must be exactly what `scene` decodes to (a lossless compile's
@@ -22,56 +24,247 @@ pub fn encode_coded(
     reconstruction: Option<&Video>,
     limits: &Limits,
 ) -> Result<Vec<u8>, Error> {
-    let field_only = scene.modulation.is_none() && scene.gain.is_none() && scene.motion.is_empty();
-    let programme = if field_only {
-        Some(encode_programme(scene, limits)?)
-    } else {
-        None
-    };
-    let decoded;
-    let video = match reconstruction {
-        Some(video) => video,
-        None => {
-            let remaining = Limits {
-                max_output_bytes: limits
-                    .max_output_bytes
-                    .saturating_sub(programme.as_ref().map_or(0, Vec::capacity)),
-                ..*limits
-            };
-            decoded = Decoder::new_scene(scene.clone(), remaining)?
-                .decode_sequence(0, scene.field.frame_count)?;
-            &decoded
-        }
-    };
-    let mut best = programme;
-    let options = CompileOptions {
-        gate_costs: GateCosts::GATE_SPARSE,
-        max_work: limits.max_work,
-        ..CompileOptions::default()
-    };
-    match crate::compile(video, &options, limits) {
-        Ok(field) => {
-            let replanned = encode_programme(
-                &Scene {
-                    field,
-                    modulation: None,
-                    gain: None,
-                    motion: Vec::new(),
-                },
-                limits,
-            )?;
-            if !best.as_ref().is_some_and(|b| b.len() <= replanned.len()) {
-                best = Some(replanned);
-            }
-        }
-        Err(Error::Limit(_)) => {}
-        Err(error) => return Err(error),
+    encode_coded_over(&[scene], reconstruction, limits)
+}
+
+/// [`encode_coded`] over alternative scenes that all decode to the same
+/// video (VVF-TD-004, coded-size stage selection): the programme of each
+/// field-only scene, then the re-planned programme and the samples of their
+/// common reconstruction, which are computed once. Ties keep the earlier
+/// candidate. An alternative after the first whose programme exhausts the
+/// limits is skipped; the first scene's limit errors are returned, as from
+/// [`encode_coded`]. `reconstruction`, when absent, is decoded from the
+/// first scene.
+pub fn encode_coded_over(
+    scenes: &[&Scene],
+    reconstruction: Option<&Video>,
+    limits: &Limits,
+) -> Result<Vec<u8>, Error> {
+    encode_coded_excluding(scenes, reconstruction, limits, Exclusion::None)
+}
+
+/// Which version 13 candidates may be skipped before they run
+/// (VVF-MCRFLD-001 P1). Skipping only ever removes a candidate: every file
+/// still decodes exactly, and the caller's native reference still competes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Exclusion {
+    /// Evaluate every candidate.
+    None,
+    /// Tiled bricks: skip the gate-sparse re-plan when the video has at
+    /// least [`REPLAN_SKIP_FRAMES`] frames. At 256² × 64 frames the re-plan
+    /// is about two-thirds of a brick's time and won no brick of camera footage
+    /// (`docs/evidence/mcrfld-phase0.md`). Unless
+    /// [`set_candidate_exclusion`] has turned exclusion off.
+    Geometry,
+}
+
+/// Bricks at least this long skip the gate-sparse re-plan under
+/// [`Exclusion::Geometry`]. The re-plan won often at 8 frames and never at
+/// 64; lengths between were not measured.
+pub const REPLAN_SKIP_FRAMES: u32 = 64;
+
+static EXCLUSION_OFF: AtomicBool = AtomicBool::new(false);
+
+/// Turns [`Exclusion::Geometry`] off (`false`) or back on, process-wide:
+/// the ablation switch (`vvf encode --tiled --no-candidate-exclusion`). It
+/// depends on nothing but the call, so output stays independent of worker
+/// count and timing.
+pub fn set_candidate_exclusion(on: bool) {
+    EXCLUSION_OFF.store(!on, Ordering::Relaxed);
+}
+
+/// Process-wide counts and times of the version 13 candidates since the
+/// last [`take_candidate_stats`], for reports (VVF-MCRFLD-001 §18). A win is
+/// the smallest version 13 candidate of one call, whether or not the
+/// caller's native file then beat it. The counts never influence a
+/// selection.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct CandidateStats {
+    /// Programme encodes of field-only scenes: runs, wins, microseconds.
+    pub programme: [u64; 3],
+    /// Gate-sparse re-plans (planner and encode): runs, wins, microseconds.
+    pub replan: [u64; 3],
+    /// Samples encodes: runs, wins, microseconds.
+    pub samples: [u64; 3],
+    /// Re-plans skipped under [`Exclusion::Geometry`].
+    pub replan_skipped: u64,
+}
+
+struct Counter([AtomicU64; 3]);
+
+impl Counter {
+    const fn new() -> Self {
+        Self([AtomicU64::new(0), AtomicU64::new(0), AtomicU64::new(0)])
     }
-    let samples = encode_samples(video, limits)?;
+
+    fn run(&self, started: Instant) {
+        self.0[0].fetch_add(1, Ordering::Relaxed);
+        let micros = u64::try_from(started.elapsed().as_micros()).unwrap_or(u64::MAX);
+        self.0[2].fetch_add(micros, Ordering::Relaxed);
+    }
+
+    fn take(&self) -> [u64; 3] {
+        std::array::from_fn(|i| self.0[i].swap(0, Ordering::Relaxed))
+    }
+}
+
+static PROGRAMME: Counter = Counter::new();
+static REPLAN: Counter = Counter::new();
+static SAMPLES: Counter = Counter::new();
+static REPLAN_SKIPPED: AtomicU64 = AtomicU64::new(0);
+
+/// The counts since the last call, which resets them.
+pub fn take_candidate_stats() -> CandidateStats {
+    CandidateStats {
+        programme: PROGRAMME.take(),
+        replan: REPLAN.take(),
+        samples: SAMPLES.take(),
+        replan_skipped: REPLAN_SKIPPED.swap(0, Ordering::Relaxed),
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Winner {
+    Programme,
+    Replan,
+}
+
+/// [`encode_coded_over`] with candidate exclusion.
+pub fn encode_coded_excluding(
+    scenes: &[&Scene],
+    reconstruction: Option<&Video>,
+    limits: &Limits,
+    exclusion: Exclusion,
+) -> Result<Vec<u8>, Error> {
+    // Every step runs under what `limits.max_output_bytes` leaves after the
+    // allocations already held (the candidate files, a decoded video, a
+    // re-planned field), so the candidates together stay within the caller's
+    // cap (VVF-TD-003 invariant I2) instead of each assuming all of it.
+    let less = |held: usize| Limits {
+        max_output_bytes: limits.max_output_bytes.saturating_sub(held),
+        ..*limits
+    };
+    let (&first, _) = scenes
+        .split_first()
+        .ok_or(Error::Invalid("coded scene alternatives"))?;
+    let mut best: Option<Vec<u8>> = None;
+    let mut winner = Winner::Programme;
+    for (index, &scene) in scenes.iter().enumerate() {
+        if !scene.is_field_only() {
+            continue;
+        }
+        let started = Instant::now();
+        let programme = encode_programme(scene, &less(best.as_ref().map_or(0, Vec::capacity)));
+        PROGRAMME.run(started);
+        match programme {
+            Ok(programme) => {
+                if !best.as_ref().is_some_and(|b| b.len() <= programme.len()) {
+                    best = Some(programme);
+                }
+            }
+            Err(Error::Limit(_)) if index > 0 => {}
+            Err(error) => return Err(error),
+        }
+    }
+    let held_programme = best.as_ref().map_or(0, Vec::capacity);
+    let decoded;
+    let (video, held_video) = match reconstruction {
+        Some(video) => (video, 0),
+        None => {
+            // The decoder takes its own copy of the scene's field.
+            let copy = vvf_core::hdls::programme_bytes(&first.field)?;
+            let remaining = less(held_programme.saturating_add(copy));
+            if remaining.max_output_bytes == 0 {
+                return Err(Error::Limit("entropy-coded candidate allocation"));
+            }
+            decoded = Decoder::new_scene(first.clone(), remaining)?
+                .decode_sequence(0, first.field.frame_count)?;
+            (&decoded, video_bytes(&decoded))
+        }
+    };
+    let held = |best: &Option<Vec<u8>>| best.as_ref().map_or(0, Vec::capacity) + held_video;
+    let skip_replan = exclusion == Exclusion::Geometry
+        && !EXCLUSION_OFF.load(Ordering::Relaxed)
+        && video.frames.len() >= REPLAN_SKIP_FRAMES as usize;
+    if skip_replan {
+        REPLAN_SKIPPED.fetch_add(1, Ordering::Relaxed);
+    }
+    if !skip_replan {
+        let replan_limits = less(held(&best));
+        let options = CompileOptions {
+            gate_costs: GateCosts::GATE_SPARSE,
+            max_work: limits.max_work,
+            ..CompileOptions::default()
+        };
+        let started = Instant::now();
+        let replanned = match crate::compile(video, &options, &replan_limits) {
+            Ok(field) => {
+                let field_bytes = vvf_core::hdls::programme_bytes(&field)?;
+                encode_programme(
+                    &Scene {
+                        field,
+                        modulation: None,
+                        gain: None,
+                        regional_gain: None,
+                        motion: Vec::new(),
+                    },
+                    &less(held(&best).saturating_add(field_bytes)),
+                )
+            }
+            Err(error) => Err(error),
+        };
+        REPLAN.run(started);
+        match replanned {
+            Ok(replanned) => {
+                if !best.as_ref().is_some_and(|b| b.len() <= replanned.len()) {
+                    best = Some(replanned);
+                    winner = Winner::Replan;
+                }
+            }
+            Err(Error::Limit(_)) => {}
+            Err(error) => return Err(error),
+        }
+    }
+    let started = Instant::now();
+    let samples = encode_samples(video, &less(held(&best)));
+    SAMPLES.run(started);
+    let samples = match samples {
+        Ok(samples) => samples,
+        // Samples mode exceeded what is left: the programme, if any, stands.
+        Err(Error::Limit(limit)) => {
+            count_win(best.is_some().then_some(winner));
+            return best.ok_or(Error::Limit(limit));
+        }
+        Err(error) => return Err(error),
+    };
     Ok(match best {
-        Some(programme) if programme.len() <= samples.len() => programme,
-        _ => samples,
+        Some(programme) if programme.len() <= samples.len() => {
+            count_win(Some(winner));
+            programme
+        }
+        _ => {
+            SAMPLES.0[1].fetch_add(1, Ordering::Relaxed);
+            samples
+        }
     })
+}
+
+fn count_win(winner: Option<Winner>) {
+    match winner {
+        Some(Winner::Programme) => PROGRAMME.0[1].fetch_add(1, Ordering::Relaxed),
+        Some(Winner::Replan) => REPLAN.0[1].fetch_add(1, Ordering::Relaxed),
+        None => 0,
+    };
+}
+
+/// Heap capacity of a video's frames.
+fn video_bytes(video: &Video) -> usize {
+    video.frames.capacity() * std::mem::size_of::<Vec<vvf_core::Rgb>>()
+        + video
+            .frames
+            .iter()
+            .map(|frame| frame.capacity() * std::mem::size_of::<vvf_core::Rgb>())
+            .sum::<usize>()
 }
 
 /// Planner costs (in 1/256 bit) calibrated from what programme mode spent

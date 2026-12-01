@@ -21,6 +21,7 @@ CONFIGS = {
     "G_curve_fit_flat": ["--max-break-diff-depth", "1"],
     "H_curve_fit_grouped": ["--max-break-diff-depth", "2"],
     "I_gain_curves": [],
+    "J_rows_only": ["--no-regions"],
 }
 
 
@@ -58,14 +59,14 @@ def main():
         "results": [],
     }
     # Preserve the historical feature definitions as new experiments are added.
-    for name in list(CONFIGS)[:5]:
+    for name in list(CONFIGS)[:6]:
         CONFIGS[name].extend(["--max-break-diff-depth", "0"])
-    for name in list(CONFIGS)[:7]:
+    for name in list(CONFIGS)[:8]:
         CONFIGS[name].append("--no-curve-fitting")
-    for name in list(CONFIGS)[:9]:
+    for name in list(CONFIGS)[:10]:
         CONFIGS[name].append("--no-gain-curves")
     destination = args.output / "report.json"
-    for name in ["static", "gradient", "flash", "cut", "noise", "repeat", "moving", "overlap", "illumination", "exceptions", "correlated", "exposure", "colour-gain"]:
+    for name in ["static", "gradient", "flash", "cut", "noise", "repeat", "moving", "overlap", "illumination", "exceptions", "correlated", "exposure", "colour-gain", "columns", "baseshift"]:
         source = args.output / (name + ".rgbv")
         subprocess.run([str(binary), "generate", name, "-o", str(source)], check=True, capture_output=True)
         original = source.read_bytes()
@@ -104,9 +105,11 @@ def main():
         result["curve_fit_grouped_delta_bytes"] = fit_grouped-grouped
         gain = result["configurations"]["I_gain_curves"]["bytes"]
         result["gain_delta_bytes"] = gain-fit_grouped
+        j = result["configurations"]["J_rows_only"]["bytes"]
+        result["region_delta_bytes"] = d-j
         report["results"].append(result)
         destination.write_text(json.dumps(report, indent=2) + "\n")
-        print(f"{name}: A={a} B={b} C={c} D={d} flat={flat} grouped={grouped} fit_flat={fit_flat} fit_grouped={fit_grouped} gain={gain} dictionary={b-a:+d} motion={c-b:+d} subspacing={d-c:+d}", flush=True)
+        print(f"{name}: A={a} B={b} C={c} D={d} flat={flat} grouped={grouped} fit_flat={fit_flat} fit_grouped={fit_grouped} gain={gain} J={j} dictionary={b-a:+d} motion={c-b:+d} subspacing={d-c:+d} regions={d-j:+d}", flush=True)
     print(destination)
 
 

@@ -1,0 +1,13 @@
+{
+  "persistent_identity": true,
+  "fingerprint_pinned_pairing": true,
+  "unknown_client_rejected": true,
+  "lan_discovery": true,
+  "trusted_auto_selection": true,
+  "quic": true,
+  "tls_tcp": true,
+  "tcp_fallback": true,
+  "remote_encode_decode_exact": true,
+  "out_of_profile_request_rejected": true,
+  "live_revocation": true
+}

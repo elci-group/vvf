@@ -74,7 +74,7 @@ pub fn encode_zonal_scene(
     // Scenes carrying mechanisms v7 cannot represent retain the plain
     // encoder at its full envelope; splitting the budget would only
     // degrade them.
-    if scene.gain.is_some() || scene.modulation.is_some() || !scene.motion.is_empty() {
+    if !scene.is_field_only() {
         return crate::encode_scene(scene, options, limits);
     }
     let half = Limits {
@@ -386,6 +386,7 @@ pub(super) fn parse_zonal(bytes: &[u8], limits: &Limits) -> Result<(Scene, Conta
         },
         motion: Vec::new(),
         gain: None,
+        regional_gain: None,
         modulation: None,
     };
     scene.validate(&Limits {

@@ -1,0 +1,106 @@
+warning: method `code` is never used
+   --> crates/vvf-decoder/src/ssp.rs:205:8
+    |
+197 | impl BitTree {
+    | ------------ method in this implementation
+...
+205 |     fn code(&mut self, decoder: &mut RangeDecoder, context: usize) -> Result<u32, Error> {
+    |        ^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `vvf-decoder` (lib) generated 1 warning
+warning: unused variable: `limits`
+   --> crates/vvf-compiler/src/ssp.rs:134:32
+    |
+134 | fn detect_shots(video: &Video, limits: &Limits) -> Result<Vec<(usize, usize)>, Error> {
+    |                                ^^^^^^ help: if this is intentional, prefix it with an underscore: `_limits`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `V13_FRAMING_BYTES` is never used
+  --> crates/vvf-compiler/src/ssp.rs:80:7
+   |
+80 | const V13_FRAMING_BYTES: usize = 45;
+   |       ^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `vvf-compiler` (lib) generated 2 warnings (run `cargo fix --lib -p vvf-compiler` to apply 1 suggestion)
+   Compiling vvf-verify v0.0.1 (/home/sal/vvf/crates/vvf-verify)
+    Finished `release` profile [optimized] target(s) in 1.83s
+     Running unittests src/lib.rs (target/release/deps/vvf_verify-7fa1686d9f56ceef)
+
+running 36 tests
+test media::tests::detect_rgbv ... ok
+test media::tests::detect_y4m ... ok
+test media::tests::reject_unknown ... ok
+test probe::tests::adaptive_costs_track_the_source_entropy ... ok
+test probe::tests::compiled_programmes_round_trip_through_their_costs ... ok
+test probe::tests::layouts_count_what_each_gate_carries ... ok
+test probe::tests::med_and_the_colour_transform_are_exact ... ok
+test probe::tests::predictive_coding_separates_structure_from_noise ... ok
+test probe::tests::the_registry_finds_shared_and_copied_gates ... ok
+test sha256::tests::fips_180_4_vectors ... ok
+test sha256::tests::split_updates_match_one_update ... ok
+test ssp_corpus::tests::corpora_are_deterministic ... ok
+test ssp_corpus::tests::every_frame_has_the_declared_extent ... ok
+test ssp_corpus::tests::negative_control_has_no_exact_recurrence ... ok
+test ssp_corpus::tests::recurring_plates_are_bit_exact_and_other_elements_differ ... ok
+test ssp_corpus::tests::the_real_detector_finds_the_scripted_cuts ... ok
+test ssp_probe::tests::candidates_find_recurrence_within_each_horizon ... ok
+test ssp_probe::tests::compensation_recovers_a_translation ... ok
+test ssp_probe::tests::cuts_need_absolute_and_relative_jumps ... ok
+test ssp_probe::tests::mad_counts_mean_absolute_difference ... ok
+test ssp_probe::tests::shots_cover_every_frame_once ... ok
+test ssp_probe::tests::switching_uses_an_exact_reference_and_ignores_a_useless_one ... ok
+test tests::canonical_source_roundtrip ... ok
+test tests::known_quality_vector ... ok
+test tests::source_metadata_and_frame_headers_are_bounded ... ok
+test tests::source_stream_admits_by_residency_not_file_bytes ... ok
+test tests::source_stream_matches_parse_and_hashes_the_exact_bytes ... ok
+test tests::streaming_source_read_matches_parse ... ok
+test tests::windowed_quality_equals_whole_quality ... ok
+test y4m::tests::parse_basic_header ... ok
+test y4m::tests::parse_header_with_matrix_and_range ... ok
+test y4m::tests::read_write_frame ... ok
+test y4m::tests::rejects_interlaced ... ok
+test y4m::tests::rejects_non_444 ... ok
+test y4m::tests::rejects_unknown_matrix ... ok
+test y4m::tests::roundtrip_write_read_header ... ok
+
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.93s
+
+     Running tests/coded_regional.rs (target/release/deps/coded_regional-09f68eec3841d26a)
+
+running 1 test
+test programme_only_coding_never_discards_regional_transforms ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/media_stream.rs (target/release/deps/media_stream-cadc07ab9969231c)
+
+running 8 tests
+test all_depths_stream_to_clean_eof_and_hash_original_bytes ... ok
+test exact_frame_and_work_limits_allow_eof_but_reject_a_further_frame ... ok
+test finish_rejects_unconsumed_frames_and_extra_rgbv_payload ... ok
+test partial_or_oversized_headers_and_invalid_samples_fail_without_panics ... ok
+test rgbv_short_reads_preserve_frames_count_and_digest ... ok
+test truncated_planes_are_rejected_and_cannot_produce_a_digest ... ok
+test unknown_count_growth_respects_an_exact_materialization_budget ... ok
+test unknown_length_materialization_is_bounded_and_keeps_timing ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/tiled.rs (target/release/deps/tiled-929a09481bb712c2)
+
+running 6 tests
+test brick_search_keeps_the_smaller_of_motion_and_motion_free ... ok
+test one_brick_equals_the_whole_frame_native_file_plus_framing ... ok
+test ranges_straddling_windows_and_lossy_bounds ... ok
+test spilled_timelines_are_exact_and_consolidate_to_the_full_window_file ... ok
+test streamed_samples_bricks_equal_loaded_scenes ... ok
+test synthetic_sources_round_trip_exactly_under_every_plan ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.26s
+

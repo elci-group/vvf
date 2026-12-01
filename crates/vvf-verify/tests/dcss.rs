@@ -65,6 +65,7 @@ fn fixture() -> Scene {
     Scene {
         gain: None,
         modulation: None,
+        regional_gain: None,
         field: Programme {
             width: 16,
             height: 1,
@@ -182,6 +183,7 @@ fn full_span_scenes_and_disabled_flags_retain_legacy_encodings() {
     let scene = Scene {
         gain: None,
         modulation: None,
+        regional_gain: None,
         field: Programme {
             width: 16,
             height: 1,
@@ -219,6 +221,7 @@ fn full_span_scenes_and_disabled_flags_retain_legacy_encodings() {
     let repeated = Scene {
         gain: None,
         modulation: None,
+        regional_gain: None,
         field: Programme {
             width: 16,
             height: 1,
@@ -299,6 +302,7 @@ fn wrappers_admit_version_six_bases_with_exact_reconstruction() {
             assignments: vec![0u16; 12],
         }),
         gain: None,
+        regional_gain: None,
         motion: Vec::new(),
     };
     let bytes = encode_scene(&modulated, &EncodeOptions::default(), &limits).unwrap();
@@ -326,6 +330,7 @@ fn wrappers_admit_version_six_bases_with_exact_reconstruction() {
         gain: Some(vvf_core::GainCurve {
             knots: vec![(0, [256; 3]), (15, [256; 3])],
         }),
+        regional_gain: None,
         motion: Vec::new(),
     };
     let bytes = encode_scene(&gained, &EncodeOptions::default(), &limits).unwrap();
@@ -354,6 +359,7 @@ fn dcss_disabled_null_only_files_still_carry_contracted_colours() {
     let scene = Scene {
         gain: None,
         modulation: None,
+        regional_gain: None,
         field: Programme {
             width: 16,
             height: 1,

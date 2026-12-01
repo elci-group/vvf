@@ -1,0 +1,88 @@
+{
+  "status": "completed",
+  "recorded_utc": "2026-12-01",
+  "source": {
+    "path": "experiments/4k-x9gDMk7hcCU/source/youtube-4k-av1.mp4",
+    "sha256": "0de2bffea13a9abeb890abd0a1036fb6464c485ba8c58170a18d9aad10676566",
+    "reference": "https://www.youtube.com/watch?v=x9gDMk7hcCU",
+    "audio": "excluded",
+    "start_seconds": 10,
+    "duration_seconds": 60,
+    "dimensions": [240, 135],
+    "fps": 24,
+    "frames": 1440,
+    "raw_rgb_bytes": 139968000,
+    "raw_rgb_sha256": "ba00ed8e1eda7e6a5b6d96a9fa8cc18d22def28c213cfa7b88c4c3e3d0652e63"
+  },
+  "host": {
+    "os": "Pop!_OS Linux x86_64, kernel 6.18.7-76061807-generic",
+    "cpu": "Intel Core 5 120U, 10 cores / 12 logical CPUs",
+    "gpu": "Intel(R) Graphics (RPL-U), Vulkan IntegratedGpu",
+    "gpu_is_software": false,
+    "rustc": "1.99.0 (b940084d7 2026-09-28)",
+    "load_note": "A separate CPU-heavy VVF encode was active in the shared workspace during the interview encode."
+  },
+  "encode": {
+    "command": "vvf encode - -o interview-60s.vvf --no-motion --no-gain-curves --no-entropy-coding --max-work 1000000000000000 --max-output-bytes 1073741824",
+    "source_pipeline": "ffmpeg -ss 10 -i youtube-4k-av1.mp4 -frames:v 1440 -vf scale=240:135:flags=area -f rawvideo -pix_fmt rgb24, with RGBV header 240x135, timebase 1/24, 1440 frames",
+    "wall_seconds": 370.8,
+    "peak_rss_kib": 386200,
+    "container_bytes": 59232879,
+    "wire_version": 6,
+    "gates": {
+      "total": 2379820,
+      "constant": 1890399,
+      "linear": 169075,
+      "piecewise": 87,
+      "raw": 320259
+    },
+    "verification": "exact source and reconstruction digest match",
+    "verified_rgb_sha256": "ba00ed8e1eda7e6a5b6d96a9fa8cc18d22def28c213cfa7b88c4c3e3d0652e63",
+    "artifact_sha256": "cd27fb8eb9852af702b5ff91c94bf3ad22a0a48edcfcab47a5c694e9da784c6d"
+  },
+  "decode": {
+    "command_scope": "vvf decode of the same v6 file; process startup, parse and RGBV output included",
+    "output_bytes": 139968024,
+    "output_sha256": "ba00ed8e1eda7e6a5b6d96a9fa8cc18d22def28c213cfa7b88c4c3e3d0652e63",
+    "accelerated_linear_samples": 1529512,
+    "frames": 1440,
+    "runs": [
+      {"backend": "scalar", "wall_seconds": 11.97, "peak_rss_kib": 480292},
+      {"backend": "packed", "wall_seconds": 15.19, "peak_rss_kib": 207632, "exact_match_to_scalar": true},
+      {"backend": "gpu", "wall_seconds": 16.07, "peak_rss_kib": 300872, "device": "Intel(R) Graphics (RPL-U) (Vulkan, IntegratedGpu)", "software": false, "exact_match_to_scalar": true}
+    ]
+  },
+  "microbenchmark": {
+    "operation": "linear-rgb8 exact reconstruction",
+    "samples_per_iteration": 32400,
+    "warmup_iterations": 3,
+    "measured_iterations": 15,
+    "timing_includes": ["output allocation", "GPU upload", "GPU dispatch", "GPU synchronization", "GPU readback"],
+    "median_microseconds": {
+      "scalar": 780.069,
+      "packed": 834.005,
+      "gpu": 1814.674
+    },
+    "samples_per_second": {
+      "scalar": 41534787,
+      "packed": 38848688,
+      "gpu": 17854447
+    },
+    "gpu_is_software": false
+  },
+  "conclusion": "All backends were exact. On this host and workload, packed CPU was 26.9% slower and GPU decode was 34.3% slower than scalar end-to-end. GPU is optional and explicit; auto therefore resolves to scalar. This does not establish performance for other workloads or devices.",
+  "known_gaps": [
+    "GPU offload currently covers bounded linear RGB8 decoding, not encoder analysis or encoding stages.",
+    "Explicit accelerator selection is limited to standard VVF scenes without gain, modulation, or motion composition; tiled, paged, and coded-samples paths are not accelerated.",
+    "The GPU path synchronizes upload, dispatch, and readback per frame; batching across frames is not implemented.",
+    "The physical adapter validation was performed on one Intel Vulkan device; Windows, macOS, ARM, and other vendor adapters were not qualified in this run."
+  ],
+  "validation": {
+    "cargo_test": "cargo test -p vvf-accelerators -p vvf-decoder -p vvf-cli -p vvf-network --features gpu --locked --offline: passed",
+    "clippy": "cargo clippy -p vvf-accelerators -p vvf-decoder -p vvf-cli -p vvf-network --all-targets --features gpu --locked --offline -- -D warnings: passed",
+    "default_optional_dependency_check": "cargo check -p vvf-cli --locked --offline: passed; cargo tree shows no default vvf-accelerators/wgpu dependency",
+    "release_gpu_build": "cargo build --release -p vvf-cli --features gpu --locked --offline: passed",
+    "deliver": "passed",
+    "uni": "73/100; configured 80/100 threshold failed. Poka init reported unknown tool 'traci'; repository-wide health findings remain."
+  }
+}

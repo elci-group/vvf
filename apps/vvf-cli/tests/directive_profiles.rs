@@ -67,14 +67,19 @@ fn profiles_and_cached_decode_preserve_exact_source_and_complete_size_admission(
     )?;
     assert!(!limited.status.success());
     assert!(!output_limited.exists());
+    // Since VVF-TD-004 Phase 5 a plain encode also tries version 13, so the
+    // native baseline for complete-size admission disables it explicitly.
     let controls = [
         "encode",
         "--no-motion",
         "--no-gain-curves",
         "--max-break-diff-depth",
         "0",
+        "--no-entropy-coding",
     ];
     success(run(&controls, &source, Some(&baseline)))?;
+    let default_coded = dir.join("default-coded.vvf");
+    success(run(&controls[..5], &source, Some(&default_coded)))?;
     let text = success(run(
         &[
             "encode",
@@ -90,6 +95,7 @@ fn profiles_and_cached_decode_preserve_exact_source_and_complete_size_admission(
     ))?;
     assert!(text.contains("expert="));
     assert!(std::fs::metadata(&storage)?.len() < std::fs::metadata(&baseline)?.len());
+    assert!(std::fs::metadata(&storage)?.len() <= std::fs::metadata(&default_coded)?.len());
     success(run(
         &[
             "encode",
@@ -165,6 +171,7 @@ fn profiles_and_cached_decode_preserve_exact_source_and_complete_size_admission(
             assignments: vec![0],
         }),
         gain: None,
+        regional_gain: None,
         motion: vec![],
     };
     std::fs::write(
@@ -244,7 +251,12 @@ fn storage_profile_selects_a_field_expert_alongside_a_motion_cache() -> TestResu
         &vvf_compiler::SceneCompileOptions::default(),
         &Limits::default(),
     )?;
-    assert_eq!(primary.motion.len(), 1);
+    // Residual discovery may retain further exact sprites (the flash block);
+    // the translating box itself must be one of them.
+    assert!(primary
+        .motion
+        .iter()
+        .any(|cache| cache.pixels.first() == Some(&[220, 30, 30])));
     let text = success(run(
         &[
             "encode",

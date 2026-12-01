@@ -1,0 +1,5 @@
+schema = "baby.install/v1"
+build_system = "cargo"
+binary = "vvf-audio"
+artifact = "target/release/vvf-audio"
+commands = [["cargo", "build", "-p", "vvf-cli", "--release", "--locked", "--offline", "--bin", "vvf-audio"]]

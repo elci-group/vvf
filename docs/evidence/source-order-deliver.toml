@@ -1,0 +1,28 @@
+[[file]]
+path = "docs/directives/VVF-ASYNC-001.md"
+required = true
+require_regex = ["Governing contract", "Next integration gates", "not a passing full-workspace build"]
+
+[[file]]
+path = "crates/vvf-execution/tests/source_order.rs"
+required = true
+forbid_regex = ["TODO", "unimplemented!"]
+
+[[command]]
+name = "source addressing, dependency release, policies and output integrity"
+cmd = ["cargo", "test", "--offline", "--release", "-p", "vvf-execution", "--features", "distributed", "--test", "source_order"]
+expect_exit = 0
+timeout_secs = 60
+stdout_contains = ["5 passed; 0 failed"]
+
+[[file]]
+path = "docs/evidence/source-order-cli-tests.txt"
+required = true
+require_regex = ["6 passed; 0 failed"]
+forbid_regex = ["test result: FAILED", "^error"]
+
+[[file]]
+path = "docs/evidence/source-order-cli-unit.txt"
+required = true
+require_regex = ["slow_head_bounds_pending_results_and_preserves_source_pixels.*ok", "1 passed; 0 failed"]
+forbid_regex = ["test result: FAILED", "^error"]

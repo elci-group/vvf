@@ -79,6 +79,7 @@ fn column_coherent_scene() -> Scene {
         },
         motion: vec![],
         gain: None,
+        regional_gain: None,
         modulation: None,
     }
 }
@@ -91,6 +92,9 @@ fn column_coherent_field_engages_v7_with_maximal_rectangles() -> Result<(), Box<
     let options = EncodeOptions {
         shared_functions: true,
         subspacing: true,
+        // The zonal comparison predates SS-R regions; keep the native
+        // reference free of them so the v7 gap stays the one under test.
+        regions: false,
         dcss: true,
         null_classing: true,
     };

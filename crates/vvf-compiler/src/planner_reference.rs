@@ -107,8 +107,9 @@ pub(crate) fn reference_plan_pixel(
             // (Linear is only considered when it fits, and then the loop
             // continues, so this equals the allowance after a failed linear.)
             let maximum_cost = raw_cost.min(costs[start].saturating_sub(costs[end]));
-            let attempt_piecewise =
-                maximum_cost >= gate_costs.piecewise_min() && limits.max_knots >= 3;
+            let attempt_piecewise = options.piecewise
+                && maximum_cost >= gate_costs.piecewise_min()
+                && limits.max_knots >= 3;
             // The two-knot piecewise reconstruction is the linear gate, so when
             // piecewise will be attempted the linear test records every
             // sample's error and the fitter starts from them.
@@ -523,6 +524,7 @@ mod tests {
                 max_segment_frames: [1, 2, 3, 5, 9, 16, 33, 64][rng.below(8) as usize],
                 max_work: usize::MAX,
                 gate_costs,
+                piecewise: true,
             };
             let limits = Limits {
                 max_knots: [2, 3, 4, 6, 16_777_216][rng.below(5) as usize],
@@ -585,6 +587,7 @@ mod tests {
                 max_segment_frames: [1, 2, 3, 16, 64][rng.below(5) as usize],
                 max_work: usize::MAX,
                 gate_costs: GateCosts::FIXED_WIDTH,
+                piecewise: false,
             };
             let limits = Limits::default();
             let charged = |plan: &dyn Fn(&mut Work)| {

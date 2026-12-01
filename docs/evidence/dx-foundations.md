@@ -121,3 +121,13 @@ Clippy passed with warnings denied, and changed execution files passed rustfmt.
 The coordinator's `accept_result` retains bytes through a checked lease callback;
 quota/stale failures leave assignment retryable, and repeated delivery remains
 idempotent. This is in-memory atomicity within one process, not durable commit.
+
+## Swarm increment 4
+
+Durable state landed as [separate evidence](dx-durable.md): the `journal`,
+`checkpoint`, `recovery`, `cache` and `retention` modules behind the same
+default-off feature, with `restore_verified` on the lease coordinator and a
+`RecordSource` seam binding journals to checkpoint replay. Coordinator
+restart over real bricks is now fault-tested with byte-identical assembly.
+The in-memory result store remains the per-job reorder buffer; the content
+cache is the cross-job asset layer; neither claims release-gate acceptance.

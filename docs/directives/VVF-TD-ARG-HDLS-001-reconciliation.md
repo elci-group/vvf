@@ -95,10 +95,22 @@ peak allocation. Dynamic tails remain explicitly budgeted and can grow with
 duration. The separate v12 tiled work is preserved. Conditional wire scopes,
 bounded HDLS history windows, hysteresis and geometric phases remain open.
 
+Phase 2 increment (2026-12-01) adds conditional dot scopes: an optional
+v10 `SCOP` section behind flag bit 0, so flag-free files keep their meaning.
+A scoped dot is valid outside bounded exception intervals, which hold exact
+samples; long changes are promoted to lines (hysteresis by `max_run` and a
+cost-derived `merge_gap`). The scoped-dot expert admits it by complete-file
+size, `ScopedSourceBuilder` bounds each pixel's open history window, and
+`--no-hdls-scopes` ablates both. The paged file-backed decoder does not read
+scopes. Sizes are measured after the swarm merge
+([evidence](../evidence/hdls-validity.md)).
+
 ## Subsequent measurable phases
 
-1. Extend HDLS with temporal validity/invalidation, bounded windows and measured
-   hysteresis under complete-file arbitration; reloadable dot residency now exists.
+1. ~~Extend HDLS with temporal validity/invalidation, bounded windows and measured
+   hysteresis under complete-file arbitration~~ — implemented (see the Phase 2
+   increment above); measurement pending. Scoped dots in the paged decoder and
+   scopes whose dot value is not the first sample remain open.
 2. Specify fixed-point primitive coverage, boundaries, catalogue version/hash
    rules, constant-time references and bounded compiler discovery indexes.
 3. Add verified affine/projective candidates with existing curve compression;

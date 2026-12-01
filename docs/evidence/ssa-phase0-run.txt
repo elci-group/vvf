@@ -1,0 +1,16 @@
+file=/dev/shm/vvf-mesut-sweep/ordinary.vvf dims=240x135 frames=1440 parse_s=0.576 plain_field=true
+gates=2379820 per_pixel_mean=73.5 per_pixel_max=159 mean_gate_ticks=19.60 piecewise_knots=649
+kind=constant gates=1890399 pixel_ticks_share=0.7599
+kind=linear gates=169075 pixel_ticks_share=0.0328
+kind=piecewise gates=87 pixel_ticks_share=0.0001
+kind=raw gates=320259 pixel_ticks_share=0.2072
+gate_carry_share=0.9497 const_carry_share=0.7199
+value_carry_share=0.8095
+cursor_mismatched_frames=0
+reuse_mismatched_frames=0 reuse_skipped_share=0.7199
+variant,seconds,ms_per_frame,ns_per_pixel
+decoder,10.295,7.149,220.7
+lookup,5.002,3.474,107.2
+sample,7.239,5.027,155.1
+cursor,1.034,0.718,22.2
+reuse,1.018,0.707,21.8

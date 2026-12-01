@@ -403,6 +403,86 @@ impl<R: Read + Seek> vvf_core::tiled::BrickSource for TiledFile<R> {
         let bytes = read_brick(&mut self.reader, &self.index, brick, limits)?;
         parse_brick(&bytes, &self.index, brick, limits)
     }
+
+    /// Version 13 samples bricks (modes 1 and 2) stream through
+    /// [`crate::coded::decode_samples_range`]: two of the tile's frames are
+    /// resident instead of one raw gate per pixel over the whole window, and
+    /// decoding stops at `to` (and starts at the last key at or before
+    /// `from`). Every other brick is loaded as a scene.
+    fn stream_brick(
+        &mut self,
+        brick: usize,
+        from: u32,
+        to: u32,
+        limits: &Limits,
+        emit: &mut vvf_core::tiled::FrameSink<'_>,
+    ) -> Option<Result<(), Error>> {
+        let bytes = match read_brick(&mut self.reader, &self.index, brick, limits) {
+            Ok(bytes) => bytes,
+            Err(error) => return Some(Err(error)),
+        };
+        if !matches!(
+            crate::coded::coded_mode(&bytes),
+            Some("samples" | "keyed-samples")
+        ) {
+            return None;
+        }
+        Some(stream_samples_brick(
+            &bytes,
+            &self.index,
+            brick,
+            from,
+            to,
+            limits,
+            emit,
+        ))
+    }
+}
+
+/// [`TiledFile::stream_brick`] for a samples brick: the header must match the
+/// brick's tile, window and timebase (as [`parse_brick`] checks), and every
+/// emitted frame the tile's pixel count.
+fn stream_samples_brick(
+    bytes: &[u8],
+    index: &TiledIndex,
+    brick: usize,
+    from: u32,
+    to: u32,
+    limits: &Limits,
+    emit: &mut vvf_core::tiled::FrameSink<'_>,
+) -> Result<(), Error> {
+    let (tile, window) = index.plan.brick(brick);
+    let rect = index.plan.tile(tile);
+    let (start, end) = index.plan.window(window);
+    // Header: magic, u16 version, u16 flags, then u32 width, height,
+    // timebase numerator, denominator and frame count.
+    let field = |at: usize| {
+        bytes
+            .get(at..at + 4)
+            .map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]))
+    };
+    let header = (field(8), field(12), field(16), field(20), field(24));
+    let expected = (
+        Some(rect.width),
+        Some(rect.height),
+        Some(index.timebase_num),
+        Some(index.timebase_den),
+        Some(end - start),
+    );
+    if header != expected {
+        return Err(Error::Invalid("tiled brick geometry"));
+    }
+    if from >= to || to > end - start {
+        return Err(Error::Invalid("brick interval"));
+    }
+    let pixels = rect.pixels();
+    crate::coded::decode_samples_range(bytes, from, to, limits, |tick, frame| {
+        if frame.len() != pixels {
+            return Err(Error::Invalid("tiled brick geometry"));
+        }
+        emit(tick, frame)
+    })
+    .map(|_| ())
 }
 
 #[cfg(test)]
@@ -447,6 +527,80 @@ mod tests {
             committed = writer.committed_bytes();
         }
         (plan, writer.finish().unwrap())
+    }
+
+    /// TD-003 open decision 4: version 13 samples bricks stream any tick
+    /// range exactly as their parsed scene holds it (one raw gate per pixel);
+    /// programme bricks are left to `load_brick`; bad ranges are refused.
+    #[test]
+    fn samples_bricks_stream_and_programme_bricks_do_not() {
+        use vvf_core::tiled::BrickSource;
+        use vvf_core::{Rgb, Video};
+        let limits = Limits::default();
+        let plan = TilePlan::new(10, 6, 9, 4, 4, 9, &limits).unwrap();
+        let mut writer = TiledWriter::new(Vec::new(), plan, 1, 24, &limits).unwrap();
+        let mut state = 7u32;
+        while let Some((tile, window)) = writer.next_brick() {
+            let rect = plan.tile(tile);
+            let (start, end) = plan.window(window);
+            let bytes = if tile == 1 {
+                brick(rect.width, rect.height, end - start, 9)
+            } else {
+                let frames = (start..end)
+                    .map(|t| {
+                        (0..rect.pixels())
+                            .map(|i| {
+                                state = state.wrapping_mul(1_103_515_245).wrapping_add(12_345);
+                                [(state >> 16) as u8, (i as u32 * 7 + t) as u8, tile as u8]
+                            })
+                            .collect()
+                    })
+                    .collect();
+                let video = Video {
+                    width: rect.width,
+                    height: rect.height,
+                    timebase_num: 1,
+                    timebase_den: 24,
+                    frames,
+                };
+                crate::coded::encode_samples(&video, &limits).unwrap()
+            };
+            writer.append_brick(&bytes).unwrap();
+        }
+        let bytes = writer.finish().unwrap();
+        let mut file = TiledFile::open(Cursor::new(&bytes), &limits).unwrap();
+        for brick in 0..plan.brick_count() {
+            let scene = file.load_brick(brick, &limits).unwrap();
+            let mut got: Vec<(u32, Vec<Rgb>)> = Vec::new();
+            let streamed = file.stream_brick(brick, 2, 7, &limits, &mut |tick, frame| {
+                got.push((tick, frame.to_vec()));
+                Ok(())
+            });
+            if brick == 1 {
+                assert!(streamed.is_none());
+                continue;
+            }
+            streamed.unwrap().unwrap();
+            assert_eq!(
+                got.iter().map(|(t, _)| *t).collect::<Vec<_>>(),
+                [2, 3, 4, 5, 6]
+            );
+            for (tick, frame) in &got {
+                for (pixel, sample) in frame.iter().enumerate() {
+                    let GateKind::Raw { samples } = &scene.field.pixels[pixel][0].kind else {
+                        panic!("samples bricks parse to raw gates");
+                    };
+                    assert_eq!(*sample, samples[*tick as usize]);
+                }
+            }
+            for (from, to) in [(3, 3), (4, 2), (0, 10)] {
+                let refused = file.stream_brick(brick, from, to, &limits, &mut |_, _| Ok(()));
+                assert!(
+                    matches!(refused, Some(Err(Error::Invalid(_)))),
+                    "{from}..{to}"
+                );
+            }
+        }
     }
 
     #[test]

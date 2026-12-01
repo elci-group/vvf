@@ -1,0 +1,83 @@
+    Blocking waiting for file lock on build directory
+   Compiling vvf-container v0.0.1 (/home/sal/vvf/crates/vvf-container)
+warning: method `code` is never used
+   --> /home/sal/vvf/crates/vvf-decoder/src/ssp.rs:205:8
+    |
+197 | impl BitTree {
+    | ------------ method in this implementation
+...
+205 |     fn code(&mut self, decoder: &mut RangeDecoder, context: usize) -> Result<u32, Error> {
+    |        ^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `vvf-decoder` (lib) generated 1 warning
+   Compiling vvf-compiler v0.0.1 (/home/sal/vvf/crates/vvf-compiler)
+warning: unused variable: `limits`
+   --> /home/sal/vvf/crates/vvf-compiler/src/ssp.rs:134:32
+    |
+134 | fn detect_shots(video: &Video, limits: &Limits) -> Result<Vec<(usize, usize)>, Error> {
+    |                                ^^^^^^ help: if this is intentional, prefix it with an underscore: `_limits`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `V13_FRAMING_BYTES` is never used
+  --> /home/sal/vvf/crates/vvf-compiler/src/ssp.rs:80:7
+   |
+80 | const V13_FRAMING_BYTES: usize = 45;
+   |       ^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling vvf-verify v0.0.1 (/tmp/vvf-async-check/verify)
+warning: `vvf-compiler` (lib) generated 2 warnings (run `cargo fix --lib -p vvf-compiler` to apply 1 suggestion)
+   Compiling vvf-cli v0.0.1 (/tmp/vvf-async-check/cli)
+warning: unused import: `super::spill::SpillStore`
+  --> /home/sal/vvf/apps/vvf-cli/src/tiled.rs:15:5
+   |
+15 | use super::spill::SpillStore;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `child` is never used
+   --> /home/sal/vvf/apps/vvf-cli/src/main.rs:310:8
+    |
+296 | impl Ledger {
+    | ----------- method in this implementation
+...
+310 |     fn child(&self, bytes: usize, what: &'static str) -> Result<(Ledger, Held), Error> {
+    |        ^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: fields `fixed` and `bounded` are never read
+   --> /home/sal/vvf/apps/vvf-cli/src/tiled.rs:328:5
+    |
+316 | struct BrickBudget {
+    |        ----------- fields in this struct
+...
+328 |     fixed: usize,
+    |     ^^^^^
+329 |     /// Whether a budget is declared.
+330 |     bounded: bool,
+    |     ^^^^^^^
+
+warning: method `spare` is never used
+   --> /home/sal/vvf/apps/vvf-cli/src/tiled.rs:379:8
+    |
+333 | impl BrickBudget {
+    | ---------------- method in this implementation
+...
+379 |     fn spare(&self, headroom: usize) -> usize {
+    |        ^^^^^
+
+warning: `vvf-cli` (bin "vvf" test) generated 4 warnings (run `cargo fix --bin "vvf" -p vvf-cli --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 9.95s
+     Running unittests /home/sal/vvf/apps/vvf-cli/src/main.rs (target/release/deps/vvf-7ccc1ba34f3d13da)
+
+running 1 test
+test tiled::async_tests::slow_head_bounds_pending_results_and_preserves_source_pixels ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.05s
+

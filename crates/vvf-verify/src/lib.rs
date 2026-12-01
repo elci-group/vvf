@@ -4,13 +4,22 @@
 #![forbid(unsafe_code)]
 use vvf_core::{Error, Limits, Rgb, Video};
 
+pub use vvf_core::colour;
+pub use colour::{check_supported, rgb8_to_ycbcr, ycbcr_to_rgb8, ColourContext, Depth, Matrix, Range};
+pub use sha256::Sha256;
+pub mod media;
 pub mod probe;
 pub mod sha256;
 pub mod ssp_probe;
 mod stream;
 pub use stream::{window_frames, QualityAccumulator, SourceInfo, SourceStream};
+pub use media::{MediaFormat, MediaInfo, MediaStream};
+pub use y4m::{parse_header, read_frame, write_header, write_frame, Y4mFrame, Y4mHeader};
+mod y4m;
 
 /// Generate a deterministic 16x12, 32-tick RGB8 sequence at 24 ticks/second.
+pub mod ssp_corpus;
+
 pub fn synthetic(name: &str) -> Result<Video, Error> {
     let (width, height, count) = (16, 12, 32);
     let mut frames = Vec::new();
@@ -60,6 +69,21 @@ pub fn synthetic(name: &str) -> Result<Video, Error> {
                             base
                         }
                     }
+                    "two-objects" => {
+                        let left_a = (2 * t as u32) % 13;
+                        if (2..5).contains(&y) && (left_a..left_a + 3).contains(&x) {
+                            [240, 200, 20]
+                        } else if t >= 8 {
+                            let left_b = (13 - t as u32 % 13) % 13;
+                            if (7..10).contains(&y) && (left_b..left_b + 3).contains(&x) {
+                                [20, 220, 240]
+                            } else {
+                                base
+                            }
+                        } else {
+                            base
+                        }
+                    }
                     "illumination" | "exceptions" | "correlated" => {
                         let root = if t == 0 {
                             [0i16; 3]
@@ -104,6 +128,39 @@ pub fn synthetic(name: &str) -> Result<Video, Error> {
                         let detail = [40 + x * 7, 60 + y * 5, 70 + ((x + y) % 9) * 5];
                         std::array::from_fn(|c| ((detail[c] * gains[c] + 128) / 256) as u8)
                     }
+                    "regional-exposure" => {
+                        // Left and right halves follow disjoint scalar gain
+                        // trajectories, so no global gain fits any tick after
+                        // the unity first frame; one vertical split admits two
+                        // groups. Right stays at or below 448 because detail
+                        // channel 0 reaches 145 and 145*448 still fits a byte.
+                        let gains = if t == 0 {
+                            [256u32; 3]
+                        } else if x < 8 {
+                            [256 + ((t * 17) % 33) - 16; 3]
+                        } else {
+                            [416 + ((t * 23) % 33); 3]
+                        };
+                        let detail = [40 + x * 7, 60 + y * 5, 70 + ((x + y) % 9) * 5];
+                        std::array::from_fn(|c| {
+                            (((detail[c] as u32) * gains[c] + 128) / 256) as u8
+                        })
+                    }
+                    "exposure-offset" => {
+                        // Left half stays at source detail; the right half is
+                        // a fixed 384 gain plus a small shared sawtooth
+                        // offset, which only a joint gain-plus-offset group
+                        // can represent.
+                        let detail = [40 + x * 7, 60 + y * 5, 70 + ((x + y) % 9) * 5];
+                        if t == 0 || x < 8 {
+                            std::array::from_fn(|c| detail[c] as u8)
+                        } else {
+                            let offset = ((t * 13) % 7) as i32 - 3;
+                            std::array::from_fn(|c| {
+                                ((detail[c] as i32 * 384 + 128) / 256 + offset) as u8
+                            })
+                        }
+                    }
                     "noise" => {
                         let v = (t as u32 * 192 + y * 16 + x)
                             .wrapping_mul(747796405)
@@ -111,6 +168,31 @@ pub fn synthetic(name: &str) -> Result<Video, Error> {
                         let z = ((v >> ((v >> 28) + 4)) ^ v).wrapping_mul(277803737);
                         let z = (z >> 22) ^ z;
                         [z as u8, (z >> 8) as u8, (z >> 16) as u8]
+                    }
+                    // Two vertical bands, one canonical SS-R basis per band:
+                    // rows mix both bases so they never fit, columns do.
+                    // Column 0 is clamped constant off-basis, so coverage is
+                    // mixed and the bands stay disjoint regions.
+                    "columns" => {
+                        if x == 0 && y < 3 {
+                            [200, 30, 10]
+                        } else if x < 8 {
+                            let s = t as u32 + y % 3;
+                            [(10 + s) as u8, (40 + 2 * s) as u8, 60]
+                        } else {
+                            let s = t as u32 + x.saturating_sub(8);
+                            [60, (5 + s) as u8, (90 + 3 * s) as u8]
+                        }
+                    }
+                    // SS-2 negative control: each half of the clip lies on a
+                    // different line, so no whole-clip basis may model it.
+                    "baseshift" => {
+                        if t < 16 {
+                            [(10 + t) as u8, (40 + 2 * t) as u8, 60]
+                        } else {
+                            let shifted = t - 16;
+                            [(35 + 2 * shifted) as u8, 72, (60 + shifted) as u8]
+                        }
                     }
                     _ => return Err(Error::Unsupported("synthetic source")),
                 };

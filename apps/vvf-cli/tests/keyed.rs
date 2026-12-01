@@ -50,10 +50,10 @@ fn source() -> (Vec<u8>, Vec<Vec<u8>>) {
                     .wrapping_add(1_442_695_040_888_963_407);
                 let noise = ((state >> 33) % 5) as u8;
                 if shot == 1 {
-                    let v = ((x as u32 * 5 + y as u32 * 53 + (x ^ y) as u32 * 7) % 220) as u8;
-                    frame.extend([30 + v / 3, v + noise, (v as u32 * 3 / 4) as u8 + noise]);
+                    let v = ((x * 5 + y * 53 + (x ^ y) * 7) % 220) as u8;
+                    frame.extend([30 + v / 3, v + noise, (u32::from(v) * 3 / 4) as u8 + noise]);
                 } else {
-                    let v = ((x as u32 * 37 + y as u32 * 11 + (x as u32 * y as u32) % 29) % 200) as u8;
+                    let v = ((x * 37 + y * 11 + (x * y) % 29) % 200) as u8;
                     frame.extend([v + noise, v / 2 + noise, 200 - v]);
                 }
             }

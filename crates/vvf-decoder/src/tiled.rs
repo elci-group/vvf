@@ -3,8 +3,11 @@
 //! Reconstruction of version 12 tiled containers from a brick source.
 //!
 //! Nothing but the source's index stays resident. A tick range is rebuilt one
-//! brick at a time: each overlapping brick is loaded, decoded over its share
-//! of the range, copied into the output frames and released before the next.
+//! brick at a time: each overlapping brick is decoded over its share of the
+//! range, copied into the output frames and released before the next. A
+//! brick the source can stream (`BrickSource::stream_brick`: version 13
+//! samples) is decoded frame by frame from its last key; any other is loaded
+//! as a scene.
 use crate::Decoder;
 use vvf_core::tiled::{BrickSource, TilePlan};
 use vvf_core::{Error, Limits, Rgb, Video};
@@ -80,16 +83,42 @@ impl<S: BrickSource> TiledDecoder<S> {
             let (from, to) = (start.max(window_start), end.min(window_end));
             for tile in 0..plan.tile_count() {
                 let brick = window as usize * plan.tile_count() + tile;
-                let scene = self.source.load_brick(brick, &brick_limits)?;
                 let rect = plan.tile(tile);
-                let decoded = Decoder::new_scene(scene, brick_limits)?
-                    .decode_sequence(from - window_start, to - window_start)?;
-                for (offset, tile_frame) in decoded.frames.iter().enumerate() {
-                    let frame = &mut frames[(from - start) as usize + offset];
-                    for (row, samples) in tile_frame.chunks_exact(rect.width as usize).enumerate() {
+                let tile_width = rect.width as usize;
+                let first = (from - start) as usize;
+                let place = |frames: &mut [Vec<Rgb>], offset: usize, tile_frame: &[Rgb]| {
+                    let frame = &mut frames[first + offset];
+                    for (row, samples) in tile_frame.chunks_exact(tile_width).enumerate() {
                         let at = (rect.y as usize + row) * width + rect.x as usize;
                         frame[at..at + samples.len()].copy_from_slice(samples);
                     }
+                };
+                // A brick the source can stream (version 13 samples) is
+                // decoded frame by frame into the output, never expanded.
+                let (lo, hi) = (from - window_start, to - window_start);
+                let mut streamed = 0u32;
+                let mut emit = |tick: u32, tile_frame: &[Rgb]| {
+                    if tick < lo || tick >= hi || tick - lo != streamed {
+                        return Err(Error::Invalid("streamed brick order"));
+                    }
+                    place(&mut frames, (tick - lo) as usize, tile_frame);
+                    streamed += 1;
+                    Ok(())
+                };
+                if let Some(result) =
+                    self.source
+                        .stream_brick(brick, lo, hi, &brick_limits, &mut emit)
+                {
+                    result?;
+                    if streamed != hi - lo {
+                        return Err(Error::Invalid("streamed brick frames"));
+                    }
+                    continue;
+                }
+                let scene = self.source.load_brick(brick, &brick_limits)?;
+                let decoded = Decoder::new_scene(scene, brick_limits)?.decode_sequence(lo, hi)?;
+                for (offset, tile_frame) in decoded.frames.iter().enumerate() {
+                    place(&mut frames, offset, tile_frame);
                 }
             }
         }

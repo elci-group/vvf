@@ -284,7 +284,7 @@ mod tests {
     #[test]
     fn resource_limits_are_checked() {
         let samples = [[0, 0, 0], [10, 0, 0]];
-        let mut work = super::super::Work::new(0 );
+        let mut work = super::super::Work::new(0);
         assert_eq!(
             fit(&samples, &limits(), &mut work),
             Err(Error::Limit("compiler work"))

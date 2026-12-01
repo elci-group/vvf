@@ -31,6 +31,7 @@ fn fixture() -> Scene {
         },
         motion: vec![],
         gain: None,
+        regional_gain: None,
         modulation: None,
     }
 }
@@ -282,6 +283,7 @@ fn near_cap_scenes_never_admit_unparseable_candidates() {
     let scene = Scene {
         gain: None,
         modulation: None,
+        regional_gain: None,
         field: Programme {
             width: 6,
             height: 1,

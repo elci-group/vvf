@@ -1,10 +1,10 @@
 // Copyright (c) 2026 VVF contributors
 // SPDX-License-Identifier: MIT
-//! Pixel table decoding for the v2/v3/v6 field layouts.
+//! Pixel table decoding for the v2/v3/v6/v14 field layouts.
 use super::dictionary_read::{self, Dictionary};
 use crate::dcss;
 use crate::{add, mul, subspace, Budget, Reader};
-use vvf_core::{ChromaticLine, ColourSpace, Error, Gate, GateKind, Limits, Rgb};
+use vvf_core::{ChromaticLine, ChromaticRegion, ColourSpace, Error, Gate, GateKind, Limits, Rgb};
 
 /// Scene-wide facts the pixel table is decoded against.
 pub(super) struct Layout<'s, 'a> {
@@ -14,9 +14,34 @@ pub(super) struct Layout<'s, 'a> {
     pub(super) frame_count: u32,
     pub(super) pixel_count: usize,
     pub(super) models: &'s [Option<ChromaticLine>],
+    pub(super) regions: &'s [ChromaticRegion],
     pub(super) space: Option<ColourSpace>,
     pub(super) null_rgb: Rgb,
     pub(super) dictionary: &'s [Dictionary<'a>],
+}
+
+impl Layout<'_, '_> {
+    /// The v6/v14 gate framing orders kind-before-reference and packs the
+    /// null flag into the kind byte.
+    fn contracted_framing(&self) -> bool {
+        self.version == 6 || self.version == 14
+    }
+
+    /// The chromatic line owning a pixel: its region's line in v14, else its
+    /// row's SS-1 model.
+    fn pixel_model(&self, index: usize) -> Option<ChromaticLine> {
+        let width = self.width as usize;
+        if !self.regions.is_empty() {
+            let x = (index % width) as u32;
+            let y = (index / width) as u32;
+            return self
+                .regions
+                .iter()
+                .find(|region| region.contains(x, y))
+                .map(|region| region.line());
+        }
+        self.models.get(index / width).copied().flatten()
+    }
 }
 
 /// Running resource totals reported in statistics and the final charge.
@@ -43,7 +68,7 @@ pub(super) fn read_pixels(
 ) -> Result<Vec<Vec<Gate>>, Error> {
     let minimum_record = match layout.version {
         3 => 14,
-        6 => 13,
+        6 | 14 => 13,
         _ => 16,
     };
     if mul(layout.pixel_count, minimum_record)? > reader.remaining() {
@@ -63,11 +88,7 @@ fn read_pixel(
     tally: &mut Tally,
     index: usize,
 ) -> Result<Vec<Gate>, Error> {
-    let model = layout
-        .models
-        .get(index / layout.width as usize)
-        .copied()
-        .flatten();
+    let model = layout.pixel_model(index);
     let model_covered = model.is_some();
     let colour_bytes = if model_covered {
         1
@@ -81,7 +102,7 @@ fn read_pixel(
         model,
         colour_bytes,
     };
-    let gate_header_min = if layout.version == 6 {
+    let gate_header_min = if layout.contracted_framing() {
         9
     } else {
         9 + colour_bytes
@@ -118,7 +139,7 @@ fn read_gate(
 ) -> Result<Gate, Error> {
     let start = reader.u32()?;
     let end = reader.u32()?;
-    let (omitted, operator, reference) = if layout.version == 6 {
+    let (omitted, operator, reference) = if layout.contracted_framing() {
         read_v6_prefix(reader, layout, row.model)?
     } else {
         let reference = subspace::read_rgb(reader, row.model)?;
@@ -183,7 +204,7 @@ fn read_colour(
     layout: &Layout<'_, '_>,
     model: Option<ChromaticLine>,
 ) -> Result<Rgb, Error> {
-    if layout.version == 6 {
+    if layout.contracted_framing() {
         dcss::read_colour(reader, model, layout.space.as_ref())
     } else {
         subspace::read_rgb(reader, model)

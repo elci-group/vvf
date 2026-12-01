@@ -112,6 +112,7 @@ fn bases() -> Vec<(&'static str, Scene)> {
         field: field(),
         modulation,
         gain,
+        regional_gain: None,
         motion: Vec::new(),
     };
     vec![
@@ -875,6 +876,7 @@ fn sequence_output_bytes_cover_the_whole_sequence() -> TestResult {
         },
         modulation: None,
         gain: None,
+        regional_gain: None,
         motion: Vec::new(),
     };
     let scene = temporal(

@@ -57,8 +57,13 @@ fn storage_profile_selects_v8_and_decodes_inspects_and_verifies_exactly() -> Tes
         let encoded = dir.join(format!("{fixture}.vvf"));
         let decoded = dir.join(format!("{fixture}.out.rgbv"));
         success(run(&["generate", fixture, "-o", text(&source)?]))?;
-        // The entropy-coded expert (v13) is ablated to measure v8 alone.
-        let report = encode(&source, &encoded, &["--no-entropy-coding"])?;
+        // The entropy-coded expert (v13) and scoped dots (ARG-HDLS Phase 2,
+        // smaller on these fixtures) are ablated to measure v8 alone.
+        let report = encode(
+            &source,
+            &encoded,
+            &["--no-entropy-coding", "--no-hdls-scopes"],
+        )?;
         assert!(
             report.contains("expert=temporal-breaks expert_version=v8"),
             "{fixture}: {report}"

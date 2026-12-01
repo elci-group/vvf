@@ -11,15 +11,17 @@ pub(super) fn write_pixels(
     output: &mut Vec<u8>,
     scene: &Scene,
     models: &[Option<ChromaticLine>],
+    resolved: Option<&[Option<ChromaticLine>]>,
     colour: Option<&ColourPlan>,
     entries: &Dictionary<'_>,
     work: &mut Work,
 ) -> Result<(), Error> {
+    let width = scene.field.width as usize;
     for (index, pixel) in scene.field.pixels.iter().enumerate() {
-        let model = models
-            .get(index / scene.field.width as usize)
-            .copied()
-            .flatten();
+        let model = match resolved {
+            Some(resolved) => resolved[index],
+            None => models.get(index / width).copied().flatten(),
+        };
         output.extend_from_slice(&count(pixel.len())?.to_le_bytes());
         for gate in pixel {
             write_gate(output, gate, model, colour, entries, work)?;

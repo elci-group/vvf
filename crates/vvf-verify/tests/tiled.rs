@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: MIT
 //! Version 12 tiled files: exact round trips and the whole-frame oracle.
 use std::io::Cursor;
-use vvf_compiler::coded::encode_coded;
+use vvf_compiler::coded::{encode_coded, encode_coded_over};
 use vvf_compiler::tiled::{
     compile_brick, compile_brick_searching, encode_tiled, native_options, tile_timeline,
     tile_video, verify_brick, BrickSearch,
 };
-use vvf_compiler::{compile_scene, SceneCompileOptions};
+use vvf_compiler::{compile_scene, compile_scene_alternatives, SceneCompileOptions};
 use vvf_container::tiled::{TiledFile, TiledWriter};
 use vvf_container::{encode_scene, EncodeOptions};
 use vvf_core::tiled::TilePlan;
@@ -36,6 +36,27 @@ const GENERATORS: [&str; 13] = [
 fn smallest(scene: &Scene, video: &Video, encoding: &EncodeOptions, limits: &Limits) -> Vec<u8> {
     let native = encode_scene(scene, encoding, limits).unwrap();
     let coded = encode_coded(scene, Some(video), limits).unwrap();
+    if coded.len() < native.len() {
+        coded
+    } else {
+        native
+    }
+}
+
+/// A brick's expected encoding (VVF-TD-004, coded-size stage selection):
+/// the smallest of the primary scene's native file and the version 13 files
+/// of the primary and of the field-only scene its stages were derived from.
+fn smallest_over(
+    video: &Video,
+    options: &SceneCompileOptions,
+    encoding: &EncodeOptions,
+    limits: &Limits,
+) -> Vec<u8> {
+    let alternatives = compile_scene_alternatives(video, options, limits).unwrap();
+    let native = encode_scene(&alternatives.primary, encoding, limits).unwrap();
+    let mut scenes = vec![&alternatives.primary];
+    scenes.extend(alternatives.field_only.as_ref());
+    let coded = encode_coded_over(&scenes, Some(video), limits).unwrap();
     if coded.len() < native.len() {
         coded
     } else {
@@ -101,7 +122,8 @@ fn synthetic_sources_round_trip_exactly_under_every_plan() {
         ] {
             let plan =
                 TilePlan::new(16, 12, frames, tile_width, tile_height, window, &limits).unwrap();
-            let file = encode_tiled(&video, &plan, &options, &limits).unwrap();
+            let file = encode_tiled(&video, &plan, &options, &limits)
+                .unwrap_or_else(|error| panic!("{name} {plan:?}: {error}"));
             assert_eq!(
                 decode_all(&file, limits).frames,
                 video.frames,
@@ -159,6 +181,7 @@ fn one_brick_equals_the_whole_frame_native_file_plus_framing() {
         let encoding = EncodeOptions {
             shared_functions: options.shared_functions,
             subspacing: options.subspacing,
+            regions: options.regions,
             dcss: options.dcss,
             null_classing: options.null_classing,
         };
@@ -237,6 +260,9 @@ fn spilled_timelines_are_exact_and_consolidate_to_the_full_window_file() {
 
 /// VVF-TD-003 Phase 5, Pass 3: a brick is the smaller of the greedy scene and,
 /// when that scene adopted motion, the motion-free scene; ties keep greedy.
+/// Each is encoded by `smallest_over`, which also tries the field-only scene
+/// the stages were derived from (VVF-TD-004): never larger than encoding the
+/// stage-selected scene alone, and smaller on some fixtures.
 #[test]
 fn brick_search_keeps_the_smaller_of_motion_and_motion_free() {
     let limits = Limits::default();
@@ -248,6 +274,7 @@ fn brick_search_keeps_the_smaller_of_motion_and_motion_free() {
     let encoding = EncodeOptions {
         shared_functions: options.shared_functions,
         subspacing: options.subspacing,
+        regions: options.regions,
         dcss: options.dcss,
         null_classing: options.null_classing,
     };
@@ -260,10 +287,13 @@ fn brick_search_keeps_the_smaller_of_motion_and_motion_free() {
     for tile in 0..plan.tile_count() {
         sources.push(tile_video(&clip.frames, 70, plan.tile(tile), 1, 24, &limits).unwrap());
     }
-    let mut searched = 0;
+    let (mut searched, mut shrunk) = (0, 0);
     for video in &sources {
         let scene = compile_scene(video, &options, &limits).unwrap();
-        let greedy = smallest(&scene, video, &encoding, &limits);
+        let primary_only = smallest(&scene, video, &encoding, &limits);
+        let greedy = smallest_over(video, &options, &encoding, &limits);
+        assert!(greedy.len() <= primary_only.len());
+        shrunk += usize::from(greedy.len() < primary_only.len());
         assert_eq!(
             compile_brick_searching(video, &options, &limits, BrickSearch::Greedy).unwrap(),
             greedy
@@ -272,12 +302,7 @@ fn brick_search_keeps_the_smaller_of_motion_and_motion_free() {
             greedy
         } else {
             searched += 1;
-            let alternative = smallest(
-                &compile_scene(video, &motion_free, &limits).unwrap(),
-                video,
-                &encoding,
-                &limits,
-            );
+            let alternative = smallest_over(video, &motion_free, &encoding, &limits);
             if alternative.len() < greedy.len() {
                 alternative
             } else {
@@ -289,4 +314,91 @@ fn brick_search_keeps_the_smaller_of_motion_and_motion_free() {
         verify_brick(&brick, video, 0, &limits).unwrap();
     }
     assert!(searched >= 2, "only {searched} sources adopted motion");
+    assert!(shrunk >= 1, "the field-only alternative never helped");
+}
+
+/// A brick source that never streams, so every brick is loaded as a scene.
+struct Loaded<S>(S);
+
+impl<S: vvf_core::tiled::BrickSource> vvf_core::tiled::BrickSource for Loaded<S> {
+    fn plan(&self) -> TilePlan {
+        self.0.plan()
+    }
+
+    fn timebase(&self) -> (u32, u32) {
+        self.0.timebase()
+    }
+
+    fn load_brick(&mut self, brick: usize, limits: &Limits) -> Result<Scene, vvf_core::Error> {
+        self.0.load_brick(brick, limits)
+    }
+}
+
+/// TD-003 open decision 4: version 13 samples bricks (keyed or not), mixed
+/// with programme and native bricks, decode the same whether streamed from
+/// their last key or loaded as scenes, over ranges inside, across and at
+/// the edges of windows.
+#[test]
+fn streamed_samples_bricks_equal_loaded_scenes() {
+    use vvf_container::coded::{encode_programme, encode_samples_with, KeyPolicy};
+    let limits = Limits::default();
+    let video = procedural(37, 29, 23);
+    let plan = TilePlan::new(37, 29, 23, 16, 16, 10, &limits).unwrap();
+    let options = native_options(&SceneCompileOptions::default());
+    let mut writer = TiledWriter::new(Vec::new(), plan, 1, 24, &limits).unwrap();
+    let mut index = 0;
+    while let Some((tile, window)) = writer.next_brick() {
+        let (start, end) = plan.window(window);
+        let samples = tile_video(
+            &video.frames[start as usize..end as usize],
+            video.width,
+            plan.tile(tile),
+            1,
+            24,
+            &limits,
+        )
+        .unwrap();
+        let brick = match index % 4 {
+            0 => vvf_container::coded::encode_samples(&samples, &limits).unwrap(),
+            1 => {
+                let policy = KeyPolicy {
+                    cuts: false,
+                    max_interval: Some(3),
+                };
+                encode_samples_with(&samples, policy, &limits).unwrap()
+            }
+            2 => {
+                let scene = compile_scene(&samples, &options, &limits).unwrap();
+                encode_programme(&scene, &limits).unwrap()
+            }
+            _ => compile_brick(&samples, &options, &limits).unwrap(),
+        };
+        writer.append_brick(&brick).unwrap();
+        index += 1;
+    }
+    let file = writer.finish().unwrap();
+    let mut streamed = TiledDecoder::new(
+        TiledFile::open(Cursor::new(&file[..]), &limits).unwrap(),
+        limits,
+    )
+    .unwrap();
+    let mut loaded = TiledDecoder::new(
+        Loaded(TiledFile::open(Cursor::new(&file[..]), &limits).unwrap()),
+        limits,
+    )
+    .unwrap();
+    for (start, end) in [
+        (0, 23),
+        (0, 1),
+        (4, 9),
+        (9, 11),
+        (10, 20),
+        (22, 23),
+        (7, 21),
+    ] {
+        let a = streamed.decode_sequence(start, end).unwrap();
+        let b = loaded.decode_sequence(start, end).unwrap();
+        assert_eq!(a.frames, b.frames, "{start}..{end}");
+        assert_eq!(a.frames, video.frames[start as usize..end as usize]);
+    }
 }

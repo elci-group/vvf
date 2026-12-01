@@ -61,6 +61,8 @@ Each step lands as an independently gated spec extension in the house style (num
 
 ### Phase 03 — Dynamic Zonalism
 
+**Status update (2026-12-01): 3.1 and the decoder half of 3.3 implemented, uncommitted** ([spec v15](../../specs/reference-v15.md), [evidence](../evidence/td002-phase03.md)). Version 15 zone trees serialise the §4.5 descriptors (rectangle, lifetime, class Z0–Z5, priority, parent with bounded depth, dependencies, composition rule) with a fill or nested v1–v7/v13 payload per zone; the decoder composites in dependency order; `vvf encode --zone-tree` plans flat rectangular zones and admits the tree only when the complete file is smaller (§4.8). Still open: planned hierarchy and dependencies, class transitions with hysteresis (3.2), a persistent zone cache keyed by change (3.3) and the occlusion-recovery test (G06).
+
 3.1. `ZoneDescriptor` (§4.5) with rectangular zones first (motion masks already rectangular), arbitrary boundaries later; parent/child with bounded depth; admission rule §4.8 including boundary/metadata cost.
 3.2. Complexity classes Z0–Z5 as expert assignments per zone; class transitions pre-planned by the compiler with minimum-duration hysteresis (§4.6).
 3.3. Decoder: dependency-ordered zonal scheduling + persistent zone cache keyed by property/dependency/visibility changes (§15.2); occlusion recovery test (G06).

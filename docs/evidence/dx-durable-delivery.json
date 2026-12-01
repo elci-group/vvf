@@ -1,0 +1,24 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "name": "file: docs/evidence/dx-durable.md",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (6600 bytes)"
+    },
+    {
+      "name": "Durable execution tests",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 351 ms)"
+    },
+    {
+      "name": "Durable brick integration",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 652 ms)"
+    }
+  ],
+  "duration_ms": 1004
+}

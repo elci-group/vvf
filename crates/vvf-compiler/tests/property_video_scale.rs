@@ -97,6 +97,7 @@ fn structured_scene() -> Scene {
         },
         modulation: None,
         gain: None,
+        regional_gain: None,
         motion: Vec::new(),
     }
 }

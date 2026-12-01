@@ -92,6 +92,7 @@ fn whole(video: &Video, options: &SceneCompileOptions, limits: &Limits) -> Resul
     let encoding = EncodeOptions {
         shared_functions: options.shared_functions,
         subspacing: options.subspacing,
+        regions: options.regions,
         dcss: options.dcss,
         null_classing: options.null_classing,
     };

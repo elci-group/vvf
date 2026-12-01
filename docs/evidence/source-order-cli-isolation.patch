@@ -1,0 +1,21 @@
+--- workspace/vvf-verify/src/lib.rs
++++ isolated/vvf-verify/src/lib.rs
+@@ -4,16 +4,13 @@
+ #![forbid(unsafe_code)]
+ use vvf_core::{Error, Limits, Rgb, Video};
+ 
+-pub mod colour;
+-pub mod media;
++pub use vvf_core::{check_supported, ColourContext, Depth, Matrix, Range, rgb8_to_ycbcr, ycbcr_to_rgb8};
++pub use sha256::Sha256;
+ pub mod probe;
+ pub mod sha256;
+ pub mod ssp_probe;
+ mod stream;
+ pub use stream::{window_frames, QualityAccumulator, SourceInfo, SourceStream};
+-pub use media::{MediaFormat, MediaInfo, MediaStream};
+-pub use y4m::{parse_header, read_frame, write_header, write_frame, Y4mFrame, Y4mHeader};
+-mod y4m;
+ 
+ /// Generate a deterministic 16x12, 32-tick RGB8 sequence at 24 ticks/second.
+ pub mod ssp_corpus;

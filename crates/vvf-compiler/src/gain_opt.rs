@@ -161,7 +161,9 @@ fn try_candidate(
         modulation: None,
         motion: Vec::new(),
         gain: Some(gain),
+        regional_gain: None,
     };
+
     work.charge(
         pixels
             .checked_mul(3)
@@ -184,6 +186,7 @@ fn try_candidate(
     let encoding = vvf_container::EncodeOptions {
         shared_functions: options.shared_functions,
         subspacing: options.subspacing,
+        regions: options.regions,
         dcss: options.dcss,
         null_classing: options.null_classing,
     };
@@ -273,7 +276,7 @@ fn ceil_div(numerator: i64, denominator: i64) -> i64 {
     }
 }
 
-fn rounded_gain_interval(base: i64, actual: i64) -> (i64, i64) {
+pub(crate) fn rounded_gain_interval(base: i64, actual: i64) -> (i64, i64) {
     debug_assert!(base > 0);
     (
         ceil_div(256 * actual - 128, base),
@@ -281,7 +284,7 @@ fn rounded_gain_interval(base: i64, actual: i64) -> (i64, i64) {
     )
 }
 
-fn make_knots(gains: &[[u16; 3]], limits: &Limits) -> Result<Vec<(u32, [u16; 3])>, Error> {
+pub(crate) fn make_knots(gains: &[[u16; 3]], limits: &Limits) -> Result<Vec<(u32, [u16; 3])>, Error> {
     let mut dense = Vec::new();
     let dense_bytes = gains
         .len()

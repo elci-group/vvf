@@ -1,0 +1,164 @@
+# VVF-DTS-001 P1+P2 tests, 2026-12-01
+# cargo test --release --workspace --exclude vvf-accelerators --no-fail-fast (default features)
+# 578 passed, 3 targets failed, none from this change:
+#  - vvf-core colour tests + vvf-verify doctest: untracked crates/vvf-core/src/colour.rs, another session's in-progress work (edited 12:25 during the run)
+#  - vvf-verify --test tiled synthetic_sources_round_trip_exactly_under_every_plan: fails identically on the pre-change tree (regional gain, known)
+# cargo test --release -p vvf-compiler --features mesut --lib: 78 passed (incl. mesut_backend tests; parallel_fitting_never_multiplies_the_work_budget was already failing before this change and was corrected to assert serial equivalence)
+
+     Running unittests src/main.rs (target/release/deps/vvf-4974ee805c9b1c4d)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/candidate_exclusion.rs (target/release/deps/candidate_exclusion-d7aa794e14568d6a)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.52s
+     Running tests/cidm.rs (target/release/deps/cidm-3efe4762641b1d34)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+     Running tests/cli.rs (target/release/deps/cli-101216d01efa02e0)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.05s
+     Running tests/default_coded.rs (target/release/deps/default_coded-7dc186cdf659f618)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.38s
+     Running tests/directive_profiles.rs (target/release/deps/directive_profiles-124677ba2e999829)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests/hdls.rs (target/release/deps/hdls-0c8fc3e835ac1a47)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.46s
+     Running tests/hdls_scopes.rs (target/release/deps/hdls_scopes-bbcd273f4ba03c86)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.77s
+     Running tests/keyed.rs (target/release/deps/keyed-ace8af79144bd34b)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.29s
+     Running tests/ledger.rs (target/release/deps/ledger-f5e4c7d1541e1c0e)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.79s
+     Running tests/property_video.rs (target/release/deps/property_video-8600db903616e009)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.79s
+     Running tests/streaming.rs (target/release/deps/streaming-346ac84f8f9c98c2)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.44s
+     Running tests/temporal.rs (target/release/deps/temporal-d292186ba38316d8)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.98s
+     Running tests/tiled.rs (target/release/deps/tiled-de5a5132cdcfe0e7)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 30.39s
+     Running tests/zone_tree.rs (target/release/deps/zone_tree-05e20a7531d16ee7)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.90s
+     Running unittests src/lib.rs (target/release/deps/vvf_compiler-da010f04d8ec301e)
+test result: ok. 76 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 24.02s
+     Running tests/hd_motion.rs (target/release/deps/hd_motion-85b0d58688add64d)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.15s
+     Running tests/mesut.rs (target/release/deps/mesut-6c3fbb13e98143c4)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/multi_object_motion.rs (target/release/deps/multi_object_motion-c54f10384b6de0b3)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+     Running tests/property_video_scale.rs (target/release/deps/property_video_scale-58ef3e8ff297e619)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.91s
+     Running unittests src/lib.rs (target/release/deps/vvf_container-db1bcaff9eb7b2fa)
+test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20.91s
+     Running unittests src/lib.rs (target/release/deps/vvf_core-3891f4031e9778d2)
+test colour::tests::bt709_limited_roundtrip_8bit ... FAILED
+test colour::tests::bt2020_limited_roundtrip_8bit ... FAILED
+thread 'colour::tests::bt709_limited_roundtrip_8bit' (1728271) panicked at crates/vvf-core/src/colour.rs:354:17:
+thread 'colour::tests::bt2020_limited_roundtrip_8bit' (1728268) panicked at crates/vvf-core/src/colour.rs:401:17:
+test result: FAILED. 96 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+     Running unittests src/lib.rs (target/release/deps/vvf_decoder-671038fc301e6624)
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.25s
+     Running tests/mesut.rs (target/release/deps/mesut-5574d5fef41243fb)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/multi_sprite.rs (target/release/deps/multi_sprite-1e0323fc15a43a53)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running unittests src/lib.rs (target/release/deps/vvf_execution-b06252c300f84a45)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/cache.rs (target/release/deps/cache-48538494d1e1bdd2)
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/capacity.rs (target/release/deps/capacity-763d867af8e2cc65)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/checkpoint.rs (target/release/deps/checkpoint-6158dd43fa396c67)
+test result_digests_pass_through_unmodified ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/distributed.rs (target/release/deps/distributed-57150bb6a3437f99)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/governor.rs (target/release/deps/governor-277d0d71f20cb9ac)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/journal.rs (target/release/deps/journal-c7ae313dfd81948a)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests/leases.rs (target/release/deps/leases-c4aae2e3d094fad9)
+test result_identity_includes_job_task_worker_and_attempt ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/mesut.rs (target/release/deps/mesut-c35256197677ddb8)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/playback.rs (target/release/deps/playback-7bbddf6f321b86d6)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/protocol.rs (target/release/deps/protocol-c629177b772dc0f6)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/recovery.rs (target/release/deps/recovery-0e55f97407fda66c)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/result_store.rs (target/release/deps/result_store-b99b268b90353760)
+test result_and_lease_commit_together_and_duplicate_delivery_is_idempotent ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/retention.rs (target/release/deps/retention-1fbc142f15edbef7)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/thermal.rs (target/release/deps/thermal-125d45fd93153cd9)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/trust.rs (target/release/deps/trust-420acbb75da372e1)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/worker.rs (target/release/deps/worker-f4114313ae94d20e)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running unittests src/lib.rs (target/release/deps/vvf_network-47dc9532ffd5c119)
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.45s
+     Running unittests src/bin/vvfctl.rs (target/release/deps/vvfctl-80ff9510fc321b53)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/bin/vvfd.rs (target/release/deps/vvfd-d2a58dd1f903d36a)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running unittests src/lib.rs (target/release/deps/vvf_verify-7fa1686d9f56ceef)
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 38.52s
+     Running tests/coded.rs (target/release/deps/coded-a9c7e7658234c1b6)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.64s
+     Running tests/conformance.rs (target/release/deps/conformance-0ba9f75e10104e88)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.52s
+     Running tests/curve_fitting.rs (target/release/deps/curve_fitting-e2c352cd7941532f)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.91s
+     Running tests/dcss.rs (target/release/deps/dcss-1ad1ff2f0dc30631)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests/dx.rs (target/release/deps/dx-cca448d2f465afdc)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/dx_durable.rs (target/release/deps/dx_durable-8036d42057c469bc)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/exclusion.rs (target/release/deps/exclusion-6ac79107f10f1f02)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.79s
+     Running tests/gain.rs (target/release/deps/gain-2b2b1ff1756f608f)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.60s
+     Running tests/hdls.rs (target/release/deps/hdls-1a56168099e9e6a7)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+     Running tests/hdls_residency.rs (target/release/deps/hdls_residency-b2aa415104fcefe2)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s
+     Running tests/hdls_scopes.rs (target/release/deps/hdls_scopes-c4d5a0b8db2fcfcf)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.28s
+     Running tests/hdls_source.rs (target/release/deps/hdls_source-ba4f11cb0d2f7435)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/keyed.rs (target/release/deps/keyed-fd7709019adfb97a)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.52s
+     Running tests/modulation.rs (target/release/deps/modulation-6e5be57a6580b796)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.70s
+     Running tests/property_video.rs (target/release/deps/property_video-0cfc5ea35bcd758b)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.86s
+     Running tests/regional_gain.rs (target/release/deps/regional_gain-87b6ebae5cee2c37)
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/sprint002.rs (target/release/deps/sprint002-c0bf6d4e28fdb64e)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.29s
+     Running tests/ssp_gate.rs (target/release/deps/ssp_gate-21fac9512655611d)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 114.96s
+     Running tests/ssp_v15.rs (target/release/deps/ssp_v15-972c607bb7b172ff)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 116.61s
+     Running tests/subspacing.rs (target/release/deps/subspacing-f4cdb3f14eaf7e8a)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.95s
+     Running tests/temporal_decode.rs (target/release/deps/temporal_decode-d9fb8fbebb72a591)
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.03s
+     Running tests/tiled.rs (target/release/deps/tiled-929a09481bb712c2)
+test synthetic_sources_round_trip_exactly_under_every_plan ... FAILED
+thread 'synthetic_sources_round_trip_exactly_under_every_plan' (1729744) panicked at crates/vvf-verify/tests/tiled.rs:125:71:
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 21.72s
+     Running tests/zonal.rs (target/release/deps/zonal-60325805fe8db5d2)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/zonal_hd.rs (target/release/deps/zonal_hd-85e5b193fe3f1adb)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.80s
+     Running tests/zone_tree.rs (target/release/deps/zone_tree-349f8b65fe6c2451)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

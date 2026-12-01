@@ -2,6 +2,6 @@
 /bin/
 /artifacts/
 __pycache__/
-/.uni/
+.uni/
 /.kaptaind/
 /.pamper/

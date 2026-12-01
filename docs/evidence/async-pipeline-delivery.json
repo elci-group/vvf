@@ -1,0 +1,36 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "name": "file: apps/vvf-cli/src/span_pipeline.rs",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (13074 bytes)"
+    },
+    {
+      "name": "file: docs/evidence/async-pipeline.md",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (6908 bytes)"
+    },
+    {
+      "name": "normal workspace CLI compilation",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 1052 ms)"
+    },
+    {
+      "name": "real CLI pipeline and canonical output tests",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 24471 ms)"
+    },
+    {
+      "name": "retained performance and fidelity evidence",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 50 ms)"
+    }
+  ],
+  "duration_ms": 25576
+}

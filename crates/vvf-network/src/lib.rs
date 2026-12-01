@@ -1,7 +1,9 @@
-//! Optional network worker and client. TLS TCP fallback, explicit certificate enrollment.
+//! Optional authenticated QUIC/TLS worker and client with explicit pairing.
 pub mod discovery;
+pub mod enrollment;
 pub mod identity;
 pub mod session;
+pub mod transport;
 pub type Error = Box<dyn std::error::Error + Send + Sync>;
 pub fn read_peers(state: &std::path::Path) -> Result<Vec<Vec<u8>>, Error> {
     let directory = state.join("peers");

@@ -1,9 +1,10 @@
 # VVF-NP v1 experimental envelope profile
 
-Status: local framing foundation, not a deployed or interoperably validated
-network protocol. The `vvf-execution/distributed` feature exposes this std-only
-codec. It does not open sockets, authenticate peers, encrypt traffic, parse CBOR,
-validate media payloads, negotiate operations, or grant workload authorisation.
+Status: experimental envelope and bounded operation profile. The
+`vvf-execution/distributed` feature exposes the transport-independent framing
+codec. The optional `vvf-network` package supplies authenticated transport and
+the canonical-CBOR operation profile below. Cross-implementation interoperability
+and production qualification remain pending.
 
 ## Fixed envelope
 
@@ -24,10 +25,10 @@ by exactly `payload_length` bytes. This framing is for reliable ordered streams.
 
 No trailing header fields or extension flags are accepted in v1.0. Unsupported
 message IDs, flags and mismatched negotiated versions are explicit errors.
-Unknown-field handling inside payloads is not defined by this framing profile;
-there is no implemented payload schema yet. Canonical CBOR control serialization
-and versioned binary bulk records remain required work before network deployment.
-Opaque payload bytes are never treated as validated canonical CBOR by this module.
+The framing module treats payloads as opaque bytes. The operation profile below
+defines strict canonical-CBOR payloads and rejects unknown fields; unimplemented
+message types have no accepted payload schema. A valid envelope alone does not
+validate a payload or grant operation authorisation.
 
 ## Registry
 
@@ -81,9 +82,9 @@ above the implemented `VERSION.minor` is rejected. A higher remote minor can
 negotiate down to the implemented local minor. Encoding and decoding reject a
 negotiated minor above the implementation ceiling, even if the message header
 matches it. Framed messages must equal the selected version exactly.
-Bootstrap exchange, authenticated
-binding of the selected version and downgrade prevention belong to the future
-session layer; the pure version function supplies none of these protections.
+The implemented operation profile requires a HELLO selecting exactly 1.0 inside
+the authenticated transport. The pure framing version function does not itself
+provide authenticated negotiation or downgrade protection.
 
 `SequenceGuard` checks one authenticated session ID and a contiguous sequence
 starting at zero on one ordered reliable stream. Invalid input does not advance
@@ -93,3 +94,52 @@ Call the guard only after structural and operation-specific payload validation.
 A caller must maintain separate job/task ownership and cancellation state.
 The guard is not an authenticator, does not establish peer trust and is not a
 substitute for TLS 1.3 or identity verification. No datagram profile is defined.
+
+## Implemented canonical CBOR operation profile
+
+The optional `vvf-network` session layer now implements the following strict
+canonical CBOR maps. This profile is version 1. All keys are unsigned integers in
+strictly increasing order; integers and lengths use shortest encoding. Indefinite
+lengths, nesting, tags, floats, duplicate/out-of-order keys, invalid UTF-8, unknown
+fields and trailing bytes are rejected. Maps contain at most eight fields and
+payloads at most 8 MiB. Bytes/text/uint are the only accepted value types. This is
+a deliberately restricted deterministic CBOR subset, not an arbitrary CBOR parser.
+
+| Message | Required map fields |
+| --- | --- |
+| HELLO | `0: 1` schema, `1: 1` protocol major, `2: 0` minor |
+| CAPABILITIES | HELLO fields plus `3: <descriptor text>` |
+| TASK_OFFER | `0: 1` schema, `1: <operation uint>`, `2: 1` operation version, `3: <input bytes>` |
+| TASK_RESULT | Same keys as TASK_OFFER, with result bytes |
+| ERROR | `0: 1` schema, `1: 1` rejected-request code, `2: <bounded text>` |
+
+Operation 1 is exact scalar brick encode: RGBV input, VVF v1–7/13 result.
+Operation 2 is scalar brick decode: supported VVF scene input, RGBV result.
+Each operation is limited to 64 frames, 65,536 pixels, under 8 MiB source/output
+and ten million accounted codec work units. Source/result limits include CBOR
+headroom. No arbitrary executable or operation identifier is dispatched.
+
+The current HELLO accepts exactly major 1/minor 0; incompatible versions return
+structured ERROR. Peers must query capabilities before selecting an operation.
+This stateless RPC profile uses zero session/job IDs and sequence zero on each
+independently authenticated reliable exchange. Those IDs do not identify jobs or
+provide authentication: TLS authenticates transport peers. Persistent transports
+may carry multiple independently framed exchanges, but this profile does not
+provide durable jobs, leases, asset chunking or cancellation messages yet.
+Framing/context errors close the exchange; valid envelopes with invalid control,
+operation, media or resource bounds produce a bounded generic ERROR without
+leaking local filesystem details. Results require local operation-specific
+verification before they become authoritative media.
+
+## Authenticated transport profile
+
+The canonical LAN implementation negotiates ALPN `vvf-np/1-cbor`. An async
+QUIC bidirectional stream or ordered TLS/TCP session carries records as a
+big-endian u32 length plus exactly that many envelope/payload bytes. The record
+ceiling is8MiB+52. QUIC opens independent streams for requests; TCP processes
+records sequentially. Each record is a self-contained bounded request context;
+zero envelope IDs/sequence are scoped to that authenticated request. These IDs
+are not global durable task identifiers. No0-RTT workload delivery is allowed.
+Earlier one-shot raw-payload ALPN `vvf-np/1` is incompatible and rejected during
+TLS negotiation. Full21-message job/asset/lease lifecycle is not yet specified
+as an interoperable state machine by this bounded operation profile.

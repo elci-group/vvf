@@ -1,0 +1,156 @@
+
+## c480x270x32.tsv: 48 bricks, 16384 px x 8 frames (first brick)
+pass-2 brick time shares: plan 5%, native 5%, programme 12%, replan_plan 4%, replan_encode 16%, samples 46%, verify 12%; observations 0.8%
+  compile_brick_with(native) sum 5.97 s vs components (no verify) 5.87 s
+  winners: {'replan': 25, 'programme': 19, 'samples': 4}
+  oracle candidate exclusion: 66.8% of pass-2 brick time saved (bytes unchanged)
+  always-replan: time -67%, bytes +0.56%
+  always-samples: time -41%, bytes +11.03%
+  always-programme: time -71%, bytes +0.66%
+  without programme: time -11%, bytes +0.28%
+  without replan: time -19%, bytes +0.52%
+  without samples: time -46%, bytes +0.10%
+  rule static>=0.25: replan+programme else replan+samples: time -50%, bytes +0.17%
+  rule static>=0.5: replan+programme else replan+samples: time -46%, bytes +0.18%
+  rule static>=0.75: replan+programme else replan+samples: time -40%, bytes +0.09%
+  observations: static px 65.0%, shared-trajectory px 20.1% of non-static, one-channel px 2.0% of non-static, achromatic samples 0.01%, bricks with a constant channel 0
+stage path: full 11.12 s, none 5.97 s (stages = 46% of full-brick time); bytes full 590770 vs none 590770 (+0.00%), stages helped 0/48 bricks
+  without motion    : needed on   0, smaller on   0 bricks; time -25%, bytes +0.000%
+  without modulation: needed on   0, smaller on   0 bricks; time -26%, bytes +0.000%
+  without curve     : needed on   0, smaller on   0 bricks; time -1%, bytes +0.000%
+  without gain      : needed on   0, smaller on   0 bricks; time -10%, bytes +0.000%
+  without regional  : needed on   0, smaller on   0 bricks; time -10%, bytes +0.000%
+  oracle stage exclusion: -47% of full-brick time at no byte cost
+
+## c960x540x8.tsv: 40 bricks, 16384 px x 8 frames (first brick)
+pass-2 brick time shares: plan 6%, native 6%, programme 8%, replan_plan 5%, replan_encode 16%, samples 49%, verify 10%; observations 0.9%
+  compile_brick_with(native) sum 5.41 s vs components (no verify) 5.31 s
+  winners: {'replan': 17, 'programme': 23}
+  oracle candidate exclusion: 69.9% of pass-2 brick time saved (bytes unchanged)
+  always-replan: time -67%, bytes +3.67%
+  always-samples: time -40%, bytes +25.36%
+  always-programme: time -75%, bytes +7.19%
+  without programme: time -7%, bytes +3.67%
+  without replan: time -21%, bytes +6.82%
+  without samples: time -48%, bytes +0.00%
+  rule static>=0.25: replan+programme else replan+samples: time -52%, bytes +0.00%
+  rule static>=0.5: replan+programme else replan+samples: time -45%, bytes +0.64%
+  rule static>=0.75: replan+programme else replan+samples: time -32%, bytes +2.30%
+  observations: static px 62.8%, shared-trajectory px 31.0% of non-static, one-channel px 25.7% of non-static, achromatic samples 0.00%, bricks with a constant channel 0
+stage path: full 13.69 s, none 5.41 s (stages = 60% of full-brick time); bytes full 62143 vs none 62143 (+0.00%), stages helped 0/40 bricks
+  without motion    : needed on   0, smaller on   0 bricks; time -30%, bytes +0.000%
+  without modulation: needed on   0, smaller on   0 bricks; time -44%, bytes +0.000%
+  without curve     : needed on   0, smaller on   0 bricks; time -9%, bytes +0.000%
+  without gain      : needed on   0, smaller on   0 bricks; time -12%, bytes +0.000%
+  without regional  : needed on   0, smaller on   0 bricks; time -13%, bytes +0.000%
+  oracle stage exclusion: -60% of full-brick time at no byte cost
+
+## c960x540x32.tsv: 80 bricks, 16384 px x 8 frames (first brick)
+pass-2 brick time shares: plan 5%, native 6%, programme 10%, replan_plan 4%, replan_encode 14%, samples 48%, verify 12%; observations 0.9%
+  compile_brick_with(native) sum 9.89 s vs components (no verify) 10.21 s
+  winners: {'replan': 40, 'programme': 26, 'samples': 14}
+  oracle candidate exclusion: 63.9% of pass-2 brick time saved (bytes unchanged)
+  always-replan: time -68%, bytes +1.24%
+  always-samples: time -39%, bytes +10.68%
+  always-programme: time -72%, bytes +3.31%
+  without programme: time -9%, bytes +0.22%
+  without replan: time -18%, bytes +1.28%
+  without samples: time -47%, bytes +0.94%
+  rule static>=0.25: replan+programme else replan+samples: time -51%, bytes +0.83%
+  rule static>=0.5: replan+programme else replan+samples: time -50%, bytes +0.76%
+  rule static>=0.75: replan+programme else replan+samples: time -46%, bytes +0.26%
+  observations: static px 68.8%, shared-trajectory px 31.0% of non-static, one-channel px 3.5% of non-static, achromatic samples 0.00%, bricks with a constant channel 0
+stage path: full 24.41 s, none 9.89 s (stages = 59% of full-brick time); bytes full 521563 vs none 521563 (+0.00%), stages helped 0/80 bricks
+  without motion    : needed on   0, smaller on   0 bricks; time -17%, bytes +0.000%
+  without modulation: needed on   0, smaller on   0 bricks; time -30%, bytes +0.000%
+  without curve     : needed on   0, smaller on   0 bricks; time +6%, bytes +0.000%
+  without gain      : needed on   0, smaller on   0 bricks; time -10%, bytes +0.000%
+  without regional  : needed on   0, smaller on   0 bricks; time -9%, bytes +0.000%
+  oracle stage exclusion: -59% of full-brick time at no byte cost
+
+## c1920x1080x2.tsv: 135 bricks, 16384 px x 2 frames (first brick)
+pass-2 brick time shares: plan 6%, native 18%, programme 16%, replan_plan 6%, replan_encode 17%, samples 19%, verify 18%; observations 0.9%
+  compile_brick_with(native) sum 4.34 s vs components (no verify) 4.26 s
+  winners: {'replan': 91, 'samples': 13, 'programme': 31}
+  oracle candidate exclusion: 58.8% of pass-2 brick time saved (bytes unchanged)
+  always-replan: time -58%, bytes +0.51%
+  always-samples: time -63%, bytes +10.78%
+  always-programme: time -58%, bytes +0.64%
+  without programme: time -16%, bytes +0.00%
+  without replan: time -22%, bytes +0.11%
+  without samples: time -18%, bytes +0.51%
+  rule static>=0.25: replan+programme else replan+samples: time -37%, bytes +0.51%
+  rule static>=0.5: replan+programme else replan+samples: time -38%, bytes +0.42%
+  rule static>=0.75: replan+programme else replan+samples: time -38%, bytes +0.37%
+  observations: static px 83.4%, shared-trajectory px 28.7% of non-static, one-channel px 4.0% of non-static, achromatic samples 0.18%, bricks with a constant channel 0
+stage path: full 17.44 s, none 4.34 s (stages = 75% of full-brick time); bytes full 349165 vs none 349165 (+0.00%), stages helped 0/135 bricks
+  without motion    : needed on   0, smaller on   0 bricks; time -5%, bytes +0.000%
+  without modulation: needed on   0, smaller on   0 bricks; time -35%, bytes +0.000%
+  without curve     : needed on   0, smaller on   0 bricks; time -4%, bytes +0.000%
+  without gain      : needed on   0, smaller on   0 bricks; time -37%, bytes +0.000%
+  without regional  : needed on   0, smaller on   0 bricks; time -34%, bytes +0.000%
+  oracle stage exclusion: -75% of full-brick time at no byte cost
+
+## clip240.tsv: 60 bricks, 16384 px x 8 frames (first brick)
+pass-2 brick time shares: plan 5%, native 4%, programme 12%, replan_plan 4%, replan_encode 17%, samples 47%, verify 11%; observations 0.8%
+  compile_brick_with(native) sum 6.70 s vs components (no verify) 6.56 s
+  winners: {'programme': 55, 'replan': 5}
+  oracle candidate exclusion: 71.3% of pass-2 brick time saved (bytes unchanged)
+  always-replan: time -67%, bytes +3.73%
+  always-samples: time -42%, bytes +12.95%
+  always-programme: time -72%, bytes +0.07%
+  without programme: time -11%, bytes +3.71%
+  without replan: time -21%, bytes +0.07%
+  without samples: time -46%, bytes +0.00%
+  rule static>=0.25: replan+programme else replan+samples: time -50%, bytes +0.00%
+  rule static>=0.5: replan+programme else replan+samples: time -45%, bytes +0.82%
+  rule static>=0.75: replan+programme else replan+samples: time -29%, bytes +3.18%
+  observations: static px 64.4%, shared-trajectory px 17.6% of non-static, one-channel px 10.2% of non-static, achromatic samples 0.27%, bricks with a constant channel 0
+stage path: full 9.55 s, none 6.70 s (stages = 30% of full-brick time); bytes full 1078960 vs none 1078960 (+0.00%), stages helped 0/60 bricks
+  without motion    : needed on   0, smaller on   0 bricks; time -22%, bytes +0.000%
+  without modulation: needed on   0, smaller on   0 bricks; time -24%, bytes +0.000%
+  without curve     : needed on   0, smaller on   0 bricks; time -5%, bytes +0.000%
+  without gain      : needed on   0, smaller on   0 bricks; time -2%, bytes +0.000%
+  without regional  : needed on   0, smaller on   0 bricks; time +1%, bytes +0.000%
+  oracle stage exclusion: -39% of full-brick time at no byte cost
+
+## c512x256x64.tsv: 2 bricks, 65536 px x 64 frames (first brick)
+pass-2 brick time shares: plan 17%, native 0%, programme 1%, replan_plan 70%, replan_encode 2%, samples 6%, verify 3%; observations 0.2%
+  compile_brick_with(native) sum 45.17 s vs components (no verify) 42.78 s
+  winners: {'programme': 1, 'samples': 1}
+  oracle candidate exclusion: 88.0% of pass-2 brick time saved (bytes unchanged)
+  always-replan: time -25%, bytes +49.34%
+  always-samples: time -91%, bytes +2.64%
+  always-programme: time -78%, bytes +0.20%
+  without programme: time -1%, bytes +2.64%
+  without replan: time -72%, bytes +0.00%
+  without samples: time -6%, bytes +0.20%
+  rule static>=0.25: replan+programme else replan+samples: time -9%, bytes +2.83%
+  rule static>=0.5: replan+programme else replan+samples: time -19%, bytes +2.64%
+  rule static>=0.75: replan+programme else replan+samples: time -19%, bytes +2.64%
+  observations: static px 18.9%, shared-trajectory px 12.2% of non-static, one-channel px 0.2% of non-static, achromatic samples 0.00%, bricks with a constant channel 0
+stage path: full 58.28 s, none 45.17 s (stages = 22% of full-brick time); bytes full 576385 vs none 576385 (+0.00%), stages helped 0/2 bricks
+  without motion    : needed on   0, smaller on   0 bricks; time -32%, bytes +0.000%
+  without modulation: needed on   0, smaller on   0 bricks; time -21%, bytes +0.000%
+  without curve     : needed on   0, smaller on   0 bricks; time -25%, bytes +0.000%
+  without gain      : needed on   0, smaller on   0 bricks; time -10%, bytes +0.000%
+  without regional  : needed on   0, smaller on   0 bricks; time -21%, bytes +0.000%
+  oracle stage exclusion: -33% of full-brick time at no byte cost
+
+## k4.tsv: 16 bricks, 65536 px x 64 frames (first brick)
+pass-2 brick time shares: plan 19%, native 0%, programme 1%, replan_plan 67%, replan_encode 2%, samples 8%, verify 2%; observations 0.2%
+  compile_brick_with(native) sum 323.90 s vs components (no verify) 301.15 s
+  winners: {'programme': 13, 'samples': 3}
+  oracle candidate exclusion: 82.8% of pass-2 brick time saved (bytes unchanged)
+  always-replan: time -29%, bytes +38.97%
+  always-samples: time -89%, bytes +5.81%
+  always-programme: time -77%, bytes +0.90%
+  without programme: time -1%, bytes +5.81%
+  without replan: time -69%, bytes +0.00%
+  without samples: time -8%, bytes +0.90%
+  rule static>=0.25: replan+programme else replan+samples: time -17%, bytes +2.55%
+  rule static>=0.5: replan+programme else replan+samples: time -20%, bytes +2.39%
+  rule static>=0.75: replan+programme else replan+samples: time -20%, bytes +4.70%
+  observations: static px 36.6%, shared-trajectory px 20.2% of non-static, one-channel px 4.0% of non-static, achromatic samples 0.01%, bricks with a constant channel 0
+stage path: full 351.78 s, none 323.90 s (stages = 8% of full-brick time); bytes full 3147374 vs none 3147374 (+0.00%), stages helped 0/16 bricks
+  oracle stage exclusion: -18% of full-brick time at no byte cost

@@ -1,0 +1,54 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "name": "file: crates/vvf-accelerators/src/lib.rs",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (9465 bytes)"
+    },
+    {
+      "name": "file: crates/vvf-accelerators/src/gpu.rs",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (10290 bytes)"
+    },
+    {
+      "name": "file: crates/vvf-accelerators/examples/benchmark.rs",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (6719 bytes)"
+    },
+    {
+      "name": "file: crates/vvf-decoder/src/accelerated.rs",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (12799 bytes)"
+    },
+    {
+      "name": "file: apps/vvf-cli/src/main.rs",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (85604 bytes)"
+    },
+    {
+      "name": "file: crates/vvf-network/src/session.rs",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (20662 bytes)"
+    },
+    {
+      "name": "file: docs/hardware-acceleration.md",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (5338 bytes)"
+    },
+    {
+      "name": "file: docs/evidence/acceleration-benchmark.json",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (4669 bytes)"
+    }
+  ],
+  "duration_ms": 1
+}

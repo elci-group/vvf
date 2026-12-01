@@ -8,12 +8,14 @@
 //! scene stages (motion, modulation, curve fitting, gain, each kept only when
 //! smaller), verified against its samples while they are resident, and
 //! appended at once. When the window is
-//! shorter than the clip, those bricks go to a lossless spill file, and a
-//! second pass rebuilds each tile's full timeline from it and compiles that
-//! tile once over the whole clip, so windows cost no compression. Memory
-//! depends on one window of frames and one tile's timeline, not on the clip.
+//! shorter than the clip, a bounded span pipeline keeps exact intermediate
+//! bricks in RAM with disk fallback. Consolidation rebuilds each tile's span
+//! timeline while an admitted successor may ingest. Completed span stores are
+//! released after their last consumer; output remains in canonical order.
+#[path = "span_pipeline.rs"]
+mod span_pipeline;
 use super::{
-    hex, io_error, positive_limit, verify_windowed, Ledger, Reference, Sequence, SourceInput,
+    hex, io_error, positive_limit, verify_windowed, Held, Ledger, Reference, Sequence, SourceInput,
     SourceStream, STREAM_BUFFER_BYTES,
 };
 use std::fs;
@@ -206,6 +208,17 @@ struct SpillStats {
     peak: u64,
     spill: Duration,
     consolidate: Duration,
+    /// Scheduling of pass 1 (spill bricks) and pass 2 (output bricks).
+    schedule: Schedule,
+    consolidated: Schedule,
+    memory_spans: usize,
+    disk_spans: usize,
+    overlapped_pairs: usize,
+    peak_memory: usize,
+    /// VVF-TAIL-001 T3: spans whose first pass started in the previous
+    /// span's tail, and those handed back to a full-width pass.
+    tail_lookaheads: usize,
+    tail_handovers: usize,
 }
 
 impl SpillStats {
@@ -258,17 +271,35 @@ fn seal(writer: TiledWriter<BufWriter<fs::File>>) -> Result<u64, Error> {
     Ok(committed)
 }
 
-/// How many bytes one brick's compile and verification may allocate for each
-/// byte of its tile's samples, when a memory budget is declared (VVF-PAR-001).
-/// Measured need is 1–2.4× (256² × 64-frame tiles of real 4K footage); the
-/// margin keeps the cap from binding, so bricks match the serial encoder's.
-const BRICK_SCRATCH_FACTOR: usize = 8;
+/// How many bytes one brick's compile and verification may allocate, in
+/// tenths of a byte for each byte of its tile's samples, when a memory budget
+/// is declared (VVF-PAR-001 Phase 2). Measured need on real 4K tiles fits
+/// about 0.3× the samples plus 154 bytes per pixel (256², 8 and 32 frames:
+/// 6.8× and 1.9× the samples), and is at most 2.4× the samples on
+/// 256² × 64-frame tiles. The cap was 8× plus 128 bytes per pixel, which
+/// admitted 4 such bricks under 512 MiB where 8 fit.
+const BRICK_SCRATCH_TENTHS: usize = 25;
 
 /// And for each pixel of its tile, whatever the window length: the
 /// compiler's per-pixel schedules and planner state. Measured fixed need is
-/// 86–88 bytes per pixel (1- and 2-frame bricks of 64²–256², where the
-/// sample factor alone is far too small: 29× and 15× the samples).
-const BRICK_SCRATCH_PER_PIXEL: usize = 128;
+/// 86–88 bytes per pixel for 1- and 2-frame bricks of 64²–256², and about 154
+/// on textured 4K tiles. Near-static 128² × 8-frame bricks can need more
+/// (9.2 MB, 561 bytes per pixel); there the cap binds, as it did before, and
+/// a stage or candidate is skipped identically at every worker count.
+const BRICK_SCRATCH_PER_PIXEL: usize = 256;
+
+/// The same for a spill brick coded in samples mode: its bytes, a decoded
+/// copy for verification and the predictor state (`SpillCoder::Samples`).
+/// The spill never reaches the output, so this cap only has to be enough.
+const SPILL_SCRATCH_TENTHS: usize = 40;
+
+/// The cap that lets one brick's compile and verification allocate
+/// `tenths / 10` bytes per sample byte plus `BRICK_SCRATCH_PER_PIXEL`.
+fn scratch(samples: usize, pixels: usize, tenths: usize) -> usize {
+    (samples / 10)
+        .saturating_mul(tenths)
+        .saturating_add(pixels.saturating_mul(BRICK_SCRATCH_PER_PIXEL))
+}
 
 /// `--workers N`: bricks compiled at once. The default is the machine's
 /// parallelism, at most 8. It never changes the output, only the time.
@@ -291,6 +322,7 @@ pub(crate) fn workers(args: &[String]) -> Result<usize, Error> {
 /// or on other bricks in flight. The output is therefore identical for any
 /// `--workers`. Each brick in flight holds its samples plus the cap in the
 /// ledger, so concurrency is what the headroom admits, and the budget holds.
+#[derive(Clone, Copy)]
 struct BrickBudget {
     /// `max_output_bytes` of every brick compile in the stage.
     cap: usize,
@@ -298,16 +330,27 @@ struct BrickBudget {
     held: usize,
     /// Bricks compiled at once.
     concurrency: usize,
+    /// `--workers`: threads the stage may use, counting idle workers lent
+    /// to the planners of bricks in flight (VVF-DTS-001 P2).
+    workers: usize,
+    /// Ledger bytes per brick in flight besides the cap: the largest
+    /// brick's samples and what each worker holds.
+    fixed: usize,
+    /// Whether a budget is declared.
+    bounded: bool,
 }
 
 impl BrickBudget {
-    /// `largest` is the largest brick's sample bytes and `pixels` its pixel
-    /// count; `per_worker` is what each worker holds between bricks (a spill
-    /// reader, or nothing).
+    /// `headroom` is what the ledger leaves the stage, `largest` the largest
+    /// brick's sample bytes and `scratch` what its compile may allocate
+    /// beyond them; `per_worker` is what each worker holds between bricks
+    /// (a spill reader, or nothing).
+    #[allow(clippy::too_many_arguments)]
     fn new(
         ledger: &Ledger,
+        headroom: usize,
         largest: usize,
-        pixels: usize,
+        scratch: usize,
         per_worker: usize,
         workers: usize,
         what: &'static str,
@@ -319,23 +362,35 @@ impl BrickBudget {
                 cap: caller,
                 held: 0,
                 concurrency: workers,
+                workers,
+                fixed: 0,
+                bounded: false,
             });
         }
-        let headroom = ledger.available();
         let fixed = largest.checked_add(per_worker).ok_or(Error::Limit(what))?;
         let share = headroom
             .checked_sub(fixed)
             .filter(|share| *share > 0)
             .ok_or(Error::Limit(what))?;
-        let scratch = largest
-            .saturating_mul(BRICK_SCRATCH_FACTOR)
-            .saturating_add(pixels.saturating_mul(BRICK_SCRATCH_PER_PIXEL));
         let cap = caller.min(share).min(scratch);
         Ok(Self {
             cap,
             held: cap,
             concurrency: (headroom / (fixed + cap)).clamp(1, workers),
+            workers,
+            fixed,
+            bounded: true,
         })
+    }
+
+    /// What `headroom` leaves over once the stage runs at its full
+    /// concurrency: memory other work may hold without changing the cap or
+    /// how many bricks the stage admits. Unlimited without a budget.
+    fn spare(&self, headroom: usize) -> usize {
+        if !self.bounded {
+            return usize::MAX;
+        }
+        headroom.saturating_sub(self.concurrency.saturating_mul(self.fixed + self.cap))
     }
 
     fn limits(&self, ledger: &Ledger) -> Limits {
@@ -371,35 +426,106 @@ fn compile_and_verify(
     Ok((brick, error))
 }
 
+/// How a pass's bricks were scheduled: the concurrency its budget
+/// admitted, the most bricks in flight, and worker time against wall time.
+#[derive(Clone, Copy, Default)]
+struct Schedule {
+    bricks: usize,
+    /// The most bricks any stage's budget admitted at once.
+    concurrency: usize,
+    /// The most bricks actually in flight at once.
+    peak_in_flight: usize,
+    /// Issued but not appended, including completed results waiting for head.
+    peak_pending: usize,
+    /// Maximum dispatch distance ahead of the canonical output head.
+    reorder_limit: usize,
+    /// Wall time inside the pass's stages.
+    wall: Duration,
+    /// Sum of every brick's compile-and-verify time.
+    busy: Duration,
+    slowest: Duration,
+    /// VVF-TAIL-001 T0: wall time from the last brick's issue to the end of
+    /// each stage, and the brick slots left empty in it (worker-seconds).
+    /// Slots lent to planners count as empty here.
+    tail: Duration,
+    tail_idle: Duration,
+}
+
+impl Schedule {
+    fn merge(&mut self, other: Schedule) {
+        self.bricks += other.bricks;
+        self.concurrency = self.concurrency.max(other.concurrency);
+        self.peak_in_flight = self.peak_in_flight.max(other.peak_in_flight);
+        self.peak_pending = self.peak_pending.max(other.peak_pending);
+        self.reorder_limit = self.reorder_limit.max(other.reorder_limit);
+        self.wall += other.wall;
+        self.busy += other.busy;
+        self.slowest = self.slowest.max(other.slowest);
+        self.tail += other.tail;
+        self.tail_idle += other.tail_idle;
+    }
+
+    /// Worker time as a share of what the admitted concurrency offered.
+    fn busy_percent(&self) -> f64 {
+        let offered = self.wall.as_secs_f64() * self.concurrency.max(1) as f64;
+        if offered > 0.0 {
+            100.0 * self.busy.as_secs_f64() / offered
+        } else {
+            0.0
+        }
+    }
+
+    fn report(&self, pass: &str) {
+        println!(
+            "schedule={pass} bricks={} concurrency={} peak_in_flight={} worker_busy_percent={:.1} slowest_brick_seconds={:.3} peak_pending={} reorder_limit={} tail_seconds={:.3} tail_idle_worker_seconds={:.3}",
+            self.bricks,
+            self.concurrency,
+            self.peak_in_flight,
+            self.busy_percent(),
+            self.slowest.as_secs_f64(),
+            self.peak_pending,
+            self.reorder_limit,
+            self.tail.as_secs_f64(),
+            self.tail_idle.as_secs_f64()
+        );
+    }
+}
+
 /// Compiles the `tiles` bricks of one window or span on up to
 /// `budget.concurrency` threads and appends them to `writer` in tile order
-/// (VVF-PAR-001). The main thread reserves each brick's samples plus the
-/// cap before handing it out and releases them once the brick is appended,
-/// so at most `concurrency` bricks are held, finished or not. A failure is
-/// reported for the first brick in order, as the serial encoder would.
+/// (VVF-PAR-001). Bricks are handed out in tile order whenever a worker is
+/// free and the ledger admits them, not only when the oldest brick is done,
+/// so one slow brick does not idle the others. Each brick in flight holds its
+/// samples plus the cap; when it finishes, that is released and only its
+/// bytes are held until it is appended. A failure is reported for the first
+/// brick in order, as the serial encoder would. Every brick compiles under
+/// the same fixed limits, so the file never depends on the schedule.
+/// `lend` offers idle workers to planners; a pass running beside another
+/// pass leaves the offer to that pass.
 #[allow(clippy::too_many_arguments)]
-fn run_bricks<S, I, C>(
+fn run_bricks<S, I, C, W: Write>(
     tiles: usize,
     budget: &BrickBudget,
     sample_bytes: &dyn Fn(usize) -> usize,
     init: I,
     compile: C,
-    writer: &mut TiledWriter<BufWriter<fs::File>>,
+    writer: &mut TiledWriter<W>,
     ledger: &Ledger,
     stage: &'static str,
     stats: &mut BrickStats,
-) -> Result<(), Error>
+    lend: bool,
+    tail: TailPolicy<'_>,
+) -> Result<Schedule, Error>
 where
     I: Fn() -> Result<S, Error> + Sync,
     C: Fn(&mut S, usize, &Limits) -> Compiled + Sync,
 {
+    let started = Instant::now();
     let limits = budget.limits(ledger);
+    let need = |tile: usize| sample_bytes(tile).saturating_add(budget.held);
     let hold = |tile: usize| {
         ledger.boundary(stage);
-        ledger.reserve(
-            sample_bytes(tile).saturating_add(budget.held),
-            "memory budget: brick in flight",
-        )
+        ledger.reserve(need(tile), "memory budget: brick in flight")
     };
     let mut append = |tile: usize, (brick, error): (Vec<u8>, u8)| {
         if writer.next_brick().map(|(next, _)| next) != Some(tile) {
@@ -410,18 +536,68 @@ where
         Ok(())
     };
     let concurrency = budget.concurrency.min(tiles);
+    // Reserve a bounded canonical window even when the caller sets no byte
+    // budget. A slow head must not retain the results of the whole clip.
+    // The head is always issued first, so suffix backpressure cannot starve it.
+    let reorder_limit = concurrency.saturating_mul(2).min(tiles);
+    // Workers with no brick to compile, because the pass has fewer bricks
+    // left or memory admits fewer, are lent to the planners of the bricks in
+    // flight. Planning is partition-independent, so the file is unchanged.
+    let workers = budget.workers.max(concurrency);
+    let offer = |threads: usize| {
+        if lend {
+            vvf_compiler::helpers::offer(threads);
+        }
+    };
+    // Construct the guard lazily: dropping a guard for a non-lending pass
+    // would withdraw the helpers offered by the pass running beside it.
+    let _withdraw = lend.then(|| HelpOffer);
+    let mut schedule = Schedule {
+        bricks: tiles,
+        concurrency,
+        reorder_limit,
+        ..Schedule::default()
+    };
     if concurrency <= 1 {
+        offer(workers - 1);
         let mut state = init()?;
         for tile in 0..tiles {
             let _held = hold(tile)?;
-            append(tile, compile(&mut state, tile, &limits)?)?;
+            schedule.peak_in_flight = 1;
+            schedule.peak_pending = 1;
+            let begun = Instant::now();
+            if tile + 1 == tiles {
+                if let Some(on_tail) = tail.on_tail {
+                    on_tail(1);
+                }
+            }
+            let compiled = compile(&mut state, tile, &limits);
+            let took = begun.elapsed();
+            schedule.busy += took;
+            schedule.slowest = schedule.slowest.max(took);
+            record_time(tail.record, tile, took);
+            if tile + 1 == tiles {
+                schedule.tail = took;
+            }
+            append(tile, compiled?)?;
         }
-        return Ok(());
+        schedule.wall = started.elapsed();
+        return Ok(schedule);
     }
+    // VVF-TAIL-001 T1: with predicted costs, the bricks inside the reorder
+    // window start most expensive first (ties in tile order), so the
+    // stage's last bricks are its cheapest. A brick other than the lowest
+    // unissued tile is issued only while the ledger keeps room for the
+    // largest brick besides it. That keeps the guarantee the in-order
+    // schedule relied on: with nothing in flight, the lowest unissued tile
+    // (then the head) always fits. Order never changes the file: every
+    // brick compiles under the same limits and is appended in tile order.
+    let need_max = (0..tiles).map(need).max().unwrap_or(0);
+    let bounded = ledger.declared().is_some();
     let (jobs, queue) = mpsc::channel::<usize>();
     let queue = Mutex::new(queue);
-    let (finished, done) = mpsc::channel::<(usize, Compiled)>();
-    std::thread::scope(|scope| {
+    let (finished, done) = mpsc::channel::<(usize, Compiled, Duration)>();
+    let result = std::thread::scope(|scope| {
         for _ in 0..concurrency {
             let (queue, finished) = (&queue, finished.clone());
             let (init, compile, limits) = (&init, &compile, &limits);
@@ -430,6 +606,7 @@ where
                 loop {
                     let next = queue.lock().unwrap_or_else(|e| e.into_inner()).recv();
                     let Ok(tile) = next else { break };
+                    let begun = Instant::now();
                     // A panicking brick must still report, or the main
                     // thread would wait for it forever.
                     let result =
@@ -440,7 +617,7 @@ where
                             },
                         ))
                         .unwrap_or(Err(Error::Invalid("brick worker panicked")));
-                    if finished.send((tile, result)).is_err() {
+                    if finished.send((tile, result, begun.elapsed())).is_err() {
                         break;
                     }
                 }
@@ -448,80 +625,253 @@ where
         }
         drop(finished);
         let result = (|| {
-            let mut held = std::collections::VecDeque::new();
-            let issue = |held: &mut std::collections::VecDeque<_>, tile: usize| {
-                held.push_back(hold(tile)?);
-                jobs.send(tile)
-                    .map_err(|_| Error::Invalid("brick worker stopped"))
-            };
-            let mut issued = 0;
-            while issued < concurrency {
-                issue(&mut held, issued)?;
-                issued += 1;
-            }
+            // Reservations of bricks in flight, by tile.
+            let mut flying = std::collections::BTreeMap::new();
+            // Finished bricks waiting for every earlier tile, with the
+            // reservation of their bytes.
             let mut ready = std::collections::BTreeMap::new();
-            for tile in 0..tiles {
-                let compiled = loop {
-                    if let Some(compiled) = ready.remove(&tile) {
-                        break compiled;
-                    }
-                    let (finished, compiled) = done
-                        .recv()
-                        .map_err(|_| Error::Invalid("brick worker stopped"))?;
-                    ready.insert(finished, compiled);
-                };
-                append(tile, compiled?)?;
-                // Bricks are issued and released in tile order.
-                held.pop_front();
-                if issued < tiles {
-                    issue(&mut held, issued)?;
-                    issued += 1;
+            let (mut issued, mut head, mut in_flight, mut failed) = (0, 0, 0, false);
+            let mut is_issued = vec![false; tiles];
+            // The lowest unissued tile: in tile order, the next to issue.
+            let mut low = 0usize;
+            let mut tail_started: Option<Instant> = None;
+            let mut last_event = Instant::now();
+            while head < tiles {
+                // Append everything that is next in order.
+                while let Some((compiled, held)) = ready.remove(&head) {
+                    let held: Option<Held> = held;
+                    append(head, compiled?)?;
+                    drop(held);
+                    head += 1;
                 }
+                if head == tiles {
+                    break;
+                }
+                // Issue in tile order while a worker is free and the ledger
+                // admits the brick. With nothing in flight, nothing is
+                // finished either (bricks are issued in order), so the
+                // stage's own headroom is free and the brick always fits.
+                while !failed && issued < tiles && in_flight < concurrency {
+                    let window = low..(head + reorder_limit).min(tiles);
+                    let in_order = |tile: usize| {
+                        in_flight == 0 || !bounded || ledger.available() >= need(tile)
+                    };
+                    let costly = tail.cost.and_then(|cost| {
+                        window
+                            .clone()
+                            .filter(|&tile| !is_issued[tile])
+                            .max_by(|&a, &b| cost[a].cmp(&cost[b]).then(b.cmp(&a)))
+                    });
+                    let next = match costly {
+                        Some(tile)
+                            if tile == low
+                                || !bounded
+                                || ledger.available() >= need(tile).saturating_add(need_max) =>
+                        {
+                            Some(tile)
+                        }
+                        _ => (low < window.end && in_order(low)).then_some(low),
+                    };
+                    let Some(tile) = next else { break };
+                    flying.insert(tile, hold(tile)?);
+                    jobs.send(tile)
+                        .map_err(|_| Error::Invalid("brick worker stopped"))?;
+                    is_issued[tile] = true;
+                    while low < tiles && is_issued[low] {
+                        low += 1;
+                    }
+                    issued += 1;
+                    in_flight += 1;
+                    schedule.peak_in_flight = schedule.peak_in_flight.max(in_flight);
+                    schedule.peak_pending = schedule.peak_pending.max(issued - head);
+                }
+                offer(workers.saturating_sub(in_flight));
+                if in_flight == 0 {
+                    return Err(Error::Invalid("tiled brick schedule"));
+                }
+                if issued == tiles && tail_started.is_none() {
+                    let now = Instant::now();
+                    tail_started = Some(now);
+                    last_event = now;
+                    if let Some(on_tail) = tail.on_tail {
+                        on_tail(in_flight);
+                    }
+                }
+                let (tile, compiled, took) = done
+                    .recv()
+                    .map_err(|_| Error::Invalid("brick worker stopped"))?;
+                if tail_started.is_some() {
+                    let now = Instant::now();
+                    schedule.tail_idle +=
+                        (now - last_event).mul_f64(concurrency.saturating_sub(in_flight) as f64);
+                    last_event = now;
+                }
+                in_flight -= 1;
+                record_time(tail.record, tile, took);
+                if tail_started.is_some() {
+                    if let Some(on_tail) = tail.on_tail {
+                        on_tail(in_flight);
+                    }
+                }
+                schedule.busy += took;
+                schedule.slowest = schedule.slowest.max(took);
+                // Its samples and scratch are freed: hold only its bytes.
+                flying.remove(&tile);
+                let held = match &compiled {
+                    Ok((brick, _)) => {
+                        Some(ledger.reserve(brick.capacity(), "memory budget: finished brick")?)
+                    }
+                    // Later tiles are not started; earlier ones finish, so
+                    // the first failure in tile order is the one reported.
+                    Err(_) => {
+                        failed = true;
+                        None
+                    }
+                };
+                ready.insert(tile, (compiled, held));
+            }
+            if let Some(began) = tail_started {
+                schedule.tail = began.elapsed();
             }
             Ok(())
         })();
         // Workers finish the brick in hand, find the queue closed and stop.
         drop(jobs);
         result
-    })
+    });
+    schedule.wall = started.elapsed();
+    result.map(|()| schedule)
+}
+
+/// How `run_bricks` handles a stage's tail (VVF-TAIL-001).
+#[derive(Clone, Copy, Default)]
+struct TailPolicy<'a> {
+    /// Predicted cost of each tile. With it, bricks inside the reorder
+    /// window start most expensive first (T1); without, in tile order.
+    cost: Option<&'a [u64]>,
+    /// Called on the stage's thread once every brick has been issued, and
+    /// after each later completion, with the bricks still in flight (T3).
+    on_tail: Option<&'a (dyn Fn(usize) + Sync)>,
+    /// Receives each tile's compile-and-verify time in microseconds: the
+    /// next span's cost prediction (T1).
+    record: Option<&'a Mutex<Vec<u64>>>,
+}
+
+fn record_time(record: Option<&Mutex<Vec<u64>>>, tile: usize, took: Duration) {
+    if let Some(record) = record {
+        if let Some(slot) = record
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .get_mut(tile)
+        {
+            *slot = took.as_micros().min(u128::from(u64::MAX)) as u64;
+        }
+    }
+}
+
+/// Withdraws the workers a pass lent to planners when it ends.
+struct HelpOffer;
+
+impl Drop for HelpOffer {
+    fn drop(&mut self) {
+        vvf_compiler::helpers::offer(0);
+    }
+}
+
+/// How pass 1 codes spill bricks. They are read back only by pass 2, which
+/// rebuilds exact samples from them, so their coding never reaches the
+/// output file.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum SpillCoder {
+    /// Version 13 samples mode alone: no gate planning or candidates.
+    Samples,
+    /// The brick search of output bricks (`--spill-search`, for ablation).
+    Search,
+}
+
+/// Ledger bytes of one brick's samples: `pixels` over `frames` frames.
+fn brick_samples(pixels: usize, frames: usize) -> usize {
+    pixels * frames * std::mem::size_of::<Rgb>() + frames * std::mem::size_of::<Vec<Rgb>>()
+}
+
+/// Pixels of `plan`'s largest tile.
+fn largest_tile(plan: &TilePlan) -> usize {
+    (0..plan.tile_count())
+        .map(|tile| plan.tile(tile).pixels())
+        .max()
+        .unwrap_or(0)
+}
+
+/// The budget of `write_windows`' bricks under `headroom`.
+fn window_budget(
+    ledger: &Ledger,
+    headroom: usize,
+    plan: &TilePlan,
+    coded: bool,
+    spill: Option<SpillCoder>,
+    workers: usize,
+) -> Result<BrickBudget, Error> {
+    let largest = largest_tile(plan);
+    let largest_samples = brick_samples(largest, plan.window_frames as usize);
+    let tenths = match spill {
+        Some(SpillCoder::Samples) if coded => SPILL_SCRATCH_TENTHS,
+        _ => BRICK_SCRATCH_TENTHS,
+    };
+    BrickBudget::new(
+        ledger,
+        headroom,
+        largest_samples,
+        scratch(largest_samples, largest, tenths),
+        0,
+        workers,
+        "memory budget: brick samples",
+    )
 }
 
 /// Streams the source one window at a time into `writer`'s bricks: each is
-/// compiled, checked against its samples and appended.
-fn write_windows(
+/// compiled, checked against its samples and appended. `spill` codes them
+/// as spill bricks instead of output bricks.
+#[allow(clippy::too_many_arguments)]
+fn write_windows<W: Write>(
     stream: &mut SourceStream<Box<dyn std::io::Read>>,
     plan: TilePlan,
     options: &SceneCompileOptions,
     coded: bool,
+    spill: Option<SpillCoder>,
     workers: usize,
-    writer: &mut TiledWriter<BufWriter<fs::File>>,
+    writer: &mut TiledWriter<W>,
     ledger: &Ledger,
-) -> Result<BrickStats, Error> {
+    lend: bool,
+    preplanned: Option<&BrickBudget>,
+    from: u32,
+    stop: Option<&dyn Fn() -> bool>,
+) -> Result<(BrickStats, Schedule, u32), Error> {
     let limits = ledger.limits();
     let info = stream.info();
     let mut stats = BrickStats::new();
+    let mut schedule = Schedule::default();
     let mut window: Vec<Vec<Rgb>> = Vec::new();
     window
         .try_reserve_exact(plan.window_frames as usize)
         .map_err(|_| Error::Limit("source window allocation"))?;
-    let samples = |pixels: usize, frames: usize| {
-        pixels * frames * std::mem::size_of::<Rgb>() + frames * std::mem::size_of::<Vec<Rgb>>()
-    };
-    let largest = (0..plan.tile_count())
-        .map(|tile| plan.tile(tile).pixels())
-        .max()
-        .unwrap_or(0);
     // The window frames are reserved by the caller, so the headroom here is
     // the same at every window.
-    let budget = BrickBudget::new(
-        ledger,
-        samples(largest, plan.window_frames as usize),
-        largest,
-        0,
-        workers,
-        "memory budget: brick samples",
-    )?;
-    for index in 0..plan.window_count() {
+    let calculated;
+    let budget = match preplanned {
+        Some(budget) => budget,
+        None => {
+            calculated = window_budget(ledger, ledger.available(), &plan, coded, spill, workers)?;
+            &calculated
+        }
+    };
+    // `from` resumes a span that another pass started; `stop`, checked
+    // before every window but the first, hands the rest back (VVF-TAIL-001
+    // T3). The windows returned are the ones written.
+    for index in from..plan.window_count() {
+        if index > from && stop.is_some_and(|stop| stop()) {
+            stats.committed = writer.committed_bytes();
+            return Ok((stats, schedule, index));
+        }
         let (start, end) = plan.window(index);
         window.resize_with((end - start) as usize, Vec::new);
         for frame in window.iter_mut() {
@@ -531,10 +881,10 @@ fn write_windows(
         }
         ledger.boundary("window");
         let window = &window;
-        run_bricks(
+        schedule.merge(run_bricks(
             plan.tile_count(),
-            &budget,
-            &|tile| samples(plan.tile(tile).pixels(), window.len()),
+            budget,
+            &|tile| brick_samples(plan.tile(tile).pixels(), window.len()),
             || Ok(()),
             |_: &mut (), tile, brick_limits| {
                 let samples = tile_video(
@@ -545,93 +895,34 @@ fn write_windows(
                     info.timebase_den,
                     &limits,
                 )?;
-                compile_and_verify(&samples, options, coded, brick_limits)
+                match spill {
+                    Some(SpillCoder::Samples) if coded => spill_and_verify(&samples, brick_limits),
+                    _ => compile_and_verify(&samples, options, coded, brick_limits),
+                }
             },
             writer,
             ledger,
             "tile",
             &mut stats,
-        )?;
+            lend,
+            TailPolicy::default(),
+        )?);
     }
     stats.committed = writer.committed_bytes();
-    Ok(stats)
+    Ok((stats, schedule, plan.window_count()))
 }
 
-/// Pass 2: rebuilds each tile's timeline over one span from the (lossless)
-/// spill of that span, compiles it as one brick, checks it against those
-/// exact samples and appends it. Each worker reads the spill through its
-/// own reader.
-fn consolidate(
-    spill: &str,
-    options: &SceneCompileOptions,
-    coded: bool,
-    workers: usize,
-    writer: &mut TiledWriter<BufWriter<fs::File>>,
-    ledger: &Ledger,
-) -> Result<BrickStats, Error> {
-    let open = || {
-        TiledFile::open(
-            BufReader::with_capacity(
-                STREAM_BUFFER_BYTES,
-                fs::File::open(spill).map_err(io_error)?,
-            ),
-            &ledger.limits(),
-        )
+/// One spill brick: the samples coded in version 13 samples mode, which is
+/// exact by construction, decoded and checked against them all the same so
+/// that the chain from source to output stays verified.
+fn spill_and_verify(samples: &vvf_core::Video, limits: &Limits) -> Compiled {
+    let brick = vvf_container::coded::encode_samples(samples, limits)?;
+    let verify = Limits {
+        max_output_bytes: limits.max_output_bytes.saturating_sub(brick.capacity()),
+        ..*limits
     };
-    let (spill_plan, reader_bytes) = {
-        let source = open()?;
-        (
-            source.plan(),
-            STREAM_BUFFER_BYTES + source.index().resident_bytes(),
-        )
-    };
-    let frames = spill_plan.frame_count as usize;
-    let samples = |pixels: usize| {
-        pixels * frames * std::mem::size_of::<Rgb>() + frames * std::mem::size_of::<Vec<Rgb>>()
-    };
-    let largest = (0..spill_plan.tile_count())
-        .map(|tile| spill_plan.tile(tile).pixels())
-        .max()
-        .unwrap_or(0);
-    let budget = BrickBudget::new(
-        ledger,
-        samples(largest),
-        largest,
-        reader_bytes,
-        workers,
-        "memory budget: tile timeline",
-    )?;
-    let _readers = ledger.reserve(
-        reader_bytes * budget.concurrency.min(spill_plan.tile_count()).max(1),
-        "memory budget: spill reader",
-    )?;
-    let mut stats = BrickStats::new();
-    stats
-        .digests
-        .try_reserve_exact(spill_plan.tile_count())
-        .map_err(|_| Error::Limit("brick digests"))?;
-    run_bricks(
-        spill_plan.tile_count(),
-        &budget,
-        &|tile| samples(spill_plan.tile(tile).pixels()),
-        open,
-        |source, tile, brick_limits| {
-            let timeline = Limits {
-                max_output_bytes: brick_limits
-                    .max_output_bytes
-                    .saturating_add(samples(spill_plan.tile(tile).pixels())),
-                ..*brick_limits
-            };
-            let samples = tile_timeline(source, tile, &timeline)?;
-            compile_and_verify(&samples, options, coded, brick_limits)
-        },
-        writer,
-        ledger,
-        "tile",
-        &mut stats,
-    )?;
-    stats.committed = writer.committed_bytes();
-    Ok(stats)
+    let error = verify_brick(&brick, samples, 0, &verify)?;
+    Ok((brick, error))
 }
 
 /// Re-opens the sealed output and checks that every brick it indexes has
@@ -696,6 +987,15 @@ pub(crate) fn encode(
     let encode_started = Instant::now();
     // VVF-TD-004: bricks may be entropy-coded (v13) unless ablated.
     let coded = !args.iter().any(|a| a == "--no-entropy-coding");
+    // VVF-MCRFLD-001 P1: bricks skip candidates their length shows cannot
+    // pay, unless ablated. The counters report this encode's candidates.
+    vvf_compiler::coded::set_candidate_exclusion(
+        !args.iter().any(|a| a == "--no-candidate-exclusion"),
+    );
+    vvf_compiler::coded::take_candidate_stats();
+    // VVF-TAIL-001 T2: planners recruit workers freed while they run.
+    vvf_compiler::helpers::set_late_join(!args.iter().any(|a| a == "--no-late-help"));
+    vvf_compiler::helpers::take_late_stats();
     let workers = workers(args)?;
     let limits = ledger.limits();
     ledger.boundary("ingest");
@@ -737,6 +1037,12 @@ pub(crate) fn encode(
         ..native_options(options)
     };
     let spill = final_plan.map(|_| spill_path(destination, args));
+    let spill_coder = if args.iter().any(|a| a == "--spill-search") {
+        SpillCoder::Search
+    } else {
+        SpillCoder::Samples
+    };
+    let mut single = None;
     let (plan, stats, spills, pending) = match (&spill, final_plan) {
         (Some(spill), Some(final_plan)) => {
             drop(writer_reservation);
@@ -746,75 +1052,56 @@ pub(crate) fn encode(
                 STREAM_BUFFER_BYTES + final_plan.brick_count() * 3 * 8 + 64,
                 "memory budget: output writer",
             )?;
-            let mut stats = BrickStats::new();
-            let mut spills = SpillStats::default();
-            // Each span: pass 1 streams its windows to the spill file, which
-            // is always removed; pass 2 consolidates it tile by tile into the
-            // output. The spill therefore holds one span at a time.
-            for span in 0..final_plan.window_count() {
-                let (start, end) = final_plan.window(span);
-                let span_plan = TilePlan::new(
-                    info.width,
-                    info.height,
-                    end - start,
-                    final_plan.tile_width,
-                    final_plan.tile_height,
-                    windowed.window_frames.min(end - start),
-                    &limits,
-                )?;
-                ledger.boundary("spill");
-                let started = Instant::now();
-                ingest.grow(
-                    STREAM_BUFFER_BYTES + stream_bytes + window_bytes,
-                    "memory budget: source window",
-                )?;
-                let _spill_writer = ledger.reserve(
-                    STREAM_BUFFER_BYTES + span_plan.brick_count() * 3 * 8 + 64,
-                    "memory budget: spill writer",
-                )?;
-                let (mut spill_writer, spill_guard) =
-                    create_tiled(spill, span_plan, timebase, quota, &limits)?;
-                write_windows(
-                    &mut stream,
-                    span_plan,
-                    &lossless,
-                    coded,
-                    workers,
-                    &mut spill_writer,
-                    ledger,
-                )?;
-                let sealed = seal(spill_writer)? + 16 + 8 + 8 * span_plan.brick_count() as u64;
-                drop(_spill_writer);
-                ingest.set(STREAM_BUFFER_BYTES + stream_bytes);
-                spills.add(span_plan.brick_count(), sealed, started.elapsed());
-                ledger.boundary("consolidate");
-                let started = Instant::now();
-                stats.merge(consolidate(
-                    spill,
+            ingest.set(STREAM_BUFFER_BYTES + stream_bytes);
+            let (stats, spills) = span_pipeline::run(
+                &mut stream,
+                &mut writer,
+                ledger,
+                span_pipeline::SpanEncoding {
+                    final_plan,
+                    windowed,
                     options,
+                    lossless: &lossless,
                     coded,
+                    spill_coder,
                     workers,
-                    &mut writer,
-                    ledger,
-                )?);
-                drop(spill_guard);
-                spills.consolidate += started.elapsed();
-            }
+                    spill,
+                    quota,
+                    window_bytes,
+                    requested_ram: super::option(args, "--spill-memory")
+                        .map(|value| {
+                            value
+                                .parse::<usize>()
+                                .map_err(|_| Error::Invalid("--spill-memory must be bytes"))
+                        })
+                        .transpose()?
+                        .unwrap_or(64 * 1024 * 1024),
+                    overlap: !args.iter().any(|a| a == "--no-span-overlap"),
+                    tail_order: !args.iter().any(|a| a == "--no-tail-order"),
+                    tail_lookahead: args.iter().any(|a| a == "--tail-lookahead"),
+                },
+            )?;
             seal(writer)?;
             (final_plan, stats, Some(spills), pending)
         }
         _ => {
             let (mut writer, pending) =
                 create_tiled(destination, windowed, timebase, None, &limits)?;
-            let stats = write_windows(
+            let (stats, schedule, _) = write_windows(
                 &mut stream,
                 windowed,
                 options,
                 coded,
+                None,
                 workers,
                 &mut writer,
                 ledger,
+                true,
+                None,
+                0,
+                None,
             )?;
+            single = Some(schedule);
             seal(writer)?;
             drop(writer_reservation);
             (windowed, stats, None, pending)
@@ -893,6 +1180,21 @@ pub(crate) fn encode(
         stats.largest,
         stats.worst_error
     );
+    let candidates = vvf_compiler::coded::take_candidate_stats();
+    let seconds = |micros: u64| micros as f64 / 1e6;
+    println!(
+        "candidates programme={}/{}/{:.1}s replan={}/{}/{:.1}s samples={}/{}/{:.1}s replan_skipped={}",
+        candidates.programme[0],
+        candidates.programme[1],
+        seconds(candidates.programme[2]),
+        candidates.replan[0],
+        candidates.replan[1],
+        seconds(candidates.replan[2]),
+        candidates.samples[0],
+        candidates.samples[1],
+        seconds(candidates.samples[2]),
+        candidates.replan_skipped
+    );
     if let Some(spills) = &spills {
         println!(
             "passes=2 spill_window_frames={} spill_bricks={} spill_bytes={} spans={} span_frames={} spill_peak_bytes={}",
@@ -903,6 +1205,8 @@ pub(crate) fn encode(
             plan.window_frames,
             spills.peak
         );
+        println!("pipeline=bounded-spans overlapped_pairs={} ram_spans={} disk_spans={} peak_spill_ram_bytes={} max_live_spans=2 tail_lookaheads={} tail_handovers={}",
+            spills.overlapped_pairs, spills.memory_spans, spills.disk_spans, spills.peak_memory, spills.tail_lookaheads, spills.tail_handovers);
     }
     match verification {
         Some(verification) => println!(
@@ -942,6 +1246,20 @@ pub(crate) fn encode(
             verified.as_secs_f64(),
             f64::from(plan.frame_count) / (compiled + verified).as_secs_f64()
         ),
+    }
+    if let Some(spills) = &spills {
+        spills.schedule.report("pass1");
+        spills.consolidated.report("pass2");
+    }
+    if let Some(schedule) = &single {
+        schedule.report("pass1");
+    }
+    let (helped, helpers) = vvf_compiler::helpers::take_stats();
+    let late = vvf_compiler::helpers::take_late_stats();
+    let (planned, reused) = vvf_compiler::plan_reuse::take_stats();
+    println!("plan_reuse planned_pixels={planned} reused_pixels={reused}");
+    if helped > 0 {
+        println!("brick_help plans={helped} helper_threads={helpers} late_helper_threads={late}");
     }
     ledger.boundary("end");
     println!(
@@ -1112,4 +1430,207 @@ pub(crate) fn inspect_or_verify(
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod async_tests {
+    use super::*;
+    use std::sync::{
+        atomic::{AtomicUsize, Ordering},
+        Condvar,
+    };
+
+    #[test]
+    fn slow_head_bounds_pending_results_and_preserves_source_pixels() {
+        let limits = Limits::default();
+        let plan = TilePlan::new(32, 1, 1, 1, 1, 1, &limits).unwrap();
+        let ledger = Ledger::new(None, limits);
+        let budget = BrickBudget {
+            cap: limits.max_output_bytes,
+            held: 0,
+            concurrency: 2,
+            workers: 2,
+            fixed: 0,
+            bounded: false,
+        };
+        let gate = (Mutex::new(false), Condvar::new());
+        let completed = (Mutex::new(0usize), Condvar::new());
+        let started = AtomicUsize::new(0);
+        let (bytes, schedule, observed) = std::thread::scope(|scope| {
+            let watcher = scope.spawn(|| {
+                let (count, _) = completed
+                    .1
+                    .wait_timeout_while(completed.0.lock().unwrap(), Duration::from_secs(5), |n| {
+                        *n < 3
+                    })
+                    .unwrap();
+                let completed_count = *count;
+                drop(count);
+                // Give an unconstrained suffix dispatcher time to run ahead.
+                std::thread::sleep(Duration::from_millis(50));
+                let observed = (completed_count, started.load(Ordering::SeqCst));
+                *gate.0.lock().unwrap() = true;
+                gate.1.notify_all();
+                observed
+            });
+            let mut writer = TiledWriter::new(Vec::new(), plan, 1, 24, &limits).unwrap();
+            let mut stats = BrickStats::new();
+            let schedule = run_bricks(
+                32,
+                &budget,
+                &|_| 3,
+                || Ok(()),
+                |_, tile, limits| {
+                    started.fetch_add(1, Ordering::SeqCst);
+                    if tile == 0 {
+                        let (released, _) = gate
+                            .1
+                            .wait_timeout_while(
+                                gate.0.lock().unwrap(),
+                                Duration::from_secs(10),
+                                |open| !*open,
+                            )
+                            .unwrap();
+                        if !*released {
+                            return Err(Error::Invalid("test head timeout"));
+                        }
+                    }
+                    let video = vvf_core::Video {
+                        width: 1,
+                        height: 1,
+                        timebase_num: 1,
+                        timebase_den: 24,
+                        frames: vec![vec![[tile as u8; 3]]],
+                    };
+                    let result =
+                        compile_and_verify(&video, &SceneCompileOptions::default(), false, limits);
+                    if tile != 0 {
+                        *completed.0.lock().unwrap() += 1;
+                        completed.1.notify_all();
+                    }
+                    result
+                },
+                &mut writer,
+                &ledger,
+                "test",
+                &mut stats,
+                false,
+                TailPolicy::default(),
+            );
+            let observed = watcher.join().unwrap();
+            (writer.finish().unwrap(), schedule.unwrap(), observed)
+        });
+        assert!(
+            observed.0 >= 3,
+            "suffix work did not complete while head was blocked"
+        );
+        assert_eq!(observed.1, 4, "dispatcher escaped the canonical window");
+        assert_eq!(schedule.reorder_limit, 4);
+        assert_eq!(schedule.peak_pending, 4);
+        let source = TiledFile::open(std::io::Cursor::new(bytes), &limits).unwrap();
+        let mut decoded = TiledDecoder::new(source, limits).unwrap();
+        assert_eq!(
+            decoded.decode_frame(0).unwrap(),
+            (0..32).map(|tile| [tile; 3]).collect::<Vec<_>>()
+        );
+    }
+
+    /// VVF-TAIL-001 T1: with predicted costs, the costliest bricks of the
+    /// reorder window start first, the file keeps tile order, and a tight
+    /// ledger never strands the head.
+    #[test]
+    fn costly_bricks_start_first_and_the_file_keeps_tile_order() {
+        let limits = Limits::default();
+        let plan = TilePlan::new(12, 1, 1, 1, 1, 1, &limits).unwrap();
+        let costs: Vec<u64> = (0..12).map(|tile| (tile * 7 % 12) as u64).collect();
+        for bounded in [false, true] {
+            let sample = 1usize << 20;
+            let (ledger, budget) = if bounded {
+                let budget = BrickBudget {
+                    cap: 1 << 20,
+                    held: 1 << 20,
+                    concurrency: 2,
+                    workers: 2,
+                    fixed: sample,
+                    bounded: true,
+                };
+                // Room for two bricks in flight and their finished bytes,
+                // not for a third.
+                (Ledger::new(Some(5 << 20), limits), budget)
+            } else {
+                let budget = BrickBudget {
+                    cap: limits.max_output_bytes,
+                    held: 0,
+                    concurrency: 2,
+                    workers: 2,
+                    fixed: 0,
+                    bounded: false,
+                };
+                (Ledger::new(None, limits), budget)
+            };
+            let order = Mutex::new(Vec::new());
+            let times = Mutex::new(vec![0u64; 12]);
+            let mut writer = TiledWriter::new(Vec::new(), plan, 1, 24, &limits).unwrap();
+            let mut stats = BrickStats::new();
+            let tail_events = AtomicUsize::new(0);
+            let on_tail = |_: usize| {
+                tail_events.fetch_add(1, Ordering::SeqCst);
+            };
+            let schedule = run_bricks(
+                12,
+                &budget,
+                &|_| sample,
+                || Ok(()),
+                |_, tile, limits| {
+                    order.lock().unwrap().push(tile);
+                    std::thread::sleep(Duration::from_millis(2 + costs[tile]));
+                    let video = vvf_core::Video {
+                        width: 1,
+                        height: 1,
+                        timebase_num: 1,
+                        timebase_den: 24,
+                        frames: vec![vec![[tile as u8; 3]]],
+                    };
+                    compile_and_verify(&video, &SceneCompileOptions::default(), false, limits)
+                },
+                &mut writer,
+                &ledger,
+                "test",
+                &mut stats,
+                false,
+                TailPolicy {
+                    cost: Some(&costs),
+                    on_tail: Some(&on_tail),
+                    record: Some(&times),
+                },
+            )
+            .unwrap();
+            let order = order.into_inner().unwrap();
+            assert_eq!(order.len(), 12);
+            let mut sorted = order.clone();
+            sorted.sort_unstable();
+            assert_eq!(sorted, (0..12).collect::<Vec<_>>());
+            // Tiles 0..4 (costs 0, 7, 2, 9) form the first window and both
+            // workers start at once. Unbounded, the two costliest (3, 1)
+            // start first. Bounded, tile 3 starts while the ledger keeps room
+            // for another brick; then only the head (0) may follow.
+            let mut first: Vec<usize> = order[..2].to_vec();
+            first.sort_unstable();
+            if bounded {
+                assert_eq!(first, vec![0, 3], "{order:?}");
+            } else {
+                assert_eq!(first, vec![1, 3], "{order:?}");
+            }
+            assert!(schedule.tail > Duration::ZERO);
+            assert!(tail_events.load(Ordering::SeqCst) >= 2);
+            assert!(times.into_inner().unwrap().iter().all(|&micros| micros > 0));
+            let source =
+                TiledFile::open(std::io::Cursor::new(writer.finish().unwrap()), &limits).unwrap();
+            let mut decoded = TiledDecoder::new(source, limits).unwrap();
+            assert_eq!(
+                decoded.decode_frame(0).unwrap(),
+                (0..12).map(|tile| [tile; 3]).collect::<Vec<_>>()
+            );
+        }
+    }
 }

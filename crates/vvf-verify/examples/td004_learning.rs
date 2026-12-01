@@ -3,7 +3,7 @@
 //! VVF-TD-004 Phase 3 measurement: learning cost per brick.
 //!
 //! ```text
-//! cargo run --release -p vvf-verify --example td004_learning -- TILE WINDOW SOURCE...
+//! cargo run --release -p vvf-verify --example td004_learning -- [--refinements PBC] TILE WINDOW SOURCE...
 //! ```
 //!
 //! Splits each `SOURCE` (an RGBV file or a synthetic generator name) into
@@ -16,7 +16,7 @@
 //! state across bricks could recover.
 use vvf_compiler::tiled::native_options;
 use vvf_compiler::{compile_scene, SceneCompileOptions};
-use vvf_container::coded::learning_cost;
+use vvf_container::coded::{learning_cost, set_refinements, set_structure_prior, Refinements};
 use vvf_core::{Error, Limits, Scene, Video};
 use vvf_verify::{source_read, synthetic};
 
@@ -51,7 +51,27 @@ fn brick(video: &Video, x0: u32, y0: u32, tile: u32, t0: usize, window: usize) -
 }
 
 fn main() -> Result<(), Error> {
-    let args: Vec<String> = std::env::args().skip(1).collect();
+    let mut args: Vec<String> = std::env::args().skip(1).collect();
+    // `--refinements PBC`: priors, buckets, bias (Phase 3b), else V13's.
+    if args.first().is_some_and(|a| a == "--refinements") {
+        let f: Vec<bool> = args[1].chars().map(|d| d == '1').collect();
+        set_refinements(Refinements {
+            priors: f[0],
+            buckets: f[1],
+            bias: f[2],
+        });
+        args.drain(..2);
+    }
+    // `--structure FILE`: a structure prior to load (measurement only).
+    if args.first().is_some_and(|a| a == "--structure") {
+        let text = std::fs::read_to_string(&args[1]).map_err(|_| Error::Invalid("structure"))?;
+        let prior: Vec<u16> = text
+            .split_whitespace()
+            .map(|v| v.parse().map_err(|_| Error::Invalid("structure value")))
+            .collect::<Result<_, _>>()?;
+        set_structure_prior(Some(prior));
+        args.drain(..2);
+    }
     let tile: u32 = args[0].parse().map_err(|_| Error::Invalid("tile"))?;
     let window: usize = args[1].parse().map_err(|_| Error::Invalid("window"))?;
     let limits = Limits {

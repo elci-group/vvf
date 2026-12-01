@@ -2,7 +2,7 @@
 //!
 //! All timestamps are milliseconds on one coordinator's monotonic clock. They
 //! must not be compared against a worker's clock or persisted across restarts.
-use crate::distributed::{Execution, TaskGraph, TaskId};
+use crate::distributed::{Execution, ReadyPolicy, TaskGraph, TaskId};
 use std::collections::BTreeMap;
 use vvf_core::Error;
 
@@ -108,10 +108,20 @@ impl<'a> LeaseCoordinator<'a> {
     }
 
     pub fn ready(&mut self, now_ms: u64) -> Result<Vec<TaskId>, Error> {
+        self.ready_with_policy(now_ms, ReadyPolicy::Canonical)
+    }
+
+    /// Select priority among dependency-ready, unleased tasks. Output placement
+    /// and assignment identity are independent of this dispatch policy.
+    pub fn ready_with_policy(
+        &mut self,
+        now_ms: u64,
+        policy: ReadyPolicy,
+    ) -> Result<Vec<TaskId>, Error> {
         self.advance(now_ms)?;
         Ok(self
             .execution
-            .ready()
+            .ready_with_policy(policy)
             .iter()
             .filter(|task| self.slots[&task.id].active.is_none())
             .map(|task| task.id)
@@ -135,7 +145,7 @@ impl<'a> LeaseCoordinator<'a> {
             .ok_or(Error::Invalid("DX unknown task"))?;
         if slot.active.is_some()
             || slot.accepted.is_some()
-            || !self.execution.ready().iter().any(|ready| ready.id == task)
+            || !self.execution.is_ready(task)
         {
             return Err(Error::Invalid("DX task not assignable"));
         }
@@ -246,12 +256,7 @@ impl<'a> LeaseCoordinator<'a> {
             return Ok(false);
         }
         self.active_slot(assignment)?;
-        if !self
-            .execution
-            .ready()
-            .iter()
-            .any(|task| task.id == assignment.task)
-        {
+        if !self.execution.is_ready(assignment.task) {
             return Err(Error::Invalid("DX incomplete prerequisites"));
         }
         // No mutation to coordinator state occurs unless retention succeeds.
@@ -268,5 +273,42 @@ impl<'a> LeaseCoordinator<'a> {
 
     pub fn is_complete(&self) -> bool {
         self.execution.is_complete()
+    }
+
+    /// Restores one durable checkpoint's accepted assignment without a live
+    /// lease, preserving its attempt identity. Order matters: dependencies
+    /// must already be complete locally (replay order satisfies this).
+    /// `Ok(false)` acknowledges an exact duplicate restore. Fails closed when
+    /// the task is unknown, a different result was already accepted, a live
+    /// lease exists for the task, the attempt is zero, or prerequisites are
+    /// incomplete. Restored assignments make later duplicate deliveries of the
+    /// same assignment idempotent through `accept_verified`.
+    pub fn restore_verified(&mut self, assignment: Assignment) -> Result<bool, Error> {
+        if assignment.job != self.job {
+            return Err(Error::Invalid("DX restore job mismatch"));
+        }
+        let slot = self
+            .slots
+            .get(&assignment.task)
+            .ok_or(Error::Invalid("DX unknown task"))?;
+        if slot.accepted == Some(assignment) {
+            return Ok(false);
+        }
+        if slot.accepted.is_some() {
+            return Err(Error::Invalid("DX restore result conflict"));
+        }
+        if slot.active.is_some() {
+            return Err(Error::Invalid("DX restore live lease conflict"));
+        }
+        if assignment.attempt == 0 {
+            return Err(Error::Invalid("DX restore zero attempt"));
+        }
+        let accepted = self.execution.mark_verified(assignment.task)?;
+        let slot = self
+            .slots
+            .get_mut(&assignment.task)
+            .ok_or(Error::Invalid("DX unknown task"))?;
+        slot.accepted = Some(assignment);
+        Ok(accepted)
     }
 }

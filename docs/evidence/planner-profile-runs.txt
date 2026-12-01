@@ -1,0 +1,70 @@
+## crop 1024x512 (8 bricks, run 1)
+bricks=8 pixels=524288
+== full pass-2 brick (compile_brick_with) ==
+brick_ms=49648 pixel_plans=524387 plans_per_pixel=1.00 planner_ms=34148 planner_share=68.8%
+== one planner pass (compile) ==
+compile_ms=34964 inside_plans_ms=34783 prep=0.7% search=98.9% rebuild=0.4% piecewise_fit=61.9%
+per pixel: work=52589 starts=57.7 static_fast=0.099 end_iters=712.4 knot_breaks=43.7
+per pixel: constant_runs=57.7 constant_tests=0.0 constant_fits=0.0 short_skip=0.0
+per pixel: linear_skip_cost=120.6 linear_skip_knots=484.7 linear_tests=63.5 (samples 1722) linear_fits=3.57
+per pixel: piecewise_tries=37.9 piecewise_fits=0.02 piecewise_work=49950 (95.0% of work) piecewise_ns=41062
+winning constant: gates/pixel=2.81 samples_covered=62.9% mean_len=14.3
+winning linear: gates/pixel=0.43 samples_covered=4.1% mean_len=6.2
+winning piecewise: gates/pixel=0.00 samples_covered=0.0% mean_len=29.0
+winning raw: gates/pixel=0.92 samples_covered=33.0% mean_len=22.9
+## strip 3840x512 (8 bricks, run 1)
+bricks=8 pixels=524288
+== full pass-2 brick (compile_brick_with) ==
+brick_ms=54939 pixel_plans=590062 plans_per_pixel=1.13 planner_ms=39312 planner_share=71.6%
+== one planner pass (compile) ==
+compile_ms=39232 inside_plans_ms=39055 prep=0.6% search=99.1% rebuild=0.3% piecewise_fit=67.6%
+per pixel: work=65585 starts=45.2 static_fast=0.293 end_iters=530.0 knot_breaks=25.3
+per pixel: constant_runs=45.2 constant_tests=0.0 constant_fits=0.0 short_skip=0.0
+per pixel: linear_skip_cost=150.7 linear_skip_knots=278.5 linear_tests=75.5 (samples 2340) linear_fits=2.36
+per pixel: piecewise_tries=48.0 piecewise_fits=0.03 piecewise_work=62545 (95.4% of work) piecewise_ns=50372
+winning constant: gates/pixel=2.62 samples_covered=77.9% mean_len=19.0
+winning linear: gates/pixel=0.28 samples_covered=3.7% mean_len=8.4
+winning piecewise: gates/pixel=0.00 samples_covered=0.1% mean_len=29.5
+winning raw: gates/pixel=0.45 samples_covered=18.2% mean_len=25.7
+## crop, run 2 (fitter counters + no-piecewise)
+bricks=8 pixels=524288
+== full pass-2 brick (compile_brick_with) ==
+brick_ms=50583 pixel_plans=524387 plans_per_pixel=1.00 planner_ms=34732 planner_share=68.7%
+== one planner pass (compile) ==
+compile_ms=34920 inside_plans_ms=34707 prep=0.7% search=98.9% rebuild=0.5% piecewise_fit=62.8%
+per pixel: work=52589 starts=57.7 static_fast=0.099 end_iters=712.4 knot_breaks=43.7
+per pixel: constant_runs=57.7 constant_tests=0.0 constant_fits=0.0 short_skip=0.0
+per pixel: linear_skip_cost=120.6 linear_skip_knots=484.7 linear_tests=63.5 (samples 1722) linear_fits=3.57
+per pixel: piecewise_tries=37.9 piecewise_fits=0.02 piecewise_work=49950 (95.0% of work) piecewise_ns=41596
+piecewise fitter: iterations/try=5.45 fail_cost=48.1% fail_cap=51.8% failed_on_first_iteration=0.0% knots_needed_at_start/try=5.09
+no-piecewise brick (max_knots = 2): ms=18594 (-63.2% vs full) bytes=3093328 (-0.021% vs full 3093969)
+winning constant: gates/pixel=2.81 samples_covered=62.9% mean_len=14.3
+winning linear: gates/pixel=0.43 samples_covered=4.1% mean_len=6.2
+winning piecewise: gates/pixel=0.00 samples_covered=0.0% mean_len=29.0
+winning raw: gates/pixel=0.92 samples_covered=33.0% mean_len=22.9
+## strip, run 2
+bricks=8 pixels=524288
+== full pass-2 brick (compile_brick_with) ==
+brick_ms=56145 pixel_plans=590062 plans_per_pixel=1.13 planner_ms=40383 planner_share=71.9%
+== one planner pass (compile) ==
+compile_ms=39451 inside_plans_ms=39263 prep=0.6% search=99.1% rebuild=0.3% piecewise_fit=68.4%
+per pixel: work=65585 starts=45.2 static_fast=0.293 end_iters=530.0 knot_breaks=25.3
+per pixel: constant_runs=45.2 constant_tests=0.0 constant_fits=0.0 short_skip=0.0
+per pixel: linear_skip_cost=150.7 linear_skip_knots=278.5 linear_tests=75.5 (samples 2340) linear_fits=2.36
+per pixel: piecewise_tries=48.0 piecewise_fits=0.03 piecewise_work=62545 (95.4% of work) piecewise_ns=51239
+piecewise fitter: iterations/try=5.24 fail_cost=41.0% fail_cap=58.9% failed_on_first_iteration=0.0% knots_needed_at_start/try=4.99
+no-piecewise brick (max_knots = 2): ms=17973 (-68.0% vs full) bytes=1538388 (-0.184% vs full 1541229)
+winning constant: gates/pixel=2.62 samples_covered=77.9% mean_len=19.0
+winning linear: gates/pixel=0.28 samples_covered=3.7% mean_len=8.4
+winning piecewise: gates/pixel=0.00 samples_covered=0.1% mean_len=29.5
+winning raw: gates/pixel=0.45 samples_covered=18.2% mean_len=25.7
+## per-brick (crop run 1)
+f0	x0	y0	pixels	t_brick_ms	brick_plans	brick_planner_ms	t_plan_ms	work_per_px
+0	0	0	65536	3460	65536	1459	1803	10559
+0	512	0	65536	3073	65604	1261	1286	11329
+0	0	256	65536	4881	65536	2746	2774	22857
+0	512	256	65536	9410	65536	7559	7654	94514
+64	0	0	65536	13838	65567	11742	11861	177657
+64	512	0	65536	4344	65536	2818	2893	32749
+64	0	256	65536	4395	65536	2251	2249	15287
+64	512	256	65536	6244	65536	4308	4439	55753

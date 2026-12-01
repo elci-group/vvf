@@ -1,5 +1,5 @@
-use std::{net::TcpListener, path::PathBuf, time::Duration};
-use vvf_network::{identity::Identity, Error};
+use std::{net::SocketAddr, path::PathBuf, time::Duration};
+use vvf_network::{identity::Identity, transport::Transport, Error};
 fn main() {
     if let Err(e) = run() {
         eprintln!("vvfd: {e}");
@@ -8,11 +8,13 @@ fn main() {
 }
 fn run() -> Result<(), Error> {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let state = value(&args, "--state")
-        .map(PathBuf::from)
-        .ok_or("--state DIR required")?;
+    if args.is_empty() || args.iter().any(|s| s == "--help") {
+        println!("vvfd init|serve|pair-offer --state DIR [--lan] [--listen IP:PORT] [--transport auto|quic|tcp] [--once]");
+        return Ok(());
+    }
+    let state = PathBuf::from(value(&args, "--state").ok_or("--state DIR required")?);
     let identity = Identity::load_or_create(&state)?;
-    if args.first().map(String::as_str) == Some("init") {
+    if args[0] == "init" {
         println!(
             "node_id={}\ncertificate={}",
             identity.node_id(),
@@ -20,56 +22,62 @@ fn run() -> Result<(), Error> {
         );
         return Ok(());
     }
-    if args.first().map(String::as_str) != Some("serve") {
-        return Err(
-            "usage: vvfd init|serve --state DIR [--lan] [--listen IP:PORT] [--once]".into(),
-        );
-    }
-    let peers = vvf_network::read_peers(&state)?;
-    if peers.is_empty() {
-        return Err(
-            "enroll at least one client certificate using vvfctl trust before serving".into(),
-        );
-    }
-    let config = identity.server_config(&peers)?;
     let lan = args.iter().any(|s| s == "--lan");
-    let listen = value(&args, "--listen").unwrap_or(if lan {
-        "0.0.0.0:7443"
-    } else {
-        "127.0.0.1:7443"
-    });
-    let listener = TcpListener::bind(listen)?;
-    if !lan && !listener.local_addr()?.ip().is_loopback() {
+    let port = if args[0] == "pair-offer" { 7444 } else { 7443 };
+    let default_addr = format!("{}:{port}", if lan { "0.0.0.0" } else { "127.0.0.1" });
+    let addr: SocketAddr = value(&args, "--listen").unwrap_or(&default_addr).parse()?;
+    if !lan && !addr.ip().is_loopback() {
         return Err("non-loopback bind requires --lan".into());
     }
-    let _advertisement = if lan {
+    if args[0] == "pair-offer" {
+        let token = vvf_network::enrollment::generate_token()?;
+        let code: String = token.iter().map(|b| format!("{b:02x}")).collect();
+        println!(
+            "node_id={}\npairing_code={code}\npairing_address={addr}",
+            identity.node_id()
+        );
+        return vvf_network::enrollment::serve_pairing(
+            &state,
+            addr,
+            token,
+            Duration::from_secs(180),
+        );
+    }
+    if args[0] != "serve" {
+        return Err("unknown command".into());
+    }
+    let transport = match value(&args, "--transport").unwrap_or("auto") {
+        "auto" => Transport::Auto,
+        "quic" => Transport::Quic,
+        "tcp" => Transport::Tcp,
+        _ => return Err("transport must be auto|quic|tcp".into()),
+    };
+    let _tcp_ad = if lan && !matches!(transport, Transport::Quic) {
         Some(vvf_network::discovery::advertise(
             &identity.node_id(),
-            listener.local_addr()?.port(),
+            addr.port(),
         )?)
     } else {
         None
     };
-    println!(
-        "node_id={} listen={}",
-        identity.node_id(),
-        listener.local_addr()?
-    );
-    // Serial execution is deliberately bounded to one operation at a time.
-    for socket in listener.incoming() {
-        let socket = socket?;
-        socket.set_read_timeout(Some(Duration::from_secs(10)))?;
-        socket.set_write_timeout(Some(Duration::from_secs(10)))?;
-        let connection = rustls::ServerConnection::new(config.clone())?;
-        let mut stream = rustls::StreamOwned::new(connection, socket);
-        if let Err(e) = vvf_network::session::handle_connection(&mut stream) {
-            eprintln!("session rejected: {e}");
-        }
-        if args.iter().any(|s| s == "--once") {
-            break;
-        }
-    }
-    Ok(())
+    let _quic_ad = if lan && !matches!(transport, Transport::Tcp) {
+        Some(vvf_network::discovery::advertise_quic(
+            &identity.node_id(),
+            addr.port(),
+        )?)
+    } else {
+        None
+    };
+    println!("node_id={}", identity.node_id());
+    tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()?
+        .block_on(vvf_network::transport::serve(
+            state,
+            addr,
+            args.iter().any(|s| s == "--once"),
+            transport,
+        ))
 }
 fn value<'a>(args: &'a [String], key: &str) -> Option<&'a str> {
     args.windows(2).find(|w| w[0] == key).map(|w| w[1].as_str())

@@ -182,3 +182,15 @@ Validation commands and retained reports:
 The working tree already contains uncommitted TD-003/Mesut changes; the reports
 describe that combined tree. Any pre-existing failures are retained explicitly,
 and are not evidence that the full directive has qualified for release.
+
+## Conditional dot scopes
+
+A dot may also be *scoped*: it shows its packed value except during bounded
+exception intervals that store exact samples, such as a brief occlusion. The
+v10 file marks this with flag bit 0 and a `SCOP` section
+([spec](../specs/reference-v10.md#conditional-dot-scopes-flag-bit-0-arg-hdls-phase-2)).
+Changes longer than 64 ticks make the pixel a line instead, and gaps of up
+to 2 ticks between exceptions are merged. The profile expert
+`hybrid-scoped-dots` and `--hdls-source` produce scopes; `--no-hdls-scopes`
+turns them off. `vvf decode`, `inspect` and `verify` read scoped files;
+`decode --hdls-cache-bytes` does not.

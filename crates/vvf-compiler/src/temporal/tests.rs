@@ -138,6 +138,7 @@ fn raw_scene(frames: &[Vec<Rgb>], width: u32, height: u32) -> Scene {
         },
         modulation: None,
         gain: None,
+        regional_gain: None,
         motion: Vec::new(),
     }
 }

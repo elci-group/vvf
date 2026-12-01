@@ -1,0 +1,299 @@
+{
+  "scope": "Saved Claude P1/P2 binaries, bounded retained strip and 160-frame crop; excludes later helper-guard fix; full fixture qualification pending",
+  "sources": {
+    "/tmp/claude-1000/-home-sal-vvf/bea3ce63-6043-4939-8d69-ec1a5916b618/scratchpad/strip.rgbv": "25d21d14b9ebf50fd24f46da378fda697409cf477a5829e02a4677605745f2b1",
+    "/tmp/vvf-dts-resume/short.rgbv": "38e7e7671fa63335e6ca400a71bc1d769ea1f6fd528df4ad178af6ea80ecb765"
+  },
+  "runs": [
+    {
+      "name": "p1_ordinary",
+      "binary_sha256": "864973e04592431e99bb91f409677a7a10288bb86ea0554895d33930f7d0c5fc",
+      "command": [
+        "/tmp/claude-1000/-home-sal-vvf/bea3ce63-6043-4939-8d69-ec1a5916b618/scratchpad/vvf-new",
+        "encode",
+        "/tmp/claude-1000/-home-sal-vvf/bea3ce63-6043-4939-8d69-ec1a5916b618/scratchpad/strip.rgbv",
+        "-o",
+        "/tmp/vvf-dts-resume/runs/p1_ordinary.vvf",
+        "--no-motion",
+        "--no-gain-curves",
+        "--no-entropy-coding",
+        "--max-work",
+        "1000000000000000",
+        "--max-output-bytes",
+        "1073741824"
+      ],
+      "environment": {},
+      "exit": 0,
+      "wall_seconds": 22.129,
+      "sha256": "8450070c5fe1996749dd7088922ec86f6d8d4cbf911672e762cc9fa5df86dffc",
+      "log": "phase=planning seconds=21.305130468\nphase=candidate_selection seconds=0.154913200\nphase=verification seconds=0.408540467\nphase=encode_write seconds=0.015171844\ndimensions=240x24 frames=1440 gates=394105 constant=300392 linear=28699 piecewise=9 raw=65005 gate_bytes=4729260 logical_coefficient_payload_bytes=6408736 container_bytes=11100214\nzones=0 zone_bytes=0\nwire_version=6 motion_caches=0 motion_visual_samples=0\ndictionary_entries=88 dictionary_bytes=620 dictionary_references=27099 motion_bytes=4\nsubspace_rows=0 subspace_regions=0 subspace_bytes=24\nmodulation_curves=0 modulation_bytes=0\nmodulation_knots=0 modulation_parents=0\ngain_knots=0 gain_bytes=0\ndcss_bytes=9 null_references=11472\nshared_functions_enabled=true motion_enabled=false subspacing_enabled=true max_break_diff_depth=2 curve_fitting_enabled=true gain_curves_enabled=false dcss_enabled=true null_classing_enabled=true\nverification=frames windows=1 window_frames=1941 source_sha256=25d21d14b9ebf50fd24f46da378fda697409cf477a5829e02a4677605745f2b1 decoded_sha256=25d21d14b9ebf50fd24f46da378fda697409cf477a5829e02a4677605745f2b1\nmemory_budget=unbounded ledger_peak_bytes=87354242\ntime user=21.97 sys=0.06 wall=22.07 rss=90984\n"
+    },
+    {
+      "name": "p1_m1",
+      "binary_sha256": "56ce8dd5c76f21c05776eec3ca42ea20f1ddf7cb07c4002440e752d059e96879",
+      "command": [
+        "/tmp/claude-1000/-home-sal-vvf/bea3ce63-6043-4939-8d69-ec1a5916b618/scratchpad/vvf-new-mesut",
+        "encode",
+        "/tmp/claude-1000/-home-sal-vvf/bea3ce63-6043-4939-8d69-ec1a5916b618/scratchpad/strip.rgbv",
+        "-o",
+        "/tmp/vvf-dts-resume/runs/p1_m1.vvf",
+        "--no-motion",
+        "--no-gain-curves",
+        "--no-entropy-coding",
+        "--max-work",
+        "1000000000000000",
+        "--max-output-bytes",
+        "1073741824"
+      ],
+      "environment": {
+        "VVF_MESUT_THREADS": "1",
+        "VVF_MESUT_MEMORY_BYTES": "536870912",
+        "VVF_MESUT_RESIDENT_FRAMES": "8"
+      },
+      "exit": 0,
+      "wall_seconds": 21.777,
+      "sha256": "8450070c5fe1996749dd7088922ec86f6d8d4cbf911672e762cc9fa5df86dffc",
+      "log": "phase=planning seconds=20.963587050\nphase=candidate_selection seconds=0.124370299\nphase=verification seconds=0.433224494\nphase=encode_write seconds=0.014680934\ndimensions=240x24 frames=1440 gates=394105 constant=300392 linear=28699 piecewise=9 raw=65005 gate_bytes=4729260 logical_coefficient_payload_bytes=6408736 container_bytes=11100214\nzones=0 zone_bytes=0\nwire_version=6 motion_caches=0 motion_visual_samples=0\ndictionary_entries=88 dictionary_bytes=620 dictionary_references=27099 motion_bytes=4\nsubspace_rows=0 subspace_regions=0 subspace_bytes=24\nmodulation_curves=0 modulation_bytes=0\nmodulation_knots=0 modulation_parents=0\ngain_knots=0 gain_bytes=0\ndcss_bytes=9 null_references=11472\nshared_functions_enabled=true motion_enabled=false subspacing_enabled=true max_break_diff_depth=2 curve_fitting_enabled=true gain_curves_enabled=false dcss_enabled=true null_classing_enabled=true\nverification=frames windows=1 window_frames=1941 source_sha256=25d21d14b9ebf50fd24f46da378fda697409cf477a5829e02a4677605745f2b1 decoded_sha256=25d21d14b9ebf50fd24f46da378fda697409cf477a5829e02a4677605745f2b1\nmemory_budget=unbounded ledger_peak_bytes=87354242\ntime user=21.64 sys=0.05 wall=21.73 rss=91808\n"
+    },
+    {
+      "name": "p1_m2",
+      "binary_sha256": "56ce8dd5c76f21c05776eec3ca42ea20f1ddf7cb07c4002440e752d059e96879",
+      "command": [
+        "/tmp/claude-1000/-home-sal-vvf/bea3ce63-6043-4939-8d69-ec1a5916b618/scratchpad/vvf-new-mesut",
+        "encode",
+        "/tmp/claude-1000/-home-sal-vvf/bea3ce63-6043-4939-8d69-ec1a5916b618/scratchpad/strip.rgbv",
+        "-o",
+        "/tmp/vvf-dts-resume/runs/p1_m2.vvf",
+        "--no-motion",
+        "--no-gain-curves",
+        "--no-entropy-coding",
+        "--max-work",
+        "1000000000000000",
+        "--max-output-bytes",
+        "1073741824"
+      ],
+      "environment": {
+        "VVF_MESUT_THREADS": "2",
+        "VVF_MESUT_MEMORY_BYTES": "536870912",
+        "VVF_MESUT_RESIDENT_FRAMES": "8"
+      },
+      "exit": 0,
+      "wall_seconds": 11.402,
+      "sha256": "8450070c5fe1996749dd7088922ec86f6d8d4cbf911672e762cc9fa5df86dffc",
+      "log": "phase=planning seconds=10.478114015\nphase=candidate_selection seconds=0.155171556\nphase=verification seconds=0.547744253\nphase=encode_write seconds=0.019906576\ndimensions=240x24 frames=1440 gates=394105 constant=300392 linear=28699 piecewise=9 raw=65005 gate_bytes=4729260 logical_coefficient_payload_bytes=6408736 container_bytes=11100214\nzones=0 zone_bytes=0\nwire_version=6 motion_caches=0 motion_visual_samples=0\ndictionary_entries=88 dictionary_bytes=620 dictionary_references=27099 motion_bytes=4\nsubspace_rows=0 subspace_regions=0 subspace_bytes=24\nmodulation_curves=0 modulation_bytes=0\nmodulation_knots=0 modulation_parents=0\ngain_knots=0 gain_bytes=0\ndcss_bytes=9 null_references=11472\nshared_functions_enabled=true motion_enabled=false subspacing_enabled=true max_break_diff_depth=2 curve_fitting_enabled=true gain_curves_enabled=false dcss_enabled=true null_classing_enabled=true\nverification=frames windows=1 window_frames=1941 source_sha256=25d21d14b9ebf50fd24f46da378fda697409cf477a5829e02a4677605745f2b1 decoded_sha256=25d21d14b9ebf50fd24f46da378fda697409cf477a5829e02a4677605745f2b1\nmemory_budget=unbounded ledger_peak_bytes=87354242\ntime user=21.85 sys=0.15 wall=11.39 rss=92964\n"
+    },
+    {
+      "name": "p1_m4",
+      "binary_sha256": "56ce8dd5c76f21c05776eec3ca42ea20f1ddf7cb07c4002440e752d059e96879",
+      "command": [
+        "/tmp/claude-1000/-home-sal-vvf/bea3ce63-6043-4939-8d69-ec1a5916b618/scratchpad/vvf-new-mesut",
+        "encode",
+        "/tmp/claude-1000/-home-sal-vvf/bea3ce63-6043-4939-8d69-ec1a5916b618/scratchpad/strip.rgbv",
+        "-o",
+        "/tmp/vvf-dts-resume/runs/p1_m4.vvf",
+        "--no-motion",
+        "--no-gain-curves",
+        "--no-entropy-coding",
+        "--max-work",
+        "1000000000000000",
+        "--max-output-bytes",
+        "1073741824"
+      ],
+      "environment": {
+        "VVF_MESUT_THREADS": "4",
+        "VVF_MESUT_MEMORY_BYTES": "536870912",
+        "VVF_MESUT_RESIDENT_FRAMES": "8"
+      },
+      "exit": 0,
+      "wall_seconds": 8.438,
+      "sha256": "8450070c5fe1996749dd7088922ec86f6d8d4cbf911672e762cc9fa5df86dffc",
+      "log": "phase=planning seconds=7.548086718\nphase=candidate_selection seconds=0.243000912\nphase=verification seconds=0.401854278\nphase=encode_write seconds=0.019711753\ndimensions=240x24 frames=1440 gates=394105 constant=300392 linear=28699 piecewise=9 raw=65005 gate_bytes=4729260 logical_coefficient_payload_bytes=6408736 container_bytes=11100214\nzones=0 zone_bytes=0\nwire_version=6 motion_caches=0 motion_visual_samples=0\ndictionary_entries=88 dictionary_bytes=620 dictionary_references=27099 motion_bytes=4\nsubspace_rows=0 subspace_regions=0 subspace_bytes=24\nmodulation_curves=0 modulation_bytes=0\nmodulation_knots=0 modulation_parents=0\ngain_knots=0 gain_bytes=0\ndcss_bytes=9 null_references=11472\nshared_functions_enabled=true motion_enabled=false subspacing_enabled=true max_break_diff_depth=2 curve_fitting_enabled=true gain_curves_enabled=false dcss_enabled=true null_classing_enabled=true\nverification=frames windows=1 window_frames=1941 source_sha256=25d21d14b9ebf50fd24f46da378fda697409cf477a5829e02a4677605745f2b1 decoded_sha256=25d21d14b9ebf50fd24f46da378fda697409cf477a5829e02a4677605745f2b1\nmemory_budget=unbounded ledger_peak_bytes=87354242\ntime user=30.04 sys=0.14 wall=8.40 rss=93964\n"
+    },
+    {
+      "name": "p1_m8",
+      "binary_sha256": "56ce8dd5c76f21c05776eec3ca42ea20f1ddf7cb07c4002440e752d059e96879",
+      "command": [
+        "/tmp/claude-1000/-home-sal-vvf/bea3ce63-6043-4939-8d69-ec1a5916b618/scratchpad/vvf-new-mesut",
+        "encode",
+        "/tmp/claude-1000/-home-sal-vvf/bea3ce63-6043-4939-8d69-ec1a5916b618/scratchpad/strip.rgbv",
+        "-o",
+        "/tmp/vvf-dts-resume/runs/p1_m8.vvf",
+        "--no-motion",
+        "--no-gain-curves",
+        "--no-entropy-coding",
+        "--max-work",
+        "1000000000000000",
+        "--max-output-bytes",
+        "1073741824"
+      ],
+      "environment": {
+        "VVF_MESUT_THREADS": "8",
+        "VVF_MESUT_MEMORY_BYTES": "536870912",
+        "VVF_MESUT_RESIDENT_FRAMES": "8"
+      },
+      "exit": 0,
+      "wall_seconds": 7.102,
+      "sha256": "8450070c5fe1996749dd7088922ec86f6d8d4cbf911672e762cc9fa5df86dffc",
+      "log": "phase=planning seconds=6.167798641\nphase=candidate_selection seconds=0.188479447\nphase=verification seconds=0.447620086\nphase=encode_write seconds=0.013936169\ndimensions=240x24 frames=1440 gates=394105 constant=300392 linear=28699 piecewise=9 raw=65005 gate_bytes=4729260 logical_coefficient_payload_bytes=6408736 container_bytes=11100214\nzones=0 zone_bytes=0\nwire_version=6 motion_caches=0 motion_visual_samples=0\ndictionary_entries=88 dictionary_bytes=620 dictionary_references=27099 motion_bytes=4\nsubspace_rows=0 subspace_regions=0 subspace_bytes=24\nmodulation_curves=0 modulation_bytes=0\nmodulation_knots=0 modulation_parents=0\ngain_knots=0 gain_bytes=0\ndcss_bytes=9 null_references=11472\nshared_functions_enabled=true motion_enabled=false subspacing_enabled=true max_break_diff_depth=2 curve_fitting_enabled=true gain_curves_enabled=false dcss_enabled=true null_classing_enabled=true\nverification=frames windows=1 window_frames=1941 source_sha256=25d21d14b9ebf50fd24f46da378fda697409cf477a5829e02a4677605745f2b1 decoded_sha256=25d21d14b9ebf50fd24f46da378fda697409cf477a5829e02a4677605745f2b1\nmemory_budget=unbounded ledger_peak_bytes=87354242\ntime user=46.66 sys=0.14 wall=7.04 rss=95488\n"
+    },
+    {
+      "name": "p2_w1",
+      "binary_sha256": "864973e04592431e99bb91f409677a7a10288bb86ea0554895d33930f7d0c5fc",
+      "command": [
+        "/tmp/claude-1000/-home-sal-vvf/bea3ce63-6043-4939-8d69-ec1a5916b618/scratchpad/vvf-new",
+        "encode",
+        "/tmp/vvf-dts-resume/short.rgbv",
+        "-o",
+        "/tmp/vvf-dts-resume/runs/p2_w1.vvf",
+        "--tiled",
+        "--tile-edge",
+        "240",
+        "--window-frames",
+        "160",
+        "--workers",
+        "1",
+        "--no-regional-gain",
+        "--max-work",
+        "100000000000",
+        "--max-output-bytes",
+        "1073741824"
+      ],
+      "environment": {},
+      "exit": 0,
+      "wall_seconds": 13.61,
+      "sha256": "41b7e2513a7bc5bcb65b1c46fc58de21c19fb6b0540a787f49a564476618e392",
+      "log": "tiled=v12 width=240 height=135 frames=160 tile=240x135 window_frames=160 tiles=1 windows=1 bricks=1 container_bytes=1081933 payload_bytes=1081861 brick_bytes_min=1081861 brick_bytes_max=1081861 brick_max_error=0\ncandidates programme=1/1/0.4s replan=0/0/0.0s samples=1/0/2.2s replan_skipped=1\nverification=frames windows=1 window_frames=160 source_sha256=38e7e7671fa63335e6ca400a71bc1d769ea1f6fd528df4ad178af6ea80ecb765 decoded_sha256=38e7e7671fa63335e6ca400a71bc1d769ea1f6fd528df4ad178af6ea80ecb765\nseconds_compile=13.023 seconds_verify=0.569 frames_per_second=11.7717\nschedule=pass1 bricks=1 concurrency=1 peak_in_flight=1 worker_busy_percent=100.0 slowest_brick_seconds=12.937\nmemory_budget=unbounded ledger_peak_bytes=33306120 workers=1\ntime user=13.51 sys=0.04 wall=13.59 rss=76800\n"
+    },
+    {
+      "name": "p2_w2",
+      "binary_sha256": "864973e04592431e99bb91f409677a7a10288bb86ea0554895d33930f7d0c5fc",
+      "command": [
+        "/tmp/claude-1000/-home-sal-vvf/bea3ce63-6043-4939-8d69-ec1a5916b618/scratchpad/vvf-new",
+        "encode",
+        "/tmp/vvf-dts-resume/short.rgbv",
+        "-o",
+        "/tmp/vvf-dts-resume/runs/p2_w2.vvf",
+        "--tiled",
+        "--tile-edge",
+        "240",
+        "--window-frames",
+        "160",
+        "--workers",
+        "2",
+        "--no-regional-gain",
+        "--max-work",
+        "100000000000",
+        "--max-output-bytes",
+        "1073741824"
+      ],
+      "environment": {},
+      "exit": 0,
+      "wall_seconds": 8.69,
+      "sha256": "41b7e2513a7bc5bcb65b1c46fc58de21c19fb6b0540a787f49a564476618e392",
+      "log": "tiled=v12 width=240 height=135 frames=160 tile=240x135 window_frames=160 tiles=1 windows=1 bricks=1 container_bytes=1081933 payload_bytes=1081861 brick_bytes_min=1081861 brick_bytes_max=1081861 brick_max_error=0\ncandidates programme=1/1/0.4s replan=0/0/0.0s samples=1/0/2.2s replan_skipped=1\nverification=frames windows=1 window_frames=160 source_sha256=38e7e7671fa63335e6ca400a71bc1d769ea1f6fd528df4ad178af6ea80ecb765 decoded_sha256=38e7e7671fa63335e6ca400a71bc1d769ea1f6fd528df4ad178af6ea80ecb765\nseconds_compile=8.060 seconds_verify=0.584 frames_per_second=18.5094\nschedule=pass1 bricks=1 concurrency=1 peak_in_flight=1 worker_busy_percent=100.0 slowest_brick_seconds=7.980\nbrick_help plans=1 helper_threads=1\nmemory_budget=unbounded ledger_peak_bytes=33306120 workers=2\ntime user=13.38 sys=0.04 wall=8.64 rss=78864\n"
+    },
+    {
+      "name": "p2_w4",
+      "binary_sha256": "864973e04592431e99bb91f409677a7a10288bb86ea0554895d33930f7d0c5fc",
+      "command": [
+        "/tmp/claude-1000/-home-sal-vvf/bea3ce63-6043-4939-8d69-ec1a5916b618/scratchpad/vvf-new",
+        "encode",
+        "/tmp/vvf-dts-resume/short.rgbv",
+        "-o",
+        "/tmp/vvf-dts-resume/runs/p2_w4.vvf",
+        "--tiled",
+        "--tile-edge",
+        "240",
+        "--window-frames",
+        "160",
+        "--workers",
+        "4",
+        "--no-regional-gain",
+        "--max-work",
+        "100000000000",
+        "--max-output-bytes",
+        "1073741824"
+      ],
+      "environment": {},
+      "exit": 0,
+      "wall_seconds": 7.087,
+      "sha256": "41b7e2513a7bc5bcb65b1c46fc58de21c19fb6b0540a787f49a564476618e392",
+      "log": "tiled=v12 width=240 height=135 frames=160 tile=240x135 window_frames=160 tiles=1 windows=1 bricks=1 container_bytes=1081933 payload_bytes=1081861 brick_bytes_min=1081861 brick_bytes_max=1081861 brick_max_error=0\ncandidates programme=1/1/0.4s replan=0/0/0.0s samples=1/0/2.2s replan_skipped=1\nverification=frames windows=1 window_frames=160 source_sha256=38e7e7671fa63335e6ca400a71bc1d769ea1f6fd528df4ad178af6ea80ecb765 decoded_sha256=38e7e7671fa63335e6ca400a71bc1d769ea1f6fd528df4ad178af6ea80ecb765\nseconds_compile=6.309 seconds_verify=0.723 frames_per_second=22.7520\nschedule=pass1 bricks=1 concurrency=1 peak_in_flight=1 worker_busy_percent=99.9 slowest_brick_seconds=6.239\nbrick_help plans=1 helper_threads=3\nmemory_budget=unbounded ledger_peak_bytes=33306120 workers=4\ntime user=16.19 sys=0.04 wall=7.03 rss=82080\n"
+    },
+    {
+      "name": "p2_w8",
+      "binary_sha256": "864973e04592431e99bb91f409677a7a10288bb86ea0554895d33930f7d0c5fc",
+      "command": [
+        "/tmp/claude-1000/-home-sal-vvf/bea3ce63-6043-4939-8d69-ec1a5916b618/scratchpad/vvf-new",
+        "encode",
+        "/tmp/vvf-dts-resume/short.rgbv",
+        "-o",
+        "/tmp/vvf-dts-resume/runs/p2_w8.vvf",
+        "--tiled",
+        "--tile-edge",
+        "240",
+        "--window-frames",
+        "160",
+        "--workers",
+        "8",
+        "--no-regional-gain",
+        "--max-work",
+        "100000000000",
+        "--max-output-bytes",
+        "1073741824"
+      ],
+      "environment": {},
+      "exit": 0,
+      "wall_seconds": 6.69,
+      "sha256": "41b7e2513a7bc5bcb65b1c46fc58de21c19fb6b0540a787f49a564476618e392",
+      "log": "tiled=v12 width=240 height=135 frames=160 tile=240x135 window_frames=160 tiles=1 windows=1 bricks=1 container_bytes=1081933 payload_bytes=1081861 brick_bytes_min=1081861 brick_bytes_max=1081861 brick_max_error=0\ncandidates programme=1/1/0.5s replan=0/0/0.0s samples=1/0/2.3s replan_skipped=1\nverification=frames windows=1 window_frames=160 source_sha256=38e7e7671fa63335e6ca400a71bc1d769ea1f6fd528df4ad178af6ea80ecb765 decoded_sha256=38e7e7671fa63335e6ca400a71bc1d769ea1f6fd528df4ad178af6ea80ecb765\nseconds_compile=5.909 seconds_verify=0.722 frames_per_second=24.1294\nschedule=pass1 bricks=1 concurrency=1 peak_in_flight=1 worker_busy_percent=99.9 slowest_brick_seconds=5.833\nbrick_help plans=1 helper_threads=7\nmemory_budget=unbounded ledger_peak_bytes=33306120 workers=8\ntime user=23.21 sys=0.05 wall=6.63 rss=84196\n"
+    },
+    {
+      "name": "p2_off",
+      "binary_sha256": "864973e04592431e99bb91f409677a7a10288bb86ea0554895d33930f7d0c5fc",
+      "command": [
+        "/tmp/claude-1000/-home-sal-vvf/bea3ce63-6043-4939-8d69-ec1a5916b618/scratchpad/vvf-new",
+        "encode",
+        "/tmp/vvf-dts-resume/short.rgbv",
+        "-o",
+        "/tmp/vvf-dts-resume/runs/p2_off.vvf",
+        "--tiled",
+        "--tile-edge",
+        "240",
+        "--window-frames",
+        "160",
+        "--workers",
+        "8",
+        "--no-regional-gain",
+        "--max-work",
+        "100000000000",
+        "--max-output-bytes",
+        "1073741824"
+      ],
+      "environment": {
+        "VVF_NO_BRICK_HELP": "1"
+      },
+      "exit": 0,
+      "wall_seconds": 13.052,
+      "sha256": "41b7e2513a7bc5bcb65b1c46fc58de21c19fb6b0540a787f49a564476618e392",
+      "log": "tiled=v12 width=240 height=135 frames=160 tile=240x135 window_frames=160 tiles=1 windows=1 bricks=1 container_bytes=1081933 payload_bytes=1081861 brick_bytes_min=1081861 brick_bytes_max=1081861 brick_max_error=0\ncandidates programme=1/1/0.4s replan=0/0/0.0s samples=1/0/2.2s replan_skipped=1\nverification=frames windows=1 window_frames=160 source_sha256=38e7e7671fa63335e6ca400a71bc1d769ea1f6fd528df4ad178af6ea80ecb765 decoded_sha256=38e7e7671fa63335e6ca400a71bc1d769ea1f6fd528df4ad178af6ea80ecb765\nseconds_compile=12.278 seconds_verify=0.725 frames_per_second=12.3046\nschedule=pass1 bricks=1 concurrency=1 peak_in_flight=1 worker_busy_percent=100.0 slowest_brick_seconds=12.202\nmemory_budget=unbounded ledger_peak_bytes=33306120 workers=8\ntime user=12.95 sys=0.03 wall=13.00 rss=77112\n"
+    }
+  ],
+  "source_headers": {
+    "/tmp/claude-1000/-home-sal-vvf/bea3ce63-6043-4939-8d69-ec1a5916b618/scratchpad/strip.rgbv": {
+      "width": 240,
+      "height": 24,
+      "timebase_num": 1,
+      "timebase_den": 24,
+      "frames": 1440
+    },
+    "/tmp/vvf-dts-resume/short.rgbv": {
+      "width": 240,
+      "height": 135,
+      "timebase_num": 1,
+      "timebase_den": 24,
+      "frames": 160
+    }
+  },
+  "status": "bounded_measurements_passed_full_qualification_pending"
+}

@@ -1,0 +1,30 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "name": "file: docs/networking.md",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (6703 bytes)"
+    },
+    {
+      "name": "file: docs/evidence/networking-smoke.json",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (333 bytes)"
+    },
+    {
+      "name": "Authenticated network tests",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 9793 ms)"
+    },
+    {
+      "name": "Network Clippy",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 1357 ms)"
+    }
+  ],
+  "duration_ms": 11154
+}

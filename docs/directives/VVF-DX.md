@@ -2,7 +2,7 @@
 
 Submitted 2026-11-30. Classification: core infrastructure; priority P0;
 encoder, decoder, runtime and networking; cross-platform, LAN-first.
-Status: DX-0/local foundations implemented; experimental DX-1 TCP worker and remote brick operation available.
+Status: local foundations and experimental authenticated QUIC/TCP LAN encode/decode networking implemented.
 This is the repository reconciliation of the submitted directive, not a claim
 that its deployment contracts or performance targets have been delivered.
 
@@ -28,7 +28,9 @@ opens no sockets and is not connected to the CLI. Its estimates do not enforce
 remote resource limits. [Swarm increment evidence](../evidence/dx-foundations.md)
 describes fault tests, limits and remaining network work. The experimental
 [VVF-NP envelope profile](../../specs/vvf-np-v1.md) specifies framing only; payload
-schemas and authenticated transport remain required.
+canonical payload and authenticated QUIC/TCP implementations are now documented
+in the [networking guide](../networking.md). Full job/asset lifecycle integration
+and independent interoperability qualification remain required.
 
 The encoder is `vvf-compiler`, not `vvf-encoder`. SSP is a verification probe,
 not an available partition manifest: [SSP reconciliation](VVF-SSP-001.md).
@@ -36,6 +38,22 @@ Do not implement remote shot allocation on the assumption that shots are
 independent. Existing v12 tile/window bricks are a candidate first operation,
 with existing v13 payload choices; no new media format is necessary.
 [DX-0 evidence](../evidence/dx0.md) records dependencies and limitations.
+
+## Durable-state increment (DX-2/DX-4 partial, local primitives)
+
+Behind the same default-off feature, durable job checkpoints, coordinator
+recovery, a content-addressed asset/result cache and retention policies now
+exist as local primitives: a bounded append-only journal with digest framing
+and torn-tail truncation, versioned checkpoint records with graph-validated
+replay, lease-coordinator restore preserving attempt identity, domain-separated
+cache keys with namespace isolation, LRU/quota/expiry eviction, confidential
+zeroization and bounded directory sweeps. A coordinator restart over real
+compiled bricks recovers from its journal, rehydrates verified results from a
+simulated surviving cache node and assembles byte-identical output
+([durable-state evidence](../evidence/dx-durable.md)). These are in-process
+semantics with simulated clocks and cache residency; authenticated network
+binding, multi-node caches and crash-atomic cross-component transactions
+remain pending, and no release gate is accepted.
 
 ## Subsequent contracts (not implemented)
 

@@ -47,6 +47,7 @@ fn fixture() -> Scene {
         .collect();
     Scene {
         gain: None,
+        regional_gain: None,
         field: Programme {
             width: 16,
             height: 2,
@@ -172,6 +173,7 @@ fn v4_rejects_corruption_recursive_containers_and_invalid_graphs() {
         &EncodeOptions {
             shared_functions: true,
             subspacing: true,
+            regions: false,
             dcss: false,
             null_classing: false,
         },
@@ -220,6 +222,7 @@ fn v4_rejects_corruption_recursive_containers_and_invalid_graphs() {
         &EncodeOptions {
             shared_functions: true,
             subspacing: true,
+            regions: false,
             dcss: false,
             null_classing: false
         },
@@ -237,6 +240,7 @@ fn modulation_expansion_queries_and_out_of_gamut_are_bounded() {
         &EncodeOptions {
             shared_functions: true,
             subspacing: true,
+            regions: false,
             dcss: false,
             null_classing: false,
         },
@@ -280,6 +284,7 @@ fn modulation_expansion_queries_and_out_of_gamut_are_bounded() {
         &EncodeOptions {
             shared_functions: true,
             subspacing: true,
+            regions: false,
             dcss: false,
             null_classing: false,
         },
@@ -381,6 +386,7 @@ fn unsampled_exception_is_verified_and_curve_limit_retains_baseline() {
         &EncodeOptions {
             shared_functions: true,
             subspacing: true,
+            regions: false,
             dcss: false,
             null_classing: false,
         },
@@ -414,6 +420,7 @@ fn unsampled_exception_is_verified_and_curve_limit_retains_baseline() {
             &EncodeOptions {
                 shared_functions: true,
                 subspacing: true,
+                regions: false,
                 dcss: false,
                 null_classing: false
             },
@@ -425,6 +432,7 @@ fn unsampled_exception_is_verified_and_curve_limit_retains_baseline() {
             &EncodeOptions {
                 shared_functions: true,
                 subspacing: true,
+                regions: false,
                 dcss: false,
                 null_classing: false
             },

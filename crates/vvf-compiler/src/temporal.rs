@@ -1095,9 +1095,11 @@ fn simplified_base(
         },
         modulation: None,
         gain: None,
+        regional_gain: None,
         motion: Vec::new(),
     })
 }
+
 
 /// Exhaustive check that every tick of `candidate` equals the reference
 /// decode. Only resource exhaustion is reported as an error; any other
@@ -1151,7 +1153,11 @@ fn lift(
     limits: &Limits,
     reference_bytes: Option<usize>,
 ) -> Result<Option<Lifted>, Error> {
-    if !scene.motion.is_empty() || scene.gain.is_some() || scene.modulation.is_some() {
+    if !scene.motion.is_empty()
+        || scene.gain.is_some()
+        || scene.regional_gain.is_some()
+        || scene.modulation.is_some()
+    {
         return Ok(None);
     }
     let field = &scene.field;

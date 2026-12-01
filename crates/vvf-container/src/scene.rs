@@ -32,6 +32,9 @@ mod write;
 pub struct EncodeOptions {
     pub shared_functions: bool,
     pub subspacing: bool,
+    /// Rectangular SS-R region candidates (version 14). Ignored whenever
+    /// `subspacing` is off.
+    pub regions: bool,
     /// Scene-scoped axis-aligned colour-space contraction (version 6). Emitted
     /// v6 files always contract; this switch only gates candidate pursuit.
     pub dcss: bool,
@@ -43,6 +46,7 @@ impl Default for EncodeOptions {
         Self {
             shared_functions: true,
             subspacing: true,
+            regions: true,
             dcss: true,
             null_classing: true,
         }
@@ -60,11 +64,16 @@ pub struct ContainerStats {
     pub motion_caches: usize,
     pub motion_bytes: usize,
     pub subspace_rows: usize,
+    pub subspace_regions: usize,
     pub subspace_bytes: usize,
     pub modulation_curves: usize,
     pub modulation_bytes: usize,
     pub gain_knots: usize,
     pub gain_bytes: usize,
+    /// Version-sixteen regional gain groups (regions only; the default group
+    /// is not counted) and the wrapper bytes beyond the embedded base.
+    pub regional_groups: usize,
+    pub regional_bytes: usize,
     pub dcss_bytes: usize,
     pub null_references: usize,
 }
@@ -92,6 +101,9 @@ pub fn encode_scene(
     options: &EncodeOptions,
     limits: &Limits,
 ) -> Result<Vec<u8>, Error> {
+    if let Some(regional) = &scene.regional_gain {
+        return super::regional_gain::encode(scene, regional, options, limits);
+    }
     if let Some(gain) = &scene.gain {
         return super::gain::encode(scene, gain, options, limits);
     }
@@ -133,6 +145,9 @@ pub(crate) fn parse_with_stats(
     if bytes.get(4..6) == Some(&7u16.to_le_bytes()) {
         return super::zonal::parse_zonal(bytes, limits);
     }
+    if bytes.get(4..6) == Some(&16u16.to_le_bytes()) {
+        return super::regional_gain::parse(bytes, limits);
+    }
     if bytes.get(4..6) == Some(&5u16.to_le_bytes()) {
         return super::gain::parse(bytes, limits, parse_with_stats);
     }
@@ -146,6 +161,7 @@ pub(crate) fn parse_with_stats(
                 field,
                 modulation: None,
                 gain: None,
+                regional_gain: None,
                 motion: Vec::new(),
             },
             ContainerStats {

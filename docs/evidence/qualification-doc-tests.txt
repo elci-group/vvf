@@ -1,0 +1,78 @@
+warning: method `code` is never used
+   --> crates/vvf-decoder/src/ssp.rs:205:8
+    |
+197 | impl BitTree {
+    | ------------ method in this implementation
+...
+205 |     fn code(&mut self, decoder: &mut RangeDecoder, context: usize) -> Result<u32, Error> {
+    |        ^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `vvf-decoder` (lib) generated 1 warning
+warning: unused variable: `limits`
+   --> crates/vvf-compiler/src/ssp.rs:134:32
+    |
+134 | fn detect_shots(video: &Video, limits: &Limits) -> Result<Vec<(usize, usize)>, Error> {
+    |                                ^^^^^^ help: if this is intentional, prefix it with an underscore: `_limits`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `V13_FRAMING_BYTES` is never used
+  --> crates/vvf-compiler/src/ssp.rs:80:7
+   |
+80 | const V13_FRAMING_BYTES: usize = 45;
+   |       ^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `vvf-compiler` (lib) generated 2 warnings (run `cargo fix --lib -p vvf-compiler` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 0.08s
+   Doc-tests vvf_accelerators
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests vvf_compiler
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests vvf_container
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests vvf_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests vvf_decoder
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests vvf_execution
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests vvf_network
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests vvf_verify
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

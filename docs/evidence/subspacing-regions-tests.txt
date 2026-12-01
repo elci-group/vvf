@@ -1,0 +1,116 @@
+SS-R regional subspacing (wire version 14) — test output artifact
+Agent BS, 2026-11-30. Workspace commit at time of run: 2470a79 (plus concurrent
+uncommitted work in crates/vvf-compiler/src/motion.rs by the tracking agent).
+
+IMPLEMENTATION
+- vvf-core: ChromaticRegion + MAX_REGIONS (crates/vvf-core/src/chroma.rs),
+  re-exported from vvf_core.
+- vvf-container: region search + v14 wire in crates/vvf-container/src/subspace.rs,
+  scene/search.rs, scene/encode.rs, scene/accounting.rs, scene/write.rs,
+  scene/parse.rs, scene/pixels.rs, scene.rs (EncodeOptions.regions,
+  ContainerStats.subspace_regions).
+- vvf-compiler: SceneCompileOptions { regions: bool } (default true) threaded at
+  every EncodeOptions construction site (lib.rs, curve_opt.rs, gain_opt.rs,
+  tiled.rs, tests/hd_motion.rs).
+- vvf-verify: "columns" and "baseshift" synthetic fixtures.
+- CLI: --no-regions on encode/benchmark, subspace_regions in inspect, usage
+  string, generate list.
+- specs/reference-v14.md; README subspacing paragraphs; tools/ablation.py
+  (J_rows_only, columns/baseshift fixtures, region_delta_bytes = D − J).
+
+TESTS (cargo test -p vvf-core -p vvf-container -p vvf-compiler -p vvf-verify
+-p vvf-decoder --locked --offline; all green except one concurrent failure in
+apps/vvf-cli/tests/directive_profiles.rs caused by the in-flight multi-object
+tracking change in motion.rs, see "Concurrent" below)
+
+New tests in crates/vvf-verify/tests/subspacing.rs (12/12 pass):
+- regions_two_bands_emit_v14_exact_and_seek_directly
+    columns fixture: strict whole-file win (baseline 3508 -> v14 3213),
+    byte-identical repeat, ContainerStats wire_version=14, subspace_regions=2,
+    subspace_bytes=56, parse_scene == scene, out-of-order decode_frame and
+    decode_region equality.
+- mixed_regions_rows_constants_dictionary_motion
+    region band + constant/linear/piecewise/raw rows + motion cache, shared
+    functions on and off; wire 14, 1 region, dictionary references > 0 when
+    enabled, parse == scene, frame/region decode equality, deterministic bytes.
+- v14_with_colour_plan_contracts_uncovered_pixels
+    v14 + fixed 9-byte block (dcss_bytes=9), null_references > 0 (null flag
+    saves the scalar inside the region), residual pixels outside regions,
+    exact round trip.
+- malformed_v14_region_tables_are_rejected_without_panics
+    full truncation loop, full single-byte-flip loop with CRC repair and
+    catch_unwind, plus targeted mutations: huge region count, zero width,
+    zero height, out-of-frame extent, unknown basis tag 2, out-of-gamut basis
+    baseline, zero direction, i16::MIN direction, second-record mutations,
+    overlapping pair, unsorted table. All rejected without panics.
+- limits_bound_v14_expansion_and_search_falls_back
+    every Limits field = 1 parses as Limit; tight max_work retains the
+    baseline (wire != 14, identical bytes with and without the search).
+- compiler_corpus_is_exact_or_error_bounded_and_never_larger_per_scene
+    extended to ten fixtures (columns, baseshift included) at max_error 0/3:
+    enabled <= disabled bytes, reconstruction within bound.
+- baseshift_is_not_modelled_and_stays_exact
+    v14 never emitted, subspace_regions == 0, bytes <= baseline, exact decode.
+- wrappers_embed_v14
+    v4 modulation and v5 gain round-trip over a v14 embedded base (stats
+    wire_version 4/5, parse == scene); a hand-framed v8 wrapper around a v14
+    base is rejected as Unsupported (v8 keeps its versions 1-7 whitelist).
+
+Legacy suites (v1/v2/v3/v6 corpus, malformed/flip loops, dcss, gain,
+modulation, zonal, tiled, temporal, coded) all pass unchanged.
+
+CONTAINER BYTES PER FIXTURE (release CLI, native expert only, all other
+optional stages at the legacy-disabled settings; command pattern:
+  vvf encode F.rgbv -o out.vvf --no-entropy-coding --no-curve-fitting
+    --no-gain-curves --max-break-diff-depth 0 [--no-regions])
+  fixture      rows-only                      regions (v14 search on)
+  columns      3436 (v6, no regions)          3176 (v14, 2 regions, 56 B table)  -260
+  correlated   22308 (v1)                     22308 (v1)                         +0
+  gradient     3507 (v2)                      3507 (v2)                          +0
+  static       2852 (v3, 12 rows, 120 B)      2852 (v3, 12 rows, 120 B)          +0
+  baseshift    5647 (v6)                      5647 (v6, 0 regions)               +0
+
+ABLATION
+Command: python3 tools/ablation.py --vvf target/release/vvf --output DIR
+(15 fixtures, 10 configs A..J, lossless round trip + byte-identical repeat per
+config; report.json written). Per-fixture region_delta_bytes = D − J as specified:
+all +0 except baseshift −99. Note: the CLI encode path selects the version-13
+entropy-coded file whenever it is smallest, which masks native region deltas on
+these small fixtures (columns final file is 420 bytes in both D and J; the
+native-only comparison above isolates the actual −260). J carries the full
+current feature set minus regions (per the specified [:6]/[:8]/[:10] prefix
+extension, J is not covered by the legacy-disable prefixes).
+
+CONCURRENT (not mine, not claimed)
+- apps/vvf-cli/tests/directive_profiles.rs
+  storage_profile_selects_a_field_expert_alongside_a_motion_cache fails
+  motion.len()==2 vs 1 — the landed multi-object tracking in
+  crates/vvf-compiler/src/motion.rs now accepts two caches for that scene;
+  the test's single-cache expectation is stale and belongs to its owner.
+- crates/vvf-decoder/tests/multi_sprite.rs (untracked, in flight by the
+  tracking agent) transiently failed cache_overlay_work_is_bounded during
+  their edit window; it passes again (4/4) at final run time.
+- vvf-accelerators compile + examples/mesut_probe.rs fmt: pre-existing.
+- clippy on my files is clean; the only -D warnings findings are three
+  clippy lints inside crates/vvf-compiler/src/motion.rs (foreign file,
+  lines 395/541/703 at final run time).
+
+DEVIATIONS FROM THE PLAN TEXT
+1. Wrapper whitelists: the plan assumed v4/v5 embed v14 with "no wrapper
+   edits". Their parse-side embedded-base version whitelists are explicit
+   (scene/unwrap.rs 1/2/3/6, gain.rs 1/2/3/4/6), so 14 was added to both
+   (reported on the board before editing). Encode sides needed no change.
+2. v8 temporal: the plan's "v8 accepts bases 1-7, no change" holds for parsing,
+   but the container's temporal writer embeds encode_scene output verbatim, so
+   a region-covered base produced unparseable v8 files (a compiler temporal
+   test caught it). temporal/write.rs now forces regions:false for the
+   embedded base only (board-reported); the parse whitelist is untouched.
+3. "columns" fixture formula: the planned right-band scalar s = t + (x % 2)
+   with base (60, 5 + (x − 8), 90) puts adjacent columns on different
+   geometric lines; run merging then yields 9 canonical regions, not the
+   stated 2. The band uses a constant base (60, 5, 90) with s = t + (x − 8),
+   which satisfies every stated expectation (two bands, per-band shared
+   basis, rows non-collinear, columns collinear, exactly 2 merged regions,
+   v14 strict win at error 0). Column 0 is clamped constant off-basis for
+   mixed coverage.
+4. docs/evidence/subspacing-regions-tests.txt is this file.

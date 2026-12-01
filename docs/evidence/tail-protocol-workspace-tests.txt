@@ -1,0 +1,1106 @@
+
+running 6 tests
+test hdls_source::tests::changed_source_digest_is_rejected_before_candidate_admission ... ok
+test spill::tests::child_and_parent_reservations_live_until_the_last_reader_finishes ... ok
+test spill::tests::memory_spills_read_back_and_seek_across_chunks ... ok
+test spill::tests::spills_past_their_allowance_move_to_disk_and_are_removed ... ok
+test tiled::async_tests::slow_head_bounds_pending_results_and_preserves_source_pixels ... ok
+test tiled::async_tests::costly_bricks_start_first_and_the_file_keeps_tile_order ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+
+running 5 tests
+test tests::rice_and_adaptive_cli_roundtrip ... ok
+test tests::streaming_cli_roundtrip_refusal_and_cleanup ... ok
+test tests::decode_ahead_cli_is_exact_and_removes_failed_outputs ... ok
+test tests::parallel_cli_and_sample_seek ... ok
+test tests::wav_ingestion_lpc_and_archival_profile ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+
+running 4 tests
+test ram_needs_no_spill_directory_and_lookahead_failure_reclaims_files ... ok
+test media_workers_overlap_and_budget_preserve_canonical_bytes ... ok
+test lookahead_yields_to_full_brick_parallelism_and_intra_brick_helpers ... ok
+test overflowing_ram_store_falls_back_without_changing_output ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.64s
+
+
+running 1 test
+test streaming_cli_roundtrip_refusal_and_cleanup ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 1 test
+test tiled_encode_reports_candidates_and_accepts_the_ablation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+
+running 1 test
+test seeded_encoding_roundtrip_inspect_verify_and_native_fallback ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 2 tests
+test command_contract_rejects_bad_options_and_unsupported_input ... ok
+test cli_roundtrip_protects_existing_output_and_validates_error_bound ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+
+running 2 tests
+test default_encode_considers_v13_from_stdin_lossy_and_under_a_budget ... ok
+test default_encode_keeps_the_smaller_of_native_and_entropy_coded ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+
+running 2 tests
+test storage_profile_selects_a_field_expert_alongside_a_motion_cache ... ok
+test profiles_and_cached_decode_preserve_exact_source_and_complete_size_admission ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+
+running 2 tests
+test cli_selects_inspects_verifies_decodes_and_disables_hdls ... ok
+test source_candidate_limit_retains_exact_baseline_and_invalid_modes_write_nothing ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+
+running 1 test
+test scoped_dots_are_selected_decoded_and_ablated ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 2 tests
+test ranges_apply_to_other_files_and_bad_requests_fail ... ok
+test cuts_become_keys_and_ranges_decode_from_the_nearest_one ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+
+
+running 3 tests
+test an_insufficient_budget_fails_gracefully_without_output ... ok
+test budget_flags_are_validated ... ok
+test a_sufficient_budget_reproduces_the_unbudgeted_file ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+
+running 2 tests
+test serialized_properties_and_local_breaks_decode_inspect_and_verify ... ok
+test storage_profile_measures_property_candidate_and_preserves_exact_source ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 3 tests
+test inspect_streams_sources_from_files_and_stdin ... ok
+test verification_against_a_different_or_malformed_source_fails ... ok
+test stdin_and_file_encodes_are_identical_and_verified_in_windows ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+
+running 1 test
+test tail_protocol_never_changes_the_file ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.06s
+
+
+running 2 tests
+test temporal_breaks_ablation_flag_removes_the_v8_candidate ... ok
+test storage_profile_selects_v8_and_decodes_inspects_and_verifies_exactly ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 6 tests
+test budgets_choose_plans_and_unsealed_files_are_rejected ... ok
+test spill_quota_and_failures_remove_every_file ... ok
+test spans_bound_the_spill_and_match_single_pass_windows ... ok
+test tiled_encodes_round_trip_from_files_and_stdin ... ok
+test two_passes_equal_one_window_over_the_clip ... ok
+test worker_counts_never_change_the_file ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.35s
+
+
+running 1 test
+test zone_tree_encodes_decode_inspect_and_verify ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+
+running 76 tests
+test cidm::tests::empty_search_and_resource_limits_are_bounded ... ok
+test cidm::tests::confidence_measures_prediction_before_corrections ... ok
+test cidm::tests::invalid_metadata_and_preexisting_residuals_are_explicit ... ok
+test cidm::tests::fitting_work_is_cumulative_across_hypotheses ... ok
+test cidm::tests::lossy_bound_is_checked_for_every_channel ... ok
+test cidm::tests::chromatic_remapping_does_not_change_depth_evidence ... ok
+test cidm::tests::ties_and_larger_files_retain_reference ... ok
+test cidm::tests::unobserved_planes_have_no_confidence ... ok
+test cidm::tests::selects_depth_by_all_observations_and_repeats_identical_bytes ... ok
+test curve_fit::tests::constant_one_frame_is_one_knot ... ok
+test curve_fit::tests::long_exact_linear_curve_uses_two_knots ... ok
+test curve_fit::tests::resource_limits_are_checked ... ok
+test curve_fit::tests::exact_full_span_fast_path_needs_only_its_output_bytes ... ok
+test cidm::tests::wrong_depth_repairs_can_outweigh_reference ... ok
+test curve_opt::tests::parent_curve_is_composed_before_flat_and_child_fitting ... ok
+test curve_fit::tests::signed_ties_round_away_from_zero ... ok
+test experts::tests::exhausted_optional_candidate_retains_reference ... ok
+test experts::tests::caller_capabilities_disable_property_video_without_changing_fidelity ... ok
+test experts::tests::profile_aliases_parse_and_invalid_values_reject ... ok
+test curve_fit::tests::preserves_piecewise_cut_and_flash ... ok
+test experts::tests::native_fallback_is_reported_truthfully_and_repeated_selection_is_exact ... ok
+test gain_opt::tests::optional_low_budget_returns_the_exact_prior_scene ... ok
+test gain_opt::tests::exact_full_span_gain_fit_can_thin_before_knot_limit_check ... ok
+test experts::tests::unsupported_zonal_mechanisms_keep_native_layers_and_report_ineligibility ... ok
+test hdls_scoped::tests::exceptions_merge_short_gaps_and_respect_the_run_bound ... ok
+test gain_opt::tests::rounded_interval_includes_both_half_up_extrema ... ok
+test gain_opt::tests::zero_base_rejects_nonzero_source ... ok
+test motion::tests::crossing_objects_derive_stacking_order ... ok
+test curve_fit::tests::deterministic_random_corpus_matches_decoder_at_every_tick ... ok
+test experts::tests::zonal_choice_preserves_decoded_scene_and_never_exceeds_reference ... ok
+test motion::tests::sha256_known_vector ... ok
+test motion::tests::delayed_entry_found_in_residual_iteration ... ok
+test motion::tests::overlap_conflict_drops_later_track_or_rejects ... ok
+test planner_reference::tests::invalid_cost_models_are_refused ... ok
+test motion::tests::max_tracks_cap_keeps_first_four_in_discovery_order ... ok
+test motion::tests::two_components_at_first_tick_split_into_two_tracks ... ok
+test motion::tests::tiny_work_budget_degrades_to_none ... ok
+test property_video::tests::noisy_source_is_exact_and_tight_budgets_fail_boundedly ... ok
+test property_video::tests::round_trips_shared_channel_trajectories ... ok
+test property_video::tests::sparse_flash_break_expires_to_constant_baseline ... ok
+test motion::tests::ambiguity_and_interior_absence_drop_only_that_track ... ok
+test motion::tests::single_object_matches_previous_bytes ... ok
+test temporal::tests::fitted_curves_reproduce_every_sample ... ok
+test temporal::tests::dense_exceptions_are_not_lifted ... ok
+test temporal::tests::offset_trajectories_join_a_population_through_a_deviation ... ok
+test temporal::tests::rectangle_cover_partitions_pixel_sets ... ok
+test motion::tests::same_input_same_bytes ... ok
+test temporal::tests::repeated_exception_shapes_share_one_population ... ok
+test temporal::tests::scenes_without_exceptions_return_none ... ok
+test temporal::tests::exceptions_fixture_lifts_to_a_smaller_exact_file ... ok
+test experts::tests::temporal_breaks_are_selected_only_when_strictly_smaller ... ok
+test temporal::tests::motion_gain_and_modulation_scenes_return_none ... ok
+test tests::changing_appearance_or_interior_absence_retains_pixel_fallback ... ok
+test tests::finite_generated_corpus_obeys_error_thresholds ... ok
+test tests::disabled_motion_preserves_independent_pixel_programme ... ok
+test tests::independently_timed_constant_linear_and_cut ... ok
+test tests::lossy_threshold_is_per_channel_and_fitting_is_repeatable ... ok
+test temporal::tests::sparse_fixtures_lift_exactly_with_break_rules ... ok
+test tests::motion_extracts_exact_reused_appearance_and_reveals_background ... ok
+test tests::no_majority_background_retains_exact_independent_fallback ... ok
+test tests::noisy_timeline_uses_exact_raw_fallback ... ok
+test tests::optional_curve_work_exhaustion_returns_the_dense_scene ... ok
+test tests::piecewise_candidate_has_measurable_byte_advantage ... ok
+test tests::rejects_invalid_options_and_exhausted_budget ... ok
+test tests::tiny_motion_is_rejected_when_container_overhead_exceeds_savings ... ok
+test modulation_reference::static_tests::bucketed_grouping_is_linear_on_a_static_region ... ok
+test tests::repeated_exact_delta_trajectories_use_shared_modulation ... ok
+test modulation_reference::tests::bucketed_grouping_charges_less_work_on_distinct_signatures ... ok
+test temporal::tests::allocation_is_charged_as_held_not_as_worst_case_keys ... ok
+test temporal::tests::tight_limits_fail_boundedly_or_return_none ... ok
+test tests::helped_planning_is_the_serial_plan_under_every_budget ... ok
+test experts::tests::temporal_selection_under_tight_work_never_panics ... ok
+test modulation_reference::tests::bucketed_grouping_matches_the_per_signature_rescan ... ok
+test tests::fast_segment_interpolation_is_exact ... ok
+test planner_reference::tests::planner_selects_exactly_the_reference_gates ... ok
+test planner_reference::tests::planner_work_never_exceeds_the_reference ... ok
+
+test result: ok. 76 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.81s
+
+
+running 3 tests
+test alternatives_expose_field_only_baseline_beside_motion_primary ... ok
+test box_beside_unexplained_changes_becomes_motion_cache ... ok
+test fast_box_in_wide_frame_engages_within_default_budget ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test overlap_compiles_to_two_exact_sprites_that_pay ... ok
+test two_objects_compiles_to_two_exact_sprites_that_pay ... ok
+test multi_object_compilation_is_deterministic ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 3 tests
+test exhausted_candidate_reason_names_the_limit ... ok
+test field_only_alternative_is_selected_over_a_mechanism_scene ... ok
+test structured_clip_yields_exact_compact_property_candidate ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+
+running 57 tests
+test cidm::tests::valid_crc_semantic_mutations_are_rejected ... ok
+test audio::lpc::tests::models_are_bounded_and_predict_a_sinusoid ... ok
+test cidm::tests::parser_and_encoder_enforce_budgets ... ok
+test cidm::tests::roundtrip_deterministic_and_all_truncations_rejected ... ok
+test coded::tests::geometric_priors_are_valid_probabilities ... ok
+test audio::rice::tests::sparse_and_escaped_values_roundtrip_and_bound_unary ... ok
+test coded::tests::crc32_matches_the_ieee_check_value ... ok
+test coded::tests::integers_and_symbols_round_trip ... ok
+test dcss::tests::contracted_colour_round_trip_per_channel ... ok
+test dcss::tests::rejects_inverted_bounds_and_out_of_space_colours ... ok
+test dcss::tests::property_block_round_trip ... ok
+test property_video::tests::rejects_large_counts_before_reserving_and_charges_spare_capacity ... ok
+test property_video::tests::roundtrip_every_value_kind_and_break_operation ... ok
+test property_video::tests::rejects_corruption_truncation_bad_tags_and_budgets ... ok
+test property_video::tests::rejects_overlong_varint_and_partition_overlap ... ok
+test ssp::tests::is_ssp_recognises_only_version_15_prefixes ... ok
+test ssp::tests::residency_and_geometry_limits_are_enforced_on_open ... ok
+test ssp::tests::primed_payloads_decode_exactly_against_their_foundation ... ok
+test ssp::tests::writers_refuse_bad_plans_orders_and_quotas ... ok
+test temporal::tests::each_operation_and_layer_part_round_trips_alone ... ok
+test ssp::tests::unsealed_truncated_and_damaged_files_are_refused ... ok
+test temporal::tests::empty_layer_costs_sixty_bytes_and_round_trips ... ok
+test temporal::tests::embedded_base_version_dispatch ... ok
+test ssp::tests::written_files_open_and_children_round_trip ... ok
+test temporal::tests::encoder_honours_limits ... ok
+test temporal::tests::gain_base_embeds_version_five ... ok
+test temporal::tests::full_layer_round_trips_with_byte_identical_reencode ... ok
+test temporal::tests::legacy_parsers_reject_version_eight ... ok
+test temporal::tests::publishes_only_validated_scenes ... ok
+test temporal::tests::arbitrary_byte_sequences_never_panic ... ok
+test audio::parallel::tests::reversed_completion_and_hostile_worker_results ... ok
+test temporal::tests::rejects_noncanonical_and_oversized_varints ... ok
+test temporal::tests::every_truncation_is_rejected ... ok
+test temporal::tests::rejects_outer_header_faults ... ok
+test temporal::tests::record_counts_are_bounded_before_reservation ... ok
+test temporal::tests::rejects_section_framing_faults ... ok
+test coded::tests::the_range_coder_round_trips_any_bit_sequence_exactly ... ok
+test scene::dictionary::tests::indexed_find_matches_ordered_scan_and_its_work ... ok
+test temporal::tests::varint_helpers_are_canonical ... ok
+test temporal::tests::rejects_unknown_operations_modes_and_flags ... ok
+test temporal::tests::version_seven_base_is_accepted ... ok
+test temporal::tests::single_rule_payload_matches_encoder ... ok
+test tests::crc_standard_vector ... ok
+test tests::rejects_unknown_features_and_malicious_counts_with_valid_crc ... ok
+test tests::resource_budgets_fail_before_allocation ... ok
+test tests::arbitrary_short_byte_sequences_never_panic ... ok
+test tests::rejects_every_truncation_and_corruption ... ok
+test tests::round_trip_all_modes_and_independent_boundaries ... ok
+test audio::rice::tests::partitioned_rice_roundtrips_and_rejects_bad_framing ... ok
+test tiled::tests::sealed_files_reopen_and_bricks_read_back ... ok
+test coded::tests::the_cost_estimate_tracks_the_real_coder ... ok
+test tiled::tests::unsealed_corrupt_and_mismatched_files_are_rejected ... ok
+test coded::tests::colour_residuals_invert_for_every_prediction ... ok
+test tiled::tests::samples_bricks_stream_and_programme_bricks_do_not ... ok
+test temporal::tests::single_byte_mutations_with_repaired_crc_never_panic ... ok
+test coded::tests::every_refinement_combination_round_trips ... ok
+test coded::tests::programmes_round_trip_under_every_context_model ... ok
+
+test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+
+
+running 9 tests
+test float_preserves_nan_payloads_and_signed_zero ... ok
+test streaming_io_failures_and_declared_limits ... ok
+test malformed_and_limits ... ok
+test effective_depth_and_widened_side_minimum ... ok
+test raw_fallback_and_silence_cost ... ok
+test streaming_equivalence_and_fail_closed ... ok
+test delayed_and_inverted_channels ... ok
+test hostile_independent_blocks_and_exact_stereo_extremes ... ok
+test exact_experts_and_ablations ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+
+running 8 tests
+test rational_audio_video_timing_has_no_accumulated_rounding ... ok
+test producer_panics_are_controlled_errors ... ok
+test timeout_can_be_retried_without_poisoning_the_lane ... ok
+test valid_prefix_then_persistent_corruption_error ... ok
+test empty_tail_admission_and_hostile_block_sizes ... ok
+test cancellation_drops_full_queue_and_wakes_the_producer ... ok
+test exact_lane_order_and_bounded_prefetch ... ok
+test retryable_timeout_and_bounded_shutdown_for_blocked_io ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 4 tests
+test mutated_lpc_payloads_never_panic_or_overflow ... ok
+test wasted_bits_extremes_and_float_bits_roundtrip ... ok
+test parallel_archival_matches_serial_bytes ... ok
+test lpc_and_partitions_shrink_tonal_audio_and_are_feature_negotiated ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+
+running 4 tests
+test seeking_does_not_reconstruct_preceding_blocks ... ok
+test direct_seek_matches_sample_ranges_and_respects_index_budget ... ok
+test admission_and_partial_input_fail_closed ... ok
+test workers_are_exact_deterministic_and_window_bounded ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 5 tests
+test residual_expert_works_without_predictors_and_rejects_hostile_unary ... ok
+test segmentation_beats_full_framing_cost_and_preserves_direct_seeks ... ok
+test rice_reduces_sparse_predictive_residuals_and_is_feature_negotiated ... ok
+test rice_and_adaptive_are_identical_across_serial_parallel_lane_and_seek ... ok
+test extreme_samples_float_bits_cost_weights_and_ablation_remain_exact ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 98 tests
+test chroma::tests::rejects_non_lines_constants_and_out_of_gamut ... ok
+test chroma::tests::five_pixels_and_signed_deviations_are_exact ... ok
+test cidm::tests::depth_controls_parallax_and_near_plane_occludes ... ok
+test cidm::tests::negative_subpixel_camera_uses_floor_and_zoom_is_shared ... ok
+test cidm::tests::enforces_cumulative_texture_work_and_resident_capacity_limits ... ok
+test chroma::tests::regions_own_half_open_rectangles_and_validate_bases ... ok
+test cidm::tests::rejects_invalid_geometry_without_panicking ... ok
+test cidm::tests::residual_addresses_must_be_unique_ordered_and_in_bounds ... ok
+test chroma::tests::contraction_is_exact_and_rejects_out_of_space ... ok
+test colour::tests::black_white_limited_bt709 ... ok
+test colour::tests::bt2020_limited_roundtrip_8bit ... ok
+test colour::tests::bt601_limited_roundtrip_8bit ... ok
+test colour::tests::bt709_limited_roundtrip_8bit ... ok
+test colour::tests::check_supported_passes ... ok
+test colour::tests::full_range_roundtrip ... ok
+test colour::tests::unsupported_tags_rejected ... ok
+test colour::tests::depth_narrowing_preserves_midpoints ... ok
+test colour::tests::y4m_tags_roundtrip ... ok
+test monotonic::tests::construction_rejects_degenerate_topologies_and_directions ... ok
+test monotonic::tests::knot_ticks_return_exact_values_including_the_final_knot ... ok
+test monotonic::tests::cost_and_encoded_len_are_deterministic_in_knot_count ... ok
+test monotonic::tests::rounding_matches_the_house_temporal_rounding ... ok
+test monotonic::tests::sampling_rounds_signed_deltas_to_nearest_ties_away_from_zero ... ok
+test monotonic::tests::ticks_outside_the_domain_or_span_are_errors ... ok
+test monotonic::tests::unrepresentable_intermediates_are_errors_not_wrapped ... ok
+test monotonic::tests::split_at_requires_interior_knots_and_preserves_direction ... ok
+test palette::tests::fit_palette_equals_new_over_the_distinct_sample_set ... ok
+test palette::tests::construction_deduplicates_sorts_and_is_deterministic ... ok
+test palette::tests::population_cost_matches_the_hand_computed_formula ... ok
+test monotonic::tests::turning_knot_is_evaluated_identically_by_both_segments ... ok
+test monotonic::tests::valid_vectors_round_trip_accessors_costs_and_splitting ... ok
+test palette::tests::index_of_matches_exactly_and_colour_rejects_out_of_range ... ok
+test properties::tests::break_overlap_priority_and_expiry_resume_base ... ok
+test properties::tests::ancestor_break_is_applied_once_after_child_differential ... ok
+test properties::tests::curve_seek_redefinition_and_signed_rounding_are_direct ... ok
+test properties::tests::definition_ties_keep_the_earliest_table_record ... ok
+test properties::tests::enforces_counts_and_per_resolve_work_budget ... ok
+test properties::tests::depth_and_actual_curve_capacity_are_bounded ... ok
+test properties::tests::failed_scope_reserve_is_transactional ... ok
+test properties::tests::inherits_and_respects_scope_and_definition_termination ... ok
+test properties::tests::missing_invalidation_and_differential_are_distinct ... ok
+test properties::tests::rejects_bad_hierarchy_knots_and_checked_overflow ... ok
+test regional_gain::tests::one_frame_domain_needs_one_knot_per_curve_and_bounds_offsets ... ok
+test regional_gain::tests::scene_rejects_competing_gain_models ... ok
+test regional_gain::tests::region_cap_and_first_match_selection ... ok
+test regional_gain::tests::rejects_overlapping_out_of_frame_and_empty_regions ... ok
+test ssp::tests::plans_refuse_bad_geometry_and_counts ... ok
+test temporal::tests::empty_layer_is_identity_over_gain_modulation_and_gates ... ok
+test regional_gain::tests::resources_aggregate_groups_and_honour_limits ... ok
+test ssp::tests::plans_accept_flat_causal_references_and_sum_the_frames ... ok
+test temporal::tests::expiry_resumes_underlying_at_domain_end ... ok
+test temporal::tests::evaluation_charges_work_and_output_and_rejects_bad_queries ... ok
+test property_video::tests::prepared_runtime_preserves_inheritance_break_expiry_and_counted_work ... ok
+test property_video::tests::patch_partition_lifetimes_and_aggregate_build_budgets_are_checked ... ok
+test regional_gain::tests::zero_base_group_rule_is_encoder_side_and_gain_range_shared ... ok
+test monotonic::tests::knot_limit_precedes_value_scans_and_admits_the_boundary ... ok
+test palette::tests::index_width_follows_the_zero_one_two_byte_boundaries ... ok
+test temporal::tests::limits_charge_temporal_and_base_together ... ok
+test temporal::tests::gamut_is_rejected_never_clamped ... ok
+test temporal::tests::motion_caches_are_unsupported ... ok
+test temporal::tests::precedence_is_priority_then_lowest_ordinal ... ok
+test temporal::tests::root_curve_rounds_signed_ties_away_from_zero ... ok
+test temporal::tests::region_arithmetic_and_curve_sampling_never_wrap_or_panic ... ok
+test ssp::tests::plans_refuse_bad_references ... ok
+test temporal::tests::rule_validation_rejects_domains_order_shapes_and_references ... ok
+test tests::asynchronous_ownership_and_half_open_boundaries ... ok
+test tests::gain_curve_interpolates_signed_deltas_and_enforces_shape_and_range ... ok
+test tests::interpolation_large_ticks_is_bounded ... ok
+test tests::malformed_modes_fail_without_panics ... ok
+test tests::modulation_accepts_single_frame_and_rejects_topology_and_limits ... ok
+test tests::modulation_resource_limits_precede_malformed_payload_scans ... ok
+test temporal::tests::zonal_validation_rejects_topology_depth_overlap_and_range ... ok
+test temporal::tests::trajectory_delta_and_population_members_use_local_ticks ... ok
+test temporal::tests::root_validation_rejects_topology_and_range ... ok
+test temporal::tests::unvalidated_inconsistent_layers_fail_without_panic ... ok
+test temporal::tests::zonal_children_compose_parent_once_and_deepest_zone_wins ... ok
+test tests::modulation_rounds_signed_ties_away_from_zero ... ok
+test tests::piecewise_exact_knots_and_descending_segments ... ok
+test tests::rejects_gaps_overlaps_empty_and_missing_coverage ... ok
+test tests::resource_limits_fail_before_traversal ... ok
+test tests::scene_knot_limit_aggregates_field_and_modulation ... ok
+test tests::scene_knot_limit_aggregates_field_modulation_and_gain ... ok
+test tests::scene_knot_limit_aggregates_regional_groups ... ok
+test tests::signed_rounding_and_endpoints ... ok
+test tests::video_shape_and_timebase_validation ... ok
+test tiled::tests::budgeted_plans_are_deterministic_and_bounded ... ok
+test tiled::tests::invalid_plans_are_rejected ... ok
+test tiled::tests::spans_bound_the_spill_and_widen_tiles ... ok
+test tiled::tests::tiles_and_windows_cover_the_picture_and_timeline_exactly ... ok
+test tiled::tests::two_pass_plans_share_tiles_and_bound_the_full_timeline ... ok
+test zones::tests::rejects_dependency_cycles_including_parent_edges ... ok
+test zones::tests::rejects_duplicate_ids_reserved_ids_and_self_dependencies ... ok
+test zones::tests::rejects_parent_chains_deeper_than_the_limit ... ok
+test zones::tests::rejects_unknown_parent_dependency_and_self_references ... ok
+test zones::tests::rejects_zero_overflowing_and_oversized_rectangles ... ok
+test zones::tests::temporal_ranges_reject_empty_spans_and_out_of_programme_lifetimes ... ok
+test zones::tests::valid_registry_round_trips_accessors_and_geometry ... ok
+test zones::tests::zone_and_dependency_count_bounds_are_enforced ... ok
+
+test result: ok. 98 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 33 tests
+test cidm::tests::cumulative_work_and_resident_plus_output_are_bounded ... ok
+test property_video::tests::child_differential_and_replacement_break_resume_on_expiry ... ok
+test property_video::tests::break_addition_expires_and_invalid_state_is_distinct_from_zero ... ok
+test property_video::tests::partial_region_crossing_patch_boundaries_is_row_major ... ok
+test cidm::tests::direct_seek_region_occlusion_and_residual ... ok
+test property_video::tests::random_access_curve_sampling_and_rectangular_region ... ok
+test property_video::tests::static_zero_is_a_valid_rgb_channel_value ... ok
+test property_video::tests::rejects_out_of_range_values_timestamps_regions_and_tight_budgets ... ok
+test tests::direct_seek_boundary_order_and_cropped_region ... ok
+test temporal::tests::motion_bases_are_unsupported ... ok
+test temporal::tests::rejects_bad_queries_and_invalid_scenes ... ok
+test tests::gain_rounds_per_channel_supports_full_range_and_direct_seeks ... ok
+test tests::gate_cursor_steps_only_to_the_same_or_next_tick ... ok
+test tests::gain_then_additive_composition_precedes_gamut_check_and_motion ... ok
+test temporal::tests::empty_layer_matches_base_decoder ... ok
+test temporal::tests::region_maps_rect_and_matches_full_frame_crop ... ok
+test temporal::tests::tight_limits_fail_with_limit_errors ... ok
+test tests::modulation_composes_once_and_applies_before_motion_in_regions_and_seeks ... ok
+test tests::modulation_rejects_out_of_gamut_instead_of_clamping ... ok
+test tests::sequence_allocation_and_aggregate_work_are_bounded ... ok
+test tests::regional_group_sampling_and_selection_are_bounded_by_work ... ok
+test tests::regional_groups_apply_per_region_on_direct_seeks_and_default_elsewhere ... ok
+test zonal_cache::tests::constant_gate_cache_survives_neighbor_gate_changes ... ok
+test tests::regional_offset_composes_after_gain_and_shares_one_gamut_check ... ok
+test zonal_cache::tests::cropped_region_visits_only_its_rows_within_a_tight_budget ... ok
+test tests::regional_offset_interpolates_with_house_rounding ... ok
+test tests::gate_cursor_sequences_match_direct_seeks_byte_for_byte ... ok
+test tests::rejects_invalid_queries_and_invalid_programmes ... ok
+test zonal_cache::tests::random_access_full_and_region_match_reference_decoder ... ok
+test zonal_cache::tests::sequence_and_invalid_region_or_resource_budget ... ok
+test zonal_cache::tests::tight_output_budget_and_sequence_work_are_bounded ... ok
+test zonal_cache::tests::distinct_schedules_group_within_a_linear_work_envelope ... ok
+test tests::gate_cursor_never_changes_accepted_requests_or_work ... ok
+
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test caches_composite_in_priority_then_cache_id_order ... ok
+test cache_overlay_work_is_bounded ... ok
+test sprites_outside_the_field_are_clipped ... ok
+test transparent_samples_let_lower_caches_show_through ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test digest::tests::domain_separation_binds_lengths_domains_and_order ... ok
+test digest::tests::split_updates_match_one_update ... ok
+test digest::tests::fips_180_4_vectors ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 14 tests
+test insert_get_roundtrip_counts_hits_and_misses ... ok
+test derive_key_rejects_unset_namespaces_and_oversized_parts ... ok
+test backwards_clock_samples_are_rejected_on_every_entry_point ... ok
+test oversized_values_are_rejected_before_any_mutation ... ok
+test lru_eviction_prefers_untouched_entries_and_lowest_key_ties ... ok
+test duplicate_insert_replaces_value_and_recounts_capacity ... ok
+test derive_key_binds_every_declared_field ... ok
+test eviction_ties_break_toward_the_lowest_key ... ok
+test namespaces_isolate_storage_and_purges ... ok
+test purge_removes_exactly_one_entry_and_confidential_wipe_keeps_books ... ok
+test retain_expires_aged_entries_and_get_purges_on_reach ... ok
+test limits_and_policy_validation_rejects_zero_and_inverted_bounds ... ok
+test insert_applies_expiry_before_making_room ... ok
+test exhausted_eviction_budget_returns_limit_until_retain ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test unused_metrics_remain_unknown_and_queue_wait_is_explicit ... ok
+test rejects_unknown_or_ineligible_telemetry_and_unsupported_operations ... ok
+test chooses_remote_only_when_supported_measurably_better_and_deterministically ... ok
+test validates_nonfinite_cost_inputs_and_resource_limits ... ok
+test scheduling_uses_current_completion_state_and_rejects_duplicate_worker_ids ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test encoded_records_roundtrip_with_exact_lengths_and_field_offsets ... ok
+test decode_rejects_wrong_version_kind_and_lengths ... ok
+test replay_preserves_acceptance_order_and_supports_lookup ... ok
+test result_digests_pass_through_unmodified ... ok
+test replay_rejects_invalid_sequences ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test rejects_ambiguous_unbounded_or_cyclic_graphs ... ok
+test dependency_readiness_and_canonical_order_survive_reordered_completion ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test competing_operations_share_one_ceiling_and_failures_release_reservations ... ok
+test expensive_sections_reduce_admitted_concurrency ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 7 tests
+test limits_validation_rejects_zero_and_unfittable_bounds ... ok
+test create_existing_wrong_magic_and_empty_file_recovery ... ok
+test roundtrip_replay_includes_zero_length_record ... ok
+test corrupted_payload_drops_last_record_on_reopen ... ok
+test reopen_replays_identical_payloads_and_accumulates ... ok
+test append_bounds_reject_without_mutating_journal ... ok
+test torn_tail_truncates_to_last_good_frame ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 4 tests
+test result_identity_includes_job_task_worker_and_attempt ... ok
+test expired_attempt_cannot_complete_or_renew_a_reassigned_task ... ok
+test renewal_and_cancellation_obey_exclusive_deadlines ... ok
+test zero_excessive_overflow_and_backwards_times_leave_work_retryable ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 7 tests
+test invalid_targets_fail_without_constructing_tracker ... ok
+test bounded_fidelity_can_stabilize_and_regress_without_rewriting_first_tors ... ok
+test rejects_stale_or_unverified_results_even_when_late_caching_is_permitted ... ok
+test late_results_do_not_wait_and_lossless_never_implicitly_falls_back_to_lossy ... ok
+test tors_requires_a_full_continuous_window_and_counts_startup_delay ... ok
+test quality_oscillation_deadlines_discontinuity_and_silence_reset_the_window ... ok
+test stale_generations_and_backward_clocks_do_not_corrupt_current_run ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 9 tests
+test checked_reader_rejects_session_and_sequence_before_payload_read ... ok
+test checked_reader_does_not_advance_until_payload_validated_and_permit_committed ... ok
+test oversized_header_is_rejected_before_payload_read ... ok
+test fixed_wire_layout_and_registry_round_trip ... ok
+test stream_io_faults_propagate_including_partial_headers_and_payloads ... ok
+test reliable_stream_handles_short_reads_and_consecutive_frames ... ok
+test rejects_truncated_headers_reserved_flags_versions_and_lengths ... ok
+test unsupported_negotiated_minor_never_enables_a_future_wire_profile ... ok
+test version_negotiation_and_session_replay_checks_are_explicit ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 6 tests
+test completed_job_restores_fully_and_becomes_idempotent ... ok
+test live_lease_blocks_restore_until_cancelled ... ok
+test duplicate_restore_counts_nothing_new ... ok
+test partial_restore_leaves_dependents_ready ... ok
+test recover_job_replays_from_any_record_source ... ok
+test restore_rejects_out_of_dependency_order ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 6 tests
+test out_of_order_results_drain_once_in_canonical_order ... ok
+test enforces_capacity_and_retries_without_losing_existing_results ... ok
+test suffix_results_cannot_exhaust_space_reserved_for_the_missing_head ... ok
+test result_and_lease_commit_together_and_duplicate_delivery_is_idempotent ... ok
+test transaction_store_cannot_mix_jobs_with_identical_task_ids ... ok
+test stale_and_quota_rejected_results_change_neither_side_of_transaction ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test sweep_arguments_are_validated_before_the_filesystem ... ok
+test missing_directory_is_an_io_error ... ok
+test examination_cap_leaves_the_rest_for_the_next_call ... ok
+test removal_budget_stops_between_calls ... ok
+test sweep_removes_rejected_files_in_sorted_order_and_skips_others ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test source_position_dispatch_priority_and_output_order_are_independent ... ok
+test invalid_source_addresses_are_rejected_before_scheduling ... ok
+test lease_policy_changes_respect_dependencies_live_assignments_and_expiry ... ok
+test diamond_and_duplicate_completions_release_only_affected_dependencies ... ok
+test every_valid_completion_permutation_assembles_the_same_bytes ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test explicit_drain_without_active_work_returns_to_standby ... ok
+test invalid_policies_clock_reversal_and_recovery_overflow_fail ... ok
+test burst_boundary_enters_recovery_until_cooldown_completes ... ok
+test unknown_or_out_of_range_telemetry_fails_closed ... ok
+test pressure_change_stops_new_work_and_drain_finishes_current_task ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test managed_group_is_explicit_and_idempotent ... ok
+test pairing_requires_token_and_pins_identity_then_revocation_is_immediate ... ok
+test expiry_capacity_replacement_and_monotonic_time_are_bounded ... ok
+test replacing_pairing_invalidates_old_token_and_identity_binding ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test limits_replay_cancellation_and_drain_keep_accounting_bounded ... ok
+test unauthorised_or_unsupported_requests_cannot_reserve_resources ... ok
+test missing_telemetry_and_clock_reversal_are_rejected ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 14 tests
+test discovery::tests::instance_suffix_is_safe_and_distinguishes_opaque_ids ... ok
+test discovery::tests::accepts_only_the_advertised_tls_tcp_worker_protocol ... ok
+test session::tests::trailing_frames_and_wrong_job_are_rejected ... ok
+test session::tests::rejects_noncanonical_or_nested_cbor ... ok
+test session::tests::canonical_control_and_exact_encode_decode ... ok
+test session::tests::unknown_fields_versions_and_operations_produce_structured_error ... ok
+test transport::tests::rejects_transport_lengths_before_allocating_payload ... ok
+test identity::tests::persists_identity_and_rejects_partial_files ... ok
+test identity::tests::mutually_pinned_peers_handshake_and_untrusted_peer_fails ... ok
+test enrollment::tests::pinned_pairing_rejects_wrong_pin_and_token_then_records_both_peers ... ok
+test enrollment::tests::expiry_attempt_count_and_request_size_are_bounded ... ok
+test transport::tests::quic_reuses_authenticated_connection_and_applies_live_revocation ... ok
+test transport::tests::tcp_reuses_authenticated_connection_and_applies_live_revocation ... ok
+test transport::tests::auto_falls_back_to_tcp_without_retrying_a_workload ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.16s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 36 tests
+test media::tests::detect_y4m ... ok
+test media::tests::reject_unknown ... ok
+test probe::tests::layouts_count_what_each_gate_carries ... ok
+test probe::tests::the_registry_finds_shared_and_copied_gates ... ok
+test media::tests::detect_rgbv ... ok
+test probe::tests::med_and_the_colour_transform_are_exact ... ok
+test sha256::tests::split_updates_match_one_update ... ok
+test ssp_probe::tests::candidates_find_recurrence_within_each_horizon ... ok
+test ssp_probe::tests::cuts_need_absolute_and_relative_jumps ... ok
+test ssp_probe::tests::mad_counts_mean_absolute_difference ... ok
+test ssp_probe::tests::shots_cover_every_frame_once ... ok
+test tests::canonical_source_roundtrip ... ok
+test tests::known_quality_vector ... ok
+test probe::tests::predictive_coding_separates_structure_from_noise ... ok
+test ssp_probe::tests::compensation_recovers_a_translation ... ok
+test probe::tests::adaptive_costs_track_the_source_entropy ... ok
+test tests::source_stream_admits_by_residency_not_file_bytes ... ok
+test tests::source_metadata_and_frame_headers_are_bounded ... ok
+test y4m::tests::parse_basic_header ... ok
+test y4m::tests::parse_header_with_matrix_and_range ... ok
+test probe::tests::compiled_programmes_round_trip_through_their_costs ... ok
+test y4m::tests::read_write_frame ... ok
+test tests::windowed_quality_equals_whole_quality ... ok
+test ssp_probe::tests::switching_uses_an_exact_reference_and_ignores_a_useless_one ... ok
+test y4m::tests::rejects_interlaced ... ok
+test y4m::tests::rejects_non_444 ... ok
+test y4m::tests::rejects_unknown_matrix ... ok
+test sha256::tests::fips_180_4_vectors ... ok
+test y4m::tests::roundtrip_write_read_header ... ok
+test ssp_corpus::tests::negative_control_has_no_exact_recurrence ... ok
+test ssp_corpus::tests::recurring_plates_are_bit_exact_and_other_elements_differ ... ok
+test ssp_corpus::tests::every_frame_has_the_declared_extent ... ok
+test ssp_corpus::tests::corpora_are_deterministic ... ok
+test ssp_corpus::tests::the_real_detector_finds_the_scripted_cuts ... ok
+test tests::streaming_source_read_matches_parse ... ok
+test tests::source_stream_matches_parse_and_hashes_the_exact_bytes ... ok
+
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.57s
+
+
+running 9 tests
+test calibrated_costs_are_always_valid ... ok
+test predictor_selection_is_exact_and_shrinks_mixed_content ... ok
+test limits_bound_parsing_and_unsupported_scenes_are_refused ... ok
+test programme_costs_account_for_every_part_and_match_the_coder ... ok
+test phase3_programme_contexts_shrink_compiled_fixtures ... ok
+test programmes_with_every_gate_kind_round_trip_exactly ... ok
+test the_replanned_candidate_is_exact_and_never_larger ... ok
+test compiled_scenes_and_samples_round_trip_and_shrink ... ok
+test truncated_or_altered_files_are_refused_without_panicking ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.35s
+
+
+running 1 test
+test programme_only_coding_never_discards_regional_transforms ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test neighbouring_pixels_have_independent_gate_boundaries ... ok
+test corpus_exact_lossy_seek_region_and_reproducible_bytes ... ok
+test parser_mutation_regression_never_panics ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+
+running 2 tests
+test fitted_parent_differential_beats_flat_and_dense_curves_exactly ... ok
+test fitting_preserves_fidelity_and_never_increases_selected_file_size ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 7 tests
+test malformed_property_blocks_and_nulled_operators_are_invalid ... ok
+test contraction_and_nulls_round_trip_smaller_with_exact_seeks ... ok
+test dcss_disabled_null_only_files_still_carry_contracted_colours ... ok
+test full_span_scenes_and_disabled_flags_retain_legacy_encodings ... ok
+test wrappers_admit_version_six_bases_with_exact_reconstruction ... ok
+test rejects_every_truncation_and_single_byte_corruption ... ok
+test compiled_scenes_round_trip_through_version_six_when_admitted ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test long_bricks_skip_the_replan_and_short_ones_are_unchanged ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+
+
+running 5 tests
+test gain_intermediate_range_is_checked_after_additive_composition ... ok
+test v5_composes_gain_additive_and_motion_with_direct_seeks ... ok
+test v5_rejects_recursive_wrappers_metadata_coefficients_and_malicious_counts ... ok
+test non_global_changes_and_zero_base_channels_keep_the_existing_representation ... ok
+test compiler_uses_exact_global_gain_only_on_whole_file_improvement ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 6 tests
+test purely_spatial_fields_have_no_temporal_allocations ... ok
+test packed_roundtrip_preserves_all_gates_direct_seeks_regions_and_expiry ... ok
+test resource_and_query_limits_are_explicit ... ok
+test complete_file_admission_ablation_and_budget_fallback ... ok
+test sparse_line_count_is_independent_of_screen_width_limit ... ok
+test malformed_wire_and_topology_fail_safely ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 7 tests
+test backing_mutation_truncation_and_io_failure_never_poison_cache ... ok
+test tile_size_is_independent_of_wire_layout_and_partial_tiles_reload ... ok
+test lru_cache_reuses_and_evicts_without_historical_playback ... ok
+test work_memory_queries_and_sink_failures_are_bounded ... ok
+test packed_and_paged_frames_regions_and_revelation_match_for_every_gate ... ok
+test regions_decode_when_the_whole_spatial_field_exceeds_residency ... ok
+test archive_validation_matches_packed_parser_on_malformed_inputs ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 7 tests
+test fields_without_scopes_keep_the_flag_free_v10_bytes ... ok
+test builder_residency_is_bounded ... ok
+test the_builder_keeps_brief_changes_as_dots_and_promotes_long_ones ... ok
+test scoped_fields_round_trip_and_decode_exactly ... ok
+test the_scoped_expert_is_admitted_on_complete_size_and_can_be_ablated ... ok
+test the_source_builder_is_exact_under_every_policy ... ok
+test malformed_scoped_files_are_refused ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+
+running 7 tests
+test dynamic_growth_gate_counts_and_work_are_bounded ... ok
+test frames_can_come_from_a_stream_without_materializing_video ... ok
+test first_changes_late_revelation_and_direct_regions_are_exact ... ok
+test incomplete_or_failed_observation_is_never_admitted ... ok
+test finish_checks_aggregate_conversion_residency ... ok
+test constant_changes_do_not_allocate_temporal_sample_histories ... ok
+test static_source_has_no_per_pixel_schedules_or_per_frame_history ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test the_streaming_encoder_and_range_decoder_refuse_bad_requests ... ok
+test rekeying_preserves_samples_and_is_deterministic ... ok
+test keys_fall_on_cuts_and_pay_for_themselves ... ok
+test every_range_decodes_exactly_from_the_nearest_key ... ok
+test damaged_or_inconsistent_key_indexes_are_refused ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.47s
+
+
+running 8 tests
+test exact_frame_and_work_limits_allow_eof_but_reject_a_further_frame ... ok
+test finish_rejects_unconsumed_frames_and_extra_rgbv_payload ... ok
+test all_depths_stream_to_clean_eof_and_hash_original_bytes ... ok
+test partial_or_oversized_headers_and_invalid_samples_fail_without_panics ... ok
+test truncated_planes_are_rejected_and_cannot_produce_a_digest ... ok
+test rgbv_short_reads_preserve_frames_count_and_digest ... ok
+test unknown_length_materialization_is_bounded_and_keeps_timing ... ok
+test unknown_count_growth_respects_an_exact_materialization_budget ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test modulation_expansion_queries_and_out_of_gamut_are_bounded ... ok
+test v4_hierarchy_signed_rounding_composition_and_direct_seeking ... ok
+test v4_rejects_corruption_recursive_containers_and_invalid_graphs ... ok
+test unsampled_exception_is_verified_and_curve_limit_retains_baseline ... ok
+test compiler_ablation_keeps_fidelity_and_selects_only_smaller_files ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+
+running 2 tests
+test property_expert_decode_equals_the_canonical_gate_sample_path ... ok
+test parser_mutation_wave_never_panics_and_accepts_only_canonical_files ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.14s
+
+
+running 16 tests
+test core_rejects_overlap_out_of_frame_empty_and_bad_topology ... ok
+test core_resources_and_scene_aggregates_reject_tight_limits ... ok
+test core_rejects_competing_gain_models ... ok
+test v16_accepts_plain_and_wrapper_bases ... ok
+test v16_rejects_recursive_and_foreign_embedded_bases ... ok
+test v16_round_trip_is_byte_identical_and_reports_stats ... ok
+test v16_structural_mutations_with_repaired_crc_are_rejected ... ok
+test exhausted_regional_work_returns_the_prior_scene_exactly ... ok
+test global_gain_result_is_retained_on_exposure_and_colour_gain ... ok
+test stats_report_regional_groups_and_bytes ... ok
+test compiled_regional_scene_decodes_exact_on_seeks_and_regions ... ok
+test regional_admitted_on_regional_exposure_and_smaller_than_global_attempt ... ok
+test field_only_alternative_is_retained_for_regional_scenes ... ok
+test repeated_regional_encodes_are_byte_identical ... ok
+test joint_regional_admitted_on_exposure_offset ... ok
+test v16_rejects_every_truncation_and_every_single_byte_corruption ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 5 tests
+test cache_reveals_persistent_field_and_overlap_tie_breaks_by_identifier ... ok
+test normalized_dictionary_preserves_different_gate_boundaries_and_durations ... ok
+test lossy_scene_compilation_obeys_hard_channel_error_limit ... ok
+test v2_scene_parser_rejects_truncation_and_mutation_without_panics ... ok
+test feature_ablations_preserve_source_quality_and_byte_determinism ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+
+running 3 tests
+test gate_rejects_the_negative_control ... ok
+test an_admitted_shot_saves_bytes_on_the_positive_corpus ... ok
+test gate_numbers_come_from_the_real_coder_only ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.93s
+
+
+running 10 tests
+test ssp_plan_validation_refuses_bad_references ... ok
+test primed_children_are_not_standalone_v13_files ... ok
+test truncated_altered_and_unsealed_files_are_refused ... ok
+test damaged_children_fail_only_the_reads_that_need_them ... ok
+test foundation_frames_are_reused_within_the_residency_bound ... ok
+test random_access_decodes_exact_ranges_from_shot_starts ... ok
+test ssp_file_round_trips_exactly_with_causal_references ... ok
+test ssp_encoding_is_byte_deterministic ... ok
+test admission_keeps_the_independent_file_when_ssp_does_not_pay ... ok
+test corpora_round_trip_with_admission_selectivity ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.88s
+
+
+running 12 tests
+test five_pixel_example_fits_but_whole_file_overhead_rejects_it ... ok
+test resource_limits_bound_expansion_and_optional_search_falls_back ... ok
+test v14_with_colour_plan_contracts_uncovered_pixels ... ok
+test all_gate_modes_mixed_rows_dictionary_motion_and_direct_seeks ... ok
+test mixed_regions_rows_constants_dictionary_motion ... ok
+test baseshift_is_not_modelled_and_stays_exact ... ok
+test limits_bound_v14_expansion_and_search_falls_back ... ok
+test regions_two_bands_emit_v14_exact_and_seek_directly ... ok
+test wrappers_embed_v14 ... ok
+test malformed_v3_models_counts_and_checksums_are_rejected_without_panics ... ok
+test compiler_corpus_is_exact_or_error_bounded_and_never_larger_per_scene ... ok
+test malformed_v14_region_tables_are_rejected_without_panics ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+
+running 17 tests
+test population_members_share_one_shape_at_different_times ... ok
+test queries_outside_the_scene_are_invalid ... ok
+test empty_layer_fails_exactly_where_the_base_decoder_fails ... ok
+test motion_cache_bases_are_unsupported ... ok
+test delta_adds_house_rounded_offsets_to_the_underlying_value ... ok
+test out_of_gamut_values_are_rejected_not_clamped_or_masked ... ok
+test precedence_is_total_per_tick_and_rules_do_not_stack ... ok
+test nested_zones_compose_root_parent_and_child_once ... ok
+test delta_member_adds_population_plus_deviation ... ok
+test random_access_seeks_equal_sequential_decoding ... ok
+test empty_layer_matches_base_decoder_frames_regions_and_sequences ... ok
+test sequence_output_bytes_cover_the_whole_sequence ... ok
+test sequence_work_is_shared_across_frames_and_enforced ... ok
+test replace_overrides_only_inside_its_rectangle_and_range ... ok
+test trajectory_member_emits_population_plus_deviation ... ok
+test trajectory_emits_house_rounded_samples_in_local_ticks ... ok
+test tight_limits_fail_with_limit_errors_never_panics_or_other_errors ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+
+running 6 tests
+test streamed_samples_bricks_equal_loaded_scenes ... ok
+test ranges_straddling_windows_and_lossy_bounds ... ok
+test one_brick_equals_the_whole_frame_native_file_plus_framing ... ok
+test spilled_timelines_are_exact_and_consolidate_to_the_full_window_file ... ok
+test brick_search_keeps_the_smaller_of_motion_and_motion_free ... ok
+test synthetic_sources_round_trip_exactly_under_every_plan ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.05s
+
+
+running 8 tests
+test near_cap_scenes_never_admit_unparseable_candidates ... ok
+test unprofitable_zones_retain_reference ... ok
+test holes_overlaps_and_child_timeline_mismatch_are_rejected ... ok
+test shared_raw_and_piecewise_payload_expansion_is_bounded ... ok
+test complete_file_win_exact_roundtrip_and_direct_seek ... ok
+test raw_piecewise_mixed_rows_and_single_frame_are_exact ... ok
+test aggregate_expansion_budgets_apply_before_clone ... ok
+test malformed_rectangles_counts_versions_and_timeline_fail_closed ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test exhausted_zone_cap_still_retains_reference ... ok
+test column_coherent_field_engages_v7_with_maximal_rectangles ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.88s
+
+
+running 5 tests
+test hand_built_trees_round_trip_and_composite_in_dependency_order ... ok
+test structurally_invalid_trees_are_refused ... ok
+test content_without_zone_structure_is_not_planned ... ok
+test every_truncation_and_altered_byte_is_refused_or_consistent ... ok
+test planned_trees_reconstruct_exactly_and_are_admitted_only_when_smaller ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+EXIT 0

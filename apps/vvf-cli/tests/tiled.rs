@@ -544,10 +544,33 @@ fn worker_counts_never_change_the_file() -> Result<()> {
                 "two-pass",
                 vec!["--window-frames", "7", "--span-frames", "16"],
             ),
+            // Spill bricks coded by the full brick search instead of samples
+            // mode: pass 2 rebuilds the same exact samples, so the output
+            // must not change (checked below).
+            (
+                "two-pass-search",
+                vec![
+                    "--window-frames",
+                    "7",
+                    "--span-frames",
+                    "16",
+                    "--spill-search",
+                ],
+            ),
             ("one-pass", vec!["--window-frames", "16", "--no-spill"]),
             (
                 "budget",
                 vec!["--window-frames", "7", "--memory-budget", "48MiB"],
+            ),
+            (
+                "budget-search",
+                vec![
+                    "--window-frames",
+                    "7",
+                    "--memory-budget",
+                    "48MiB",
+                    "--spill-search",
+                ],
             ),
             ("lossy", vec!["--window-frames", "7", "--max-error", "3"]),
             // Short windows under a budget: a brick's fixed per-pixel
@@ -585,6 +608,10 @@ fn worker_counts_never_change_the_file() -> Result<()> {
                 );
                 let report = stdout(&encoded);
                 assert!(report.contains(&format!("workers={workers}")), "{report}");
+                assert!(report.contains("schedule=pass1 "), "{report}");
+                if !extra.contains(&"--no-spill") {
+                    assert!(report.contains("schedule=pass2 "), "{report}");
+                }
                 let bytes = std::fs::read(&target)?;
                 match &reference {
                     None => reference = Some(bytes),
@@ -594,6 +621,13 @@ fn worker_counts_never_change_the_file() -> Result<()> {
                     ),
                 }
             }
+        }
+        for (samples, search) in [("two-pass", "two-pass-search"), ("budget", "budget-search")] {
+            assert!(
+                std::fs::read(path(&dir, &format!("{name}.{samples}.1.vvf")))?
+                    == std::fs::read(path(&dir, &format!("{name}.{search}.1.vvf")))?,
+                "{name}: the spill coder changed the file ({samples})"
+            );
         }
     }
     let source = path(&dir, "moving.rgbv");

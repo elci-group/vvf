@@ -423,7 +423,7 @@ fn make_document(
 /// trajectories share one property definition across all pixels. Unsupported
 /// scene-wide gain, modulation, and motion require different semantics.
 pub fn encode_property_candidate(scene: &Scene, limits: &Limits) -> Result<Vec<u8>, Error> {
-    if scene.modulation.is_some() || scene.gain.is_some() || !scene.motion.is_empty() {
+    if !scene.is_field_only() {
         return Err(Error::Unsupported(
             "property-video requires a pure field scene",
         ));
@@ -770,6 +770,7 @@ mod tests {
             },
             modulation: None,
             gain: None,
+            regional_gain: None,
             motion: Vec::new(),
         }
     }

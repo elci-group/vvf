@@ -14,6 +14,8 @@ vvf-decoder = { workspace = true }
 [features]
 default = []
 mesut = ["dep:vvf-execution", "vvf-decoder/mesut"]
+# Planner profile counters (`planner_profile`); compiled out by default.
+planner-profile = []
 
 [lints]
 workspace = true

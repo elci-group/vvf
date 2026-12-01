@@ -1,0 +1,42 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "name": "file: crates/vvf-core/src/lib.rs",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (43041 bytes)"
+    },
+    {
+      "name": "file: crates/vvf-verify/src/media.rs",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (12625 bytes)"
+    },
+    {
+      "name": "file: docs/evidence/qualification.md",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (4549 bytes)"
+    },
+    {
+      "name": "focused media, Y4M and regional-coding tests",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 14632 ms)"
+    },
+    {
+      "name": "retained workspace test log has no failures",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 50 ms)"
+    },
+    {
+      "name": "retained native-4K residency and fidelity evidence",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 50 ms)"
+    }
+  ],
+  "duration_ms": 14737
+}

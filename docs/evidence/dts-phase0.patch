@@ -1,0 +1,186 @@
+--- a/crates/vvf-compiler/src/lib.rs
++++ b/crates/vvf-compiler/src/lib.rs
+@@ -203,6 +203,34 @@
+     }
+ }
+ 
++pub(crate) mod p0 {
++    use std::cell::Cell;
++    use std::sync::atomic::{AtomicU64, AtomicU8, Ordering};
++    pub const NOTOKEN: u8 = 1;
++    pub const LOCALWORK: u8 = 2;
++    pub const REUSE: u8 = 4;
++    static FLAGS: AtomicU8 = AtomicU8::new(0);
++    pub static CALLS: AtomicU64 = AtomicU64::new(0);
++    pub static UNITS: AtomicU64 = AtomicU64::new(0);
++    thread_local! { static LOCAL: Cell<(u64, u64)> = const { Cell::new((0, 0)) }; }
++    pub fn init() {
++        let mut f = 0;
++        for (name, bit) in [("VVF_P0_NOTOKEN", NOTOKEN), ("VVF_P0_LOCALWORK", LOCALWORK), ("VVF_P0_REUSE", REUSE)] {
++            if std::env::var_os(name).is_some() { f |= bit; }
++        }
++        FLAGS.store(f, Ordering::Relaxed);
++    }
++    #[inline]
++    pub fn flag(bit: u8) -> bool { FLAGS.load(Ordering::Relaxed) & bit != 0 }
++    #[inline]
++    pub fn count(amount: usize) {
++        LOCAL.with(|c| { let (a, b) = c.get(); c.set((a + 1, b + amount as u64)); });
++    }
++    pub fn flush() {
++        LOCAL.with(|c| { let (a, b) = c.replace((0, 0)); CALLS.fetch_add(a, Ordering::Relaxed); UNITS.fetch_add(b, Ordering::Relaxed); });
++    }
++}
++
+ struct Work {
+     remaining: usize,
+     #[cfg(feature = "mesut")]
+@@ -223,8 +251,9 @@
+     }
+ 
+     fn charge(&mut self, amount: usize) -> Result<(), Error> {
++        p0::count(amount);
+         #[cfg(feature = "mesut")]
+-        if self
++        if !p0::flag(p0::NOTOKEN) && self
+             .cancellation
+             .as_ref()
+             .is_some_and(|token| token.is_cancelled())
+@@ -234,6 +263,9 @@
+         #[cfg(feature = "mesut")]
+         if let Some(shared) = &self.shared {
+             use std::sync::atomic::Ordering;
++            if p0::flag(p0::LOCALWORK) {
++                return Ok(());
++            }
+             let mut left = shared.load(Ordering::Relaxed);
+             loop {
+                 let next = left
+@@ -296,6 +328,27 @@
+     video: &Video,
+     options: &CompileOptions,
+     limits: &Limits,
++    work: &mut Work,
++) -> Result<Programme, Error> {
++    p0::init();
++    let started = std::time::Instant::now();
++    let result = compile_pixels_inner(video, options, limits, work);
++    p0::flush();
++    eprintln!(
++        "p0 compile_pixels pixels={} frames={} seconds={:.3} charge_calls={} charge_units={}",
++        video.frames.first().map_or(0, Vec::len),
++        video.frames.len(),
++        started.elapsed().as_secs_f64(),
++        p0::CALLS.swap(0, std::sync::atomic::Ordering::Relaxed),
++        p0::UNITS.swap(0, std::sync::atomic::Ordering::Relaxed),
++    );
++    result
++}
++
++fn compile_pixels_inner(
++    video: &Video,
++    options: &CompileOptions,
++    limits: &Limits,
+     work: &mut Work,
+ ) -> Result<Programme, Error> {
+     #[cfg(feature = "mesut")]
+--- a/crates/vvf-compiler/src/mesut_backend.rs
++++ b/crates/vvf-compiler/src/mesut_backend.rs
+@@ -71,6 +71,10 @@
+     let section = (256 * 1024 / add(output_bound, scratch)?.max(1))
+         .min(262_144 / work_estimate.max(1))
+         .clamp(1, 256);
++    let section = std::env::var("VVF_P0_SECTION").ok().and_then(|v| v.parse().ok()).unwrap_or(section);
++    let (mut prep_ns, mut run_ns, mut account_ns, mut waves, mut tasks_total) = (0u128, 0u128, 0u128, 0u64, 0u64);
++    let busy = Arc::new(std::sync::atomic::AtomicU64::new(0));
++    let t_compile = std::time::Instant::now();
+     let mut gates_used = 0;
+     let mut knots_used = 0;
+     let result = (|| {
+@@ -131,6 +135,7 @@
+                 mul(tasks, scratch)?,
+             )?;
+             reservation.resize(add(resident, wave_bytes)?)?;
++            let t_prep = std::time::Instant::now();
+             let mut jobs = Vec::new();
+             for _ in 0..tasks {
+                 if cursor == count {
+@@ -154,7 +159,9 @@
+                 let output_budget = limits.max_output_bytes - output_bytes;
+                 let gate_budget = limits.max_gates - gates_used;
+                 let knot_budget = limits.max_knots - knots_used;
++                let busy = busy.clone();
+                 let job = move |token: vvf_execution::CancellationToken| {
++                    let t_job = std::time::Instant::now();
+                     let token = external.map_or_else(
+                         || token.clone(),
+                         |external| {
+@@ -171,7 +178,21 @@
+                     };
+                     let mut results = Vec::new();
+                     reserve(&mut results, timelines.len(), &limits)?;
++                    let mut scratch = PlanScratch::default();
++                    let reuse = super::p0::flag(super::p0::REUSE);
+                     for timeline in timelines {
++                        if reuse {
++                            results.push(plan_pixel_reusing(
++                                &mut scratch,
++                                &timeline,
++                                &options,
++                                &limits,
++                                &mut work,
++                                output_budget,
++                                gate_budget,
++                                knot_budget,
++                            )?);
++                        } else {
+                         results.push(plan_pixel(
+                             &timeline,
+                             &options,
+@@ -181,7 +202,10 @@
+                             gate_budget,
+                             knot_budget,
+                         )?);
++                        }
+                     }
++                    super::p0::flush();
++                    busy.fetch_add(t_job.elapsed().as_nanos() as u64, Ordering::Relaxed);
+                     Ok(results)
+                 };
+                 jobs.push(ReadyJob::compute(
+@@ -195,6 +219,10 @@
+                 ));
+                 cursor = end;
+             }
++            prep_ns += t_prep.elapsed().as_nanos();
++            waves += 1;
++            tasks_total += jobs.len() as u64;
++            let t_run = std::time::Instant::now();
+             // A single ready section runs inline, with identical accounting.
+             let results = if parallel {
+                 pool.run_reserved(jobs, &reservation)?
+@@ -203,6 +231,8 @@
+                     .map(ReadyJob::inline)
+                     .collect::<Result<Vec<_>, _>>()?
+             };
++            run_ns += t_run.elapsed().as_nanos();
++            let t_acc = std::time::Instant::now();
+             for section in results {
+                 for (gates, bytes) in section {
+                     actual_output = add(actual_output, vvf_execution::schedule_bytes(&gates)?)?;
+@@ -224,7 +254,15 @@
+             }
+             resident = add(source, actual_output)?;
+             reservation.resize(resident)?;
++            account_ns += t_acc.elapsed().as_nanos();
+         }
++        eprintln!(
++            "p0 mesut workers={} section={} waves={} tasks={} prep_s={:.3} run_wall_s={:.3} busy_s={:.3} account_s={:.3} loop_s={:.3}",
++            pool.workers(), section, waves, tasks_total,
++            prep_ns as f64 / 1e9, run_ns as f64 / 1e9,
++            busy.load(Ordering::Relaxed) as f64 / 1e9, account_ns as f64 / 1e9,
++            t_compile.elapsed().as_secs_f64(),
++        );
+         let programme = Programme {
+             width: video.width,
+             height: video.height,

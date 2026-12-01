@@ -19,9 +19,33 @@ fn competing_operations_share_one_ceiling_and_failures_release_reservations() {
 fn expensive_sections_reduce_admitted_concurrency() {
     let budget = MemoryBudget::new(1000);
     let resident = budget.reserve(200).unwrap();
-    let cheap = resident.capacity(ResourceEstimate { bytes: 100, work: 100_000 }, 8, 8);
-    let costly = resident.capacity(ResourceEstimate { bytes: 600, work: 100_000 }, 8, 8);
+    let cheap = resident.capacity(
+        ResourceEstimate {
+            bytes: 100,
+            work: 100_000,
+        },
+        8,
+        8,
+    );
+    let costly = resident.capacity(
+        ResourceEstimate {
+            bytes: 600,
+            work: 100_000,
+        },
+        8,
+        8,
+    );
     assert!(cheap >= costly);
     assert_eq!(costly, 1);
-    assert_eq!(resident.capacity(ResourceEstimate { bytes: 900, work: 100_000 }, 8, 8), 0);
+    assert_eq!(
+        resident.capacity(
+            ResourceEstimate {
+                bytes: 900,
+                work: 100_000
+            },
+            8,
+            8
+        ),
+        0
+    );
 }

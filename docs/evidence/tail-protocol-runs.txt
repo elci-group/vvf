@@ -1,0 +1,124 @@
+# vvf binary 2528b5b8817bf24b; sources (sha256 prefixes):
+28fcab39a8453e49
+ece4e597da2e3a0a
+# vvf encode SRC --tiled --memory-profile consumer --window-frames 8 --span-frames 64 --spill-dir spill --max-work 1e11 --max-output-bytes 4GiB [off: --no-tail-order --no-late-help --no-tail-lookahead | t12: --no-tail-lookahead | all: (T3 was default-on at measurement time)]
+# source round config exit wall_s maxrss_kib output_sha256 load1
+crop	1	off	0	37.90 527716	3732feaf1715cfca	5.93
+crop	1	t12	0	47.02 520700	3732feaf1715cfca	9.39
+crop	1	all	0	46.27 567048	3732feaf1715cfca	11.60
+crop	2	all	0	42.25 579968	3732feaf1715cfca	10.93
+crop	2	t12	0	44.67 530580	3732feaf1715cfca	10.88
+crop	2	off	0	53.84 527532	3732feaf1715cfca	9.96
+strip	1	off	0	193.06 685976	2d0af0a51d565c9f	8.23
+strip	1	t12	0	155.03 707612	2d0af0a51d565c9f	10.10
+strip	1	all	0	156.77 695456	2d0af0a51d565c9f	10.71
+strip	2	all	0	167.66 764208	2d0af0a51d565c9f	13.02
+strip	2	t12	0	158.00 732324	2d0af0a51d565c9f	10.35
+strip	2	off	0	166.66 702000	2d0af0a51d565c9f	7.77
+DONE
+## crop.all.1.log
+candidates programme=16/10/13.9s replan=0/0/0.0s samples=16/6/44.7s replan_skipped=16
+passes=2 spill_window_frames=8 spill_bricks=128 spill_bytes=6092693 spans=2 span_frames=64 spill_peak_bytes=3116324
+pipeline=bounded-spans overlapped_pairs=0 ram_spans=2 disk_spans=0 peak_spill_ram_bytes=6291456 max_live_spans=2 tail_lookaheads=1 tail_handovers=0
+seconds_pass1=20.431 seconds_pass2=40.390 seconds_verify=0.035 frames_per_second=2.7664
+schedule=pass1 bricks=128 concurrency=8 peak_in_flight=8 worker_busy_percent=44.6 slowest_brick_seconds=1.089 peak_pending=8 reorder_limit=8 tail_seconds=9.046 tail_idle_worker_seconds=12.929
+schedule=pass2 bricks=16 concurrency=8 peak_in_flight=8 worker_busy_percent=72.7 slowest_brick_seconds=21.205 peak_pending=8 reorder_limit=8 tail_seconds=40.387 tail_idle_worker_seconds=88.002
+brick_help plans=12 helper_threads=12 late_helper_threads=12
+memory_budget=536870912 ledger_peak_bytes=535895229 workers=8
+## crop.all.2.log
+candidates programme=16/10/13.2s replan=0/0/0.0s samples=16/6/37.0s replan_skipped=16
+passes=2 spill_window_frames=8 spill_bricks=128 spill_bytes=6092693 spans=2 span_frames=64 spill_peak_bytes=3116324
+pipeline=bounded-spans overlapped_pairs=0 ram_spans=2 disk_spans=0 peak_spill_ram_bytes=6291456 max_live_spans=2 tail_lookaheads=1 tail_handovers=0
+seconds_pass1=17.821 seconds_pass2=36.579 seconds_verify=0.032 frames_per_second=3.0300
+schedule=pass1 bricks=128 concurrency=8 peak_in_flight=8 worker_busy_percent=44.9 slowest_brick_seconds=0.792 peak_pending=8 reorder_limit=8 tail_seconds=7.507 tail_idle_worker_seconds=9.760
+schedule=pass2 bricks=16 concurrency=8 peak_in_flight=8 worker_busy_percent=74.7 slowest_brick_seconds=20.558 peak_pending=8 reorder_limit=8 tail_seconds=36.575 tail_idle_worker_seconds=73.687
+brick_help plans=11 helper_threads=17 late_helper_threads=17
+memory_budget=536870912 ledger_peak_bytes=535895229 workers=8
+## crop.off.1.log
+candidates programme=16/10/9.3s replan=0/0/0.0s samples=16/6/29.5s replan_skipped=16
+passes=2 spill_window_frames=8 spill_bricks=128 spill_bytes=6092693 spans=2 span_frames=64 spill_peak_bytes=3116324
+pipeline=bounded-spans overlapped_pairs=0 ram_spans=2 disk_spans=0 peak_spill_ram_bytes=3145728 max_live_spans=2 tail_lookaheads=0 tail_handovers=0
+seconds_pass1=7.655 seconds_pass2=30.212 seconds_verify=0.029 frames_per_second=3.3770
+schedule=pass1 bricks=128 concurrency=8 peak_in_flight=8 worker_busy_percent=81.7 slowest_brick_seconds=0.497 peak_pending=8 reorder_limit=8 tail_seconds=6.796 tail_idle_worker_seconds=9.698
+schedule=pass2 bricks=16 concurrency=8 peak_in_flight=8 worker_busy_percent=71.0 slowest_brick_seconds=18.172 peak_pending=8 reorder_limit=8 tail_seconds=30.202 tail_idle_worker_seconds=69.834
+memory_budget=536870912 ledger_peak_bytes=501795104 workers=8
+## crop.off.2.log
+candidates programme=16/10/11.2s replan=0/0/0.0s samples=16/6/31.8s replan_skipped=16
+passes=2 spill_window_frames=8 spill_bricks=128 spill_bytes=6092693 spans=2 span_frames=64 spill_peak_bytes=3116324
+pipeline=bounded-spans overlapped_pairs=0 ram_spans=2 disk_spans=0 peak_spill_ram_bytes=3145728 max_live_spans=2 tail_lookaheads=0 tail_handovers=0
+seconds_pass1=11.206 seconds_pass2=42.603 seconds_verify=0.024 frames_per_second=2.3774
+schedule=pass1 bricks=128 concurrency=8 peak_in_flight=8 worker_busy_percent=80.8 slowest_brick_seconds=0.965 peak_pending=8 reorder_limit=8 tail_seconds=10.072 tail_idle_worker_seconds=15.183
+schedule=pass2 bricks=16 concurrency=8 peak_in_flight=8 worker_busy_percent=63.1 slowest_brick_seconds=25.578 peak_pending=8 reorder_limit=8 tail_seconds=42.588 tail_idle_worker_seconds=125.685
+memory_budget=536870912 ledger_peak_bytes=501795104 workers=8
+## crop.t12.1.log
+candidates programme=16/10/14.1s replan=0/0/0.0s samples=16/6/44.6s replan_skipped=16
+passes=2 spill_window_frames=8 spill_bricks=128 spill_bytes=6092693 spans=2 span_frames=64 spill_peak_bytes=3116324
+pipeline=bounded-spans overlapped_pairs=0 ram_spans=2 disk_spans=0 peak_spill_ram_bytes=3145728 max_live_spans=2 tail_lookaheads=0 tail_handovers=0
+seconds_pass1=7.935 seconds_pass2=39.017 seconds_verify=0.049 frames_per_second=2.7230
+schedule=pass1 bricks=128 concurrency=8 peak_in_flight=8 worker_busy_percent=82.2 slowest_brick_seconds=0.512 peak_pending=8 reorder_limit=8 tail_seconds=7.044 tail_idle_worker_seconds=9.765
+schedule=pass2 bricks=16 concurrency=8 peak_in_flight=8 worker_busy_percent=78.1 slowest_brick_seconds=25.131 peak_pending=8 reorder_limit=8 tail_seconds=39.007 tail_idle_worker_seconds=68.079
+brick_help plans=14 helper_threads=17 late_helper_threads=17
+memory_budget=536870912 ledger_peak_bytes=501795104 workers=8
+## crop.t12.2.log
+candidates programme=16/10/12.4s replan=0/0/0.0s samples=16/6/39.1s replan_skipped=16
+passes=2 spill_window_frames=8 spill_bricks=128 spill_bytes=6092693 spans=2 span_frames=64 spill_peak_bytes=3116324
+pipeline=bounded-spans overlapped_pairs=0 ram_spans=2 disk_spans=0 peak_spill_ram_bytes=3145728 max_live_spans=2 tail_lookaheads=0 tail_handovers=0
+seconds_pass1=10.394 seconds_pass2=34.228 seconds_verify=0.036 frames_per_second=2.8658
+schedule=pass1 bricks=128 concurrency=8 peak_in_flight=8 worker_busy_percent=81.8 slowest_brick_seconds=0.765 peak_pending=8 reorder_limit=8 tail_seconds=9.240 tail_idle_worker_seconds=13.166
+schedule=pass2 bricks=16 concurrency=8 peak_in_flight=8 worker_busy_percent=76.0 slowest_brick_seconds=18.197 peak_pending=8 reorder_limit=8 tail_seconds=34.215 tail_idle_worker_seconds=65.473
+brick_help plans=13 helper_threads=16 late_helper_threads=16
+memory_budget=536870912 ledger_peak_bytes=501795104 workers=8
+## strip.all.1.log
+candidates programme=60/45/42.1s replan=0/0/0.0s samples=60/15/127.9s replan_skipped=60
+passes=2 spill_window_frames=8 spill_bricks=480 spill_bytes=19586199 spans=2 span_frames=64 spill_peak_bytes=10221882
+pipeline=bounded-spans overlapped_pairs=0 ram_spans=2 disk_spans=0 peak_spill_ram_bytes=19922944 max_live_spans=2 tail_lookaheads=1 tail_handovers=1
+seconds_pass1=50.477 seconds_pass2=127.061 seconds_verify=0.062 frames_per_second=0.8165
+schedule=pass1 bricks=480 concurrency=8 peak_in_flight=8 worker_busy_percent=55.9 slowest_brick_seconds=0.725 peak_pending=14 reorder_limit=16 tail_seconds=5.812 tail_idle_worker_seconds=22.740
+schedule=pass2 bricks=60 concurrency=8 peak_in_flight=8 worker_busy_percent=78.8 slowest_brick_seconds=46.089 peak_pending=16 reorder_limit=16 tail_seconds=33.121 tail_idle_worker_seconds=148.624
+brick_help plans=37 helper_threads=54 late_helper_threads=54
+memory_budget=536870912 ledger_peak_bytes=536870610 workers=8
+## strip.all.2.log
+candidates programme=60/45/50.4s replan=0/0/0.0s samples=60/15/143.5s replan_skipped=60
+passes=2 spill_window_frames=8 spill_bricks=480 spill_bytes=19586199 spans=2 span_frames=64 spill_peak_bytes=10221882
+pipeline=bounded-spans overlapped_pairs=0 ram_spans=2 disk_spans=0 peak_spill_ram_bytes=19922944 max_live_spans=2 tail_lookaheads=1 tail_handovers=1
+seconds_pass1=53.074 seconds_pass2=135.084 seconds_verify=0.062 frames_per_second=0.7635
+schedule=pass1 bricks=480 concurrency=8 peak_in_flight=8 worker_busy_percent=53.8 slowest_brick_seconds=0.778 peak_pending=15 reorder_limit=16 tail_seconds=5.706 tail_idle_worker_seconds=20.876
+schedule=pass2 bricks=60 concurrency=8 peak_in_flight=8 worker_busy_percent=81.0 slowest_brick_seconds=56.782 peak_pending=16 reorder_limit=16 tail_seconds=34.648 tail_idle_worker_seconds=156.075
+brick_help plans=31 helper_threads=35 late_helper_threads=35
+memory_budget=536870912 ledger_peak_bytes=536147315 workers=8
+## strip.off.1.log
+candidates programme=60/45/43.3s replan=0/0/0.0s samples=60/15/127.4s replan_skipped=60
+passes=2 spill_window_frames=8 spill_bricks=480 spill_bytes=19586199 spans=2 span_frames=64 spill_peak_bytes=10221882
+pipeline=bounded-spans overlapped_pairs=0 ram_spans=2 disk_spans=0 peak_spill_ram_bytes=10485760 max_live_spans=2 tail_lookaheads=0 tail_handovers=0
+seconds_pass1=36.695 seconds_pass2=156.274 seconds_verify=0.063 frames_per_second=0.6630
+schedule=pass1 bricks=480 concurrency=8 peak_in_flight=8 worker_busy_percent=89.8 slowest_brick_seconds=1.809 peak_pending=16 reorder_limit=16 tail_seconds=6.308 tail_idle_worker_seconds=26.447
+schedule=pass2 bricks=60 concurrency=8 peak_in_flight=8 worker_busy_percent=69.9 slowest_brick_seconds=54.909 peak_pending=16 reorder_limit=16 tail_seconds=65.678 tail_idle_worker_seconds=318.382
+brick_help plans=1 helper_threads=1 late_helper_threads=0
+memory_budget=536870912 ledger_peak_bytes=515656909 workers=8
+## strip.off.2.log
+candidates programme=60/45/39.8s replan=0/0/0.0s samples=60/15/117.1s replan_skipped=60
+passes=2 spill_window_frames=8 spill_bricks=480 spill_bytes=19586199 spans=2 span_frames=64 spill_peak_bytes=10221882
+pipeline=bounded-spans overlapped_pairs=0 ram_spans=2 disk_spans=0 peak_spill_ram_bytes=10485760 max_live_spans=2 tail_lookaheads=0 tail_handovers=0
+seconds_pass1=31.155 seconds_pass2=135.431 seconds_verify=0.059 frames_per_second=0.7680
+schedule=pass1 bricks=480 concurrency=8 peak_in_flight=8 worker_busy_percent=89.4 slowest_brick_seconds=0.680 peak_pending=14 reorder_limit=16 tail_seconds=5.114 tail_idle_worker_seconds=23.564
+schedule=pass2 bricks=60 concurrency=8 peak_in_flight=8 worker_busy_percent=74.2 slowest_brick_seconds=47.830 peak_pending=16 reorder_limit=16 tail_seconds=45.750 tail_idle_worker_seconds=210.387
+brick_help plans=1 helper_threads=1 late_helper_threads=0
+memory_budget=536870912 ledger_peak_bytes=515610482 workers=8
+## strip.t12.1.log
+candidates programme=60/45/41.9s replan=0/0/0.0s samples=60/15/127.9s replan_skipped=60
+passes=2 spill_window_frames=8 spill_bricks=480 spill_bytes=19586199 spans=2 span_frames=64 spill_peak_bytes=10221882
+pipeline=bounded-spans overlapped_pairs=0 ram_spans=2 disk_spans=0 peak_spill_ram_bytes=10485760 max_live_spans=2 tail_lookaheads=0 tail_handovers=0
+seconds_pass1=31.273 seconds_pass2=123.663 seconds_verify=0.065 frames_per_second=0.8257
+schedule=pass1 bricks=480 concurrency=8 peak_in_flight=8 worker_busy_percent=90.2 slowest_brick_seconds=0.951 peak_pending=14 reorder_limit=16 tail_seconds=5.254 tail_idle_worker_seconds=21.715
+schedule=pass2 bricks=60 concurrency=8 peak_in_flight=8 worker_busy_percent=79.8 slowest_brick_seconds=46.019 peak_pending=16 reorder_limit=16 tail_seconds=29.537 tail_idle_worker_seconds=125.631
+brick_help plans=35 helper_threads=50 late_helper_threads=50
+memory_budget=536870912 ledger_peak_bytes=515539670 workers=8
+## strip.t12.2.log
+candidates programme=60/45/48.0s replan=0/0/0.0s samples=60/15/144.9s replan_skipped=60
+passes=2 spill_window_frames=8 spill_bricks=480 spill_bytes=19586199 spans=2 span_frames=64 spill_peak_bytes=10221882
+pipeline=bounded-spans overlapped_pairs=0 ram_spans=2 disk_spans=0 peak_spill_ram_bytes=10485760 max_live_spans=2 tail_lookaheads=0 tail_handovers=0
+seconds_pass1=34.009 seconds_pass2=123.906 seconds_verify=0.061 frames_per_second=0.8102
+schedule=pass1 bricks=480 concurrency=8 peak_in_flight=8 worker_busy_percent=89.0 slowest_brick_seconds=0.754 peak_pending=14 reorder_limit=16 tail_seconds=6.196 tail_idle_worker_seconds=26.745
+schedule=pass2 bricks=60 concurrency=8 peak_in_flight=8 worker_busy_percent=86.2 slowest_brick_seconds=56.392 peak_pending=16 reorder_limit=16 tail_seconds=28.040 tail_idle_worker_seconds=123.767
+brick_help plans=26 helper_threads=37 late_helper_threads=37
+memory_budget=536870912 ledger_peak_bytes=516722409 workers=8

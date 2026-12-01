@@ -11,6 +11,7 @@ use vvf_verify::synthetic;
 
 fn fixture() -> Scene {
     Scene {
+        regional_gain: None,
         field: Programme {
             width: 4,
             height: 2,
@@ -76,6 +77,7 @@ fn v5_composes_gain_additive_and_motion_with_direct_seeks() {
     let options = EncodeOptions {
         shared_functions: true,
         subspacing: true,
+        regions: false,
         dcss: false,
         null_classing: false,
     };
@@ -114,6 +116,7 @@ fn v5_composes_gain_additive_and_motion_with_direct_seeks() {
 #[test]
 fn gain_intermediate_range_is_checked_after_additive_composition() {
     let scene = Scene {
+        regional_gain: None,
         field: Programme {
             width: 1,
             height: 1,
@@ -145,6 +148,7 @@ fn gain_intermediate_range_is_checked_after_additive_composition() {
         &EncodeOptions {
             shared_functions: true,
             subspacing: true,
+            regions: false,
             dcss: false,
             null_classing: false,
         },
@@ -189,6 +193,7 @@ fn v5_rejects_recursive_wrappers_metadata_coefficients_and_malicious_counts() {
         &EncodeOptions {
             shared_functions: true,
             subspacing: true,
+            regions: false,
             dcss: false,
             null_classing: false,
         },
@@ -259,6 +264,7 @@ fn compiler_uses_exact_global_gain_only_on_whole_file_improvement() {
     let wire = EncodeOptions {
         shared_functions: true,
         subspacing: true,
+        regions: false,
         dcss: false,
         null_classing: false,
     };
@@ -320,6 +326,7 @@ fn non_global_changes_and_zero_base_channels_keep_the_existing_representation() 
             &EncodeOptions {
                 shared_functions: true,
                 subspacing: true,
+                regions: false,
                 dcss: false,
                 null_classing: false,
             },

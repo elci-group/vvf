@@ -4,9 +4,14 @@
 #![forbid(unsafe_code)]
 //!
 //! The dynamic programme finds the cheapest partition among generated constant,
-//! endpoint-linear, greedy piecewise-linear and raw candidates. It does not
-//! claim a global optimum over all possible quantised coefficients. Each fitted
-//! candidate is checked using the decoder's integer arithmetic before selection.
+//! endpoint-linear, greedy piecewise-linear and raw candidates. Piecewise
+//! fitting is opt-in (`CompileOptions::piecewise`, CLI `--piecewise`): on
+//! camera footage it was most of the planner's time and covered about none
+//! of the samples. Before that search, a timeline that one constant or one
+//! linear gate represents exactly, and whose cost no other partition can
+//! beat, is emitted directly. It does not claim a global optimum over all
+//! possible quantised coefficients. Each fitted candidate is checked using
+//! the decoder's integer arithmetic before selection.
 
 use vvf_core::{
     interpolate_rgb, Error, Gate, GateKind, Limits, Modulation, ModulationCurve, Programme, Rgb,
@@ -16,18 +21,22 @@ use vvf_core::{
 mod curve_fit;
 mod curve_opt;
 mod gain_opt;
-mod motion;
 #[cfg(feature = "mesut")]
 mod mesut_backend;
+mod motion;
 
 pub mod cidm;
+pub mod regional_gain_opt;
+pub mod ssp;
 pub mod coded;
 pub mod experts;
 pub mod hdls;
 pub mod hdls_source;
+pub mod hdls_scoped;
 pub mod property_video;
 pub mod temporal;
 pub mod tiled;
+pub mod zoned;
 
 #[cfg(test)]
 mod modulation_reference;
@@ -43,6 +52,12 @@ pub struct CompileOptions {
     pub max_work: usize,
     /// What the planner minimises per pixel (VVF-TD-004 Phase 2).
     pub gate_costs: GateCosts,
+    /// Search for greedy piecewise-linear gates. Off by default: the search
+    /// dominated planner time and, under version 13 prices, the gates it
+    /// found covered about none of the samples. The wire format still
+    /// decodes piecewise gates; this only decides whether the planner tries
+    /// to emit them.
+    pub piecewise: bool,
 }
 
 impl Default for CompileOptions {
@@ -52,6 +67,7 @@ impl Default for CompileOptions {
             max_segment_frames: 64,
             max_work: 100_000_000,
             gate_costs: GateCosts::FIXED_WIDTH,
+            piecewise: false,
         }
     }
 }
@@ -162,6 +178,12 @@ pub struct SceneCompileOptions {
     pub motion_cache: bool,
     pub shared_functions: bool,
     pub subspacing: bool,
+    /// Attempt exact rectangular SS-R region candidates (version 14);
+    /// ignored whenever `subspacing` is off.
+    pub regions: bool,
+    /// Attempt exact regional gain groups and joint gain-plus-offset fits
+    /// (version 16); ignored whenever `gain_curves` is off.
+    pub regional_gain: bool,
     /// Maximum differential modulation depth: 0 disables modulation, 1
     /// permits flat shared curves, and 2 permits one differential parent.
     pub max_break_diff_depth: u8,
@@ -182,6 +204,8 @@ impl Default for SceneCompileOptions {
             motion_cache: true,
             shared_functions: true,
             subspacing: true,
+            regions: true,
+            regional_gain: true,
             max_break_diff_depth: 2,
             curve_fitting: true,
             gain_curves: true,
@@ -191,10 +215,23 @@ impl Default for SceneCompileOptions {
     }
 }
 
+/// Work units a planner thread charges locally before publishing them to the
+/// shared counter, and between cancellation checks (VVF-DTS-001 P1). The
+/// planner charges about 60,000 times per pixel; synchronising on every
+/// charge made Mesut planning slower with every worker added.
+const WORK_PUBLISH: usize = 1 << 16;
+
 struct Work {
     remaining: usize,
-    #[cfg(feature = "mesut")]
+    /// The budget shared by the threads planning one programme. Threads
+    /// publish `pending` into it in batches: the total published can only
+    /// exceed the budget when the total charged does, which is exactly when
+    /// a serial plan exhausts it, so success never depends on the threads.
     shared: Option<std::sync::Arc<std::sync::atomic::AtomicUsize>>,
+    pending: usize,
+    /// Everything this account has charged: a pixel's work is the
+    /// difference across its plan (VVF-BB P1 replays it for twins).
+    charged: usize,
     #[cfg(feature = "mesut")]
     cancellation: Option<vvf_execution::CancellationToken>,
 }
@@ -203,36 +240,365 @@ impl Work {
     fn new(remaining: usize) -> Self {
         Self {
             remaining,
-            #[cfg(feature = "mesut")]
             shared: None,
+            pending: 0,
+            charged: 0,
+            #[cfg(feature = "mesut")]
+            cancellation: None,
+        }
+    }
+
+    /// A planner thread's account against `shared`. Call [`Work::publish`]
+    /// when the thread is done.
+    fn sharing(shared: std::sync::Arc<std::sync::atomic::AtomicUsize>) -> Self {
+        Self {
+            remaining: 0,
+            shared: Some(shared),
+            pending: 0,
+            charged: 0,
             #[cfg(feature = "mesut")]
             cancellation: None,
         }
     }
 
     fn charge(&mut self, amount: usize) -> Result<(), Error> {
-        #[cfg(feature = "mesut")]
-        if self.cancellation.as_ref().is_some_and(|token| token.is_cancelled()) {
-            return Err(Error::Limit("Mesut compute task cancelled or failed"));
-        }
-        #[cfg(feature = "mesut")]
-        if let Some(shared) = &self.shared {
-            use std::sync::atomic::Ordering;
-            let mut left = shared.load(Ordering::Relaxed);
-            loop {
-                let next = left.checked_sub(amount).ok_or(Error::Limit("compiler work"))?;
-                match shared.compare_exchange_weak(left, next, Ordering::Relaxed, Ordering::Relaxed) {
-                    Ok(_) => return Ok(()),
-                    Err(current) => left = current,
-                }
+        self.charged = self.charged.saturating_add(amount);
+        if self.shared.is_some() {
+            self.pending = self
+                .pending
+                .checked_add(amount)
+                .ok_or(Error::Limit("compiler work"))?;
+            if self.pending >= WORK_PUBLISH {
+                self.publish()?;
             }
+            return Ok(());
         }
+        #[cfg(feature = "mesut")]
+        self.check_cancelled()?;
         self.remaining = self
             .remaining
             .checked_sub(amount)
             .ok_or(Error::Limit("compiler work"))?;
         Ok(())
     }
+
+    /// Moves what this thread charged into the shared budget.
+    fn publish(&mut self) -> Result<(), Error> {
+        #[cfg(feature = "mesut")]
+        self.check_cancelled()?;
+        if let Some(shared) = &self.shared {
+            use std::sync::atomic::Ordering;
+            let amount = std::mem::take(&mut self.pending);
+            let mut left = shared.load(Ordering::Relaxed);
+            loop {
+                let next = left
+                    .checked_sub(amount)
+                    .ok_or(Error::Limit("compiler work"))?;
+                match shared.compare_exchange_weak(left, next, Ordering::Relaxed, Ordering::Relaxed)
+                {
+                    Ok(_) => break,
+                    Err(current) => left = current,
+                }
+            }
+        }
+        Ok(())
+    }
+
+    #[cfg(feature = "mesut")]
+    fn check_cancelled(&self) -> Result<(), Error> {
+        if self
+            .cancellation
+            .as_ref()
+            .is_some_and(|token| token.is_cancelled())
+        {
+            return Err(Error::Limit("Mesut compute task cancelled or failed"));
+        }
+        Ok(())
+    }
+}
+
+/// Spare tiled-brick workers that a large per-pixel plan may borrow
+/// (VVF-DTS-001 P2).
+///
+/// When a tiled pass has fewer bricks left than workers, or memory admits
+/// fewer bricks than workers, the idle workers are offered here. A plan
+/// that is large enough splits its pixels into chunks that the borrowed
+/// threads claim. Pixels are planned independently, and each pixel's
+/// result is checked in pixel order against what the serial planner would
+/// have had left, so the programme, and every success or `Limit` failure,
+/// is the serial planner's whatever the number of helpers.
+pub mod helpers {
+    use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
+    use std::sync::OnceLock;
+
+    static OFFERED: AtomicUsize = AtomicUsize::new(0);
+    static TAKEN: AtomicUsize = AtomicUsize::new(0);
+    static CALLS: AtomicU64 = AtomicU64::new(0);
+    static THREADS: AtomicU64 = AtomicU64::new(0);
+    static LATE: AtomicBool = AtomicBool::new(true);
+    static LATE_THREADS: AtomicU64 = AtomicU64::new(0);
+    static RESERVED: AtomicUsize = AtomicUsize::new(0);
+
+    /// Pixels per claimed chunk.
+    pub(crate) const CHUNK: usize = 64;
+    /// Plans with fewer samples than this stay on one thread.
+    pub(crate) const MIN_SAMPLES: usize = 1 << 20;
+
+    /// `VVF_NO_BRICK_HELP` disables helping, for ablation.
+    fn disabled() -> bool {
+        static DISABLED: OnceLock<bool> = OnceLock::new();
+        *DISABLED.get_or_init(|| std::env::var_os("VVF_NO_BRICK_HELP").is_some())
+    }
+
+    /// Offers `threads` idle workers to planners from now on, replacing the
+    /// previous offer. Threads already borrowed finish their plan.
+    pub fn offer(threads: usize) {
+        OFFERED.store(if disabled() { 0 } else { threads }, Ordering::Relaxed);
+    }
+
+    /// Planner calls that borrowed helpers, and helper threads they ran,
+    /// since the last call.
+    pub fn take_stats() -> (u64, u64) {
+        (
+            CALLS.swap(0, Ordering::Relaxed),
+            THREADS.swap(0, Ordering::Relaxed),
+        )
+    }
+
+    /// VVF-TAIL-001 T2: whether a plan already running recruits workers
+    /// offered after it started (on by default). Off, helpers join a plan
+    /// only when it starts, as in VVF-DTS-001 P2. Joining never changes the
+    /// programme: chunks are claimed and admitted in pixel order either way.
+    pub fn set_late_join(on: bool) {
+        LATE.store(on, Ordering::Relaxed);
+    }
+
+    pub(crate) fn late_join() -> bool {
+        LATE.load(Ordering::Relaxed) && !disabled()
+    }
+
+    /// Helper threads that joined plans already running, since the last call.
+    pub fn take_late_stats() -> u64 {
+        LATE_THREADS.swap(0, Ordering::Relaxed)
+    }
+
+    pub(crate) fn count_late(threads: usize) {
+        LATE_THREADS.fetch_add(threads as u64, Ordering::Relaxed);
+    }
+
+    /// Workers offered and neither borrowed nor reserved.
+    pub fn free() -> usize {
+        OFFERED
+            .load(Ordering::Relaxed)
+            .saturating_sub(TAKEN.load(Ordering::Relaxed))
+            .saturating_sub(RESERVED.load(Ordering::Relaxed))
+    }
+
+    /// Sets aside `threads` of the offered workers for other work, such as
+    /// the next span's first pass running in this pass's tail
+    /// (VVF-TAIL-001 T3); planners cannot borrow them until it is reset.
+    pub fn reserve_threads(threads: usize) {
+        RESERVED.store(threads, Ordering::Relaxed);
+    }
+
+    /// Whether the plan is large enough to borrow useful helper threads.
+    pub fn eligible(pixels: usize, frames: usize) -> bool {
+        wanted(pixels, frames) > 0
+    }
+
+    /// How many helpers a plan of `pixels` × `frames` samples can use.
+    pub(crate) fn wanted(pixels: usize, frames: usize) -> usize {
+        if pixels.saturating_mul(frames) < MIN_SAMPLES {
+            0
+        } else {
+            pixels.div_ceil(CHUNK).saturating_sub(1)
+        }
+    }
+
+    /// Borrowed helpers, returned on drop. Besides planners, the tiled
+    /// encoder borrows them for work that fills a pass's tail.
+    pub struct Permit(usize);
+
+    impl Permit {
+        /// Borrows up to `want` offered workers (possibly none).
+        pub fn take(want: usize) -> Self {
+            if want == 0 {
+                return Self(0);
+            }
+            let mut taken = TAKEN.load(Ordering::Relaxed);
+            loop {
+                let free = OFFERED
+                    .load(Ordering::Relaxed)
+                    .saturating_sub(taken)
+                    .saturating_sub(RESERVED.load(Ordering::Relaxed));
+                let count = free.min(want);
+                if count == 0 {
+                    return Self(0);
+                }
+                match TAKEN.compare_exchange_weak(
+                    taken,
+                    taken + count,
+                    Ordering::Relaxed,
+                    Ordering::Relaxed,
+                ) {
+                    Ok(_) => {
+                        CALLS.fetch_add(1, Ordering::Relaxed);
+                        THREADS.fetch_add(count as u64, Ordering::Relaxed);
+                        return Self(count);
+                    }
+                    Err(current) => taken = current,
+                }
+            }
+        }
+
+        pub fn count(&self) -> usize {
+            self.0
+        }
+
+        /// A permit for exactly `threads` helpers, whatever is offered.
+        #[cfg(test)]
+        pub(crate) fn forced(threads: usize) -> Self {
+            TAKEN.fetch_add(threads, Ordering::Relaxed);
+            Self(threads)
+        }
+    }
+
+    impl Drop for Permit {
+        fn drop(&mut self) {
+            if self.0 > 0 {
+                TAKEN.fetch_sub(self.0, Ordering::Relaxed);
+            }
+        }
+    }
+}
+
+/// Planner profile (`--features planner-profile`): what one pixel's plan
+/// spends its time and work on. Compiled out otherwise. Each plan counts
+/// locally and adds its totals once, so the counting barely perturbs the
+/// planner it measures.
+#[cfg(feature = "planner-profile")]
+pub mod planner_profile {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    macro_rules! counters {
+        ($($name:ident),* $(,)?) => {
+            /// One plan's counts.
+            #[derive(Default)]
+            #[allow(non_snake_case)]
+            pub(crate) struct Local { $(pub(crate) $name: u64,)* }
+            pub(crate) mod totals { use std::sync::atomic::AtomicU64; $(pub static $name: AtomicU64 = AtomicU64::new(0);)* }
+            impl Local {
+                pub(crate) fn flush(&self) {
+                    $(totals::$name.fetch_add(self.$name, Ordering::Relaxed);)*
+                }
+            }
+            /// Every counter since the last call, by name.
+            pub fn take() -> Vec<(&'static str, u64)> {
+                vec![$((stringify!($name), totals::$name.swap(0, Ordering::Relaxed)),)*]
+            }
+        };
+    }
+    counters!(
+        plans, samples, work, ns_prep, ns_search, ns_rebuild, starts, starts_static_fast,
+        end_iters, break_knot_bound, constant_run, constant_tests, constant_fits,
+        linear_skip_cost, linear_skip_knots, linear_tests, linear_samples, linear_fits,
+        piecewise_tries, piecewise_fits, piecewise_ns, piecewise_work, short_skip,
+        win_constant, win_linear, win_piecewise, win_raw,
+        len_constant, len_linear, len_piecewise, len_raw,
+        pw_iters, pw_fail_cost, pw_fail_cap, pw_fail_first, pw_needed_at_start,
+    );
+    /// Adds to a counter outside a plan's local counts (the fitter).
+    pub(crate) fn bump(counter: &AtomicU64, by: u64) {
+        counter.fetch_add(by, Ordering::Relaxed);
+    }
+    #[allow(dead_code)]
+    fn _unused(_: &AtomicU64) {}
+}
+
+/// Runs its statements only in a planner-profile build.
+macro_rules! profile {
+    ($($t:tt)*) => {
+        #[cfg(feature = "planner-profile")]
+        {
+            $($t)*
+        }
+    };
+}
+
+/// VVF-BB P1: exact plan reuse for timeline twins. Two pixels whose
+/// timelines differ by a constant colour offset (`S(q, t) = S(p, t) + D`)
+/// get the same lossless plan shifted by `D`: the planner sees samples only
+/// through equality, differences and tolerance tests. A plan large enough
+/// for the chunked planner groups its non-static pixels by timeline shape
+/// (`S(t) − S(0)`, hashed and then compared in full), plans one pixel per
+/// group, and gives the others its gates shifted. Each reused pixel is
+/// charged the work its group's head was charged, and admitted in pixel
+/// order against the serial budgets, so the programme, the work left and
+/// every `Limit` failure are the serial ones.
+pub mod plan_reuse {
+    use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+
+    static ENABLED: AtomicBool = AtomicBool::new(true);
+    static PLANNED: AtomicU64 = AtomicU64::new(0);
+    static REUSED: AtomicU64 = AtomicU64::new(0);
+
+    /// Turns reuse on or off for the process (`--no-plan-reuse`).
+    pub fn set_enabled(on: bool) {
+        ENABLED.store(on, Ordering::Relaxed);
+    }
+
+    /// Whether a plan under `options` reuses twins: lossless only, where
+    /// the offset invariance was measured.
+    pub(crate) fn applies(options: &super::CompileOptions) -> bool {
+        ENABLED.load(Ordering::Relaxed) && options.max_error == 0
+    }
+
+    pub(crate) fn count(planned: usize, reused: usize) {
+        PLANNED.fetch_add(planned as u64, Ordering::Relaxed);
+        REUSED.fetch_add(reused as u64, Ordering::Relaxed);
+    }
+
+    /// Pixels planned and pixels given a twin's plan, since the last call.
+    pub fn take_stats() -> (u64, u64) {
+        (
+            PLANNED.swap(0, Ordering::Relaxed),
+            REUSED.swap(0, Ordering::Relaxed),
+        )
+    }
+}
+
+/// `gates` with every colour shifted by `by`, or `None` if a value would
+/// leave 0–255.
+fn shift_gates(gates: &[Gate], by: [i16; 3]) -> Option<Vec<Gate>> {
+    let shift = |v: Rgb| -> Option<Rgb> {
+        Some([
+            u8::try_from(i16::from(v[0]) + by[0]).ok()?,
+            u8::try_from(i16::from(v[1]) + by[1]).ok()?,
+            u8::try_from(i16::from(v[2]) + by[2]).ok()?,
+        ])
+    };
+    gates
+        .iter()
+        .map(|gate| {
+            Some(Gate {
+                start: gate.start,
+                end: gate.end,
+                reference: shift(gate.reference)?,
+                kind: match &gate.kind {
+                    GateKind::Constant => GateKind::Constant,
+                    GateKind::Linear { end } => GateKind::Linear { end: shift(*end)? },
+                    GateKind::PiecewiseLinear { knots } => GateKind::PiecewiseLinear {
+                        knots: knots
+                            .iter()
+                            .map(|(t, v)| Some((*t, shift(*v)?)))
+                            .collect::<Option<_>>()?,
+                    },
+                    GateKind::Raw { samples } => GateKind::Raw {
+                        samples: samples.iter().map(|v| shift(*v)).collect::<Option<_>>()?,
+                    },
+                },
+            })
+        })
+        .collect()
 }
 
 #[derive(Clone)]
@@ -249,6 +615,68 @@ struct Choice {
     model: Model,
 }
 
+/// A whole timeline that one gate represents exactly, when that gate is a
+/// cheapest partition. Returns `None` when the search still has to run.
+///
+/// A constant is the cheapest single gate (`GateCosts::validate`), and every
+/// gate costs at least that much, so one constant over the whole timeline is
+/// strictly cheaper than two or more gates. A linear gate is cheapest when a
+/// constant does not fit, the timeline fits in one segment, its cost is
+/// strictly below two gates, and it does not cost more than storing the
+/// samples raw. An equal cost with two constants stays in the search: on
+/// that tie the search keeps the constant partition. Piecewise cannot beat
+/// the linear gate, because a linear gate costs no more than the cheapest
+/// piecewise gate.
+///
+/// A prefix, a constant run, or the farthest exact line is not committed.
+/// Extending a line can split a cheaper suffix, and a cut inside a constant
+/// run can beat a cut only on the run's boundary. Those timelines stay in
+/// the search (`farthest_exact_line_loses_to_a_shorter_cut`).
+fn distill_timeline(
+    samples: &[Rgb],
+    options: &CompileOptions,
+    work: &mut Work,
+) -> Result<Option<Choice>, Error> {
+    let n = samples.len();
+    if n == 0 || n > options.max_segment_frames {
+        return Ok(None);
+    }
+    let mut stats = SectionStats::default();
+    for &sample in samples {
+        stats.push(sample);
+    }
+    work.charge(n)?;
+    let reference = stats.mean();
+    if stats.constant_fits(reference, options.max_error) {
+        return Ok(Some(Choice {
+            end: n,
+            reference,
+            model: Model::Constant,
+        }));
+    }
+    if n < 2 {
+        return Ok(None);
+    }
+    let linear = options.gate_costs.linear;
+    let two_gates = options
+        .gate_costs
+        .constant
+        .checked_mul(2)
+        .ok_or(Error::Limit("compiler total cost"))?;
+    let raw = options.gate_costs.raw(n)?;
+    if linear >= two_gates || linear > raw {
+        return Ok(None);
+    }
+    if !linear_fits(samples, options.max_error, work)? {
+        return Ok(None);
+    }
+    Ok(Some(Choice {
+        end: n,
+        reference: samples[0],
+        model: Model::Linear(samples[n - 1]),
+    }))
+}
+
 /// Compile each pixel independently. Segment boundaries are integer ticks and
 /// are never forced to match neighbouring pixel schedules.
 pub fn compile(
@@ -262,8 +690,12 @@ pub fn compile(
 
 /// Compile with cooperative cancellation checked throughout candidate fitting.
 #[cfg(feature = "mesut")]
-pub fn compile_cancellable(video: &Video, options: &CompileOptions, limits: &Limits,
-    cancellation: vvf_execution::CancellationToken) -> Result<Programme, Error> {
+pub fn compile_cancellable(
+    video: &Video,
+    options: &CompileOptions,
+    limits: &Limits,
+    cancellation: vvf_execution::CancellationToken,
+) -> Result<Programme, Error> {
     let mut work = Work::new(options.max_work.min(limits.max_work));
     work.cancellation = Some(cancellation);
     compile_pixels(video, options, limits, &mut work)
@@ -306,6 +738,28 @@ fn compile_pixels_serial(
             .checked_mul(video.frames.len())
             .ok_or(Error::Limit("compiler source work"))?,
     )?;
+    let wanted = helpers::wanted(pixel_count, video.frames.len());
+    let permit = helpers::Permit::take(wanted);
+    // A plan large enough for helpers takes the chunked path even with none
+    // yet, so that workers freed while it runs can join (VVF-TAIL-001 T2).
+    // Lossless plans of any size take it to reuse twins' plans (VVF-BB P1).
+    if permit.count() > 0
+        || (wanted > 0 && helpers::late_join())
+        || plan_reuse::applies(options)
+    {
+        let pixels = plan_pixels_helped(video, options, limits, work, permit)?;
+        let programme = Programme {
+            width: video.width,
+            height: video.height,
+            timebase_num: video.timebase_num,
+            timebase_den: video.timebase_den,
+            frame_count,
+            pixels,
+        };
+        programme.validate(limits)?;
+        return Ok(programme);
+    }
+    drop(permit);
     let mut pixels = Vec::new();
     reserve(&mut pixels, pixel_count, limits)?;
     let mut timeline = Vec::new();
@@ -364,6 +818,296 @@ fn compile_pixels_serial(
     };
     programme.validate(limits)?;
     Ok(programme)
+}
+
+/// Plans `video`'s pixels on the calling thread and `helpers` borrowed ones
+/// (VVF-DTS-001 P2). Threads claim chunks of [`helpers::CHUNK`] pixels in
+/// order. Every pixel is planned against the budgets left before any pixel
+/// is admitted, then admitted in pixel order against what the serial planner
+/// would have had left. A pixel's plan fails exactly when its final gate,
+/// knot or byte count exceeds its budget, and work fails exactly when the
+/// total charged exceeds it, so the result is the serial result and a
+/// `Limit` failure is a serial `Limit` failure.
+///
+/// With [`plan_reuse`], only the first pixel of each timeline shape is
+/// planned; its twins are admitted with its gates shifted and its work
+/// charged again, which keeps every one of those properties.
+#[cfg_attr(feature = "mesut", allow(dead_code))]
+fn plan_pixels_helped(
+    video: &Video,
+    options: &CompileOptions,
+    limits: &Limits,
+    work: &mut Work,
+    permit: helpers::Permit,
+) -> Result<Vec<Vec<Gate>>, Error> {
+    use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+    use std::sync::{Arc, Mutex};
+    /// A planned pixel: its gates, their bytes and the work its plan took.
+    type Planned = Result<Vec<(Vec<Gate>, usize, usize)>, Error>;
+    const PLANNED: u32 = u32::MAX;
+    let frames = video.frames.len();
+    let pixel_count = video.frames[0].len();
+    let base = pixel_count
+        .checked_mul(std::mem::size_of::<Vec<Gate>>())
+        .ok_or(Error::Limit("compiler allocation"))?;
+    let output_budget = limits
+        .max_output_bytes
+        .checked_sub(base)
+        .ok_or(Error::Limit("compiler programme allocation"))?;
+
+    // Twins (VVF-BB P1): each non-static pixel whose timeline shape an
+    // earlier pixel has is given that pixel's index; the rest are planned.
+    let reuse = plan_reuse::applies(options) && u32::try_from(pixel_count).is_ok();
+    let mut twin: Vec<u32> = Vec::new();
+    let mut order: Vec<usize> = Vec::new();
+    if reuse {
+        use std::hash::{Hash, Hasher};
+        reserve(&mut twin, pixel_count, limits)?;
+        reserve(&mut order, pixel_count, limits)?;
+        let shape = |p: usize, t: usize| -> [i16; 3] {
+            let (v, first) = (video.frames[t][p], video.frames[0][p]);
+            [
+                i16::from(v[0]) - i16::from(first[0]),
+                i16::from(v[1]) - i16::from(first[1]),
+                i16::from(v[2]) - i16::from(first[2]),
+            ]
+        };
+        let mut heads: std::collections::HashMap<u64, Vec<u32>> = std::collections::HashMap::new();
+        heads
+            .try_reserve(pixel_count / 4)
+            .map_err(|_| Error::Limit("compiler allocation"))?;
+        for p in 0..pixel_count {
+            let mut hasher = std::collections::hash_map::DefaultHasher::new();
+            let mut moving = false;
+            for t in 1..frames {
+                let d = shape(p, t);
+                moving |= d != [0, 0, 0];
+                d.hash(&mut hasher);
+            }
+            // Static timelines take the planner's one-gate fast path.
+            if !moving {
+                twin.push(PLANNED);
+                order.push(p);
+                continue;
+            }
+            let candidates = heads.entry(hasher.finish()).or_default();
+            match candidates
+                .iter()
+                .copied()
+                .find(|&h| (1..frames).all(|t| shape(h as usize, t) == shape(p, t)))
+            {
+                Some(head) => twin.push(head),
+                None => {
+                    candidates.push(p as u32);
+                    twin.push(PLANNED);
+                    order.push(p);
+                }
+            }
+        }
+    }
+    let planned_count = if reuse { order.len() } else { pixel_count };
+    let at = |i: usize| if reuse { order[i] } else { i };
+
+    let chunks = planned_count.div_ceil(helpers::CHUNK);
+    let mut slots: Vec<Mutex<Option<Planned>>> = Vec::new();
+    reserve(&mut slots, chunks, limits)?;
+    slots.resize_with(chunks, || Mutex::new(None));
+    let next = AtomicUsize::new(0);
+    let stop = AtomicBool::new(false);
+    let shared = Arc::new(AtomicUsize::new(work.remaining));
+    // Chunks are claimed in order, so every chunk before a failed one is
+    // still planned in full.
+    let claim = || {
+        if stop.load(Ordering::Relaxed) {
+            return None;
+        }
+        let chunk = next.fetch_add(1, Ordering::Relaxed);
+        (chunk < chunks).then_some(chunk)
+    };
+    let plan_chunk = |chunk: usize,
+                      local: &mut Work,
+                      scratch: &mut PlanScratch,
+                      timeline: &mut Vec<Rgb>| {
+        let start = chunk * helpers::CHUNK;
+        let end = (start + helpers::CHUNK).min(planned_count);
+        let mut planned = Vec::new();
+        let result: Planned = reserve(&mut planned, end - start, limits).and_then(|()| {
+            for index in start..end {
+                let pixel = at(index);
+                timeline.clear();
+                timeline.extend(video.frames.iter().map(|frame| frame[pixel]));
+                let before = local.charged;
+                let (gates, bytes) = plan_pixel_reusing(
+                    scratch,
+                    timeline,
+                    options,
+                    limits,
+                    local,
+                    output_budget,
+                    limits.max_gates,
+                    limits.max_knots,
+                )?;
+                planned.push((gates, bytes, local.charged - before));
+            }
+            Ok(planned)
+        });
+        if result.is_err() {
+            stop.store(true, Ordering::Relaxed);
+        }
+        *slots[chunk].lock().unwrap_or_else(|e| e.into_inner()) = Some(result);
+    };
+    let helper = || -> Result<(), Error> {
+        let mut local = Work::sharing(shared.clone());
+        let mut scratch = PlanScratch::default();
+        let mut timeline = Vec::new();
+        reserve(&mut timeline, frames, limits)?;
+        while let Some(chunk) = claim() {
+            plan_chunk(chunk, &mut local, &mut scratch, &mut timeline);
+        }
+        local.publish()
+    };
+    let late = helpers::late_join();
+    let flushed: Vec<Result<(), Error>> = std::thread::scope(|scope| {
+        let mut handles: Vec<_> = (0..permit.count()).map(|_| scope.spawn(&helper)).collect();
+        let mut permits = vec![permit];
+        // The calling thread plans too. Between its chunks it recruits
+        // workers offered since the plan started, while enough chunks
+        // remain unclaimed to give each new thread one.
+        let own = (|| -> Result<(), Error> {
+            let mut local = Work::sharing(shared.clone());
+            let mut scratch = PlanScratch::default();
+            let mut timeline = Vec::new();
+            reserve(&mut timeline, frames, limits)?;
+            while let Some(chunk) = claim() {
+                plan_chunk(chunk, &mut local, &mut scratch, &mut timeline);
+                if late {
+                    let unclaimed = chunks.saturating_sub(next.load(Ordering::Relaxed));
+                    let want = unclaimed.saturating_sub(handles.len() + 1);
+                    if want > 0 && helpers::free() > 0 {
+                        let joined = helpers::Permit::take(want);
+                        if joined.count() > 0 {
+                            helpers::count_late(joined.count());
+                            for _ in 0..joined.count() {
+                                handles.push(scope.spawn(&helper));
+                            }
+                            permits.push(joined);
+                        }
+                    }
+                }
+            }
+            local.publish()
+        })();
+        let mut flushed = vec![own];
+        for handle in handles {
+            flushed.push(
+                handle
+                    .join()
+                    .unwrap_or_else(|panic| std::panic::resume_unwind(panic)),
+            );
+        }
+        drop(permits);
+        flushed
+    });
+
+    // Admission, in pixel order. A twin takes its head's gates shifted, and
+    // its work, bytes and counts as if it had been planned.
+    let mut pixels: Vec<Vec<Gate>> = Vec::new();
+    reserve(&mut pixels, pixel_count, limits)?;
+    let mut head_cost: Vec<(usize, usize)> = Vec::new();
+    if reuse {
+        reserve(&mut head_cost, pixel_count, limits)?;
+    }
+    let (mut programme_bytes, mut total_gates, mut total_knots) = (base, 0usize, 0usize);
+    let mut twin_work = 0usize;
+    let mut reused = 0usize;
+    let mut slots = slots.into_iter();
+    let mut current: std::vec::IntoIter<(Vec<Gate>, usize, usize)> = Vec::new().into_iter();
+    for p in 0..pixel_count {
+        let head = if reuse { twin[p] } else { PLANNED };
+        let (gates, gate_bytes, units) = if head == PLANNED {
+            loop {
+                if let Some(entry) = current.next() {
+                    break entry;
+                }
+                let Some(slot) = slots.next() else {
+                    return Err(Error::Invalid("unplanned pixel chunk"));
+                };
+                let Some(planned) = slot.into_inner().unwrap_or_else(|e| e.into_inner()) else {
+                    // Only a thread that failed before claiming leaves a chunk.
+                    flushed.iter().find(|r| r.is_err()).cloned().unwrap_or(Ok(()))?;
+                    return Err(Error::Invalid("unplanned pixel chunk"));
+                };
+                current = planned?.into_iter();
+            }
+        } else {
+            let head = head as usize;
+            let (first, from) = (video.frames[0][p], video.frames[0][head]);
+            let by = [
+                i16::from(first[0]) - i16::from(from[0]),
+                i16::from(first[1]) - i16::from(from[1]),
+                i16::from(first[2]) - i16::from(from[2]),
+            ];
+            let (bytes, units) = head_cost[head];
+            match shift_gates(&pixels[head], by) {
+                Some(gates) => {
+                    twin_work = twin_work.saturating_add(units);
+                    reused += 1;
+                    (gates, bytes, units)
+                }
+                // Not expected for lossless plans; plan the pixel instead.
+                None => {
+                    let mut local = Work::sharing(shared.clone());
+                    let timeline: Vec<Rgb> = video.frames.iter().map(|frame| frame[p]).collect();
+                    let (gates, bytes) = plan_pixel_reusing(
+                        &mut PlanScratch::default(),
+                        &timeline,
+                        options,
+                        limits,
+                        &mut local,
+                        output_budget,
+                        limits.max_gates,
+                        limits.max_knots,
+                    )?;
+                    let units = local.charged;
+                    local.publish()?;
+                    (gates, bytes, units)
+                }
+            }
+        };
+        if reuse {
+            head_cost.push((gate_bytes, units));
+        }
+        let knots: usize = gates
+            .iter()
+            .map(|gate| match &gate.kind {
+                GateKind::PiecewiseLinear { knots } => knots.len(),
+                _ => 0,
+            })
+            .sum();
+        if gates.len() > limits.max_gates - total_gates {
+            return Err(Error::Limit("compiler gate count"));
+        }
+        if knots > limits.max_knots - total_knots {
+            return Err(Error::Limit("compiler knot count"));
+        }
+        if gate_bytes > limits.max_output_bytes - programme_bytes {
+            return Err(Error::Limit("compiler programme allocation"));
+        }
+        programme_bytes += gate_bytes;
+        total_gates += gates.len();
+        total_knots += knots;
+        pixels.push(gates);
+    }
+    for result in flushed {
+        result?;
+    }
+    work.remaining = shared.load(Ordering::Relaxed);
+    // Twins are charged what their heads were, as if they had been planned.
+    work.charge(twin_work)?;
+    if reuse {
+        plan_reuse::count(pixel_count - reused, reused);
+    }
+    Ok(pixels)
 }
 
 /// Compile an independent field, then consider one exact reusable translated
@@ -433,7 +1177,7 @@ fn compile_scene_stages(
     } else {
         dense
     };
-    let primary = if options.gain_curves {
+    let mut primary = if options.gain_curves {
         match gain_opt::optimise(video, &baseline, options, &stage_limits, &mut work) {
             Ok(Some(scene)) => {
                 if retain && is_field_only(&baseline) {
@@ -447,6 +1191,23 @@ fn compile_scene_stages(
     } else {
         baseline
     };
+    if options.gain_curves && options.regional_gain {
+        // The regional stage competes against the global-gain result and is
+        // admitted only on a strict complete-file reduction; exhaustion
+        // keeps whatever the earlier stages selected.
+        let regional_baseline = primary;
+        match regional_gain_opt::optimise(video, &regional_baseline, options, &stage_limits, &mut work)
+        {
+            Ok(Some(scene)) => {
+                if retain && is_field_only(&regional_baseline) {
+                    field_only = Some(regional_baseline);
+                }
+                primary = scene;
+            }
+            Ok(None) | Err(Error::Limit(_)) => primary = regional_baseline,
+            Err(error) => return Err(error),
+        }
+    }
     if is_field_only(&primary) {
         field_only = None;
     }
@@ -467,7 +1228,7 @@ fn compile_scene_stages(
 }
 
 fn is_field_only(scene: &Scene) -> bool {
-    scene.motion.is_empty() && scene.modulation.is_none() && scene.gain.is_none()
+    scene.is_field_only()
 }
 
 /// Allocation bound of a retained alternative, if it fits under the cap.
@@ -564,6 +1325,7 @@ fn compile_scene_dense(
     let encode_options = vvf_container::EncodeOptions {
         shared_functions: options.shared_functions,
         subspacing: options.subspacing,
+        regions: options.regions,
         dcss: options.dcss,
         null_classing: options.null_classing,
     };
@@ -680,7 +1442,9 @@ fn compile_scene_baseline(
         motion: Vec::new(),
         modulation: None,
         gain: None,
+        regional_gain: None,
     };
+
     if !options.motion_cache || limits.max_motion_caches == 0 {
         return Ok((independent, None));
     }
@@ -722,6 +1486,7 @@ fn compile_scene_baseline(
     let encoding = vvf_container::EncodeOptions {
         shared_functions: options.shared_functions,
         subspacing: options.subspacing,
+        regions: options.regions,
         dcss: options.dcss,
         null_classing: options.null_classing,
     };
@@ -737,22 +1502,24 @@ fn compile_scene_baseline(
     if work.charge(optional_work).is_err() {
         return Ok((independent, None));
     }
-    let original_size = match vvf_container::encode_scene(&independent, &encoding, &ledger.limits(limits)) {
-        Ok(bytes) => match ledger.charge(bytes.capacity()) {
-            Ok(()) => {
-                ledger.release(bytes.capacity());
-                bytes.len()
-            }
-            Err(_) => return Ok((independent, None)),
-        },
-        Err(Error::Limit(_)) => return Ok((independent, None)),
-        Err(error) => return Err(error),
-    };
-    let candidate_bytes = match vvf_container::encode_scene(&candidate, &encoding, &ledger.limits(limits)) {
-        Ok(bytes) => bytes,
-        Err(Error::Limit(_)) => return Ok((independent, None)),
-        Err(error) => return Err(error),
-    };
+    let original_size =
+        match vvf_container::encode_scene(&independent, &encoding, &ledger.limits(limits)) {
+            Ok(bytes) => match ledger.charge(bytes.capacity()) {
+                Ok(()) => {
+                    ledger.release(bytes.capacity());
+                    bytes.len()
+                }
+                Err(_) => return Ok((independent, None)),
+            },
+            Err(Error::Limit(_)) => return Ok((independent, None)),
+            Err(error) => return Err(error),
+        };
+    let candidate_bytes =
+        match vvf_container::encode_scene(&candidate, &encoding, &ledger.limits(limits)) {
+            Ok(bytes) => bytes,
+            Err(Error::Limit(_)) => return Ok((independent, None)),
+            Err(error) => return Err(error),
+        };
     if candidate_bytes.len() >= original_size {
         return Ok((independent, None));
     }
@@ -1345,6 +2112,31 @@ fn scene_allocation_bound(scene: &Scene) -> Result<usize, Error> {
             )
             .ok_or(Error::Limit("gain allocation"))?;
     }
+    if let Some(regional) = &scene.regional_gain {
+        let mut knots = regional.default.gain.knots.len();
+        knots += regional
+            .default
+            .offset
+            .as_ref()
+            .map_or(0, |curve| curve.knots.len());
+        for entry in &regional.regions {
+            knots += entry.group.gain.knots.len();
+            knots += entry
+                .group
+                .offset
+                .as_ref()
+                .map_or(0, |curve| curve.knots.len());
+        }
+        bytes = bytes
+            .checked_add(knots)
+            .and_then(|n| {
+                n.checked_add(std::mem::size_of::<vvf_core::RegionalGain>())
+                    .and_then(|n| {
+                        n.checked_add(std::mem::size_of::<vvf_core::GainGroup>() * (regional.regions.len() + 1))
+                    })
+            })
+            .ok_or(Error::Limit("regional gain allocation"))?;
+    }
     for cache in &scene.motion {
         let per_pixel = std::mem::size_of::<Rgb>() + std::mem::size_of::<bool>();
         bytes = cache
@@ -1561,6 +2353,26 @@ fn container_work_bound(scene: &Scene, limits: &Limits, work: &mut Work) -> Resu
             )
             .ok_or(Error::Limit("gain wire work"))?;
     }
+    if let Some(regional) = &scene.regional_gain {
+        // Gain knots cost ten bytes; offset knots the same; each region adds
+        // its rectangle plus the offset-present flag and counts.
+        let mut knots = regional.default.gain.knots.len();
+        let mut wire_extra = knots.checked_mul(10).ok_or(Error::Limit("regional wire work"))?;
+        if let Some(offset) = &regional.default.offset {
+            knots += offset.knots.len();
+            wire_extra += offset.knots.len() * 10 + 5;
+        }
+        for entry in &regional.regions {
+            knots += entry.group.gain.knots.len();
+            wire_extra += entry.group.gain.knots.len() * 10 + 20;
+            if let Some(offset) = &entry.group.offset {
+                knots += offset.knots.len();
+                wire_extra += offset.knots.len() * 10 + 5;
+            }
+        }
+        work.charge(knots)?;
+        wire += wire_extra;
+    }
     work.charge(scene.motion.len())?;
     for cache in &scene.motion {
         let payload = cache
@@ -1716,6 +2528,10 @@ fn plan_pixel_reusing(
     let gate_costs = &options.gate_costs;
     gate_costs.validate()?;
     let n = samples.len();
+    #[cfg(feature = "planner-profile")]
+    let (mut prof, prof_started, prof_charged) =
+        (planner_profile::Local::default(), std::time::Instant::now(), work.charged);
+    profile! { prof.plans = 1; prof.samples = n as u64; }
     // One unit per sample also covers the linear preparation scans below
     // (forced knots, identical runs or prefix sums), which keeps every
     // pixel's charge at or below the direct interval evaluation's.
@@ -1743,24 +2559,21 @@ fn plan_pixel_reusing(
         fill_prefix_sums(sums, samples, limits)?;
         None
     };
-    // A lossless timeline of one repeated sample that fits in one segment has
-    // a unique cheapest partition: that constant. A raw gate costs at least
-    // as much (and ranks after it), and any partition of two or more gates at
-    // least twice as much (`GateCosts::validate`).
+    // Extrapolation before search. A timeline one gate represents exactly,
+    // and whose cost no other partition can beat, never enters the interval
+    // search. The lossless identical-sample case is that rule for a constant.
     let mut starts = 0..n;
-    if n > 0
-        && n <= options.max_segment_frames
-        && lossless_runs.is_some_and(|stops| stops[0] as usize == n)
-    {
-        work.charge(1)?;
-        choices[0] = Some(Choice {
-            end: n,
-            reference: samples[0],
-            model: Model::Constant,
-        });
+    if let Some(choice) = distill_timeline(samples, options, work)? {
+        profile! { prof.starts_static_fast = u64::from(matches!(choice.model, Model::Constant)); }
+        choices[0] = Some(choice);
         starts = 0..0;
     }
+    #[cfg(feature = "planner-profile")]
+    let prof_search = std::time::Instant::now();
+    profile! { prof.ns_prep = prof_search.duration_since(prof_started).as_nanos() as u64; }
+    let piecewise_on = options.piecewise && limits.max_knots >= 3;
     for start in starts.rev() {
+        profile! { prof.starts += 1; }
         let last = n.min(start.saturating_add(options.max_segment_frames));
         // Raw is always valid. Choosing it first permits cheaper modes to
         // replace it, including the one-sample constant candidate. The final
@@ -1784,9 +2597,13 @@ fn plan_pixel_reusing(
         // ends; when even that end fails it, no piecewise gate from `start`
         // exists. The one-sample end, where the identity does not hold,
         // never meets it.
-        piecewise_ends.push(new_end, forced.piecewise_key(new_end)?);
-        let (_, best_piecewise_key) = piecewise_ends.cheapest(last)?;
-        let piecewise_possible = forced.piecewise_possible(start, best_piecewise_key)?;
+        let piecewise_possible = if piecewise_on {
+            piecewise_ends.push(new_end, forced.piecewise_key(new_end)?);
+            let (_, best_piecewise_key) = piecewise_ends.cheapest(last)?;
+            forced.piecewise_possible(start, best_piecewise_key)?
+        } else {
+            false
+        };
         consider(
             costs,
             choices,
@@ -1809,6 +2626,7 @@ fn plan_pixel_reusing(
             // end has one. One constant, the cheapest, stands for them all.
             let run_last = last.min(stops[start] as usize);
             work.charge(1)?;
+            profile! { prof.constant_run += 1; }
             consider(
                 costs,
                 choices,
@@ -1858,6 +2676,7 @@ fn plan_pixel_reusing(
         }
         for end in first_end..=last {
             work.charge(1)?;
+            profile! { prof.end_iters += 1; }
             let section = &samples[start..end];
             let len = section.len();
             let raw_cost = gate_costs.raw(len)?;
@@ -1882,12 +2701,15 @@ fn plan_pixel_reusing(
                     2
                 };
                 if blocks.exceeds(len, forced.window(start, end), cap.max(2)) {
+                    profile! { prof.break_knot_bound += 1; }
                     break;
                 }
             }
             if constant_possible {
                 let reference = section_stats.mean();
+                profile! { prof.constant_tests += 1; }
                 if section_stats.constant_fits(reference, options.max_error) {
+                    profile! { prof.constant_fits += 1; }
                     consider(
                         costs,
                         choices,
@@ -1905,6 +2727,7 @@ fn plan_pixel_reusing(
                 }
             }
             if len < 2 {
+                profile! { prof.short_skip += 1; }
                 continue;
             }
             // Linear is the cheapest remaining model: piecewise costs at
@@ -1917,6 +2740,7 @@ fn plan_pixel_reusing(
                 || (linear_total == costs[start]
                     && !matches!(&choices[start], Some(old) if rank(&old.model) > 1))
             {
+                profile! { prof.linear_skip_cost += 1; }
                 continue;
             }
             let linear = Gate {
@@ -1932,8 +2756,7 @@ fn plan_pixel_reusing(
             // (Linear is only considered when it fits, and then the loop
             // continues, so this equals the allowance after a failed linear.)
             let maximum_cost = raw_cost.min(costs[start].saturating_sub(costs[end]));
-            let attempt_piecewise =
-                maximum_cost >= gate_costs.piecewise_min() && limits.max_knots >= 3;
+            let attempt_piecewise = piecewise_on && maximum_cost >= gate_costs.piecewise_min();
             linear.validate()?;
             // More than two needed knots rule out the linear gate, and a
             // piecewise gate may not have more knots than its allowance pays
@@ -1945,8 +2768,10 @@ fn plan_pixel_reusing(
                 2
             };
             if blocks.exceeds(len, forced.window(start, end), cap.max(2)) {
+                profile! { prof.linear_skip_knots += 1; }
                 continue;
             }
+            profile! { prof.linear_tests += 1; prof.linear_samples += len as u64; }
             // The two-knot piecewise reconstruction is the linear gate, so when
             // piecewise will be attempted the linear test records every
             // sample's error and the fitter starts from them.
@@ -1956,6 +2781,7 @@ fn plan_pixel_reusing(
                 linear_fits(section, options.max_error, work)?
             };
             if linear_fits {
+                profile! { prof.linear_fits += 1; }
                 consider(
                     costs,
                     choices,
@@ -1972,7 +2798,9 @@ fn plan_pixel_reusing(
             if !attempt_piecewise {
                 continue;
             }
-            if let Some(knots) = fit_piecewise(
+            #[cfg(feature = "planner-profile")]
+            let (prof_pw, prof_pw_work) = (std::time::Instant::now(), work.charged);
+            let fitted = fit_piecewise(
                 section,
                 options.max_error,
                 maximum_cost,
@@ -1980,7 +2808,14 @@ fn plan_pixel_reusing(
                 limits,
                 work,
                 piecewise,
-            )? {
+            )?;
+            profile! {
+                prof.piecewise_tries += 1;
+                prof.piecewise_ns += prof_pw.elapsed().as_nanos() as u64;
+                prof.piecewise_work += (work.charged - prof_pw_work) as u64;
+                prof.piecewise_fits += u64::from(fitted.is_some());
+            }
+            if let Some(knots) = fitted {
                 let cost = gate_costs.piecewise(knots.len())?;
                 consider(
                     costs,
@@ -1996,6 +2831,9 @@ fn plan_pixel_reusing(
             }
         }
     }
+    #[cfg(feature = "planner-profile")]
+    let prof_rebuild = std::time::Instant::now();
+    profile! { prof.ns_search = prof_rebuild.duration_since(prof_search).as_nanos() as u64; }
     let mut gates = Vec::new();
     let mut cursor = 0usize;
     let mut output_bytes = 0usize;
@@ -2036,6 +2874,15 @@ fn plan_pixel_reusing(
         gates
             .try_reserve_exact(1)
             .map_err(|_| Error::Limit("compiler gate allocation"))?;
+        profile! {
+            let len = (choice.end - cursor) as u64;
+            match &choice.model {
+                Model::Constant => { prof.win_constant += 1; prof.len_constant += len; }
+                Model::Linear(_) => { prof.win_linear += 1; prof.len_linear += len; }
+                Model::Piecewise(_) => { prof.win_piecewise += 1; prof.len_piecewise += len; }
+                Model::Raw => { prof.win_raw += 1; prof.len_raw += len; }
+            }
+        }
         let kind = match choice.model {
             Model::Constant => GateKind::Constant,
             Model::Linear(end) => GateKind::Linear { end },
@@ -2060,6 +2907,11 @@ fn plan_pixel_reusing(
             kind,
         });
         cursor = choice.end;
+    }
+    profile! {
+        prof.ns_rebuild = prof_rebuild.elapsed().as_nanos() as u64;
+        prof.work = (work.charged - prof_charged) as u64;
+        prof.flush();
     }
     Ok((gates, output_bytes))
 }
@@ -2593,6 +3445,9 @@ fn fit_piecewise(
     });
     // Knots that every later gate still needs inside the current intervals.
     let mut extra_knots = intervals[0].blocks - 1;
+    profile! { planner_profile::bump(&planner_profile::totals::pw_needed_at_start, extra_knots as u64); }
+    #[cfg(feature = "planner-profile")]
+    let mut prof_iters = 0u64;
     let mut gate = Gate {
         start: 0,
         end: samples.len() as u32,
@@ -2600,6 +3455,7 @@ fn fit_piecewise(
         kind: GateKind::PiecewiseLinear { knots },
     };
     let result = loop {
+        profile! { prof_iters += 1; planner_profile::bump(&planner_profile::totals::pw_iters, 1); }
         work.charge(
             samples
                 .len()
@@ -2625,6 +3481,10 @@ fn fit_piecewise(
         let new_len = knots.len() + 1;
         let new_cost = gate_costs.piecewise(new_len)?;
         if new_len > limits.max_knots || new_cost > maximum_cost {
+            profile! {
+                planner_profile::bump(&planner_profile::totals::pw_fail_cost, 1);
+                planner_profile::bump(&planner_profile::totals::pw_fail_first, u64::from(prof_iters == 1));
+            }
             break None;
         }
         if new_len
@@ -2638,6 +3498,10 @@ fn fit_piecewise(
         // knot between every two of them: success within the cap is then
         // impossible.
         if knots.len() + extra_knots > cap {
+            profile! {
+                planner_profile::bump(&planner_profile::totals::pw_fail_cap, 1);
+                planner_profile::bump(&planner_profile::totals::pw_fail_first, u64::from(prof_iters == 1));
+            }
             break None;
         }
         knots
@@ -2807,8 +3671,9 @@ mod tests {
             }),
             motion: Vec::new(),
             gain: None,
+            regional_gain: None,
         };
-        let mut work = Work::new(1 );
+        let mut work = Work::new(1);
         let selected = curve_fit_or_dense(
             &video,
             dense.clone(),
@@ -2862,7 +3727,7 @@ mod tests {
     }
 
     #[test]
-    fn piecewise_candidate_has_measurable_byte_advantage() {
+    fn piecewise_is_opt_in_and_a_pure_ramp_skips_the_search() {
         let source = video(&[(0..49)
             .map(|tick| {
                 let phase = tick % 16;
@@ -2873,11 +3738,70 @@ mod tests {
                 }
             })
             .collect()]);
-        let result = compile(&source, &CompileOptions::default(), &Limits::default()).unwrap();
+        let plain = compile(&source, &CompileOptions::default(), &Limits::default()).unwrap();
+        assert!(plain.pixels[0]
+            .iter()
+            .all(|gate| !matches!(gate.kind, GateKind::PiecewiseLinear { .. })));
+        assert_error(&source, &plain, 0);
+        let opted = CompileOptions {
+            piecewise: true,
+            ..CompileOptions::default()
+        };
+        let result = compile(&source, &opted, &Limits::default()).unwrap();
         assert!(result.pixels[0]
             .iter()
             .any(|gate| matches!(gate.kind, GateKind::PiecewiseLinear { .. })));
         assert_error(&source, &result, 0);
+
+        let ramp = video(&[(0..16).map(|tick| tick * 3).collect()]);
+        let planned = compile(&ramp, &CompileOptions::default(), &Limits::default()).unwrap();
+        assert_eq!(planned.pixels[0].len(), 1);
+        assert!(matches!(
+            planned.pixels[0][0].kind,
+            GateKind::Linear { end } if end == [45, 45, 45]
+        ));
+        assert_error(&ramp, &planned, 0);
+
+        // A one-level break in an otherwise constant step is not one linear
+        // gate. The search still plans it, and the samples come back exactly.
+        let broken = video(&[vec![100, 102, 104, 106, 108, 111, 112, 114]]);
+        let repaired = compile(&broken, &CompileOptions::default(), &Limits::default()).unwrap();
+        assert!(
+            repaired.pixels[0].len() > 1
+                || !matches!(repaired.pixels[0][0].kind, GateKind::Linear { .. })
+        );
+        assert_error(&broken, &repaired, 0);
+    }
+
+    /// The farthest exact line is a legal gate and still the wrong cut.
+    /// `[5, 5, 6, 6, 6]` interpolates exactly, but taking it leaves
+    /// `[6, 6, 5, 5, 5]`, which is no longer one line. Stopping one sample
+    /// earlier leaves `[6, 6, 6, 5, 5, 5]`, which is one line, and that
+    /// partition is cheaper. A flat tail has the same cost either way; the
+    /// search keeps the shorter line.
+    #[test]
+    fn farthest_exact_line_loses_to_a_shorter_cut() {
+        let split = video(&[vec![5, 5, 6, 6, 6, 6, 5, 5, 5]]);
+        let planned = compile(&split, &CompileOptions::default(), &Limits::default()).unwrap();
+        assert_eq!(planned.pixels[0].len(), 2);
+        assert!(matches!(
+            planned.pixels[0][0].kind,
+            GateKind::Linear { end } if end == [6, 6, 6]
+        ));
+        assert_eq!(planned.pixels[0][0].end, 4);
+        assert!(matches!(
+            planned.pixels[0][1].kind,
+            GateKind::Linear { end } if end == [5, 5, 5]
+        ));
+        assert_error(&split, &planned, 0);
+
+        let plateau = video(&[vec![5, 7, 8, 10, 10]]);
+        let tied = compile(&plateau, &CompileOptions::default(), &Limits::default()).unwrap();
+        assert_eq!(tied.pixels[0].len(), 2);
+        assert_eq!(tied.pixels[0][0].end, 3);
+        assert!(matches!(tied.pixels[0][0].kind, GateKind::Linear { .. }));
+        assert!(matches!(tied.pixels[0][1].kind, GateKind::Constant));
+        assert_error(&plateau, &tied, 0);
     }
 
     #[test]
@@ -2990,10 +3914,12 @@ mod tests {
             modulation: None,
             motion: Vec::new(),
             gain: None,
+            regional_gain: None,
         };
         let encoding = vvf_container::EncodeOptions {
             shared_functions: options.shared_functions,
             subspacing: options.subspacing,
+            regions: options.regions,
             dcss: options.dcss,
             null_classing: options.null_classing,
         };
@@ -3114,5 +4040,181 @@ mod tests {
             compile_scene(&source, &SceneCompileOptions::default(), &Limits::default()).unwrap();
         assert!(scene.motion.is_empty());
         assert_error(&source, &scene.field, 0);
+    }
+
+    /// VVF-DTS-001 P2: planning with borrowed helpers gives the serial
+    /// programme and work, and fails with `Limit` exactly when the serial
+    /// planner does, under every budget that binds.
+    #[test]
+    fn helped_planning_is_the_serial_plan_under_every_budget() {
+        let width = 40usize;
+        let height = 9usize;
+        let video = Video {
+            width: width as u32,
+            height: height as u32,
+            timebase_num: 1,
+            timebase_den: 24,
+            frames: (0usize..14)
+                .map(|tick| {
+                    (0..width * height)
+                        .map(|pixel| {
+                            let value = match pixel % 5 {
+                                0 => 40,
+                                1 => 20 + tick * 7,
+                                2 => if tick < 6 { 10 } else { 90 },
+                                3 => (pixel * 31 + tick * 73) % 251,
+                                _ => (tick * tick + pixel) % 60,
+                            };
+                            [value as u8, (value / 2) as u8, 255 - value as u8]
+                        })
+                        .collect()
+                })
+                .collect(),
+        };
+        let serial_of = |options: &CompileOptions, limits: &Limits, budget: usize| {
+            let mut work = Work::new(budget);
+            let result = compile_pixels_serial(&video, options, limits, &mut work);
+            (result, work.remaining)
+        };
+        let full = serial_of(&CompileOptions::default(), &Limits::default(), usize::MAX / 2)
+            .0
+            .unwrap();
+        let gates: usize = full.pixels.iter().map(Vec::len).sum();
+        let mut cases = Vec::new();
+        for max_error in [0, 4] {
+            let options = CompileOptions {
+                max_error,
+                ..CompileOptions::default()
+            };
+            cases.push((options.clone(), Limits::default(), usize::MAX / 2));
+            for g in [gates / 2, gates - 1, gates, gates + 1] {
+                cases.push((options.clone(), Limits { max_gates: g, ..Limits::default() }, usize::MAX / 2));
+            }
+            for k in [0, 1, 5] {
+                cases.push((options.clone(), Limits { max_knots: k, ..Limits::default() }, usize::MAX / 2));
+            }
+            for bytes in [40_000, 90_000, 200_000] {
+                cases.push((options.clone(), Limits { max_output_bytes: bytes, ..Limits::default() }, usize::MAX / 2));
+            }
+            for budget in [5_000, 200_000, 2_000_000] {
+                cases.push((options.clone(), Limits::default(), budget));
+            }
+        }
+        let (mut succeeded, mut limited) = (0, 0);
+        for (options, limits, budget) in cases {
+            let (serial, serial_left) = serial_of(&options, &limits, budget);
+            match &serial {
+                Ok(_) => succeeded += 1,
+                Err(_) => limited += 1,
+            }
+            // 0 helpers: the chunked path a late-joining plan takes before
+            // any worker is offered (VVF-TAIL-001 T2).
+            for helpers in [0, 1, 2, 7] {
+                let mut work = Work::new(budget);
+                let pixels = (|| {
+                    work.charge(video.frames[0].len() * video.frames.len())?;
+                    plan_pixels_helped(
+                        &video,
+                        &options,
+                        &limits,
+                        &mut work,
+                        helpers::Permit::forced(helpers),
+                    )
+                })();
+                match &serial {
+                    Ok(programme) => {
+                        assert_eq!(pixels.as_ref().ok(), Some(&programme.pixels));
+                        assert_eq!(work.remaining, serial_left);
+                    }
+                    Err(Error::Limit(_)) => {
+                        assert!(matches!(pixels, Err(Error::Limit(_))), "{pixels:?}");
+                    }
+                    Err(error) => panic!("unexpected serial error {error:?}"),
+                }
+            }
+        }
+        // Every kind of budget both binds and doesn't somewhere above.
+        assert!(succeeded >= 8 && limited >= 8, "{succeeded} ok, {limited} limited");
+        // The lossless cases above reused twins' plans (VVF-BB P1).
+        assert!(plan_reuse::take_stats().1 > 0, "no twin plan was reused");
+        // Workers offered while a plan runs join it (T2), and the
+        // programme is still the serial one.
+        let (serial, serial_left) = serial_of(&CompileOptions::default(), &Limits::default(), usize::MAX / 2);
+        // Reuse would leave this small fixture too few chunks to join.
+        plan_reuse::set_enabled(false);
+        helpers::set_late_join(true);
+        helpers::take_late_stats();
+        helpers::offer(3);
+        let mut work = Work::new(usize::MAX / 2);
+        let pixels = (|| {
+            work.charge(video.frames[0].len() * video.frames.len())?;
+            plan_pixels_helped(
+                &video,
+                &CompileOptions::default(),
+                &Limits::default(),
+                &mut work,
+                helpers::Permit::forced(0),
+            )
+        })();
+        helpers::offer(0);
+        plan_reuse::set_enabled(true);
+        assert_eq!(pixels.ok(), Some(serial.unwrap().pixels));
+        assert_eq!(work.remaining, serial_left);
+        assert!(helpers::take_late_stats() > 0, "no worker joined the running plan");
+    }
+
+    /// VVF-BB P1: a timeline shifted by a constant colour offset gets the
+    /// shifted plan and is charged exactly the same work, under both gate
+    /// cost tables, so reusing a twin's plan replays a serial plan.
+    #[test]
+    fn twin_timelines_get_the_shifted_plan_and_the_same_work() {
+        let shapes: Vec<Vec<[i16; 3]>> = vec![
+            (0..40).map(|t| [t * 3 % 50, (t * t) % 37, -(t % 9)]).collect(),
+            (0..40).map(|t| if t < 17 { [0, 0, 0] } else { [30, -12, 5] }).collect(),
+            (0..40).map(|t| [(t * 37 % 61) - 30, (t * 23 % 41) - 20, t % 3]).collect(),
+            (0..40).map(|t| [t, t, t]).collect(),
+        ];
+        let limits = Limits::default();
+        for gate_costs in [GateCosts::FIXED_WIDTH, GateCosts::GATE_SPARSE] {
+            let options = CompileOptions {
+                gate_costs,
+                ..CompileOptions::default()
+            };
+            for shape in &shapes {
+                let timeline = |base: [i16; 3]| -> Vec<Rgb> {
+                    shape
+                        .iter()
+                        .map(|d| {
+                            [
+                                (base[0] + d[0]) as u8,
+                                (base[1] + d[1]) as u8,
+                                (base[2] + d[2]) as u8,
+                            ]
+                        })
+                        .collect()
+                };
+                let plan = |samples: &[Rgb]| {
+                    let mut work = Work::new(usize::MAX / 2);
+                    let (gates, bytes) = plan_pixel(
+                        samples,
+                        &options,
+                        &limits,
+                        &mut work,
+                        usize::MAX / 2,
+                        limits.max_gates,
+                        limits.max_knots,
+                    )
+                    .unwrap();
+                    (gates, bytes, work.charged)
+                };
+                let (head, head_bytes, head_work) = plan(&timeline([60, 70, 80]));
+                for by in [[1i16, 0, 0], [-25, 40, 7], [100, -30, 120], [0, 0, 0]] {
+                    let base = [60 + by[0], 70 + by[1], 80 + by[2]];
+                    let (gates, bytes, work) = plan(&timeline(base));
+                    assert_eq!(shift_gates(&head, by), Some(gates), "{shape:?} {by:?}");
+                    assert_eq!((bytes, work), (head_bytes, head_work), "{shape:?} {by:?}");
+                }
+            }
+        }
     }
 }

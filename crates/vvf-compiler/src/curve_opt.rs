@@ -171,6 +171,7 @@ pub(super) fn optimise(
     let encoding = vvf_container::EncodeOptions {
         shared_functions: options.shared_functions,
         subspacing: options.subspacing,
+        regions: options.regions,
         dcss: options.dcss,
         null_classing: options.null_classing,
     };
@@ -473,8 +474,10 @@ fn try_clone_scene(dense: &Scene) -> Result<Scene, Error> {
         modulation: None,
         motion,
         gain: dense.gain.clone(),
+        regional_gain: None,
     })
 }
+
 
 #[cfg(test)]
 mod tests {
@@ -533,6 +536,7 @@ mod tests {
             }),
             motion: Vec::new(),
             gain: None,
+            regional_gain: None,
         };
         let mut work = Work::new(Limits::default().max_work);
         let fitted = optimise(

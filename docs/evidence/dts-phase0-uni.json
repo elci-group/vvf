@@ -1,0 +1,178 @@
+{
+ "schema": "uni.report/v3",
+ "generated_at": "2026-12-01T12:06:36.848856082+00:00",
+ "overall": {
+  "score": 73.0,
+  "grade": "C",
+  "graded_tools": 9,
+  "total_tools": 17,
+  "weights": [
+   [
+    "amber",
+    1.0
+   ],
+   [
+    "chakra",
+    1.0
+   ],
+   [
+    "edwardian",
+    1.0
+   ],
+   [
+    "ferret",
+    1.0
+   ],
+   [
+    "fract",
+    1.0
+   ],
+   [
+    "lwoodz",
+    1.0
+   ],
+   [
+    "tempcheq",
+    1.0
+   ],
+   [
+    "viva-palestina",
+    1.0
+   ],
+   [
+    "wilder",
+    1.0
+   ]
+  ],
+  "provisional": true
+ },
+ "suite": {
+  "required_tools": 14,
+  "available_tools": 13,
+  "executed_tools": 13,
+  "valid_results": 13,
+  "analysis_coverage": 0.2943109130546294,
+  "confidence": 0.4407483642311887
+ },
+ "tools": [
+  {
+   "tool": "amber",
+   "status": "warn",
+   "score": 76.0,
+   "grade": "C",
+   "summary": "20 dependencies analyzed: 5 keep/security-block, 8 propose, 7 proceed"
+  },
+  {
+   "tool": "ami",
+   "status": "skipped",
+   "score": null,
+   "grade": null,
+   "summary": "skipped"
+  },
+  {
+   "tool": "bart",
+   "status": "unavailable",
+   "score": null,
+   "grade": null,
+   "summary": "known but not installed"
+  },
+  {
+   "tool": "catskin",
+   "status": "ok",
+   "score": null,
+   "grade": null,
+   "summary": "15 file(s) parsed, 0 of 0 attempted rewrite(s) verified equivalent"
+  },
+  {
+   "tool": "chakra",
+   "status": "ok",
+   "score": 100.0,
+   "grade": "A+",
+   "summary": "325 nodes, 1050 flows; analyzer completeness 100.0% (211/211 supported-language files), 37.9% of all 557 files, confidence 100.0%"
+  },
+  {
+   "tool": "edwardian",
+   "status": "fail",
+   "score": 62.0,
+   "grade": "D-",
+   "summary": "Windows readiness 62/100 (BLOCKED), 21 blocker(s), 4/10 dimension(s) below 50, 84 finding(s), 65 remediation directive(s)"
+  },
+  {
+   "tool": "ferret",
+   "status": "fail",
+   "score": 66.0,
+   "grade": "D",
+   "summary": "20 review findings across 121 hunks: 0 critical, 2 major, 18 minor, 0 info"
+  },
+  {
+   "tool": "fract",
+   "status": "warn",
+   "score": 85.59241706161137,
+   "grade": "B",
+   "summary": "211 modules indexed: 0 excellent, 135 healthy, 76 warning, 0 critical"
+  },
+  {
+   "tool": "isopod",
+   "status": "fail",
+   "score": null,
+   "grade": null,
+   "summary": "1/14 controls assessed (7.1% coverage): 0 pass, 0 warn, 1 fail, 13 unknown"
+  },
+  {
+   "tool": "jeenome",
+   "status": "skipped",
+   "score": null,
+   "grade": null,
+   "summary": "skipped"
+  },
+  {
+   "tool": "lwoodz",
+   "status": "warn",
+   "score": 94.33320820233682,
+   "grade": "A",
+   "summary": "license=MIT, spdx_valid=true, header coverage 148/211, 0 incompatible / 6 warning issues among 101 deps"
+  },
+  {
+   "tool": "scrawny",
+   "status": "warn",
+   "score": null,
+   "grade": null,
+   "summary": "review load 97/100, cohesion 7%, 6 concern types across 96 files"
+  },
+  {
+   "tool": "tempcheq",
+   "status": "ok",
+   "score": 100.0,
+   "grade": "A+",
+   "summary": "2 inference actions: 0 material deviations, 2 implicit/default temperatures"
+  },
+  {
+   "tool": "traci",
+   "status": "fail",
+   "score": null,
+   "grade": null,
+   "summary": "201 files, 3153 observability diagnostics: 1335 critical, 1539 error-severity, 279 warning-severity, 0 info"
+  },
+  {
+   "tool": "vamos",
+   "status": "skipped",
+   "score": null,
+   "grade": null,
+   "summary": "skipped"
+  },
+  {
+   "tool": "viva-palestina",
+   "status": "ok",
+   "score": 100.0,
+   "grade": "A+",
+   "summary": "no dependencies discovered"
+  },
+  {
+   "tool": "wilder",
+   "status": "ok",
+   "score": 16.0,
+   "grade": "F",
+   "summary": "coverage 22.7% (5/22 domains), 0 critical / 0 high / 21 medium / 0 low findings"
+  }
+ ]
+}

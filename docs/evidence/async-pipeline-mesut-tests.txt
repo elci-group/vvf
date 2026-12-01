@@ -1,0 +1,94 @@
+warning: method `code` is never used
+   --> crates/vvf-decoder/src/ssp.rs:205:8
+    |
+197 | impl BitTree {
+    | ------------ method in this implementation
+...
+205 |     fn code(&mut self, decoder: &mut RangeDecoder, context: usize) -> Result<u32, Error> {
+    |        ^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `vvf-decoder` (lib) generated 1 warning
+   Compiling vvf-compiler v0.0.1 (/home/sal/vvf/crates/vvf-compiler)
+warning: unused variable: `limits`
+   --> crates/vvf-compiler/src/ssp.rs:134:32
+    |
+134 | fn detect_shots(video: &Video, limits: &Limits) -> Result<Vec<(usize, usize)>, Error> {
+    |                                ^^^^^^ help: if this is intentional, prefix it with an underscore: `_limits`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `V13_FRAMING_BYTES` is never used
+  --> crates/vvf-compiler/src/ssp.rs:80:7
+   |
+80 | const V13_FRAMING_BYTES: usize = 45;
+   |       ^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling vvf-verify v0.0.1 (/home/sal/vvf/crates/vvf-verify)
+warning: variable does not need to be mutable
+  --> crates/vvf-verify/src/y4m.rs:66:9
+   |
+66 |     let mut frame_count = 0u32;
+   |         ----^^^^^^^^^^^
+   |         |
+   |         help: remove this `mut`
+   |
+   = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `frame_count`
+   --> crates/vvf-verify/src/y4m.rs:254:5
+    |
+254 |     frame_count: u32,
+    |     ^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_frame_count`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `hash_y4m_planes` is never used
+   --> crates/vvf-verify/src/media.rs:269:8
+    |
+268 | impl<R: Read> MediaStream<R> {
+    | ---------------------------- method in this implementation
+269 |     fn hash_y4m_planes(&mut self, y: &[u16], cb: &[u16], cr: &[u16]) {
+    |        ^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `frame_bytes` is never used
+   --> crates/vvf-verify/src/y4m.rs:169:8
+    |
+149 | impl Y4mHeader {
+    | -------------- method in this implementation
+...
+169 |     fn frame_bytes(&self) -> usize {
+    |        ^^^^^^^^^^^
+
+warning: `vvf-verify` (lib) generated 4 warnings (run `cargo fix --lib -p vvf-verify` to apply 2 suggestions)
+warning: `vvf-compiler` (lib) generated 2 warnings (run `cargo fix --lib -p vvf-compiler` to apply 1 suggestion)
+   Compiling vvf-cli v0.0.1 (/home/sal/vvf/apps/vvf-cli)
+    Finished `release` profile [optimized] target(s) in 6.49s
+     Running unittests src/main.rs (target/release/deps/vvf-f62678d82f4a336c)
+
+running 5 tests
+test hdls_source::tests::changed_source_digest_is_rejected_before_candidate_admission ... ok
+test spill::tests::child_and_parent_reservations_live_until_the_last_reader_finishes ... ok
+test spill::tests::memory_spills_read_back_and_seek_across_chunks ... ok
+test spill::tests::spills_past_their_allowance_move_to_disk_and_are_removed ... ok
+test tiled::async_tests::slow_head_bounds_pending_results_and_preserves_source_pixels ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/tiled.rs (target/release/deps/tiled-8267a0557f089204)
+
+running 6 tests
+test budgets_choose_plans_and_unsealed_files_are_rejected ... ok
+test spans_bound_the_spill_and_match_single_pass_windows ... ok
+test spill_quota_and_failures_remove_every_file ... ok
+test tiled_encodes_round_trip_from_files_and_stdin ... ok
+test two_passes_equal_one_window_over_the_clip ... ok
+test worker_counts_never_change_the_file ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.07s
+

@@ -1,0 +1,28 @@
+# Default vvf encode, lossless, --max-work 100000000000 --max-output-bytes 4294967296; base = tree before Phase 5; columns: source, build, bytes, encode seconds (shared desktop), peak RSS, coded mode, vvf decode + cmp
+c480x270x32	base	6084280	2.8	69020KB		identical
+c480x270x32	new	543966	8.8	79648KB	coded_mode=programme	identical
+c960x540x8	base	11600926	1.3	145372KB		identical
+c960x540x8	new	61759	6.3	185976KB	coded_mode=programme	identical
+c1920x1080x2	base	33569347	3.0	423408KB		identical
+c1920x1080x2	new	342187	7.8	604636KB	coded_mode=programme	identical
+c960x540x32	base	24372514	5.3	220876KB		identical
+c960x540x32	new	1112370	20.7	305572KB	coded_mode=programme	identical
+
+# 30 s clip (ffmpeg -ss 10 -t 30, scale=240:135:flags=area), same command; ran alongside other agents' encodes
+clip30	base	rc=0	27139199	184.3s	212632KB		identical
+clip30	new	rc=0	5215614	349.8s	246408KB	entropy_coded=selected native_bytes=27139199 coded_bytes=5215614	identical
+
+# 1920x1080x2 under budgets (time -f %M, ledger_peak_bytes), before the parser and I2 fixes
+--profile storage	base	rc=0	342187	RSS 896616KB	ledger_peak_bytes=631786283
+--memory-budget 512MiB	base	rc=0	33569347	RSS 423952KB	ledger_peak_bytes=364320371
+--memory-budget 512MiB	new(no fixes)	rc=1	vvf: VVF resource limit: memory budget: decoder (decoder resident 449992272 > available 367518549; compiled scene 149299200)
+--memory-budget 256MiB	base and new	rc=1	vvf: VVF resource limit: scene allocation
+--memory-budget 384MiB --profile storage	base	rc=1	vvf: VVF resource limit: memory budget: decoder
+
+# After the parser fix (decoder resident 151393872), td003-heap with TD003_HEAP_ASSERT=1, before the I2 fix
+--memory-budget 384MiB	rc=3	heap_peak_bytes=499012970	ledger_peak_bytes=333187883	stage=select live_start_bytes=161742027 peak_bytes=499012970
+
+# After both fixes, td003-heap with TD003_HEAP_ASSERT=1
+--memory-budget 384MiB	rc=0	342188 bytes	heap_peak_bytes=347047660	entropy_coded=selected	ledger_peak_bytes=331093212
+--memory-budget 384MiB --profile storage	rc=0	33569347 bytes	heap_peak_bytes=364322846	ledger_peak_bytes=364320371
+--memory-budget 512MiB	rc=0	342187 bytes	heap_peak_bytes=499012970	entropy_coded=selected	ledger_peak_bytes=333187883

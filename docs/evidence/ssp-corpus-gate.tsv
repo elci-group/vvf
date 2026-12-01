@@ -1,0 +1,76 @@
+corpus=ssp-broadcast
+shot	today	intra	primed_two_call	primed_impl	admitted	foundation
+0	29424	28444	-	-	0	-
+1	29429	28450	18916	18916	1	0
+2	29427	28447	18841	18841	1	24
+3	29433	28454	18664	18664	1	0
+4	29423	28443	18747	18747	1	72
+5	29422	28442	18715	18715	1	72
+6	29429	28450	18642	18642	1	96
+7	29429	28449	18595	18595	1	0
+independent_total=235597
+ssp_total=160792
+saving_pct=31.75
+gate_entry=PASS
+gate_control=FAIL
+gate_breadth=PASS
+gate_exact=PASS
+gate=PASS
+admitted=7
+corpus=ssp-slides
+shot	today	intra	primed_two_call	primed_impl	admitted	foundation
+0	29431	28451	-	-	0	-
+1	55527	28456	68646	68646	0	0
+2	55610	28447	68743	68743	0	0
+3	55604	28455	68720	68720	0	0
+4	55585	28452	68759	68759	0	0
+5	29431	28451	1023	1023	1	0
+6	55555	28457	68534	68534	0	0
+7	55561	28453	68649	68649	0	0
+independent_total=392485
+ssp_total=364144
+saving_pct=7.22
+gate_entry=FAIL
+gate_control=FAIL
+gate_breadth=FAIL
+gate_exact=PASS
+gate=FAIL
+admitted=1
+corpus=ssp-mixed
+shot	today	intra	primed_two_call	primed_impl	admitted	foundation
+0	29435	28455	-	-	0	-
+1	29442	28462	18780	18780	1	0
+2	29440	28461	18783	18783	1	0
+3	29443	28463	18644	18644	1	0
+4	29436	28456	43490	43490	0	0
+5	29432	28453	43479	43479	0	24
+6	29431	28451	43371	43371	0	120
+7	29429	28450	43409	43409	0	0
+independent_total=235669
+ssp_total=203618
+saving_pct=13.60
+gate_entry=PASS
+gate_control=FAIL
+gate_breadth=FAIL
+gate_exact=PASS
+gate=FAIL
+admitted=3
+corpus=ssp-independent
+shot	today	intra	primed_two_call	primed_impl	admitted	foundation
+0	29432	28452	-	-	0	-
+1	29434	28454	43884	43884	0	0
+2	29428	28449	43746	43746	0	0
+3	29436	28456	43681	43681	0	24
+4	29433	28453	43635	43635	0	0
+5	29433	28453	43624	43624	0	0
+6	29433	28454	43552	43552	0	96
+7	29436	28457	43563	43563	0	96
+independent_total=235646
+ssp_total=235713
+saving_pct=-0.02
+gate_entry=FAIL
+gate_control=PASS
+gate_breadth=FAIL
+gate_exact=PASS
+gate=PASS
+admitted=0

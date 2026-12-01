@@ -8,7 +8,7 @@
 //! as in a whole-frame encode, are kept only when they make the brick smaller,
 //! so they never grow it. Each brick is verified against its samples while
 //! they are resident (VVF-TD-003 §11, brick level).
-use crate::{compile_scene, SceneCompileOptions};
+use crate::{compile_scene, compile_scene_alternatives, SceneCompileOptions};
 use vvf_container::tiled::TiledWriter;
 use vvf_container::{encode_scene, parse_scene, EncodeOptions};
 use vvf_core::tiled::{BrickSource, TilePlan, TileRect};
@@ -67,6 +67,8 @@ pub fn native_options(options: &SceneCompileOptions) -> SceneCompileOptions {
         max_break_diff_depth: 0,
         curve_fitting: false,
         gain_curves: false,
+        regions: false,
+        regional_gain: false,
         ..options.clone()
     }
 }
@@ -75,6 +77,7 @@ fn encode_options(options: &SceneCompileOptions) -> EncodeOptions {
     EncodeOptions {
         shared_functions: options.shared_functions,
         subspacing: options.subspacing,
+        regions: options.regions,
         dcss: options.dcss,
         null_classing: options.null_classing,
     }
@@ -84,8 +87,14 @@ fn encode_options(options: &SceneCompileOptions) -> EncodeOptions {
 /// entropy-coded one (VVF-TD-004), whichever is smaller (ties keep native).
 /// A lossless compile reconstructs `video` exactly, so its samples are used
 /// as they are; a lossy one is decoded for them.
+///
+/// `field_only`, when given, is the field-only scene `scene`'s stages were
+/// derived from (it decodes to the same samples). The stages are adopted by
+/// native size, and version 13 codes only field-only programmes, so that
+/// scene's programme is also tried (coded-size stage selection).
 fn smallest_encoding(
     scene: &Scene,
+    field_only: Option<&Scene>,
     video: &Video,
     options: &SceneCompileOptions,
     entropy_coding: bool,
@@ -100,7 +109,16 @@ fn smallest_encoding(
         ..*limits
     };
     let exact = (options.pixels.max_error == 0).then_some(video);
-    match crate::coded::encode_coded(scene, exact, &remaining) {
+    // Bricks skip candidates that their length shows cannot pay
+    // (VVF-MCRFLD-001 P1, `Exclusion::Geometry`).
+    let exclusion = crate::coded::Exclusion::Geometry;
+    let coded = match field_only {
+        Some(alternative) => {
+            crate::coded::encode_coded_excluding(&[scene, alternative], exact, &remaining, exclusion)
+        }
+        None => crate::coded::encode_coded_excluding(&[scene], exact, &remaining, exclusion),
+    };
+    match coded {
         Ok(coded) if coded.len() < native.len() => Ok(coded),
         Ok(_) | Err(Error::Limit(_)) => Ok(native),
         Err(error) => Err(error),
@@ -151,10 +169,17 @@ pub fn compile_brick_with(
     search: BrickSearch,
     entropy_coding: bool,
 ) -> Result<Vec<u8>, Error> {
-    let scene = compile_scene(video, options, limits)?;
+    let (scene, field_only) = compile_alternatives(video, options, entropy_coding, limits)?;
     let adopted_motion = !scene.motion.is_empty();
-    let greedy = smallest_encoding(&scene, video, options, entropy_coding, limits)?;
-    drop(scene);
+    let greedy = smallest_encoding(
+        &scene,
+        field_only.as_ref(),
+        video,
+        options,
+        entropy_coding,
+        limits,
+    )?;
+    drop((scene, field_only));
     if search == BrickSearch::Greedy || !adopted_motion || options.max_break_diff_depth == 0 {
         return Ok(greedy);
     }
@@ -166,14 +191,39 @@ pub fn compile_brick_with(
         max_output_bytes: limits.max_output_bytes.saturating_sub(greedy.capacity()),
         ..*limits
     };
-    let alternative = compile_scene(video, &motion_free, &remaining).and_then(|scene| {
-        smallest_encoding(&scene, video, &motion_free, entropy_coding, &remaining)
-    });
+    let alternative = compile_alternatives(video, &motion_free, entropy_coding, &remaining)
+        .and_then(|(scene, field_only)| {
+            smallest_encoding(
+                &scene,
+                field_only.as_ref(),
+                video,
+                &motion_free,
+                entropy_coding,
+                &remaining,
+            )
+        });
     match alternative {
         Ok(bytes) if bytes.len() < greedy.len() => Ok(bytes),
         Ok(_) | Err(Error::Limit(_)) => Ok(greedy),
         Err(error) => Err(error),
     }
+}
+
+/// The compiled scene and, with entropy coding, the field-only scene its
+/// stages were derived from (`compile_scene_alternatives`, which charges the
+/// retained scene against `limits`). Without entropy coding this is
+/// `compile_scene`, so native-only bricks are unchanged.
+fn compile_alternatives(
+    video: &Video,
+    options: &SceneCompileOptions,
+    entropy_coding: bool,
+    limits: &Limits,
+) -> Result<(Scene, Option<Scene>), Error> {
+    if !entropy_coding {
+        return Ok((compile_scene(video, options, limits)?, None));
+    }
+    let alternatives = compile_scene_alternatives(video, options, limits)?;
+    Ok((alternatives.primary, alternatives.field_only))
 }
 
 /// Decodes `bytes` and checks every sample against `video` within

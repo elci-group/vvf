@@ -47,7 +47,9 @@ fn compile(samples: &Video, cap: usize) -> Option<Vec<u8>> {
         max_output_bytes: cap,
         ..Limits::default()
     };
-    let options = native_options(&SceneCompileOptions::default());
+    let mut options = native_options(&SceneCompileOptions::default());
+    // The compiler's own work limit, like `--max-work` on the CLI.
+    options.pixels.max_work = limits.max_work;
     let bytes = compile_brick_with(
         samples,
         &options,

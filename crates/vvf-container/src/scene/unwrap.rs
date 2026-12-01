@@ -63,7 +63,8 @@ fn check_embedded_base(base_bytes: &[u8], dims: &Dimensions) -> Result<(), Error
             if version == 1u16.to_le_bytes()
                 || version == 2u16.to_le_bytes()
                 || version == 3u16.to_le_bytes()
-                || version == 6u16.to_le_bytes() => {}
+                || version == 6u16.to_le_bytes()
+                || version == 14u16.to_le_bytes() => {}
         Some(version) if version == 4u16.to_le_bytes() => {
             return Err(Error::Invalid("recursive modulation base"));
         }

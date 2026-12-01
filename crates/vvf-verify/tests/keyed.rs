@@ -32,11 +32,12 @@ fn shots(width: u32, height: u32, lengths: [u32; 3]) -> Video {
                     let (x, y) = (i % width, i / width);
                     let noise = (rng(&mut state) % 3) as u8;
                     if scene == 0 {
-                        let v = ((x as u32 * 37 + y as u32 * 11 + (x as u32 * y as u32) % 29) % 200) as u8;
+                        let v = ((x * 37 + y * 11 + (x * y) % 29) % 200) as u8;
                         [v + noise, v / 2, 200 - v]
                     } else {
-                        let v = ((x as u32 * 5 + y as u32 * 53 + (x ^ y) as u32 * 7) % 220) as u8;
-                        [30 + v / 3, v + noise, (v as u32 * 3 / 4) as u8]
+                        let v = ((x * 5 + y * 53 + (x ^ y) * 7) % 220) as u8;
+                        // Widened: `v * 3` overflows a u8 in debug builds.
+                        [30 + v / 3, v + noise, (u32::from(v) * 3 / 4) as u8]
                     }
                 })
                 .collect();

@@ -1,0 +1,30 @@
+# Tiled crops (budget = --tiled --memory-budget 64MiB; tiledU = --tiled --tile-edge 128 --no-spill): build, crop, mode, bytes, seconds (under load 12-17, unreliable)
+base	c480x270x32	tiled	551573	7.3
+base	c480x270x32	tiledU	551573	4.2
+base	c960x540x8	tiled	74974	4.2
+base	c960x540x8	tiledU	75969	3.3
+base	c1920x1080x2	tiled	414821	5.6
+base	c1920x1080x2	tiledU	414821	6.4
+base	c960x540x32	tiled	1110655	28.6
+base	c960x540x32	tiledU	1110655	15.9
+new	c480x270x32	tiled	551573	5.2
+new	c480x270x32	tiledU	551573	3.8
+new	c960x540x8	tiled	74887	5.5
+new	c960x540x8	tiledU	74887	7.9
+new	c1920x1080x2	tiled	414821	4.1
+new	c1920x1080x2	tiledU	414821	5.1
+new	c960x540x32	tiled	1110655	30.6
+new	c960x540x32	tiledU	1110655	17.4
+
+# Whole-frame --profile storage
+base	c480x270x32	storage	543966	16.0	coded_mode=programme
+new	c480x270x32	storage	543966	49.9	coded_mode=programme
+base	c960x540x8	storage	61759	12.1	coded_mode=programme
+new	c960x540x8	storage	61759	12.6	coded_mode=programme
+base	c1920x1080x2	storage	342187	11.3	coded_mode=programme
+new	c1920x1080x2	storage	342187	14.7	coded_mode=programme
+base	c960x540x32	storage	1112370	36.1	coded_mode=programme
+new	c960x540x32	storage	1112370	54.9	coded_mode=programme
+
+# 30 s clip 240x135x720 tiled budget (new not run: stopped by coordinator)
+base	clip30	tiled	5247152	1170.0	tile=64x64 window_frames=720	identical

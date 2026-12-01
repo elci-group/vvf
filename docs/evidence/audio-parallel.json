@@ -1,0 +1,46 @@
+{
+  "scope": "single-run synthetic in-process; reservation is not measured RSS; timings exclude file I/O",
+  "frames": 32768,
+  "sample_rate": 48000,
+  "channels": 2,
+  "pcm_bytes": 262144,
+  "encoded_bytes": 30264,
+  "serial_encode_ns": 98469298,
+  "workers": [
+    {
+      "workers": 1,
+      "encode_ns": 101472853,
+      "reserved_bytes": 518210,
+      "peak_window_blocks": 2,
+      "exact": true,
+      "identical_bytes": true
+    },
+    {
+      "workers": 2,
+      "encode_ns": 64555860,
+      "reserved_bytes": 1020036,
+      "peak_window_blocks": 4,
+      "exact": true,
+      "identical_bytes": true
+    },
+    {
+      "workers": 4,
+      "encode_ns": 53632102,
+      "reserved_bytes": 2023688,
+      "peak_window_blocks": 8,
+      "exact": true,
+      "identical_bytes": true
+    }
+  ],
+  "decode_ns": 1152496,
+  "first_block_ns": 32381,
+  "p95_block_ns": 39422,
+  "p99_block_ns": 44115,
+  "index_open_ns": 5421,
+  "last_16_frames_seek_ns": 39992,
+  "index_entries": 32,
+  "exact": true,
+  "platform": "Linux-6.18.7-76061807-generic-x86_64-with-glibc2.39",
+  "cpu": "Intel(R) Core(TM) 5 120U",
+  "rustc": "rustc 1.99.0 (b940084d7 2026-09-28)"
+}
