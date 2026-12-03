@@ -8,16 +8,16 @@ resolves it.
 
 1. Medium — duplicate v8/v9 wire spec: resolved. The duplicated PROP/PMAP
    wire block pinned at version 8 is removed from
-   [reference-v8](../specs/reference-v8.md); it now carries only the
+   [reference-v8](../../specs/reference-v8.md); it now carries only the
    reserved CURV/MONO/BRKS design plus an explicit "implemented subset"
-   section pointing at [reference-v9](../specs/reference-v9.md) as the sole
+   section pointing at [reference-v9](../../specs/reference-v9.md) as the sole
    wire authority. Status text no longer claims "nothing implemented".
 2. Medium — shipped BreakRule subset vs directive §10.3/§10.2: resolved by
    documentation. reference-v8's "Implemented subset (version 9)" section
    states exactly which rule capabilities v9 ships (scope-keyed
    Replace/Add, no spatial domain, no Trajectory/reference operations, no
    ExpiryRule, no differential populations) and
-   [docs/property-video.md](../docs/property-video.md) matches.
+   [docs/property-video.md](../property-video.md) matches.
 3. Medium — no fuzz wave for parse_property_video: resolved.
    `crates/vvf-verify/tests/property_video.rs` runs a deterministic
    substitute/insert/delete wave (65,032 iterations over two canonical v9
@@ -34,7 +34,7 @@ resolves it.
    its sparse decision once per trajectory instead of three times.
 6. Low — density promotion per-trajectory vs per-region directive rule:
    documented as an intentional, more conservative deviation in
-   [docs/property-video.md](../docs/property-video.md); fallback stays an
+   [docs/property-video.md](../property-video.md); fallback stays an
    exact curve and admission remains never-bigger.
 7. Low — count mixed into byte-size sum: resolved; the temporary sample
    row is accounted as `frames * size_of::<u8>() + size_of::<Vec<u8>>()`.

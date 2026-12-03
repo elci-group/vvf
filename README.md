@@ -1,203 +1,38 @@
-# VVF — Vectoral Video Format
+# VVF · Vectoral Video Format
 
-Experimental Rust reference implementation of Sprints VVF-001 and VVF-002, with restricted SS-1 storage and additive shared-curve experiments. This repository tests independently gated pixel timelines; it does not claim a production codec or general compression advantage. Core codec runtime crates use safe Rust and the standard library only; the separate optional network worker uses TLS and discovery libraries.
+VVF is an experimental video codec written in Rust. It describes how RGB pixels change over time: where a pixel stays still or follows a simple curve, the encoder can store the rule instead of every sample. Where a rule does not fit, it can store the original samples. The default is exact RGB8 reconstruction; bounded-error encoding is opt-in.
 
-The compiler fits constant section means, endpoint-linear functions and piecewise-linear curves, and falls back to exact raw samples. A deterministic byte-cost dynamic programme selects gate boundaries separately for every pixel. An optional container dictionary shares normalized temporal functions while preserving each gate’s reference and interval. Optional opaque translated sprites composite over a persistent field. The container parser and decoder require no compiler, inference system, filesystem or network access. Integer-tick frame/region/sequence queries seek directly into validated pixel schedules. Sequence queries then carry each pixel's active gate from frame to frame instead of searching for it again, with identical output and limits ([VVF-SSA-001](docs/directives/VVF-SSA-001.md); `VVF_NO_GATE_CURSOR=1` disables it).
+VVF is a research implementation, not a production codec. The repository includes memory-bounded tiled encoding, direct frame and region access, and a separate lossless audio experiment. Published measurements apply to the stated clips and settings, not to video in general.
 
-## Build and try
+## Try a lossless round trip
 
-```sh
-cargo test --workspace --locked --offline
-baby --install-dir "$PWD/bin" --no-boar --no-clean
-bin/vvf generate flash -o /tmp/flash.rgbv
-bin/vvf encode /tmp/flash.rgbv -o /tmp/flash.vvf --profile balanced
-bin/vvf inspect /tmp/flash.vvf --gates --functions --motion
-bin/vvf verify /tmp/flash.vvf --conformance
-bin/vvf decode /tmp/flash.vvf -o /tmp/flash.decoded.rgbv
-bin/vvf benchmark /tmp/flash.rgbv
-```
-
-For lossy compilation, add `--max-error 3`: every reconstructed RGB8 channel differs from its canonical source by at most three integer levels. Default error zero is exact. Outputs must not already exist. `generate` accepts `static`, `gradient`, `flash`, `cut`, `noise`, `repeat`, `moving`, `overlap`, `illumination`, `exceptions`, `correlated`, `exposure` and `colour-gain`. `encode` and `benchmark` accept positive `--max-work N` and `--max-output-bytes N` overrides for larger compilations; both remain subject to the compiler's checked work and allocation accounting. Scene staging is opt-in with `--animation`, which enables motion, modulation, curve-fitting and gain stages for animation-centric sources. Without it, the CLI uses the native field path. With staging enabled, disable features independently with `--no-motion`, `--max-break-diff-depth 0`, `--no-curve-fitting`, `--no-gain-curves` or `--no-regional-gain`. Other options such as `--no-shared-functions`, `--no-subspacing`, `--no-dcss` and `--no-null-classing` remain independent. `inspect` reports aggregate mode, gate and payload counts; no verbose gate dump is implied.
-
-`encode` reads its source frame by frame, from a file or from stdin as `-` (for example `ffmpeg … -f rawvideo -pix_fmt rgb24 pipe:1` behind a 24-byte RGBV header). The parsed frames must fit `--max-output-bytes`, which can be raised, so no fixed whole-file cap applies. After compilation the source is released, and the encoded file is checked in frame windows before it is written:
-- a file source is re-read and must have the same SHA-256 as the first read;
-- a lossless stdin source is checked by digest;
-- a lossy stdin source is held for the check.
-
-The report ends with `verification=… source_sha256=… decoded_sha256=…`. `vvf verify output.vvf --source input.rgbv|- [--max-error N]` checks any container against a source stream in the same windowed way. `vvf inspect input.rgbv|-` streams a source and reports its header and SHA-256. `inspect` and `verify` accept `--max-work` and `--max-output-bytes` for large containers.
-
-`encode` accepts a declared memory budget: `--memory-budget N` (bytes, or with a `KiB`, `MiB` or `GiB` suffix), or `--memory-profile micro|low|consumer|balanced|performance|workstation` (128 MiB to 4 GiB). These are independent of the expert `--profile`. One ledger covers ingestion, compilation, expert selection and verification:
-- whatever stays resident between stages is reserved in the ledger;
-- each stage's allocation cap is lowered to what remains.
-
-A budget that cannot hold the encode fails with a resource limit and writes nothing. The budget is part of the encoding configuration: the same budget gives the same bytes, and a budget too small for an optional stage can make that stage fall back. Without a budget the ledger is unbounded and the output is unchanged. The report ends with `memory_budget=… ledger_peak_bytes=…`.
-
-`encode --tiled` writes the experimental version 12 tiled format ([spec](specs/reference-v12.md)): the picture is cut into tiles, the timeline into windows, and each tile × window brick is compiled with the native per-pixel expert, checked against its samples and appended at once. Memory then depends on one window of frames and one brick rather than on the clip's length.
-- **Plan:** the declared budget chooses the plan: the longest window whose frames fit half the budget, then the largest tile edge whose brick fits a quarter. Without a budget the plan is 256-pixel tiles and 64-frame windows. `--tile-edge N` and `--window-frames N` override either part.
-- **Verification:** the sealed file is checked frame-window by frame-window against the source before the command succeeds. A failed encode removes its output, and a file without its trailing index is rejected as unsealed.
-- **Commands:** `decode`, `inspect` and `verify` (including `--source`) read tiled files from disk brick by brick, one file window of frames at a time. `--window-frames N` on `decode` and `verify` decodes `N` frames at a time instead. That holds fewer decoded frames, but each brick is parsed once per decode window it overlaps (on a 960×540×128 file: 64 frames took 4.9 s and 106 MiB, 4 frames 18 s and 17 MiB). Version 13 samples bricks are instead streamed from their last key up to the window's end, never expanded ([follow-ups](docs/evidence/td003-followups.md)).
-- **Two passes:** when the window is shorter than the clip, `--tiled` takes two passes. The windowed bricks go to a lossless intermediate store. A second pass rebuilds each tile's full timeline from that store, compiles it once over the whole clip, and releases the store. Short windows therefore cost no compression: the output equals a single window over the whole clip, byte for byte. Intermediate storage starts in RAM and falls back to disk when its admitted allowance is exhausted.
-  - `--spill-memory BYTES` sets a per-span RAM ceiling (default 64 MiB, reduced to available budget slack); `0` selects disk. A disk spill goes beside the output, or in `--spill-dir DIR`, and is removed after its last consumer.
-  - `--spill-quota N` caps its bytes, failing cleanly without output.
-  - **Spans.** The second pass consolidates the clip in spans: each span is prepared and consolidated independently. At most one successor is prepared ahead, using idle capacity and reserved memory. `--no-span-overlap` disables lookahead; preparation yields when the current span can use all workers or intra-brick helpers. A declared disk quota prevents two disk spills from coexisting. The output's windows are the spans. By default the span is the whole clip. `--span-frames N` sets it, and otherwise a `--spill-quota` chooses the longest span (the whole clip, or 1024 down to 32 frames) whose spill, estimated at 1.5× its raw samples, fits. The plan therefore depends only on declared settings, never on free disk. RAM, disk and overlap choices preserve the same canonical bytes. A span is byte-identical to a single pass with windows of its length. Shorter spans cost compression (each span boundary restarts every pixel's gates) and save time.
-  - `--no-spill` keeps the windows in the output instead (smaller spill disk use, larger file).
-- **Scene stages per brick:** `--animation` opts into motion, modulation, curve fitting and gain searches inside each brick. Each candidate is kept only when it makes the brick smaller; `--no-motion`, `--max-break-diff-depth 0`, `--no-curve-fitting` and `--no-gain-curves` disable individual stages. With no `--animation`, the tiled encoder uses the native per-pixel expert. When a brick adopts motion, the motion-free alternative is also compiled and the smaller kept, because adopted motion otherwise excludes modulation. Tiles see local structure that whole frames miss: on one real crop, modulation in 64-pixel tiles saves 8% where whole-frame modulation finds nothing. Bricks share nothing, so a sprite crossing tiles and a dictionary repeated in several tiles are not shared ([ablation](docs/evidence/td003-phase5.md)). Spill bricks skip the stages; that does not change the output. The stages add about a fifth to encode time at 32 frames, a few percent on long clips, and roughly double it on clips of a few frames.
-- **Work limits apply per brick**, so long or large bricks may need `--max-work` raised.
-- **Parallel bricks:** `--workers N` (1 to 64; by default the machine's cores, at most 8) compiles up to `N` bricks of a window or span at once and appends them in tile order. The file is byte-identical at every worker count. Bricks are handed out in tile order whenever a worker is free, not only when the oldest brick is done, so one slow brick does not idle the rest. A finished brick releases its reservation and holds only its bytes until it is appended. Under a declared budget, every brick of a stage compiles under the same fixed cap: 2.5× its samples plus 256 bytes per pixel, or what a single brick could have if that is less (VVF-PAR-001 Phase 2). Measured need on real 4K tiles is about 0.3× the samples plus 154 bytes per pixel, and at most 2.4× the samples on 256² × 64-frame tiles. Each brick in flight holds its samples and that cap in the ledger, so the budget admits as many bricks as fit: 8 for 256² × 64-frame tiles under `consumer`, where the earlier cap of 8× plus 128 bytes per pixel admitted 4. Near-static 128² × 8-frame bricks can need more (up to 9.2 MB). There the cap binds: a stage or candidate is skipped, identically at every worker count, so the file differs from an unbudgeted encode. Without a budget the caps are the caller's limits, as before. The tiled report adds `workers=N` and, per pass, a `schedule=` line: bricks, the concurrency admitted, the most in flight, worker busy time as a share of what that concurrency offered, and the slowest brick.
-- **Span tails (VVF-TAIL-001):** a span ends when its slowest brick does, so these measures fill the slots that empty as a pass winds down (T1 and T2 by default; on a full-width 4K strip they cut pass 2 by about 15% and its tail by half). None of them changes the file. They change only when work runs: every brick compiles under the same fixed limits and is appended in tile order.
-  - **Cost order (T1).** In pass 2, the bricks inside the reorder window start most expensive first. Cost is predicted from the previous span's time for each tile, or, for the first span, from each tile's spill bytes. The cheapest bricks are then the ones left at the end of the span. A brick other than the lowest unissued tile starts only while the ledger keeps room for the largest brick, so the head can always be issued. `--no-tail-order` restores tile order.
-  - **Late-joining helpers (T2).** A plan large enough for helpers (≥ 1M samples) recruits workers freed while it runs, between 64-pixel chunks, instead of only at its start. `--no-late-help` ablates it.
-  - **Tail lookahead (T3).** When the static overlap does not apply, the next span's first pass starts once the current span's last brick is issued and the ledger can hold its window and bricks beside the bricks still in flight. A producer narrower than a full pass hands its remaining windows back when the consumer ends. It is opt-in (`--tail-lookahead`): on a 4K strip it took the idle slots from T2's late helpers and gained nothing.
-  - **Plan reuse (VVF-BB P1).** A lossless plan of ≥ 1M samples groups its non-static pixels by timeline shape (`S(t) − S(0)`, hashed and compared in full) and plans one pixel per group; the others take its gates shifted by their colour offset and are charged its work, so the programme, the work left and every `Limit` failure are the serial ones. On 4K footage 15–24% of pixels have such a twin (14–27% of planner time in the Phase 0 probe). `--no-plan-reuse` ablates it; the tiled report adds `plan_reuse planned_pixels= reused_pixels=`.
-  - **Report.** Each `schedule=` line adds `tail_seconds` and `tail_idle_worker_seconds` (brick slots left empty after the last issue; slots lent to planners count as empty). `pipeline=` adds `tail_lookaheads` and `tail_handovers`, and `brick_help` adds `late_helper_threads`.
-- **Candidate exclusion (VVF-MCRFLD-001 P1):** a brick of 64 frames or more skips the version 13 gate-sparse re-plan once its own programme is coded. At 256² × 64 frames the re-plan was about two-thirds of a brick's time and won none of 18 bricks of camera footage ([evidence](docs/evidence/mcrfld-phase0.md)). Shorter bricks, and every whole-frame encode, still try every candidate. `--no-candidate-exclusion` restores the re-plan, for ablation. The report adds a `candidates` line: for programme, re-plan and samples, runs/wins/seconds over the encode (a win is the smallest version 13 candidate, before the native file is compared), and the re-plans skipped.
-- **Spill bricks** are coded in version 13 samples mode alone (no gate planning or candidates), then checked against their samples. Pass 2 rebuilds the same exact samples from any spill, so this never changes the output. `--spill-search` codes them with the full brick search instead, for ablation.
-- **Trade-off:** tiling the picture costs nothing; files are slightly smaller on real footage. Compiling a tile over the whole clip lets the planner use its full 64-frame segments, which takes several times longer than 32-frame windows and gives smaller files.
-
-**Entropy-coded files (version 13, [spec](specs/reference-v13.md), directive [VVF-TD-004](docs/directives/VVF-TD-004.md)).** Earlier versions write every value at a fixed width. Version 13 predicts each colour from samples the decoder already has and range-codes the residuals with adaptive models. It holds either the compiled gate programme or, gate-free, the samples themselves, whichever is smaller.
-- **Where it applies:** the default `encode` path (Phase 5), every `--tiled` brick, including spill bricks, and the `entropy-coded` expert under `--profile storage|lossless|balanced`. Everywhere it is kept only when the complete file is smaller; the native file stays the reference.
-- **Default path (Phase 5):** plain `vvf encode` (no `--profile`, no `--zones`) now measures the programme, gate-sparse re-plan and samples candidates against the native file and reports `entropy_coded=selected|retained|skipped`. A lossless source's samples are coded directly; under a declared budget every candidate runs within the ledger, and one that does not fit is skipped. Real crops come out 20–188× smaller, at 3–5× the encode time and up to 43% more peak memory. Decoding needs nothing new: `vvf decode`, `verify` and `inspect` read version 13 already ([evidence](docs/evidence/td004-phase5.md)).
-- **Ablation:** `--no-entropy-coding` turns it off everywhere; on the default path it writes exactly the pre-Phase-5 file.
-- **Results:** real-footage crops are 19–146× smaller than before. They are smaller than FFV1 by 28–59% and than lossless x264 by 28–52% ([evidence](docs/evidence/td004-phase1.md)).
-- **Coded-cost planning (Phase 2):** the planner's gate costs are a parameter, `GateCosts`, which defaults to the fixed-width bytes. Each v13 candidate also tries a gate-sparse re-plan and keeps whichever coded file is smaller. Tiled files are 0–6% smaller on the real crops; whole-frame selections are unchanged ([evidence](docs/evidence/td004-phase2.md)).
-- **Model refinement (Phase 3):** programme mode codes each gate's mode and end from the left and upper pixels' gates, chooses per raw gate between spatial and temporal prediction, and predicts piecewise knots from the previous knot. Samples mode chooses, per pixel, whichever predictor has recently cost fewer bits; the decoder makes the same choice, so no side information is coded. Whole-frame files are 9–22% smaller on the real crops, and programme mode now wins all four. Samples files are 2–19% smaller, at about 2× the samples-mode encode and decode time ([evidence](docs/evidence/td004-phase3.md)). Version 13 files written before Phase 3 no longer decode.
-- **Random access (Phase 4):** samples files restart at estimated cuts (keyed samples), which also makes them smaller: 0.6% on a 17.5-minute interview. `vvf encode --key-interval N` adds keys so that no run between keys exceeds N frames. `vvf decode --start S --end E` decodes a range, streaming from the nearest key and reporting the frames it decoded ([evidence](docs/evidence/td004-phase4.md)).
-- **Costs:** encoding takes 1.4–2.5× as long, and cut detection adds up to about 2× on small frames. Without keys, a samples file decodes in order from its first frame.
-
-The CLI currently ingests/emits the documented RGBV RGB8 fixture interchange format, not Y4M. The future Y4M/AV1/VVC command contract remains a roadmap item. The CLI supports balanced, lossless and storage profiles, with a 64-tick candidate search horizon and a bounded fitting-work budget; larger clips can use the explicit budget overrides or return a typed limit error. References store section means for constants and the first sample for predictive/raw gates. RGB8 channels are reconstructed as supplied, without colour conversion or transfer-function inference.
-
-## Evidence and boundaries
-
-[Original reference profile](specs/reference-v0.md), [dictionary/motion extension](specs/reference-v2.md), [SS-1 extension](specs/reference-v3.md), [shared-curve extension](specs/reference-v4.md), [global-gain extension](specs/reference-v5.md), [DCSS/null-scope extension](specs/reference-v6.md) (directive [VVF-TD-002](docs/directives/VVF-TD-002.md), [reconciliation](docs/directives/VVF-TD-002-reconciliation.md)), [rectangular schedule sharing](specs/reference-v7.md), [reproducible benchmark](docs/benchmark.md), and [PAMPER artefact map](docs/elci/registry.md) explain the current implementation and evidence classifications. The local AV1/FFV1 experiment compares exact decoded RGB samples and retains every result. VVF is larger than AV1 on the four structured synthetic clips. This is not a perceptually matched lossy study or a real-world performance result; HEVC/VVC remain unmeasured.
-
-Sprint VVF-002 adds dictionary storage sharing and integer-translation motion caches. The parser expands shared functions into bounded independent gate payloads: this reduces stored bytes, not repeated function evaluation or pixel output work. The motion compiler searches for one reusable binary-mask sprite over an observed strict-majority static background; it rejects changing appearance, changing masks, unknown background and uneconomic candidates. The decoder accepts multiple explicitly ordered sprites, including overlap, while automatic multi-object tracking remains unsupported. Underlying pixel programmes are retained when covered and revealed unchanged afterward.
-
-The SS-1 experiment shares an exact integer RGB baseline and direction across each eligible row for the whole clip. References, endpoints, knots and raw colours become one-byte scalars on disk; parsing expands them back into ordinary RGB gates. Version3 is emitted only when its complete file is smaller than the same scene encoded without subspacing; optional search-limit exhaustion retains the baseline. `inspect` reports modelled rows and descriptor bytes. This preserves direct seeks and the existing error budget, but does not reduce steady-state RGB evaluation. [Retained tests and byte counts](docs/evidence/subspacing-tests.txt) cover exact/lossy fixtures, all gate types, mixed rows, dictionaries, motion and malformed inputs.
-
-Broader subspacing extends SS-1 to rectangular SS-R regions (version 14): whole-column and whole-row candidates with one clip-persistent chromatic basis per rectangle merge into at most 255 disjoint regions, compete in a deterministic greedy overlap resolution, and admit version 14 only when the complete file is strictly smaller than the best rows-only or contraction candidate. Covered pixels store one-byte scalars (the version-6 property block is always present, and a null reference saves the scalar); uncovered pixels contract exactly as version 6. `--no-regions` disables the search; `--no-subspacing` disables the whole family. SS-0/SS-2, overlapping, animated and escaping regions remain unsupported; `inspect` reports `subspace_regions`. [Regional tests and counts](docs/evidence/subspacing-regions-tests.txt) cover two-band, mixed-mode, colour-plan, malformed-table, wrapper-embedding and never-larger corpus cases.
-
-Bounded common-cause modulation now adds shared additive RGB curves over a persistent field. `--max-break-diff-depth 0..2` disables the experiment, permits flat shared curves, or also permits one parent level (default two). The decoder evaluates shared curves once per requested timestamp before motion overlays. Compiler candidates must reconstruct source RGB exactly and beat the complete baseline file, including assignments and wrapper overhead. `generate illumination` and `generate exceptions` provide constructed test sources. [Experiment and limitations](docs/modulation.md) distinguish supported differential reconstruction from any measured hierarchy-specific savings.
-
-Exact shared-curve fitting is enabled by default. It compares flat and parent-relative fits against the already verified dense scene, removing knots only when all integer-tick colours remain exact. Disable it with `--no-curve-fitting`. [Curve fitting and BR-D evidence](docs/curve-fitting.md) document the bounded search and correlated-group fixture; the v4 wire layout is unchanged.
-
-Global multiplicative RGB gain is an independent optional experiment, enabled by default and disabled with `--no-gain-curves`. It infers bounded Q8 coefficients over frame-zero detail, verifies exact source reconstruction and chooses only a complete-file improvement over the existing additive/fitted result. [Gain arithmetic, v5 format and evidence](docs/gain.md) describe the restricted scope. Regional gain groups and joint gain-plus-offset inference remain deferred.
-
-General resource graphs, checkpoint resources, legacy sprite scaling/rotation/affine motion, streaming source compilation, HDR, continuous coverage-guided fuzzing and production qualification remain unimplemented. Wire version1 remains readable, and the encoder emits it when a version2 extension offers no whole-file size benefit. The extension is experimental and unsupported features fail explicitly. Arbitrary integer ticks within the clip are addressable without replay; fractional/sub-tick sampling is unsupported. Bit-exact arithmetic is tested locally; cross-platform interoperability has not yet been demonstrated independently.
-
-## Rectangular zonal storage (VVF-TD-002)
-
-`encode` and `benchmark` accept opt-in `--zones`. Identical temporal schedules
-share rectangular domains only when the complete v7 file is smaller than the
-existing encoding. `inspect` reports `zones` and `zone_bytes`. Parsing expands
-them into existing pixel schedules. The opt-in `decode --cache-zones` path
-reuses identical field schedules and persistent constant gate results; it
-reports evaluations, cache hits and output writes, and falls back to the
-standard decoder with a notice for wrapped scenes or tight envelopes so its
-acceptance never diverges from the reference.
-See [wire specification](specs/reference-v7.md) and [scope and evidence](docs/zonalism.md).
-
-## Directive development APIs
-
-Explicit `--profile lossless|storage|balanced` selects measured native or zonal
-encoding. The lossless CLI profile rejects nonzero `--max-error`; all profiles
-verify the configured source error bound. A versioned expert register reports
-complete candidate file sizes and retains its native reference on rejection.
-`vvf_core::properties` adds a general scalar scope/curve/break runtime API;
-its generic records can now be serialized in experimental property-video v9. See the
-[Luna swarm implementation scope](docs/luna-swarm.md) for interfaces, evidence
-and remaining work.
-
-## Property-video representation
-
-Version 9 stores shared scalar properties, curves and bounded replacement or
-additive breaks, with a rectangular RGB patch map. The property decoder handles
-frames, regions and direct seeks without replay. Explicit profiles consider
-this expert alongside native and zonal encodings; `--no-property-video` disables
-it for ablation. See the [scope and wire contract](docs/property-video.md).
-
-## Temporal scenes
-
-Version 8 wraps an unchanged v1–v7 base with a root offset curve, rectangular
-zonal delta curves, and bounded break rules and populations that have explicit
-precedence and structural expiry. The `temporal-breaks` expert lifts sparse
-exceptions in field-only scenes and admits a candidate only after exact
-reconstruction and a strictly smaller complete file. `--no-temporal-breaks`
-disables it for ablation. See [temporal scenes](docs/temporal.md) and the
-[v8 profile](specs/reference-v8.md).
-
-## Experimental depth planes (CIDM)
-
-The opt-in [CIDM experiment](docs/cidm.md) adds persistent textured depth planes,
-shared camera translation/zoom, occlusion, sparse corrections, and source-based
-per-plane confidence reporting. The encoder compares supplied depth hypotheses
-and admits only a verified, strictly smaller complete file. `encode-cidm` takes
-an explicit residual-free geometry seed; ordinary encoding is unchanged. The CLI
-can inspect, verify and decode [v11](specs/reference-v11.md). Try
-`cargo run -p vvf-cli --example cidm --locked --offline` for independently rendered
-synthetic parallax evidence. Automatic depth discovery, curved geometry and any
-compression advantage against AV1 remain unmeasured.
-
-## Hybrid spatial residency
-
-Explicit profiles also consider experimental [HDLS v10](docs/hdls.md): packed
-whole-clip persistent RGB8 values plus sparse changing-pixel schedules. The
-candidate must improve the complete file size; `--no-hdls` disables it. The
-direct frame/region decoder keeps persistent dots outside temporal schedules.
-Optional `decode --hdls-cache-bytes N` uses file-backed tiles with bounded LRU
-residency and streams one output frame at a time, without changing v10 bytes.
-Opt-in `encode --hdls-source` considers a frame-streamed source candidate after
-the existing baseline; it accepts only a smaller complete file. The library's
-incremental builder creates temporal histories only for changed pixels.
-The [Phase 0 reconciliation](docs/directives/VVF-TD-ARG-HDLS-001-reconciliation.md)
-maps the hybrid/geometric directive onto existing representations and records
-the remaining conditional-residency, catalogue, transformation and resolute work.
-
-## Feature ablation
+From the repository root on a Unix-like shell, with Rust and Cargo installed:
 
 ```sh
-python3 tools/ablation.py --vvf bin/vvf --output /tmp/vvf-ablation-new
+cargo build --release --locked --bin vvf
+work="$(mktemp -d)"
+vvf="$PWD/target/release/vvf"
+
+"$vvf" generate flash -o "$work/source.rgbv"
+"$vvf" encode "$work/source.rgbv" -o "$work/video.vvf"
+"$vvf" verify "$work/video.vvf" --source "$work/source.rgbv"
+"$vvf" decode "$work/video.vvf" -o "$work/decoded.rgbv"
+cmp "$work/source.rgbv" "$work/decoded.rgbv"
 ```
 
-This runs independent gates (A), dictionaries (B), dictionaries plus motion (C), motion alone, and all features including subspacing on the original eight fixtures plus constructed illumination and exception sources. Historical A/B/C and motion-only configurations explicitly disable subspacing; A/B/C/D disable modulation, while E/F measure dense flat and depth-two search. G/H enable exact fitting with flat and grouped curves; A–F explicitly disable fitting. A–H disable gain; I compares the global-gain candidate over thirteen fixtures. Each configuration must reconstruct exact RGB and emit identical bytes when repeated. [Ablation evidence and limitations](docs/ablation-002.md) retain gains and regressions. The earlier [AV1 comparison](docs/benchmark.md) remains part of the record.
+The example uses the CLI's RGBV fixture interchange format, not MP4 or Y4M. The encoder does not overwrite existing outputs.
 
-## Acceptance
+## Explore the docs
 
-```sh
-python3 tools/sync_docs.py
-cargo fmt --all --check
-cargo clippy --workspace --all-targets --locked --offline -- -D warnings
-cargo test --workspace --release --locked --offline
-deliver --spec deliver.toml --allow-commands --strict
-uni --fail-under 80 .
-```
+| If you want to… | Start here |
+| --- | --- |
+| Understand the format or use the CLI | [Codec and CLI guide](docs/codec-guide.md) |
+| Build against the format | [Wire specifications and documentation index](docs/index.md) |
+| Reproduce measurements or check the limitations | [Benchmarks and evidence](docs/benchmark.md) |
+| Encode audio or experiment with LAN workers | [Lossless audio](docs/audio.md) · [Networking](docs/networking.md) |
 
-CI checks debug and release reconstruction, parser mutations, malformed intervals/counts, and resource budgets. `uni` is a local ecosystem tool, not a Cargo dependency. Inspect its findings even when the numeric threshold passes. The original, [SS-1](docs/evidence/subspacing-uni.json), [modulation](docs/evidence/modulation-uni.json) and [curve-fitting `uni` snapshots](docs/evidence/curve-fit-uni.json) scored **73/100**, below the requested80 threshold; [reviewed findings](docs/evidence/analysis-notes.md) include tool defects and open release limitations. The wave-4 remediation snapshot ([wave5-remediation-uni.json](docs/evidence/wave5-remediation-uni.json)) retains the same provisional score and analyzer-scoping defects; [review remediation](docs/evidence/review-wave4-remediation.md) records each finding's disposition. The current snapshot scores **92.8/100** after [analysis remediation](docs/evidence/analysis-remediation.md), with no threshold lowered. Canonical PAMPER coverage is21/83 draft artefacts, with62 explicitly missing and none approved. Experimental implementation license: MIT.
+The rendered documentation is built by the [Docs workflow](https://github.com/elci-group/vvf/actions/workflows/docs.yml). To build or serve it yourself, see [Building the documentation](docs/building-docs.md).
 
-## Distributed execution preparation (VVF-DX)
+## Contributing
 
-[VVF-DX reconciliation](docs/directives/VVF-DX.md) records the proposed LAN-first
-architecture and all fourteen pending release gates. The opt-in
-`vvf-execution/distributed` feature provides dependency planning, bounded leases,
-canonical result buffering, envelope framing and playback merge/stability policy;
-it opens no sockets. Durable job checkpoints, coordinator recovery from a
-bounded journal, a domain-separated content-addressed asset/result cache with
-namespace isolation, and retention/sweep policies are now fault-tested over
-real compiled bricks: a restarted coordinator recovers accepted work from its
-journal, rehydrates results from a surviving cache node and assembles
-byte-identical output ([evidence](docs/evidence/dx-durable.md)). [Swarm integration evidence](docs/evidence/dx-foundations.md)
-covers simulated expiry/retry, real brick verification and canonical assembly. A [local DX-0 probe](docs/evidence/dx0.md) checks reverse
-brick execution, canonical v12 assembly and exact reconstruction. Workers,
-authenticated discovery and distributed encode/play commands remain proposed.
-
-## Optional network worker
-
-The [DX Luna sprint](docs/dx-luna-sprint.md) provides build recipes and commands
-for `vvfd` and `vvfctl`: persistent identities, explicit certificate enrollment,
-mutual TLS 1.3, mDNS discovery and bounded remote exact brick encoding.
-Networking lives in the optional `vvf-network` package; default codec builds
-exclude it. Automatic distributed encode/play and release qualification remain
-pending.
-
-The [LAN networking guide](docs/networking.md) documents QUIC with TLS TCP fallback,
-fingerprint-pinned pairing, canonical CBOR requests, live revocation and remote
-exact encode/decode. Both endpoints need the current network binaries.
+For a change to the codec, keep exact reconstruction (or the requested error bound) testable and state the input, settings and hardware behind any performance claim. See the [acceptance checks](docs/codec-guide.md#acceptance). This reference implementation is [MIT licensed](LICENSE).

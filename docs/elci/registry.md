@@ -2,7 +2,7 @@
 
 The supplied `~/pamper-v0.0.1.zip` defines the canonical catalogue in `pamper/registry.py` (PAMPER 0.0.1, ELCI draft 0.1). Archive SHA-256: `4d07351f22067a1abca601a7ac1a2eed40672e73419fa689d8bc76b701a5e5ca`. This project uses its exact IDs, titles, domains and prerequisite lists. It contains 21 substantive mapped draft artefacts; 62 catalogue entries remain missing/planned. No artefact is approved and no full-framework compliance is claimed.
 
-The project manifest is [.pamper/project.json](../../.pamper/project.json); governance metadata is under `.pamper/records/`, and the canonical CLI reads human documents at `docs/<ID>.md`. Draft governance states are separate from technical evidence classifications. Existing engineering documents remain maintained sources, with supporting content copied into the canonical documents. They must be kept in sync.
+The project manifest is `.pamper/project.json` (local governance metadata, not included in this checkout); governance metadata is under `.pamper/records/`, and the canonical CLI reads human documents at `docs/<ID>.md`. Draft governance states are separate from technical evidence classifications. Existing engineering documents remain maintained sources, with supporting content copied into the canonical documents. They must be kept in sync.
 
 | ID | Canonical artefact | Maintained evidence | Governance state |
 |---|---|---|---|
