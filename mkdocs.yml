@@ -1,0 +1,61 @@
+site_name: VVF Documentation
+site_description: Guides, wire specifications and benchmark evidence for Vectoral Video Format.
+repo_url: https://github.com/elci-group/vvf
+repo_name: elci-group/vvf
+docs_dir: docs
+use_directory_urls: false
+watch:
+  - README.md
+  - specs
+hooks:
+  - tools/docs_site.py
+theme:
+  name: material
+  font: false
+  palette:
+    primary: black
+    accent: teal
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+plugins:
+  - search
+markdown_extensions:
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.superfences
+extra_css:
+  - docs/assets/vvf-docs.css
+validation:
+  nav:
+    omitted_files: info
+  links:
+    not_found: warn
+    anchors: warn
+nav:
+  - Overview: README.md
+  - Documentation index: docs/index.md
+  - Guides:
+      - Codec and CLI: docs/codec-guide.md
+      - Lossless audio: docs/audio.md
+      - Networking: docs/networking.md
+      - Expert selection: docs/expert-selection.md
+      - Hardware acceleration: docs/hardware-acceleration.md
+  - Wire specifications:
+      - Reference format: specs/reference-v0.md
+      - Tiled container (v12): specs/reference-v12.md
+      - Entropy coding (v13): specs/reference-v13.md
+      - Lossless audio (VVFA): specs/audio-v1.md
+      - Network protocol: specs/vvf-np-v1.md
+  - Benchmarks and evidence:
+      - Benchmark method: docs/benchmark.md
+      - Real-footage crops: docs/evidence/td004-phase1.md
+      - 4K tiled encoding: docs/evidence/td003-phase6.md
+      - Entropy-coded default path: docs/evidence/td004-phase5.md
+      - Feature ablation: docs/ablation-002.md
+  - Contributing:
+      - Build the docs: docs/building-docs.md
+      - Engineering registry: docs/elci/registry.md

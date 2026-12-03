@@ -1,0 +1,28 @@
+:root {
+  --md-text-font: system-ui, sans-serif;
+  --md-code-font: ui-monospace, SFMono-Regular, Consolas, monospace;
+  --md-accent-fg-color: #006b5d;
+}
+
+.md-header {
+  border-bottom: 3px solid #44bba6;
+}
+
+.md-typeset h1 {
+  color: #18232d;
+  font-weight: 720;
+  letter-spacing: -0.035em;
+}
+
+.md-typeset a {
+  text-underline-offset: 0.16em;
+}
+
+.md-typeset table:not([class]) th {
+  background: #eef5f3;
+  color: #18232d;
+}
+
+.md-typeset table:not([class]) {
+  font-size: 0.72rem;
+}
