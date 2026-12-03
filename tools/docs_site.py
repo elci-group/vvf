@@ -20,16 +20,20 @@ def repo_links(config):
     return next(ext for ext in config.markdown_extensions if isinstance(ext, RepositoryLinks))
 
 
-def on_files(_files, config):
+def on_files(files, config):
     # Keep docs/ and specs/ in the site paths so links also work on GitHub.
     sources = [ROOT / "README.md"]
     for folder in ("docs", "specs"):
         sources.extend(sorted((ROOT / folder).rglob("*.md")))
     sources.extend(path for path in sorted((ROOT / "docs/assets").rglob("*")) if path.is_file())
-    files = Files(
+    # MkDocs attaches theme assets before calling on_files. Keep them while
+    # dropping the default docs_dir view (which strips the docs/ prefix).
+    theme_files = [file for file in files if Path(file.src_dir).resolve() != ROOT / "docs"]
+    pages = [
         File(path.relative_to(ROOT).as_posix(), str(ROOT), config.site_dir, config.use_directory_urls)
         for path in sources
-    )
+    ]
+    files = Files([*theme_files, *pages])
     repo_links(config).rendered = {file.src_uri for file in files}
     return files
 
