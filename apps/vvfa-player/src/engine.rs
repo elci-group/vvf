@@ -468,6 +468,9 @@ impl Drop for Engine {
     }
 }
 fn announce(state: &mut Snapshot, title: &str, message: String, error: bool) {
+    if error {
+        eprintln!("vvfa-player: {title}: {message}");
+    }
     let serial = state.notice.as_ref().map_or(1, |n| n.serial + 1);
     state.notice = Some(Notice {
         serial,
@@ -678,13 +681,46 @@ fn worker(
                             );
                             warned = true;
                         }
-                        if sink.is_none() {
-                            sink = Some(Sink::open(t.header.rate, process.clone())?);
+                        // A fresh pw-cat occasionally loses the race against the
+                        // PipeWire server and dies before the first write; reopen
+                        // the sink a few times before giving up and pausing.
+                        let mut output_error: Option<String> = None;
+                        for attempt in 0..3 {
+                            if interrupted.load(Ordering::Acquire) {
+                                output_error = Some("Playback interrupted".into());
+                                break;
+                            }
+                            if attempt > 0 {
+                                std::thread::sleep(Duration::from_millis(50));
+                            }
+                            if sink.is_none() {
+                                match Sink::open(t.header.rate, process.clone()) {
+                                    Ok(opened) => sink = Some(opened),
+                                    Err(error) => {
+                                        output_error = Some(error);
+                                        continue;
+                                    }
+                                }
+                            }
+                            match sink
+                                .as_mut()
+                                .ok_or_else(|| "Audio output unavailable".to_string())?
+                                .write(&bytes)
+                            {
+                                Ok(()) => {
+                                    output_error = None;
+                                    break;
+                                }
+                                Err(error) => {
+                                    sink = None;
+                                    output_error = Some(error);
+                                }
+                            }
                         }
-                        sink.as_mut()
-                            .ok_or("Audio output unavailable")?
-                            .write(&bytes)?;
-                        Ok::<(), String>(())
+                        match output_error {
+                            Some(error) => Err(error),
+                            None => Ok::<(), String>(()),
+                        }
                     })();
                     match result {
                         Ok(()) => {
