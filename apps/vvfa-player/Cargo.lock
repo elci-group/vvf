@@ -218,6 +218,36 @@ dependencies = [
 ]
 
 [[package]]
+name = "goya-graphics-container"
+version = "0.0.1"
+dependencies = [
+ "sha2",
+]
+
+[[package]]
+name = "goya-graphics-ir"
+version = "0.0.1"
+
+[[package]]
+name = "goya-gva"
+version = "0.0.1"
+dependencies = [
+ "goya-graphics-container",
+ "goya-graphics-ir",
+ "sha2",
+]
+
+[[package]]
+name = "goya-gvi"
+version = "0.0.1"
+dependencies = [
+ "goya-graphics-container",
+ "goya-graphics-ir",
+ "goya-gva",
+ "sha2",
+]
+
+[[package]]
 name = "goya-hcar"
 version = "0.1.8"
 
@@ -646,6 +676,8 @@ name = "vvfa-player"
 version = "0.1.0"
 dependencies = [
  "goya-chroma",
+ "goya-graphics-ir",
+ "goya-gvi",
  "goya-lang",
  "goya-layout",
  "goya-runtime",

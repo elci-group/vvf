@@ -6,6 +6,7 @@ mod acceptance;
 mod admission;
 mod engine;
 mod model;
+mod stock;
 mod theme;
 mod ui;
 

@@ -13,6 +13,8 @@ goya-chroma = { path = "/home/sal/goya/crates/goya-chroma" }
 goya-layout = { path = "/home/sal/goya/crates/goya-layout" }
 goya-runtime = { path = "/home/sal/goya/crates/goya-runtime" }
 goya-wayland = { path = "/home/sal/goya/crates/goya-wayland" }
+goya-gvi = { path = "/home/sal/goya/crates/goya-gvi" }
+goya-graphics-ir = { path = "/home/sal/goya/crates/goya-graphics-ir" }
 vvf-container = { path = "../../crates/vvf-container" }
 
 [lints.rust]

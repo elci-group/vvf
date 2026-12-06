@@ -2,7 +2,7 @@ use crate::model::{time_label, App, ROWS};
 use goya_lang::{handoff::SemanticHandoffV2, DrawNode, Frame};
 use goya_layout::Rect;
 use goya_runtime::Primitive;
-use goya_wayland::{GoyaWindow, KeySpecial, PlatformEvent, Shortcut, MP_PER_PX};
+use goya_wayland::{GoyaWindow, KeySpecial, PlatformEvent, RgbaLayer, Shortcut, MP_PER_PX};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
@@ -168,8 +168,11 @@ fn label(node: &DrawNode, app: &App) -> String {
         "next" => "⏭".into(),
         "back" => "⏪".into(),
         "forward" => "⏩".into(),
-        "minimize" => "—".into(),
-        "close" => "×".into(),
+        "minimize" | "maximize" | "close" => {
+            // Stock window-control assets draw these; the text slot stays
+            // empty so the raster tile is not overdrawn with a glyph.
+            String::new()
+        }
         "mute" => if app.muted { "Unmute" } else { "Mute" }.into(),
         "volume_label" => format!("{}%", if app.muted { 0 } else { app.volume }),
         "status" => if app.snapshot.loading {
@@ -183,7 +186,6 @@ fn label(node: &DrawNode, app: &App) -> String {
         "scale" => app.scale.label().into(),
         "repeat" => app.repeat.label().into(),
         "shuffle" => format!("Shuffle: {}", if app.shuffle { "On" } else { "Off" }),
-        "maximize" => if app.maximized { "❐" } else { "□" }.into(),
         n if n.starts_with("row_") => n[4..]
             .parse::<usize>()
             .ok()
@@ -249,7 +251,12 @@ pub fn sweep_x(parent_x: i64, parent_w: i64, child_w: i64, phase: f64) -> i64 {
 pub fn beat_phase(elapsed_ms: u64) -> f64 {
     (elapsed_ms % crate::model::BEAT_MS) as f64 / crate::model::BEAT_MS as f64
 }
-fn paint(window: &mut GoyaWindow, frames: [&Frame; 2], app: &App) -> Result<(), String> {
+fn paint(
+    window: &mut GoyaWindow,
+    frames: [&Frame; 2],
+    app: &App,
+    stock: Option<&crate::stock::StockControls>,
+) -> Result<(), String> {
     let theme = crate::theme::resolve();
     let (mut primitives, mut fills, mut foreground, mut sizes) =
         (Vec::new(), Vec::new(), Vec::new(), Vec::new());
@@ -358,8 +365,73 @@ fn paint(window: &mut GoyaWindow, frames: [&Frame; 2], app: &App) -> Result<(), 
         }
     }
     let channels = |h: u32| [(h >> 16) as u8, (h >> 8) as u8, h as u8];
+    // Stock window controls: composite the catalogue rasters over the
+    // title-bar buttons through one clipped RGBA layer.
+    let mut layer_buf: Vec<u8>;
+    let mut layer = None;
+    if let Some(stock) = stock {
+        let buttons: Vec<_> = crate::stock::CONTROLS
+            .iter()
+            .filter_map(|c| frames[0].find(c))
+            .collect();
+        if buttons.len() == crate::stock::CONTROLS.len() {
+            let px = |v: i64| (v / MP_PER_PX) as i32;
+            let min_x = buttons.iter().map(|n| n.rect.x).min().unwrap();
+            let min_y = buttons.iter().map(|n| n.rect.y).min().unwrap();
+            let max_x = buttons.iter().map(|n| n.rect.x + n.rect.width).max().unwrap();
+            let max_y = buttons.iter().map(|n| n.rect.y + n.rect.height).max().unwrap();
+            let (lx, ly) = (px(min_x), px(min_y));
+            let (lw, lh) = (px(max_x) - lx, px(max_y) - ly);
+            if lw > 0 && lh > 0 {
+                layer_buf = vec![0u8; (lw * lh * 4) as usize];
+                let tile_i = crate::stock::TILE as i32;
+                for node in &buttons {
+                    let Some(cell) = crate::stock::StockControls::index(&node.name) else {
+                        continue;
+                    };
+                    let tile = &stock.tiles[cell];
+                    let bx = px(node.rect.x) - lx + (px(node.rect.width) - tile_i) / 2;
+                    let by = px(node.rect.y) - ly + (px(node.rect.height) - tile_i) / 2;
+                    for ty in 0..tile_i {
+                        for tx in 0..tile_i {
+                            let (dx, dy) = (bx + tx, by + ty);
+                            if dx < 0 || dy < 0 || dx >= lw || dy >= lh {
+                                continue;
+                            }
+                            let si = ((ty * tile_i + tx) * 4) as usize;
+                            let a = u32::from(tile[si + 3]);
+                            if a == 0 {
+                                continue;
+                            }
+                            let o = ((dy * lw + dx) * 4) as usize;
+                            let da = u32::from(layer_buf[o + 3]);
+                            let oa = a + da * (255 - a) / 255;
+                            if oa == 0 {
+                                continue;
+                            }
+                            for (c, sc) in tile[si..si + 3].iter().enumerate() {
+                                layer_buf[o + c] = ((u32::from(*sc) * a
+                                    + u32::from(layer_buf[o + c]) * da * (255 - a) / 255)
+                                    / oa) as u8;
+                            }
+                            layer_buf[o + 3] = oa as u8;
+                        }
+                    }
+                }
+                layer = Some(RgbaLayer {
+                    x: lx,
+                    y: ly,
+                    width: lw as u32,
+                    height: lh as u32,
+                    stride: lw as usize * 4,
+                    rgba: &layer_buf,
+                    clip: None,
+                });
+            }
+        }
+    }
     window
-        .present_styled(
+        .present_composited_styled(
             &primitives,
             &fills,
             &foreground,
@@ -367,6 +439,7 @@ fn paint(window: &mut GoyaWindow, frames: [&Frame; 2], app: &App) -> Result<(), 
             channels(theme.fg),
             channels(theme.bg),
             2,
+            layer,
         )
         .map_err(|e| e.to_string())
 }
@@ -374,6 +447,15 @@ fn paint(window: &mut GoyaWindow, frames: [&Frame; 2], app: &App) -> Result<(), 
 pub fn run(mut app: App, scenes: Scenes) -> Result<(), String> {
     let mut window =
         GoyaWindow::create("VVFA Audio · Goya", 1120, 720).map_err(|e| e.to_string())?;
+    let stock = match crate::stock::StockControls::load() {
+        Some(loaded) => Some(loaded),
+        None => {
+            eprintln!(
+                "vvfa-player: stock window-control library unavailable; using text glyphs"
+            );
+            None
+        }
+    };
     app.notify(
         "Welcome to VVFA",
         "Browse folders on the left. Double-click a track to play; Open selected keeps it paused."
@@ -527,7 +609,7 @@ pub fn run(mut app: App, scenes: Scenes) -> Result<(), String> {
         }
         app.maximized = window.toplevel_state().maximized;
         if dirty || last_paint.elapsed() >= Duration::from_millis(100) {
-            paint(&mut window, [&frame, &notices], &app)?;
+            paint(&mut window, [&frame, &notices], &app, stock.as_ref())?;
             last_paint = Instant::now();
             dirty = false;
         }
