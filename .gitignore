@@ -5,3 +5,6 @@ __pycache__/
 .uni/
 /.kaptaind/
 /.pamper/
+
+# Nested cargo build dirs (root /target/ does not cover them)
+apps/vvfa-player/target/

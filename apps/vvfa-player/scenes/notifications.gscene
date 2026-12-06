@@ -1,0 +1,17 @@
+// Dismissible, expiring notification cards. Each slot has an authored ID.
+@ontology vvfa_notifications {
+ @cell notices { id: "notices.root"; position_p: (0,0,0); extent_p: (1,1,0);
+  @cell notice_bg_0 { id: "notices.notice_bg_0"; position_p: (0.58,0.155000,0); extent_p: (0.392,0.12,0); fill: #234039; }
+  @cell notice_title_0 { id: "notices.notice_title_0"; position_p: (0.596,0.168000,0); extent_p: (0.3,0.029,0); fill: #d7fff3; text: "Notification"; text-size-p: 0.724138; }
+  @cell notice_message_0 { id: "notices.notice_message_0"; position_p: (0.596,0.206000,0); extent_p: (0.35,0.052,0); fill: #c3d6d9; text: "Message"; text-size-p: 0.307692; }
+  @button notice_dismiss_0 { id: "notices.notice_dismiss_0"; position_p: (0.928,0.168000,0); extent_p: (0.03,0.032,0); fill: #304d48; text: "×"; text-size-p: 0.625000; }
+  @cell notice_bg_1 { id: "notices.notice_bg_1"; position_p: (0.58,0.285000,0); extent_p: (0.392,0.12,0); fill: #234039; }
+  @cell notice_title_1 { id: "notices.notice_title_1"; position_p: (0.596,0.298000,0); extent_p: (0.3,0.029,0); fill: #d7fff3; text: "Notification"; text-size-p: 0.724138; }
+  @cell notice_message_1 { id: "notices.notice_message_1"; position_p: (0.596,0.336000,0); extent_p: (0.35,0.052,0); fill: #c3d6d9; text: "Message"; text-size-p: 0.307692; }
+  @button notice_dismiss_1 { id: "notices.notice_dismiss_1"; position_p: (0.928,0.298000,0); extent_p: (0.03,0.032,0); fill: #304d48; text: "×"; text-size-p: 0.625000; }
+  @cell notice_bg_2 { id: "notices.notice_bg_2"; position_p: (0.58,0.415000,0); extent_p: (0.392,0.12,0); fill: #234039; }
+  @cell notice_title_2 { id: "notices.notice_title_2"; position_p: (0.596,0.428000,0); extent_p: (0.3,0.029,0); fill: #d7fff3; text: "Notification"; text-size-p: 0.724138; }
+  @cell notice_message_2 { id: "notices.notice_message_2"; position_p: (0.596,0.466000,0); extent_p: (0.35,0.052,0); fill: #c3d6d9; text: "Message"; text-size-p: 0.307692; }
+  @button notice_dismiss_2 { id: "notices.notice_dismiss_2"; position_p: (0.928,0.428000,0); extent_p: (0.03,0.032,0); fill: #304d48; text: "×"; text-size-p: 0.625000; }
+ }
+}

@@ -1,0 +1,27 @@
+[[file]]
+path = "apps/vvfa-player/scenes/player.gscene"
+min_size_bytes = 5000
+[[file]]
+path = "apps/vvfa-player/scenes/notifications.gscene"
+min_size_bytes = 1500
+[[file]]
+path = "apps/vvfa-player/README.md"
+min_size_bytes = 4000
+forbid_regex = ["TODO", "FIXME"]
+[[command]]
+name = "strict GSSH4-live scenes and every native VVFA source block"
+cmd = ["artifacts/vvfa-player-20261205/bin/vvfa-player", "--check", "artifacts/iphone-video-encode-20261202/iphone.vvfa"]
+stdout_contains = ["PASS", "598922 frames"]
+timeout_secs = 30
+[[command]]
+name = "player tests"
+cmd = ["cargo", "test", "--offline", "--manifest-path", "apps/vvfa-player/Cargo.toml"]
+timeout_secs = 120
+[[command]]
+name = "PipeWire smoke evidence"
+cmd = ["python3", "-c", "from pathlib import Path;import json;p=Path('artifacts/vvfa-player-20261205');assert 'PASS: native VVFA block decode -> float stereo -> PipeWire' in (p/'smoke.log').read_text();r=json.loads((p/'playback-diagnosis.json').read_text());assert r['exit_code']==0 and r['max_stream_errors']==0 and len(r['stream_samples'])>=5;print('Eight-second muted real-device pipeline: zero player-stream errors')"]
+timeout_secs = 10
+[[command]]
+name = "warning-free player lint"
+cmd = ["cargo", "clippy", "--offline", "--manifest-path", "apps/vvfa-player/Cargo.toml", "--all-targets", "--", "-D", "warnings"]
+timeout_secs = 120

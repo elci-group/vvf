@@ -1,0 +1,23 @@
+contract = "GSSH/6"
+contract_status = "Candidate"
+scope = "VVFA player project; not the entire Goya checkout"
+
+[[consumer]]
+id = "vvfa-player-native"
+source_root = "apps/vvfa-player"
+owner = "VVF player maintainers"
+profile = "GSSH/4-live admission; intentional static-player/1 semantic pin under the GSSH/6 Candidate envelope"
+status = "pinned"
+admitted_subset = "2D proportional cells; fill/text/text-size-p; bound buttons; path/filter inputs with visible identity help; immutable source-digested handoff and origins; host-bound playback and notification slots"
+refusal = "Shared GY-E diagnostics retain UTF-8 ranges. VVFA-GSSH6-E001: declarations; E002: unimplemented properties/identity target; E003: binding identity/name ambiguity; E004: control kind/unbound input/button; E005: nonzero Z; E006: missing required control; E007: scene byte budget. Exact source ranges are tested. See GSSH-6.md."
+evidence = ["apps/vvfa-player/src/admission.rs", "apps/vvfa-player/src/ui.rs", "apps/vvfa-player/src/engine.rs", "apps/vvfa-player/tests/acceptance.rs", "apps/vvfa-player/GSSH-6.md", "artifacts/vvfa-player-20261205/tests.log", "artifacts/vvfa-player-20261205/shared-conformance.log", "artifacts/vvfa-player-20261205/playback-diagnosis.json"]
+
+[[consumer]]
+id = "vvfa-player-check"
+source_root = "apps/vvfa-player"
+owner = "VVF player maintainers"
+profile = "Same shared immutable GSSH/4-live handoff and static-player/1 pin as the native consumer"
+status = "pinned"
+admitted_subset = "Headless --check uses the identical scene admission/required-control gate; optional whole-track native audio block decode; no alternative permissive parser"
+refusal = "Identical shared GY-E and VVFA-GSSH6-E001..E007 source-bound errors; no output/window/device is created before admission"
+evidence = ["apps/vvfa-player/src/main.rs", "apps/vvfa-player/src/admission.rs", "apps/vvfa-player/tests/acceptance.rs", "apps/vvfa-player/GSSH-6.md", "artifacts/vvfa-player-20261205/check.log"]

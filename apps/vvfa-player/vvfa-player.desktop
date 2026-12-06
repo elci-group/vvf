@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=VVFA Audio
+Comment=Native VVFA audio player with Goya scenes
+Exec=/home/sal/.local/bin/vvfa-player %f
+TryExec=/home/sal/.local/bin/vvfa-player
+Icon=multimedia-player
+Terminal=false
+StartupNotify=true
+Categories=AudioVideo;Audio;Player;

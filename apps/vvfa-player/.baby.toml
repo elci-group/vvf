@@ -1,0 +1,5 @@
+schema = "baby.install/v1"
+build_system = "cargo"
+binary = "vvfa-player"
+artifact = "target/release/vvfa-player"
+commands = [["cargo", "build", "--release", "--offline", "--bin", "vvfa-player"]]
