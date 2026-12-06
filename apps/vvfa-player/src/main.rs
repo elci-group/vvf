@@ -132,7 +132,9 @@ fn run() -> Result<(), String> {
         return Ok(());
     }
     if let Some(path) = file {
-        app.load(path, false);
+        // A track named on the command line starts playing; the explorer
+        // still opens paused ("Open selected") so browsing stays non-intrusive.
+        app.load(path, true);
     }
     ui::run(app, scenes)
 }

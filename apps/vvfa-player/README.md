@@ -15,7 +15,8 @@ vvfa-player --directory /path/to/music
 vvfa-player --scenes /path/to/scenes
 ```
 
-Opening the player or a file starts paused. Select **Play**, **Play selected**,
+Opening the player with a track on the command line starts playing it
+immediately; tracks opened from the explorer start paused. Select **Play**, **Play selected**,
 or double-click an audio row to start playback. The packaged scene location is
 `~/.gscene/vvfa-player/{player,notifications}.gscene`. An explicit `--scenes`
 directory takes precedence. Without installed scene files, the binary uses its
