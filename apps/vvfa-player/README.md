@@ -45,7 +45,11 @@ it does not pretend silence is successful playback.
 - Three expiring, dismissible notification cards. Informational cards last
   seven seconds, errors eighteen. A new card displaces the oldest after three.
   Cards overlay the artwork/title region, leaving transport controls usable.
-- Native minimize, maximize/restore and close buttons. Layout adapts to the
+- Native minimize, maximize/restore and close buttons, drawn from Goya's stock
+  window-controls library (`~/goya/assets/window-controls`, squircle set,
+  GY-GVI/0): each control's state projection is rendered with the reference
+  rasterizer and composited over the title bar; if the library is missing the
+  player logs to stderr and falls back to text glyphs. Layout adapts to the
   window size; compositor minimize/maximize behavior remains compositor-owned.
 
 Keyboard: Space play/pause; Left/Right seek; Up/Down change volume; Home/End
