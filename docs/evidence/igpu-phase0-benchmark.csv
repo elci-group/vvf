@@ -1,0 +1,10 @@
+backend,device,software,samples,warmup,iterations,median_us,min_us,max_us,samples_per_second
+scalar,"portable scalar CPU",true,32400,3,15,473.525,469.915,488.752,68422998
+packed,"portable packed CPU (compiler-vectorizable)",true,32400,3,15,541.181,537.941,547.719,59869064
+gpu,"Intel(R) Graphics (RPL-U) (Vulkan; IntegratedGpu)",false,32400,3,15,1351.392,1200.037,1584.610,23975279
+scalar,"portable scalar CPU",true,262144,3,15,1590.004,1570.205,1755.766,164870025
+packed,"portable packed CPU (compiler-vectorizable)",true,262144,3,15,1796.654,1740.621,1922.786,145906780
+gpu,"Intel(R) Graphics (RPL-U) (Vulkan; IntegratedGpu)",false,262144,3,15,10343.766,8986.670,13026.740,25343187
+scalar,"portable scalar CPU",true,1048576,3,15,6795.778,6708.067,15126.452,154298154
+packed,"portable packed CPU (compiler-vectorizable)",true,1048576,3,15,7438.802,7401.840,7927.255,140960332
+gpu,"Intel(R) Graphics (RPL-U) (Vulkan; IntegratedGpu)",false,1048576,3,15,43294.553,39818.775,53441.672,24219583

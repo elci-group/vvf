@@ -1,0 +1,243 @@
+{
+  "schema": "vvf.codec-compare/v1",
+  "source": {
+    "path": "experiments/4k-x9gDMk7hcCU/source/youtube-4k-av1.mp4",
+    "sha256_rgb24": "d1124226af6a3d221e46fafa64a36ea0550bfbe0398ae2cffc37d69a0843e8b4",
+    "start_s": 10.0,
+    "frames": 32,
+    "fps": 24,
+    "width": 960,
+    "height": 540,
+    "geometry": "crop=960:540",
+    "raw_rgb24_bytes": 49766400
+  },
+  "tools": {
+    "vvf": "bin/vvf",
+    "vvf_sha256": "edb0b3cb344ed78bfffc226bc99b43d24e7bc90c84cf0ec4ca99bae563c18e8b",
+    "ffmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers"
+  },
+  "machine": {
+    "system": "Linux",
+    "machine": "x86_64",
+    "processor": "x86_64",
+    "cpus": 12,
+    "load_average": [
+      15.1572265625,
+      8.099609375,
+      4.9521484375
+    ]
+  },
+  "notes": [
+    "Single wall-clock runs, including start-up and I/O.",
+    "Bytes include container framing.",
+    "PSNR is RGB24, frames paired by index. Pooled = 10\u00b7log10(255\u00b2/mean MSE); the per-frame mean counts exact frames as 100 dB.",
+    "Matched-PSNR AV1 sizes interpolate log(bytes) linearly in pooled PSNR between bracketing libaom 4:4:4 crf points."
+  ],
+  "results": [
+    {
+      "codec": "vvf",
+      "setting": "lossless",
+      "bytes": 1089401,
+      "percent_of_raw": 2.189029144161523,
+      "encode_wall_s": 10.683,
+      "encode_peak_rss_kib": 332748,
+      "exact": true,
+      "rgb_psnr_pooled_db": Infinity,
+      "rgb_psnr_frame_mean_db": Infinity,
+      "rgb_psnr_min_db": Infinity,
+      "note": "default path, 1 thread"
+    },
+    {
+      "codec": "vvf",
+      "setting": "max-error 4",
+      "bytes": 901601,
+      "percent_of_raw": 1.811666104038066,
+      "encode_wall_s": 9.93,
+      "encode_peak_rss_kib": 265232,
+      "exact": false,
+      "rgb_psnr_pooled_db": 51.84691430817598,
+      "rgb_psnr_frame_mean_db": 52.194375,
+      "rgb_psnr_min_db": 48.18,
+      "note": "default path, 1 thread"
+    },
+    {
+      "codec": "vvf",
+      "setting": "max-error 8",
+      "bytes": 876688,
+      "percent_of_raw": 1.7616062242798354,
+      "encode_wall_s": 9.881,
+      "encode_peak_rss_kib": 261376,
+      "exact": false,
+      "rgb_psnr_pooled_db": 48.18268473591626,
+      "rgb_psnr_frame_mean_db": 48.955,
+      "rgb_psnr_min_db": 43.79,
+      "note": "default path, 1 thread"
+    },
+    {
+      "codec": "vvf",
+      "setting": "max-error 16",
+      "bytes": 881301,
+      "percent_of_raw": 1.770875530478395,
+      "encode_wall_s": 9.157,
+      "encode_peak_rss_kib": 259824,
+      "exact": false,
+      "rgb_psnr_pooled_db": 43.01364068358842,
+      "rgb_psnr_frame_mean_db": 44.3578125,
+      "rgb_psnr_min_db": 38.44,
+      "note": "default path, 1 thread"
+    },
+    {
+      "codec": "ffv1",
+      "setting": "level3 coder1 context1 g1",
+      "bytes": 2239413,
+      "percent_of_raw": 4.499849295910494,
+      "encode_wall_s": 0.793,
+      "encode_peak_rss_kib": 137708,
+      "exact": true,
+      "rgb_psnr_pooled_db": Infinity,
+      "rgb_psnr_frame_mean_db": Infinity,
+      "rgb_psnr_min_db": Infinity,
+      "note": ""
+    },
+    {
+      "codec": "x264rgb",
+      "setting": "qp0 veryslow",
+      "bytes": 2254091,
+      "percent_of_raw": 4.529343090920782,
+      "encode_wall_s": 2.553,
+      "encode_peak_rss_kib": 205824,
+      "exact": true,
+      "rgb_psnr_pooled_db": Infinity,
+      "rgb_psnr_frame_mean_db": Infinity,
+      "rgb_psnr_min_db": Infinity,
+      "note": ""
+    },
+    {
+      "codec": "libaom gbrp",
+      "setting": "lossless=1 cpu-used 6",
+      "bytes": 2136466,
+      "percent_of_raw": 4.292988843878601,
+      "encode_wall_s": 9.508,
+      "encode_peak_rss_kib": 272232,
+      "exact": true,
+      "rgb_psnr_pooled_db": Infinity,
+      "rgb_psnr_frame_mean_db": Infinity,
+      "rgb_psnr_min_db": Infinity,
+      "note": ""
+    },
+    {
+      "codec": "libaom gbrp",
+      "setting": "crf 30 cpu-used 6",
+      "bytes": 147445,
+      "percent_of_raw": 0.2962741930298354,
+      "encode_wall_s": 6.695,
+      "encode_peak_rss_kib": 125308,
+      "exact": false,
+      "rgb_psnr_pooled_db": 50.069003868840234,
+      "rgb_psnr_frame_mean_db": 50.21125,
+      "rgb_psnr_min_db": 48.72,
+      "note": ""
+    },
+    {
+      "codec": "libaom gbrp",
+      "setting": "crf 16 cpu-used 6",
+      "bytes": 325560,
+      "percent_of_raw": 0.6541763117283951,
+      "encode_wall_s": 11.468,
+      "encode_peak_rss_kib": 125176,
+      "exact": false,
+      "rgb_psnr_pooled_db": 53.474187283152986,
+      "rgb_psnr_frame_mean_db": 53.7115625,
+      "rgb_psnr_min_db": 51.92,
+      "note": ""
+    },
+    {
+      "codec": "libaom gbrp",
+      "setting": "crf 8 cpu-used 6",
+      "bytes": 644994,
+      "percent_of_raw": 1.2960431134259258,
+      "encode_wall_s": 28.765,
+      "encode_peak_rss_kib": 128304,
+      "exact": false,
+      "rgb_psnr_pooled_db": 56.827465923729044,
+      "rgb_psnr_frame_mean_db": 57.136562500000004,
+      "rgb_psnr_min_db": 55.05,
+      "note": ""
+    },
+    {
+      "codec": "libaom gbrp",
+      "setting": "crf 2 cpu-used 6",
+      "bytes": 1934917,
+      "percent_of_raw": 3.8879987300668724,
+      "encode_wall_s": 68.252,
+      "encode_peak_rss_kib": 128436,
+      "exact": false,
+      "rgb_psnr_pooled_db": 66.65017825412473,
+      "rgb_psnr_frame_mean_db": 66.524375,
+      "rgb_psnr_min_db": 64.28,
+      "note": ""
+    },
+    {
+      "codec": "svt-av1 420",
+      "setting": "p4 crf 35",
+      "bytes": 34193,
+      "percent_of_raw": 0.06870699909979423,
+      "encode_wall_s": 5.307,
+      "encode_peak_rss_kib": 884196,
+      "exact": false,
+      "rgb_psnr_pooled_db": 43.60910442332475,
+      "rgb_psnr_frame_mean_db": 43.6975,
+      "rgb_psnr_min_db": 41.77,
+      "note": ""
+    },
+    {
+      "codec": "svt-av1 420",
+      "setting": "p4 crf 15",
+      "bytes": 94438,
+      "percent_of_raw": 0.18976257073045266,
+      "encode_wall_s": 4.719,
+      "encode_peak_rss_kib": 883120,
+      "exact": false,
+      "rgb_psnr_pooled_db": 45.105600379573325,
+      "rgb_psnr_frame_mean_db": 45.1321875,
+      "rgb_psnr_min_db": 44.01,
+      "note": ""
+    },
+    {
+      "codec": "svt-av1 420",
+      "setting": "p4 crf 1",
+      "bytes": 342249,
+      "percent_of_raw": 0.6877109857253086,
+      "encode_wall_s": 5.737,
+      "encode_peak_rss_kib": 887956,
+      "exact": false,
+      "rgb_psnr_pooled_db": 45.847120877533285,
+      "rgb_psnr_frame_mean_db": 45.849375,
+      "rgb_psnr_min_db": 45.55,
+      "note": ""
+    }
+  ],
+  "matched_psnr": [
+    {
+      "vvf_setting": "max-error 4",
+      "vvf_bytes": 901601,
+      "rgb_psnr_pooled_db": 51.84691430817598,
+      "av1_444_bytes_at_psnr": 222966,
+      "vvf_vs_av1_percent": 304.3662816876791
+    },
+    {
+      "vvf_setting": "max-error 8",
+      "vvf_bytes": 876688,
+      "rgb_psnr_pooled_db": 48.18268473591626,
+      "av1_444_bytes_at_psnr": null,
+      "vvf_vs_av1_percent": null
+    },
+    {
+      "vvf_setting": "max-error 16",
+      "vvf_bytes": 881301,
+      "rgb_psnr_pooled_db": 43.01364068358842,
+      "av1_444_bytes_at_psnr": null,
+      "vvf_vs_av1_percent": null
+    }
+  ]
+}

@@ -44,9 +44,20 @@ impl MemoryBudget {
         Ok(lease)
     }
 
-    /// The ceiling this budget was created with.
+    /// The current ceiling: the one this budget was created with, or the
+    /// last one `set_limit` applied.
     pub fn limit(&self) -> usize {
         let state = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        state.limit
+    }
+
+    /// Moves the ceiling, for a budget that follows resource availability.
+    /// The ceiling never drops below what is already reserved, so no live
+    /// reservation is invalidated; growth admits new reservations at once.
+    /// Returns the ceiling applied.
+    pub fn set_limit(&self, limit: usize) -> usize {
+        let mut state = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        state.limit = limit.max(state.used);
         state.limit
     }
 

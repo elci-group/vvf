@@ -60,7 +60,11 @@ fn timed<T>(f: impl FnOnce() -> T) -> (T, u128) {
 }
 
 /// Planner, stages and programme encode of `video`: (bytes, microseconds).
-fn programme(video: &Video, options: &SceneCompileOptions, limits: &Limits) -> Result<(usize, u128), Error> {
+fn programme(
+    video: &Video,
+    options: &SceneCompileOptions,
+    limits: &Limits,
+) -> Result<(usize, u128), Error> {
     let started = Instant::now();
     let alt = compile_scene_alternatives(video, options, limits)?;
     let scene = alt.field_only.as_ref().unwrap_or(&alt.primary);

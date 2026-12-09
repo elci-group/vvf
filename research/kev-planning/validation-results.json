@@ -1,0 +1,1705 @@
+{
+  "schema": "vvf.kev.corpus-study/v1",
+  "qualification": false,
+  "methodology": "Fixed native 128x128 crop/span cases, 3 repeats, all candidates independently decoded and conventional winner byte-checked. Fixed candidate order; initial scene compilation excluded from candidate timing. Hypothetical heuristic pruning regret only: no encoding policy changed. Source splits are recorded in the protocol and per case; no production qualification. RSS is whole probe per fixture. Nominal timebase 1/30.",
+  "exact_errors": 0,
+  "byte_mismatches": 0,
+  "peak_rss_kib": 15216,
+  "summary": [
+    {
+      "source_programme": "music",
+      "cases": 12,
+      "winners": {
+        "programme": 6,
+        "replan": 6,
+        "samples": 0
+      },
+      "heuristic_accuracy": 0.5,
+      "cost_weighted_accuracy": 0.3188124796078848,
+      "heuristic_storage_regret_percent": 19.603934265529933,
+      "worst_case_regret_percent": 31.77526457771322,
+      "candidate_construction_ns": {
+        "median": 181518578.5,
+        "p95": 523877612,
+        "min": 54305395,
+        "max": 523877612
+      },
+      "feature_overhead_percent": {
+        "median": 1.4029985908395073,
+        "p95": 2.814562092184835,
+        "min": 0.22060049562863604,
+        "max": 2.814562092184835
+      }
+    }
+  ],
+  "records": [
+    {
+      "case_id": "music-0-top-left-8",
+      "source_programme": "music",
+      "source": "experiments/hdp-6HNFGLCaVFI/source/youtube-1080.mp4",
+      "seconds": 0,
+      "x": 0,
+      "y": 0,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "validation",
+      "fixture_sha256": "a6619f482fee91a315f76cdcd8705d39b6ce11077c435ccc696142e130c27762",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 8,
+        "sampled_pairs": 112,
+        "repeated_fraction": 1.0,
+        "mean_absolute_delta": 0.0
+      },
+      "feature_ns": 1463164,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 145,
+              "planning_ns": 10501190,
+              "decode_ns": 8363444,
+              "exact": true,
+              "feature_ns": 7339,
+              "compile_ns": 6648713,
+              "heuristic": "Programme(0)"
+            },
+            {
+              "candidate": "replan",
+              "bytes": 145,
+              "planning_ns": 15235253,
+              "decode_ns": 7226433,
+              "exact": true,
+              "feature_ns": 7339,
+              "compile_ns": 6648713,
+              "heuristic": "Programme(0)"
+            },
+            {
+              "candidate": "samples",
+              "bytes": 656,
+              "planning_ns": 46961607,
+              "decode_ns": 25526731,
+              "exact": true,
+              "feature_ns": 7339,
+              "compile_ns": 6648713,
+              "heuristic": "Programme(0)"
+            }
+          ],
+          "peak_rss_kib": 6816
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 145,
+              "planning_ns": 5865234,
+              "decode_ns": 7402834,
+              "exact": true,
+              "feature_ns": 2782,
+              "compile_ns": 5182302,
+              "heuristic": "Programme(0)"
+            },
+            {
+              "candidate": "replan",
+              "bytes": 145,
+              "planning_ns": 12247573,
+              "decode_ns": 5332602,
+              "exact": true,
+              "feature_ns": 2782,
+              "compile_ns": 5182302,
+              "heuristic": "Programme(0)"
+            },
+            {
+              "candidate": "samples",
+              "bytes": 656,
+              "planning_ns": 62502234,
+              "decode_ns": 30498682,
+              "exact": true,
+              "feature_ns": 2782,
+              "compile_ns": 5182302,
+              "heuristic": "Programme(0)"
+            }
+          ],
+          "peak_rss_kib": 7012
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 145,
+              "planning_ns": 3565202,
+              "decode_ns": 3486725,
+              "exact": true,
+              "feature_ns": 4680,
+              "compile_ns": 7046923,
+              "heuristic": "Programme(0)"
+            },
+            {
+              "candidate": "replan",
+              "bytes": 145,
+              "planning_ns": 7796458,
+              "decode_ns": 3488357,
+              "exact": true,
+              "feature_ns": 4680,
+              "compile_ns": 7046923,
+              "heuristic": "Programme(0)"
+            },
+            {
+              "candidate": "samples",
+              "bytes": 656,
+              "planning_ns": 39784077,
+              "decode_ns": 26247935,
+              "exact": true,
+              "feature_ns": 4680,
+              "compile_ns": 7046923,
+              "heuristic": "Programme(0)"
+            }
+          ],
+          "peak_rss_kib": 6968
+        }
+      ],
+      "winner": "programme",
+      "heuristic": "programme",
+      "heuristic_storage_optimal": true,
+      "heuristic_regret_bytes": 0,
+      "reference_bytes": 145,
+      "heuristic_bytes": 145,
+      "candidate_construction_ns": 65074414
+    },
+    {
+      "case_id": "music-0-top-left-32",
+      "source_programme": "music",
+      "source": "experiments/hdp-6HNFGLCaVFI/source/youtube-1080.mp4",
+      "seconds": 0,
+      "x": 0,
+      "y": 0,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "validation",
+      "fixture_sha256": "106f0647ae10a6516b1ab2968038161e287ef40d1b22ca047531ed768e594ef1",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 32,
+        "sampled_pairs": 256,
+        "repeated_fraction": 1.0,
+        "mean_absolute_delta": 0.0
+      },
+      "feature_ns": 4093758,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 145,
+              "planning_ns": 3400098,
+              "decode_ns": 6715840,
+              "exact": true,
+              "feature_ns": 21302,
+              "compile_ns": 18327554,
+              "heuristic": "Programme(0)"
+            },
+            {
+              "candidate": "replan",
+              "bytes": 145,
+              "planning_ns": 15511118,
+              "decode_ns": 5268847,
+              "exact": true,
+              "feature_ns": 21302,
+              "compile_ns": 18327554,
+              "heuristic": "Programme(0)"
+            },
+            {
+              "candidate": "samples",
+              "bytes": 2473,
+              "planning_ns": 205413152,
+              "decode_ns": 98071167,
+              "exact": true,
+              "feature_ns": 21302,
+              "compile_ns": 18327554,
+              "heuristic": "Programme(0)"
+            }
+          ],
+          "peak_rss_kib": 10100
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 145,
+              "planning_ns": 4267495,
+              "decode_ns": 6013876,
+              "exact": true,
+              "feature_ns": 5595,
+              "compile_ns": 13195436,
+              "heuristic": "Programme(0)"
+            },
+            {
+              "candidate": "replan",
+              "bytes": 145,
+              "planning_ns": 15598590,
+              "decode_ns": 7367492,
+              "exact": true,
+              "feature_ns": 5595,
+              "compile_ns": 13195436,
+              "heuristic": "Programme(0)"
+            },
+            {
+              "candidate": "samples",
+              "bytes": 2473,
+              "planning_ns": 209759953,
+              "decode_ns": 99768353,
+              "exact": true,
+              "feature_ns": 5595,
+              "compile_ns": 13195436,
+              "heuristic": "Programme(0)"
+            }
+          ],
+          "peak_rss_kib": 10188
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 145,
+              "planning_ns": 3228632,
+              "decode_ns": 5182272,
+              "exact": true,
+              "feature_ns": 6544,
+              "compile_ns": 11856101,
+              "heuristic": "Programme(0)"
+            },
+            {
+              "candidate": "replan",
+              "bytes": 145,
+              "planning_ns": 13547758,
+              "decode_ns": 4939214,
+              "exact": true,
+              "feature_ns": 6544,
+              "compile_ns": 11856101,
+              "heuristic": "Programme(0)"
+            },
+            {
+              "candidate": "samples",
+              "bytes": 2473,
+              "planning_ns": 194995352,
+              "decode_ns": 82580266,
+              "exact": true,
+              "feature_ns": 6544,
+              "compile_ns": 11856101,
+              "heuristic": "Programme(0)"
+            }
+          ],
+          "peak_rss_kib": 10216
+        }
+      ],
+      "winner": "programme",
+      "heuristic": "programme",
+      "heuristic_storage_optimal": true,
+      "heuristic_regret_bytes": 0,
+      "reference_bytes": 145,
+      "heuristic_bytes": 145,
+      "candidate_construction_ns": 224324368
+    },
+    {
+      "case_id": "music-0-centre-8",
+      "source_programme": "music",
+      "source": "experiments/hdp-6HNFGLCaVFI/source/youtube-1080.mp4",
+      "seconds": 0,
+      "x": 896,
+      "y": 476,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "validation",
+      "fixture_sha256": "3a5045a672eba8c6b7fa034f84363b767fb9fa01d8b50f4fcb7de439f772a235",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 8,
+        "sampled_pairs": 112,
+        "repeated_fraction": 1.0,
+        "mean_absolute_delta": 0.0
+      },
+      "feature_ns": 1160312,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 302,
+              "planning_ns": 4605026,
+              "decode_ns": 3845866,
+              "exact": true,
+              "feature_ns": 6946,
+              "compile_ns": 10037407,
+              "heuristic": "Programme(0)"
+            },
+            {
+              "candidate": "replan",
+              "bytes": 302,
+              "planning_ns": 8020410,
+              "decode_ns": 4566656,
+              "exact": true,
+              "feature_ns": 6946,
+              "compile_ns": 10037407,
+              "heuristic": "Programme(0)"
+            },
+            {
+              "candidate": "samples",
+              "bytes": 817,
+              "planning_ns": 41942398,
+              "decode_ns": 23690586,
+              "exact": true,
+              "feature_ns": 6946,
+              "compile_ns": 10037407,
+              "heuristic": "Programme(0)"
+            }
+          ],
+          "peak_rss_kib": 6768
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 302,
+              "planning_ns": 4342587,
+              "decode_ns": 3876840,
+              "exact": true,
+              "feature_ns": 3451,
+              "compile_ns": 4222265,
+              "heuristic": "Programme(0)"
+            },
+            {
+              "candidate": "replan",
+              "bytes": 302,
+              "planning_ns": 8853608,
+              "decode_ns": 7481169,
+              "exact": true,
+              "feature_ns": 3451,
+              "compile_ns": 4222265,
+              "heuristic": "Programme(0)"
+            },
+            {
+              "candidate": "samples",
+              "bytes": 817,
+              "planning_ns": 45334430,
+              "decode_ns": 22084462,
+              "exact": true,
+              "feature_ns": 3451,
+              "compile_ns": 4222265,
+              "heuristic": "Programme(0)"
+            }
+          ],
+          "peak_rss_kib": 6888
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 302,
+              "planning_ns": 3478737,
+              "decode_ns": 3525392,
+              "exact": true,
+              "feature_ns": 3662,
+              "compile_ns": 4245140,
+              "heuristic": "Programme(0)"
+            },
+            {
+              "candidate": "replan",
+              "bytes": 302,
+              "planning_ns": 7102653,
+              "decode_ns": 3914252,
+              "exact": true,
+              "feature_ns": 3662,
+              "compile_ns": 4245140,
+              "heuristic": "Programme(0)"
+            },
+            {
+              "candidate": "samples",
+              "bytes": 817,
+              "planning_ns": 37669751,
+              "decode_ns": 20874996,
+              "exact": true,
+              "feature_ns": 3662,
+              "compile_ns": 4245140,
+              "heuristic": "Programme(0)"
+            }
+          ],
+          "peak_rss_kib": 6976
+        }
+      ],
+      "winner": "programme",
+      "heuristic": "programme",
+      "heuristic_storage_optimal": true,
+      "heuristic_regret_bytes": 0,
+      "reference_bytes": 302,
+      "heuristic_bytes": 302,
+      "candidate_construction_ns": 54305395
+    },
+    {
+      "case_id": "music-0-centre-32",
+      "source_programme": "music",
+      "source": "experiments/hdp-6HNFGLCaVFI/source/youtube-1080.mp4",
+      "seconds": 0,
+      "x": 896,
+      "y": 476,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "validation",
+      "fixture_sha256": "57387248a8d2fd6e2ab1fff5eff6d05d0a8d37e581668c78ff813d0dbac9533b",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 32,
+        "sampled_pairs": 256,
+        "repeated_fraction": 1.0,
+        "mean_absolute_delta": 0.0
+      },
+      "feature_ns": 3519338,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 321,
+              "planning_ns": 3738571,
+              "decode_ns": 6026966,
+              "exact": true,
+              "feature_ns": 11930,
+              "compile_ns": 22141048,
+              "heuristic": "Programme(0)"
+            },
+            {
+              "candidate": "replan",
+              "bytes": 321,
+              "planning_ns": 21348940,
+              "decode_ns": 9153807,
+              "exact": true,
+              "feature_ns": 11930,
+              "compile_ns": 22141048,
+              "heuristic": "Programme(0)"
+            },
+            {
+              "candidate": "samples",
+              "bytes": 2642,
+              "planning_ns": 181554008,
+              "decode_ns": 83938767,
+              "exact": true,
+              "feature_ns": 11930,
+              "compile_ns": 22141048,
+              "heuristic": "Programme(0)"
+            }
+          ],
+          "peak_rss_kib": 10052
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 321,
+              "planning_ns": 3400945,
+              "decode_ns": 5506390,
+              "exact": true,
+              "feature_ns": 6985,
+              "compile_ns": 11286116,
+              "heuristic": "Programme(0)"
+            },
+            {
+              "candidate": "replan",
+              "bytes": 321,
+              "planning_ns": 13967807,
+              "decode_ns": 8515763,
+              "exact": true,
+              "feature_ns": 6985,
+              "compile_ns": 11286116,
+              "heuristic": "Programme(0)"
+            },
+            {
+              "candidate": "samples",
+              "bytes": 2642,
+              "planning_ns": 197049488,
+              "decode_ns": 110462595,
+              "exact": true,
+              "feature_ns": 6985,
+              "compile_ns": 11286116,
+              "heuristic": "Programme(0)"
+            }
+          ],
+          "peak_rss_kib": 10300
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 321,
+              "planning_ns": 3464302,
+              "decode_ns": 5642504,
+              "exact": true,
+              "feature_ns": 6682,
+              "compile_ns": 14104352,
+              "heuristic": "Programme(0)"
+            },
+            {
+              "candidate": "replan",
+              "bytes": 321,
+              "planning_ns": 14630206,
+              "decode_ns": 8772165,
+              "exact": true,
+              "feature_ns": 6682,
+              "compile_ns": 14104352,
+              "heuristic": "Programme(0)"
+            },
+            {
+              "candidate": "samples",
+              "bytes": 2642,
+              "planning_ns": 217730399,
+              "decode_ns": 106831258,
+              "exact": true,
+              "feature_ns": 6682,
+              "compile_ns": 14104352,
+              "heuristic": "Programme(0)"
+            }
+          ],
+          "peak_rss_kib": 10016
+        }
+      ],
+      "winner": "programme",
+      "heuristic": "programme",
+      "heuristic_storage_optimal": true,
+      "heuristic_regret_bytes": 0,
+      "reference_bytes": 321,
+      "heuristic_bytes": 321,
+      "candidate_construction_ns": 215143996
+    },
+    {
+      "case_id": "music-0-bottom-right-8",
+      "source_programme": "music",
+      "source": "experiments/hdp-6HNFGLCaVFI/source/youtube-1080.mp4",
+      "seconds": 0,
+      "x": 1792,
+      "y": 952,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "validation",
+      "fixture_sha256": "a6619f482fee91a315f76cdcd8705d39b6ce11077c435ccc696142e130c27762",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 8,
+        "sampled_pairs": 112,
+        "repeated_fraction": 1.0,
+        "mean_absolute_delta": 0.0
+      },
+      "feature_ns": 1611873,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 145,
+              "planning_ns": 6432751,
+              "decode_ns": 7018983,
+              "exact": true,
+              "feature_ns": 6900,
+              "compile_ns": 11857074,
+              "heuristic": "Programme(0)"
+            },
+            {
+              "candidate": "replan",
+              "bytes": 145,
+              "planning_ns": 7908339,
+              "decode_ns": 4331334,
+              "exact": true,
+              "feature_ns": 6900,
+              "compile_ns": 11857074,
+              "heuristic": "Programme(0)"
+            },
+            {
+              "candidate": "samples",
+              "bytes": 656,
+              "planning_ns": 47099551,
+              "decode_ns": 20237789,
+              "exact": true,
+              "feature_ns": 6900,
+              "compile_ns": 11857074,
+              "heuristic": "Programme(0)"
+            }
+          ],
+          "peak_rss_kib": 6924
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 145,
+              "planning_ns": 4815174,
+              "decode_ns": 4150047,
+              "exact": true,
+              "feature_ns": 4234,
+              "compile_ns": 8042463,
+              "heuristic": "Programme(0)"
+            },
+            {
+              "candidate": "replan",
+              "bytes": 145,
+              "planning_ns": 7032618,
+              "decode_ns": 3557711,
+              "exact": true,
+              "feature_ns": 4234,
+              "compile_ns": 8042463,
+              "heuristic": "Programme(0)"
+            },
+            {
+              "candidate": "samples",
+              "bytes": 656,
+              "planning_ns": 39915103,
+              "decode_ns": 22980488,
+              "exact": true,
+              "feature_ns": 4234,
+              "compile_ns": 8042463,
+              "heuristic": "Programme(0)"
+            }
+          ],
+          "peak_rss_kib": 7020
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 145,
+              "planning_ns": 4411076,
+              "decode_ns": 5804020,
+              "exact": true,
+              "feature_ns": 4535,
+              "compile_ns": 8171490,
+              "heuristic": "Programme(0)"
+            },
+            {
+              "candidate": "replan",
+              "bytes": 145,
+              "planning_ns": 12466035,
+              "decode_ns": 4283584,
+              "exact": true,
+              "feature_ns": 4535,
+              "compile_ns": 8171490,
+              "heuristic": "Programme(0)"
+            },
+            {
+              "candidate": "samples",
+              "bytes": 656,
+              "planning_ns": 44545538,
+              "decode_ns": 19807436,
+              "exact": true,
+              "feature_ns": 4535,
+              "compile_ns": 8171490,
+              "heuristic": "Programme(0)"
+            }
+          ],
+          "peak_rss_kib": 6996
+        }
+      ],
+      "winner": "programme",
+      "heuristic": "programme",
+      "heuristic_storage_optimal": true,
+      "heuristic_regret_bytes": 0,
+      "reference_bytes": 145,
+      "heuristic_bytes": 145,
+      "candidate_construction_ns": 57269051
+    },
+    {
+      "case_id": "music-0-bottom-right-32",
+      "source_programme": "music",
+      "source": "experiments/hdp-6HNFGLCaVFI/source/youtube-1080.mp4",
+      "seconds": 0,
+      "x": 1792,
+      "y": 952,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "validation",
+      "fixture_sha256": "106f0647ae10a6516b1ab2968038161e287ef40d1b22ca047531ed768e594ef1",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 32,
+        "sampled_pairs": 256,
+        "repeated_fraction": 1.0,
+        "mean_absolute_delta": 0.0
+      },
+      "feature_ns": 4328947,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 145,
+              "planning_ns": 3584158,
+              "decode_ns": 8807341,
+              "exact": true,
+              "feature_ns": 7487,
+              "compile_ns": 14901461,
+              "heuristic": "Programme(0)"
+            },
+            {
+              "candidate": "replan",
+              "bytes": 145,
+              "planning_ns": 16258505,
+              "decode_ns": 5663897,
+              "exact": true,
+              "feature_ns": 7487,
+              "compile_ns": 14901461,
+              "heuristic": "Programme(0)"
+            },
+            {
+              "candidate": "samples",
+              "bytes": 2473,
+              "planning_ns": 193133664,
+              "decode_ns": 99557197,
+              "exact": true,
+              "feature_ns": 7487,
+              "compile_ns": 14901461,
+              "heuristic": "Programme(0)"
+            }
+          ],
+          "peak_rss_kib": 10120
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 145,
+              "planning_ns": 6859744,
+              "decode_ns": 10209345,
+              "exact": true,
+              "feature_ns": 7643,
+              "compile_ns": 21212586,
+              "heuristic": "Programme(0)"
+            },
+            {
+              "candidate": "replan",
+              "bytes": 145,
+              "planning_ns": 20148967,
+              "decode_ns": 9726386,
+              "exact": true,
+              "feature_ns": 7643,
+              "compile_ns": 21212586,
+              "heuristic": "Programme(0)"
+            },
+            {
+              "candidate": "samples",
+              "bytes": 2473,
+              "planning_ns": 222813500,
+              "decode_ns": 123284852,
+              "exact": true,
+              "feature_ns": 7643,
+              "compile_ns": 21212586,
+              "heuristic": "Programme(0)"
+            }
+          ],
+          "peak_rss_kib": 9952
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 145,
+              "planning_ns": 3995444,
+              "decode_ns": 6525347,
+              "exact": true,
+              "feature_ns": 9160,
+              "compile_ns": 13938359,
+              "heuristic": "Programme(0)"
+            },
+            {
+              "candidate": "replan",
+              "bytes": 145,
+              "planning_ns": 14474382,
+              "decode_ns": 4824557,
+              "exact": true,
+              "feature_ns": 9160,
+              "compile_ns": 13938359,
+              "heuristic": "Programme(0)"
+            },
+            {
+              "candidate": "samples",
+              "bytes": 2473,
+              "planning_ns": 217084871,
+              "decode_ns": 91492458,
+              "exact": true,
+              "feature_ns": 9160,
+              "compile_ns": 13938359,
+              "heuristic": "Programme(0)"
+            }
+          ],
+          "peak_rss_kib": 10136
+        }
+      ],
+      "winner": "programme",
+      "heuristic": "programme",
+      "heuristic_storage_optimal": true,
+      "heuristic_regret_bytes": 0,
+      "reference_bytes": 145,
+      "heuristic_bytes": 145,
+      "candidate_construction_ns": 237338820
+    },
+    {
+      "case_id": "music-120-top-left-8",
+      "source_programme": "music",
+      "source": "experiments/hdp-6HNFGLCaVFI/source/youtube-1080.mp4",
+      "seconds": 120,
+      "x": 0,
+      "y": 0,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "validation",
+      "fixture_sha256": "7b64808b894175c63aa585a849baaf10f97bf4dbf34841b9e1e30396a151a071",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 8,
+        "sampled_pairs": 112,
+        "repeated_fraction": 0.044642857142857144,
+        "mean_absolute_delta": 0.03335667600373483
+      },
+      "feature_ns": 1021909,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 9924,
+              "planning_ns": 36198994,
+              "decode_ns": 23232580,
+              "exact": true,
+              "feature_ns": 5353,
+              "compile_ns": 7486614,
+              "heuristic": "Samples"
+            },
+            {
+              "candidate": "replan",
+              "bytes": 9571,
+              "planning_ns": 41952591,
+              "decode_ns": 16284758,
+              "exact": true,
+              "feature_ns": 5353,
+              "compile_ns": 7486614,
+              "heuristic": "Samples"
+            },
+            {
+              "candidate": "samples",
+              "bytes": 11621,
+              "planning_ns": 53557353,
+              "decode_ns": 24104143,
+              "exact": true,
+              "feature_ns": 5353,
+              "compile_ns": 7486614,
+              "heuristic": "Samples"
+            }
+          ],
+          "peak_rss_kib": 11280
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 9924,
+              "planning_ns": 41328589,
+              "decode_ns": 18824530,
+              "exact": true,
+              "feature_ns": 4782,
+              "compile_ns": 13202573,
+              "heuristic": "Samples"
+            },
+            {
+              "candidate": "replan",
+              "bytes": 9571,
+              "planning_ns": 53644850,
+              "decode_ns": 15904358,
+              "exact": true,
+              "feature_ns": 4782,
+              "compile_ns": 13202573,
+              "heuristic": "Samples"
+            },
+            {
+              "candidate": "samples",
+              "bytes": 11621,
+              "planning_ns": 44988547,
+              "decode_ns": 32604199,
+              "exact": true,
+              "feature_ns": 4782,
+              "compile_ns": 13202573,
+              "heuristic": "Samples"
+            }
+          ],
+          "peak_rss_kib": 11336
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 9924,
+              "planning_ns": 51696159,
+              "decode_ns": 24843255,
+              "exact": true,
+              "feature_ns": 5077,
+              "compile_ns": 12593386,
+              "heuristic": "Samples"
+            },
+            {
+              "candidate": "replan",
+              "bytes": 9571,
+              "planning_ns": 48154552,
+              "decode_ns": 16497719,
+              "exact": true,
+              "feature_ns": 5077,
+              "compile_ns": 12593386,
+              "heuristic": "Samples"
+            },
+            {
+              "candidate": "samples",
+              "bytes": 11621,
+              "planning_ns": 44805762,
+              "decode_ns": 24575599,
+              "exact": true,
+              "feature_ns": 5077,
+              "compile_ns": 12593386,
+              "heuristic": "Samples"
+            }
+          ],
+          "peak_rss_kib": 11272
+        }
+      ],
+      "winner": "replan",
+      "heuristic": "samples",
+      "heuristic_storage_optimal": false,
+      "heuristic_regret_bytes": 2050,
+      "reference_bytes": 9571,
+      "heuristic_bytes": 11621,
+      "candidate_construction_ns": 134471688
+    },
+    {
+      "case_id": "music-120-top-left-32",
+      "source_programme": "music",
+      "source": "experiments/hdp-6HNFGLCaVFI/source/youtube-1080.mp4",
+      "seconds": 120,
+      "x": 0,
+      "y": 0,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "validation",
+      "fixture_sha256": "4ad187104ea85a68e84bfb89426ac44e441d422cf073ff1c7a91a4d66004663d",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 32,
+        "sampled_pairs": 256,
+        "repeated_fraction": 0.21484375,
+        "mean_absolute_delta": 0.01735089869281046
+      },
+      "feature_ns": 1874865,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 61443,
+              "planning_ns": 139649187,
+              "decode_ns": 56091907,
+              "exact": true,
+              "feature_ns": 9498,
+              "compile_ns": 40102186,
+              "heuristic": "Samples"
+            },
+            {
+              "candidate": "replan",
+              "bytes": 61350,
+              "planning_ns": 169569062,
+              "decode_ns": 62779979,
+              "exact": true,
+              "feature_ns": 9498,
+              "compile_ns": 40102186,
+              "heuristic": "Samples"
+            },
+            {
+              "candidate": "samples",
+              "bytes": 70446,
+              "planning_ns": 238573214,
+              "decode_ns": 101481194,
+              "exact": true,
+              "feature_ns": 9498,
+              "compile_ns": 40102186,
+              "heuristic": "Samples"
+            }
+          ],
+          "peak_rss_kib": 13936
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 61443,
+              "planning_ns": 129544169,
+              "decode_ns": 57103224,
+              "exact": true,
+              "feature_ns": 6910,
+              "compile_ns": 38244018,
+              "heuristic": "Samples"
+            },
+            {
+              "candidate": "replan",
+              "bytes": 61350,
+              "planning_ns": 163598681,
+              "decode_ns": 57431606,
+              "exact": true,
+              "feature_ns": 6910,
+              "compile_ns": 38244018,
+              "heuristic": "Samples"
+            },
+            {
+              "candidate": "samples",
+              "bytes": 70446,
+              "planning_ns": 202814862,
+              "decode_ns": 102212498,
+              "exact": true,
+              "feature_ns": 6910,
+              "compile_ns": 38244018,
+              "heuristic": "Samples"
+            }
+          ],
+          "peak_rss_kib": 14212
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 61443,
+              "planning_ns": 128559103,
+              "decode_ns": 52530922,
+              "exact": true,
+              "feature_ns": 6812,
+              "compile_ns": 55050681,
+              "heuristic": "Samples"
+            },
+            {
+              "candidate": "replan",
+              "bytes": 61350,
+              "planning_ns": 168404011,
+              "decode_ns": 59364621,
+              "exact": true,
+              "feature_ns": 6812,
+              "compile_ns": 55050681,
+              "heuristic": "Samples"
+            },
+            {
+              "candidate": "samples",
+              "bytes": 70446,
+              "planning_ns": 225929432,
+              "decode_ns": 101099088,
+              "exact": true,
+              "feature_ns": 6812,
+              "compile_ns": 55050681,
+              "heuristic": "Samples"
+            }
+          ],
+          "peak_rss_kib": 14080
+        }
+      ],
+      "winner": "replan",
+      "heuristic": "samples",
+      "heuristic_storage_optimal": false,
+      "heuristic_regret_bytes": 9096,
+      "reference_bytes": 61350,
+      "heuristic_bytes": 70446,
+      "candidate_construction_ns": 523877612
+    },
+    {
+      "case_id": "music-120-centre-8",
+      "source_programme": "music",
+      "source": "experiments/hdp-6HNFGLCaVFI/source/youtube-1080.mp4",
+      "seconds": 120,
+      "x": 896,
+      "y": 476,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "validation",
+      "fixture_sha256": "cdf4790765771af4ce5df30392e66f4220560f215b6c2c9705379de539616054",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 8,
+        "sampled_pairs": 112,
+        "repeated_fraction": 0.15178571428571427,
+        "mean_absolute_delta": 0.006209150326797385
+      },
+      "feature_ns": 1730633,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 20110,
+              "planning_ns": 32364725,
+              "decode_ns": 21160663,
+              "exact": true,
+              "feature_ns": 9139,
+              "compile_ns": 27436244,
+              "heuristic": "Samples"
+            },
+            {
+              "candidate": "replan",
+              "bytes": 19276,
+              "planning_ns": 51804980,
+              "decode_ns": 17706916,
+              "exact": true,
+              "feature_ns": 9139,
+              "compile_ns": 27436244,
+              "heuristic": "Samples"
+            },
+            {
+              "candidate": "samples",
+              "bytes": 25401,
+              "planning_ns": 47850451,
+              "decode_ns": 44389866,
+              "exact": true,
+              "feature_ns": 9139,
+              "compile_ns": 27436244,
+              "heuristic": "Samples"
+            }
+          ],
+          "peak_rss_kib": 10008
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 20110,
+              "planning_ns": 42445126,
+              "decode_ns": 28435595,
+              "exact": true,
+              "feature_ns": 6169,
+              "compile_ns": 15900371,
+              "heuristic": "Samples"
+            },
+            {
+              "candidate": "replan",
+              "bytes": 19276,
+              "planning_ns": 57076777,
+              "decode_ns": 15841068,
+              "exact": true,
+              "feature_ns": 6169,
+              "compile_ns": 15900371,
+              "heuristic": "Samples"
+            },
+            {
+              "candidate": "samples",
+              "bytes": 25401,
+              "planning_ns": 64576095,
+              "decode_ns": 24228045,
+              "exact": true,
+              "feature_ns": 6169,
+              "compile_ns": 15900371,
+              "heuristic": "Samples"
+            }
+          ],
+          "peak_rss_kib": 9728
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 20110,
+              "planning_ns": 39664035,
+              "decode_ns": 21011370,
+              "exact": true,
+              "feature_ns": 5864,
+              "compile_ns": 17971235,
+              "heuristic": "Samples"
+            },
+            {
+              "candidate": "replan",
+              "bytes": 19276,
+              "planning_ns": 74392401,
+              "decode_ns": 17433768,
+              "exact": true,
+              "feature_ns": 5864,
+              "compile_ns": 17971235,
+              "heuristic": "Samples"
+            },
+            {
+              "candidate": "samples",
+              "bytes": 25401,
+              "planning_ns": 51152349,
+              "decode_ns": 23234348,
+              "exact": true,
+              "feature_ns": 5864,
+              "compile_ns": 17971235,
+              "heuristic": "Samples"
+            }
+          ],
+          "peak_rss_kib": 9592
+        }
+      ],
+      "winner": "replan",
+      "heuristic": "samples",
+      "heuristic_storage_optimal": false,
+      "heuristic_regret_bytes": 6125,
+      "reference_bytes": 19276,
+      "heuristic_bytes": 25401,
+      "candidate_construction_ns": 147893161
+    },
+    {
+      "case_id": "music-120-centre-32",
+      "source_programme": "music",
+      "source": "experiments/hdp-6HNFGLCaVFI/source/youtube-1080.mp4",
+      "seconds": 120,
+      "x": 896,
+      "y": 476,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "validation",
+      "fixture_sha256": "711bc9d9461cab55ba8d254371126512ba6647fe22cd58c6a37547661931e0dd",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 32,
+        "sampled_pairs": 256,
+        "repeated_fraction": 0.1328125,
+        "mean_absolute_delta": 0.006801470588235294
+      },
+      "feature_ns": 1081050,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 75156,
+              "planning_ns": 173949274,
+              "decode_ns": 79269644,
+              "exact": true,
+              "feature_ns": 7046,
+              "compile_ns": 53344581,
+              "heuristic": "Samples"
+            },
+            {
+              "candidate": "replan",
+              "bytes": 74025,
+              "planning_ns": 155487541,
+              "decode_ns": 55845127,
+              "exact": true,
+              "feature_ns": 7046,
+              "compile_ns": 53344581,
+              "heuristic": "Samples"
+            },
+            {
+              "candidate": "samples",
+              "bytes": 86132,
+              "planning_ns": 186709615,
+              "decode_ns": 92027017,
+              "exact": true,
+              "feature_ns": 7046,
+              "compile_ns": 53344581,
+              "heuristic": "Samples"
+            }
+          ],
+          "peak_rss_kib": 13204
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 75156,
+              "planning_ns": 128059417,
+              "decode_ns": 64062737,
+              "exact": true,
+              "feature_ns": 4598,
+              "compile_ns": 45523584,
+              "heuristic": "Samples"
+            },
+            {
+              "candidate": "replan",
+              "bytes": 74025,
+              "planning_ns": 195225215,
+              "decode_ns": 52600329,
+              "exact": true,
+              "feature_ns": 4598,
+              "compile_ns": 45523584,
+              "heuristic": "Samples"
+            },
+            {
+              "candidate": "samples",
+              "bytes": 86132,
+              "planning_ns": 186094792,
+              "decode_ns": 92298946,
+              "exact": true,
+              "feature_ns": 4598,
+              "compile_ns": 45523584,
+              "heuristic": "Samples"
+            }
+          ],
+          "peak_rss_kib": 13320
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 75156,
+              "planning_ns": 132771196,
+              "decode_ns": 58390769,
+              "exact": true,
+              "feature_ns": 7312,
+              "compile_ns": 56912289,
+              "heuristic": "Samples"
+            },
+            {
+              "candidate": "replan",
+              "bytes": 74025,
+              "planning_ns": 170567952,
+              "decode_ns": 57836495,
+              "exact": true,
+              "feature_ns": 7312,
+              "compile_ns": 56912289,
+              "heuristic": "Samples"
+            },
+            {
+              "candidate": "samples",
+              "bytes": 86132,
+              "planning_ns": 203363818,
+              "decode_ns": 100827362,
+              "exact": true,
+              "feature_ns": 7312,
+              "compile_ns": 56912289,
+              "heuristic": "Samples"
+            }
+          ],
+          "peak_rss_kib": 13728
+        }
+      ],
+      "winner": "replan",
+      "heuristic": "samples",
+      "heuristic_storage_optimal": false,
+      "heuristic_regret_bytes": 12107,
+      "reference_bytes": 74025,
+      "heuristic_bytes": 86132,
+      "candidate_construction_ns": 490048763
+    },
+    {
+      "case_id": "music-120-bottom-right-8",
+      "source_programme": "music",
+      "source": "experiments/hdp-6HNFGLCaVFI/source/youtube-1080.mp4",
+      "seconds": 120,
+      "x": 1792,
+      "y": 952,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "validation",
+      "fixture_sha256": "c34d106c6251a7af16e43c4d7e931ef2d43cb0e3e14791151460b3f5c7d008e4",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 8,
+        "sampled_pairs": 112,
+        "repeated_fraction": 0.35714285714285715,
+        "mean_absolute_delta": 0.003979925303454715
+      },
+      "feature_ns": 919093,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 10985,
+              "planning_ns": 20879068,
+              "decode_ns": 12105783,
+              "exact": true,
+              "feature_ns": 4811,
+              "compile_ns": 12553651,
+              "heuristic": "Samples"
+            },
+            {
+              "candidate": "replan",
+              "bytes": 8166,
+              "planning_ns": 33125387,
+              "decode_ns": 13068577,
+              "exact": true,
+              "feature_ns": 4811,
+              "compile_ns": 12553651,
+              "heuristic": "Samples"
+            },
+            {
+              "candidate": "samples",
+              "bytes": 10691,
+              "planning_ns": 39222480,
+              "decode_ns": 24913991,
+              "exact": true,
+              "feature_ns": 4811,
+              "compile_ns": 12553651,
+              "heuristic": "Samples"
+            }
+          ],
+          "peak_rss_kib": 11400
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 10985,
+              "planning_ns": 17346786,
+              "decode_ns": 12001565,
+              "exact": true,
+              "feature_ns": 4917,
+              "compile_ns": 6449993,
+              "heuristic": "Samples"
+            },
+            {
+              "candidate": "replan",
+              "bytes": 8166,
+              "planning_ns": 32042546,
+              "decode_ns": 12689339,
+              "exact": true,
+              "feature_ns": 4917,
+              "compile_ns": 6449993,
+              "heuristic": "Samples"
+            },
+            {
+              "candidate": "samples",
+              "bytes": 10691,
+              "planning_ns": 38838662,
+              "decode_ns": 21642199,
+              "exact": true,
+              "feature_ns": 4917,
+              "compile_ns": 6449993,
+              "heuristic": "Samples"
+            }
+          ],
+          "peak_rss_kib": 11512
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 10985,
+              "planning_ns": 18871401,
+              "decode_ns": 12166453,
+              "exact": true,
+              "feature_ns": 4269,
+              "compile_ns": 11860863,
+              "heuristic": "Samples"
+            },
+            {
+              "candidate": "replan",
+              "bytes": 8166,
+              "planning_ns": 53435215,
+              "decode_ns": 17188316,
+              "exact": true,
+              "feature_ns": 4269,
+              "compile_ns": 11860863,
+              "heuristic": "Samples"
+            },
+            {
+              "candidate": "samples",
+              "bytes": 10691,
+              "planning_ns": 55787683,
+              "decode_ns": 22245977,
+              "exact": true,
+              "feature_ns": 4269,
+              "compile_ns": 11860863,
+              "heuristic": "Samples"
+            }
+          ],
+          "peak_rss_kib": 11332
+        }
+      ],
+      "winner": "replan",
+      "heuristic": "samples",
+      "heuristic_storage_optimal": false,
+      "heuristic_regret_bytes": 2525,
+      "reference_bytes": 8166,
+      "heuristic_bytes": 10691,
+      "candidate_construction_ns": 91219268
+    },
+    {
+      "case_id": "music-120-bottom-right-32",
+      "source_programme": "music",
+      "source": "experiments/hdp-6HNFGLCaVFI/source/youtube-1080.mp4",
+      "seconds": 120,
+      "x": 1792,
+      "y": 952,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "validation",
+      "fixture_sha256": "dc4ba961ad278f16b69fd4dbbc7465ebd0e63207c2f3cfaa25a7ee280602d7a2",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 32,
+        "sampled_pairs": 256,
+        "repeated_fraction": 0.3515625,
+        "mean_absolute_delta": 0.0038347630718954247
+      },
+      "feature_ns": 2141024,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 44622,
+              "planning_ns": 114191382,
+              "decode_ns": 61623071,
+              "exact": true,
+              "feature_ns": 15266,
+              "compile_ns": 58286118,
+              "heuristic": "Samples"
+            },
+            {
+              "candidate": "replan",
+              "bytes": 38596,
+              "planning_ns": 208005066,
+              "decode_ns": 49656307,
+              "exact": true,
+              "feature_ns": 15266,
+              "compile_ns": 58286118,
+              "heuristic": "Samples"
+            },
+            {
+              "candidate": "samples",
+              "bytes": 48290,
+              "planning_ns": 183357848,
+              "decode_ns": 104017485,
+              "exact": true,
+              "feature_ns": 15266,
+              "compile_ns": 58286118,
+              "heuristic": "Samples"
+            }
+          ],
+          "peak_rss_kib": 14844
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 44622,
+              "planning_ns": 105848836,
+              "decode_ns": 49518409,
+              "exact": true,
+              "feature_ns": 5201,
+              "compile_ns": 57746514,
+              "heuristic": "Samples"
+            },
+            {
+              "candidate": "replan",
+              "bytes": 38596,
+              "planning_ns": 143642289,
+              "decode_ns": 49451723,
+              "exact": true,
+              "feature_ns": 5201,
+              "compile_ns": 57746514,
+              "heuristic": "Samples"
+            },
+            {
+              "candidate": "samples",
+              "bytes": 48290,
+              "planning_ns": 179434427,
+              "decode_ns": 87860113,
+              "exact": true,
+              "feature_ns": 5201,
+              "compile_ns": 57746514,
+              "heuristic": "Samples"
+            }
+          ],
+          "peak_rss_kib": 14984
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 44622,
+              "planning_ns": 100139399,
+              "decode_ns": 50145442,
+              "exact": true,
+              "feature_ns": 6964,
+              "compile_ns": 45323785,
+              "heuristic": "Samples"
+            },
+            {
+              "candidate": "replan",
+              "bytes": 38596,
+              "planning_ns": 146811210,
+              "decode_ns": 49725868,
+              "exact": true,
+              "feature_ns": 6964,
+              "compile_ns": 45323785,
+              "heuristic": "Samples"
+            },
+            {
+              "candidate": "samples",
+              "bytes": 48290,
+              "planning_ns": 193812304,
+              "decode_ns": 87778441,
+              "exact": true,
+              "feature_ns": 6964,
+              "compile_ns": 45323785,
+              "heuristic": "Samples"
+            }
+          ],
+          "peak_rss_kib": 15216
+        }
+      ],
+      "winner": "replan",
+      "heuristic": "samples",
+      "heuristic_storage_optimal": false,
+      "heuristic_regret_bytes": 9694,
+      "reference_bytes": 38596,
+      "heuristic_bytes": 48290,
+      "candidate_construction_ns": 436017894
+    }
+  ]
+}

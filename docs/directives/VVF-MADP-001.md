@@ -2,11 +2,13 @@
 
 **Directive:** VVF-MADP-001 (proposal as submitted)
 **Classification:** Encoder optimisation (decision frequency)
-**Status:** Phase 0 measured ([evidence](../evidence/madp-phase0.md)). **Moving-average divergence planning is not admitted.** VVF already plans per window and per pixel timeline, not per frame. Running statistics predicted no decision that the previous window's result did not. **The decision-persistence principle holds at the 4K brick shape:** a tile keeps its winning representation in 27 of 28 window transitions, across camera cuts. At the user's request, ranking candidates by the previous winner was measured:
+**Status (2026-12-02):** **P1 fails its 30 s 4K bytes gate.** On 945 full-frame 4K transitions, the winner changed 22% of the time, and the >2% rule costs +1.25% bytes ([QQDE Phase 0 §6.3](../evidence/qqde-phase0.md)). **Switched off by default at the user's request.** It is opt-in under `--winner-ranking`; `--no-winner-ranking` still wins. The code and tests are kept, and `--rank-log` records the data to revisit it.
+
+**Earlier status:** Phase 0 measured ([evidence](../evidence/madp-phase0.md)). **Moving-average divergence planning is not admitted.** VVF already plans per window and per pixel timeline, not per frame. Running statistics predicted no decision that the previous window's result did not. **The decision-persistence principle holds at the 4K brick shape:** a tile keeps its winning representation in 27 of 28 window transitions, across camera cuts. At the user's request, ranking candidates by the previous winner was measured:
 - exactly, with the loser stopped by the incumbent: about −1%;
 - skipping the other candidate when the previous window won by more than 2%: −9.5% and −14.9% of brick time, with no byte change on 40 bricks.
 
-That guarded skip is P1, **awaiting go-ahead**.
+That guarded skip is P1. It is implemented on pass 2, opt-in since 2026-12-02 (`--winner-ranking`). The 30-second native-4K acceptance gate **failed**: +1.25% bytes (see the status above).
 **Depends on:** [VVF-MCRFLD-001](VVF-MCRFLD-001.md) (candidate exclusion), [VVF-TD-003](VVF-TD-003.md) (spans and windows), [VVF-SCS-001](VVF-SCS-001.md).
 
 ## 1. Mandate as submitted
@@ -42,7 +44,7 @@ See [madp-phase0.md](../evidence/madp-phase0.md):
 | Phase | Deliverable | Exit gate |
 | --- | --- | --- |
 | **0. Measurement** (**done**, uncommitted) | Reconciliation (§2), `madp_probe`, `madp_rank`, replays, [evidence](../evidence/madp-phase0.md) | Met |
-| **P1. Previous-winner ranking with a margin guard** (proposed, **awaiting go-ahead**) | Pass 2 keeps each tile's last winner and its margin over the runner-up (a few bytes per tile, carried across spans in tile order, so it is deterministic at every worker count). For bricks of ≥ 64 frames, if the last margin exceeded `M` = 2%, only that candidate runs: samples only (no planner), or planner and programme only. Otherwise every candidate runs. Ablation `--no-winner-ranking`; telemetry `ranked=N skipped_planner=N skipped_samples=N` | On the tree after the piecewise change: the 30 s native-4K run and a 4K strip within +0.1% bytes, pass 2 at least 10% faster. Files byte-identical at 1/2/4/8 workers. The 240×135 clip within +0.5% (its 720-frame bricks are a single window, so the rule never applies) |
+| **P1. Previous-winner ranking with a margin guard** (implemented; **gate failed 2026-12-02, opt-in**) | Pass 2 keeps each tile's last winner and its margin over the runner-up (a few bytes per tile, carried across spans in tile order, so it is deterministic at every worker count). For bricks of ≥ 64 frames, if the last margin exceeded `M` = 2%, only that candidate runs: samples only (no planner), or planner and programme only. Otherwise every candidate runs. Ablation `--no-winner-ranking`; telemetry `ranked=N skipped_planner=N skipped_samples=N` | On the tree after the piecewise change: the 30 s native-4K run and a 4K strip within +0.1% bytes, pass 2 at least 10% faster. Files byte-identical at 1/2/4/8 workers. The 240×135 clip within +0.5% (its 720-frame bricks are a single window, so the rule never applies) |
 | Exact incumbent bounds (coded-size abort in the samples coder; interleaved plan-and-code) | — | **Not admitted**: about 1% for two new encoder hooks |
 | Multi-scale moving averages, divergence-triggered replanning, method knowledge graph | — | **Not admitted.** Statistics predicted nothing the previous margin did not. Reopen only on a source where winners flip with measurable statistics |
 

@@ -29,6 +29,7 @@ impl Drop for Scratch {
 }
 fn run(args: &[&str], input: Option<&[u8]>) -> Result<Output> {
     let mut child = Command::new(env!("CARGO_BIN_EXE_vvf"))
+        .env("VVF_ALLOW_ANY_MEMORY_BUDGET", "1")
         .args(args)
         .stdin(if input.is_some() {
             Stdio::piped()
@@ -312,8 +313,9 @@ fn lookahead_yields_to_full_brick_parallelism_and_intra_brick_helpers() -> Resul
     )?);
     assert_eq!(number(&report, "overlapped_pairs"), 0);
     std::fs::remove_file(&target)?;
-    // An unbounded numerical cap is not a finite reservation estimate.
-    // Decline lookahead rather than overflowing its allocation arithmetic.
+    // An unbounded numerical cap is not a finite reservation estimate. The
+    // ledger is always bounded (1 GiB by default), so the cap is narrowed to
+    // its headroom and the lookahead arithmetic cannot overflow.
     let cap = usize::MAX.to_string();
     let report = okay(&run(
         &[
@@ -338,7 +340,7 @@ fn lookahead_yields_to_full_brick_parallelism_and_intra_brick_helpers() -> Resul
         ],
         None,
     )?);
-    assert_eq!(number(&report, "overlapped_pairs"), 0);
+    assert!(report.contains("memory_budget=1073741824"), "{report}");
     std::fs::remove_file(&target)?;
     let video = Video {
         width: 128,

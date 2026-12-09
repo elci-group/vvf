@@ -1,0 +1,68 @@
+[[file]]
+path = "docs/directives/VVF-AUD-002.md"
+min_size_bytes = 8000
+require_regex = ["G15", "gpt-6-luna", "held-out"]
+
+[[file]]
+path = "docs/evidence/audio-completion.md"
+min_size_bytes = 2000
+
+[[file]]
+path = "tools/audio_qualify.py"
+min_size_bytes = 5000
+
+[[file]]
+path = "crates/vvf-container/tests/audio_conformance.rs"
+min_size_bytes = 2000
+
+[[command]]
+name = "audio codec and conformance release"
+cmd = ["cargo", "test", "-p", "vvf-container", "--test", "audio", "--test", "audio_parallel", "--test", "audio_lane", "--test", "audio_residual", "--test", "audio_lpc", "--test", "audio_conformance", "--test", "audio_profiles", "--release", "--locked", "--offline"]
+timeout_secs = 180
+
+[[command]]
+name = "standalone CLI regression"
+cmd = ["cargo", "test", "-p", "vvf-cli", "--bin", "vvf-audio", "--release", "--locked", "--offline"]
+timeout_secs = 180
+
+[[command]]
+name = "qualification harness regression"
+cmd = ["python3", "-m", "unittest", "discover", "-s", "tools", "-p", "test_audio_qualify.py"]
+timeout_secs = 60
+
+[[command]]
+name = "standalone audio process integration"
+cmd = ["cargo", "test", "-p", "vvf-cli", "--test", "audio_process", "--release", "--locked", "--offline"]
+timeout_secs = 180
+
+[[command]]
+name = "audio conformance debug arithmetic"
+cmd = ["cargo", "test", "-p", "vvf-container", "--test", "audio_conformance", "--test", "audio_lpc", "--test", "audio_profiles", "--locked", "--offline"]
+timeout_secs = 180
+
+[[command]]
+name = "bounded audio mutation smoke"
+cmd = ["cargo", "run", "-p", "vvf-container", "--example", "audio_fuzz", "--release", "--locked", "--offline", "--", "--iterations", "100000"]
+timeout_secs = 60
+
+[[file]]
+path = ".github/workflows/audio.yml"
+min_size_bytes = 1000
+
+[[file]]
+path = "crates/vvf-container/tests/audio_profiles.rs"
+min_size_bytes = 2000
+
+[[command]]
+name = "new audio target clippy"
+cmd = ["cargo", "clippy", "-p", "vvf-container", "--test", "audio_conformance", "--test", "audio_profiles", "--example", "audio_fuzz", "--no-deps", "--locked", "--offline", "--", "-D", "warnings"]
+timeout_secs = 120
+
+[[command]]
+name = "new audio target format"
+cmd = ["rustfmt", "--edition", "2021", "--check", "crates/vvf-container/tests/audio_conformance.rs", "crates/vvf-container/tests/audio_profiles.rs", "crates/vvf-container/examples/audio_fuzz.rs", "apps/vvf-cli/tests/audio_process.rs"]
+timeout_secs = 30
+
+[git]
+no_uncommitted_changes = false
+no_untracked_files = false

@@ -6,71 +6,342 @@
 use super::*;
 use crate::spill::SpillStore;
 
+/// One tile's last window that ran both candidates (VVF-MADP-001 P1).
+/// Workers read it during a span. It is replaced, in tile order, only after
+/// the span, and only for a long brick that ran both paths. A skip leaves it.
+struct TileRanks {
+    enabled: bool,
+    priors: Vec<Option<WinnerMeasurement>>,
+    /// `--rank-log`: one tab-separated line per pass-2 brick, in span then
+    /// tile order. Written after each span; never read by the encoder.
+    log: Option<BufWriter<fs::File>>,
+}
+
+/// The `--rank-log` columns.
+const RANK_LOG_HEADER: &str = "frame_start\tframes\ttile\tx\ty\twidth\theight\tranking\tprior\tpath\tprogramme_len\tsamples_len\tbrick_bytes\tcompile_ns\tsamples_ns\tmotion_alternative\n";
+
+fn rank_path_name(path: RankPath) -> &'static str {
+    match path {
+        RankPath::Both => "both",
+        RankPath::Programme => "programme",
+        RankPath::Samples => "samples",
+    }
+}
+
+fn prior_name(prior: Option<WinnerMeasurement>) -> &'static str {
+    use vvf_compiler::coded::RankedWinner;
+    match prior {
+        None => "none",
+        Some(p) => match (p.winner, p.margin_exceeds) {
+            (RankedWinner::Programme, true) => "programme>2%",
+            (RankedWinner::Programme, false) => "programme",
+            (RankedWinner::Samples, true) => "samples>2%",
+            (RankedWinner::Samples, false) => "samples",
+        },
+    }
+}
+
 /// Pass 2: rebuilds each tile's timeline over one span from the (lossless)
 /// spill of that span, compiles it as one brick, checks it against those
 /// exact samples and appends it. Each worker reads the spill through its
 /// own reader.
+///
+/// When ranking is on, a brick of at least 64 frames whose previous window
+/// won by more than 2% runs only that winner. The prior is a function of
+/// earlier spans' finished bytes, so the file does not depend on worker count.
+#[allow(clippy::too_many_arguments)]
 fn consolidate(
-    span: &PreparedSpan,
+    span: &SpanInput<'_>,
     options: &SceneCompileOptions,
     coded: bool,
     writer: &mut TiledWriter<BufWriter<fs::File>>,
     ledger: &Ledger,
     budget: &BrickBudget,
     tail: TailPolicy<'_>,
+    ranks: &mut TileRanks,
 ) -> Result<(BrickStats, Schedule), Error> {
+    let _shadow = expenditure::current().map(|context| context.with_address(Address {
+        phase: 2, frame_start: span.frame_start, frames: span.plan.frame_count, tile: None,
+    }).enter());
     if writer.next_brick() != Some((0, span.output_window)) {
         return Err(Error::Invalid("span output address"));
     }
-    let open = || TiledFile::open(span.store.reader()?, &ledger.limits());
+    let open = || span.open(&ledger.limits());
     let spill_plan = span.plan;
-    let reader_bytes = STREAM_BUFFER_BYTES + spill_plan.brick_count() * 16;
+    let reader_bytes = STREAM_BUFFER_BYTES + span.index_bricks * 16;
     let _readers = ledger.reserve(
         reader_bytes * budget.concurrency.min(spill_plan.tile_count()).max(1),
         "memory budget: spill reader",
     )?;
     let samples = |pixels| brick_samples(pixels, spill_plan.frame_count as usize);
+    let tiles = spill_plan.tile_count();
+    if ranks.priors.len() != tiles {
+        return Err(Error::Invalid("winner ranking tile count"));
+    }
     let mut stats = BrickStats::new();
     stats
         .digests
-        .try_reserve_exact(spill_plan.tile_count())
+        .try_reserve_exact(tiles)
         .map_err(|_| Error::Limit("brick digests"))?;
-    let schedule = run_bricks(
-        spill_plan.tile_count(),
-        budget,
-        &|tile| samples(spill_plan.tile(tile).pixels()),
-        open,
-        |source, tile, brick_limits| {
-            let timeline = Limits {
-                max_output_bytes: brick_limits
-                    .max_output_bytes
-                    .saturating_add(samples(spill_plan.tile(tile).pixels())),
-                ..*brick_limits
-            };
-            let samples = tile_timeline(source, tile, &timeline)?;
-            compile_and_verify(&samples, options, coded, brick_limits)
-        },
-        writer,
-        ledger,
-        "tile",
-        &mut stats,
-        true,
-        tail,
-    )?;
+    let frames = spill_plan.frame_count as usize;
+    let observed = Mutex::new(vec![None; tiles]);
+    let logging = ranks.log.is_some();
+    let rows: Mutex<Vec<Option<String>>> = Mutex::new(vec![None; if logging { tiles } else { 0 }]);
+    let schedule = {
+        let ranks = &*ranks;
+        run_bricks(
+            tiles,
+            budget,
+            &|tile| samples(spill_plan.tile(tile).pixels()),
+            open,
+            |source, tile, brick_limits| {
+                let timeline = Limits {
+                    max_output_bytes: brick_limits
+                        .max_output_bytes
+                        .saturating_add(samples(spill_plan.tile(tile).pixels())),
+                    ..*brick_limits
+                };
+                let timeline_samples = tile_timeline(source, tile, &timeline)?;
+                let enabled = ranks.enabled && coded;
+                let prior = ranks.priors[tile];
+                // Samples-only codes `video` itself. That is the samples
+                // candidate when the compile is lossless. A lossy compile's
+                // samples are the decoded scene, so the planner still runs.
+                let mut path = rank_path(enabled, frames, prior);
+                if path == RankPath::Samples && options.pixels.max_error != 0 {
+                    path = RankPath::Both;
+                }
+                note_rank(enabled, frames, prior, path);
+                let (brick, error, measured, compiled) = compile_and_verify_ranked(
+                    &timeline_samples,
+                    options,
+                    coded,
+                    brick_limits,
+                    path,
+                )?;
+                if logging {
+                    let rect = spill_plan.tile(tile);
+                    let len =
+                        |value: Option<usize>| value.map_or("-".to_string(), |v| v.to_string());
+                    let row = format!(
+                        "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
+                        span.frame_start,
+                        frames,
+                        tile,
+                        rect.x,
+                        rect.y,
+                        rect.width,
+                        rect.height,
+                        enabled,
+                        prior_name(prior),
+                        rank_path_name(path),
+                        len(compiled.paths.programme_len),
+                        len(compiled.paths.samples_len),
+                        brick.len(),
+                        compiled.time.as_nanos(),
+                        compiled.paths.samples_time.as_nanos(),
+                        compiled.paths.motion_alternative,
+                    );
+                    rows.lock().unwrap_or_else(|e| e.into_inner())[tile] = Some(row);
+                }
+                // A full measurement replaces the prior. A skip leaves it,
+                // and a short brick never arms the rule.
+                if enabled
+                    && path == RankPath::Both
+                    && frames >= vvf_compiler::coded::REPLAN_SKIP_FRAMES as usize
+                {
+                    if let Some(measured) = measured {
+                        observed.lock().unwrap_or_else(|e| e.into_inner())[tile] = Some(measured);
+                    }
+                }
+                Ok((brick, error))
+            },
+            writer,
+            ledger,
+            "tile",
+            &mut stats,
+            true,
+            tail,
+        )?
+    };
+    if let Some(log) = ranks.log.as_mut() {
+        for row in rows
+            .into_inner()
+            .unwrap_or_else(|e| e.into_inner())
+            .into_iter()
+            .flatten()
+        {
+            log.write_all(row.as_bytes())?;
+        }
+        log.flush()?;
+    }
+    let measured = observed.into_inner().unwrap_or_else(|e| e.into_inner());
+    for (prior, measured) in ranks.priors.iter_mut().zip(measured) {
+        if let Some(measured) = measured {
+            *prior = Some(measured);
+        }
+    }
     stats.committed = writer.committed_bytes();
     Ok((stats, schedule))
 }
 
 /// T1's first prediction of a span's brick costs, before any of its tiles
 /// has been timed: the bytes of each tile's spill bricks.
-fn spill_costs(span: &PreparedSpan, limits: &Limits) -> Result<Vec<u64>, Error> {
-    let file = TiledFile::open(span.store.reader()?, limits)?;
+fn spill_costs(span: &SpanInput<'_>, limits: &Limits) -> Result<Vec<u64>, Error> {
+    let file = span.open(limits)?;
     let tiles = span.plan.tile_count();
     let mut costs = vec![0u64; tiles];
     for brick in 0..span.plan.brick_count() {
-        costs[brick % tiles] += file.index().brick_bytes(brick);
+        costs[brick % tiles] += file.brick_bytes(brick);
     }
     Ok(costs)
+}
+
+/// Where pass 2 reads a span's exact pass-1 bricks: the span's own spill,
+/// or (VVF-QQDE-001 P2, pass 1 first) its windows inside the published
+/// snapshot, which then holds every span's spill.
+enum SpanData<'s> {
+    Spill(&'s SpillStore),
+    Snapshot(&'s str),
+}
+
+/// One span as pass 2 sees it.
+struct SpanInput<'s> {
+    frame_start: u32,
+    output_window: u32,
+    /// The span's frames on the spill's windows.
+    plan: TilePlan,
+    /// Bricks in the index a reader holds (the span's, or the snapshot's).
+    index_bricks: usize,
+    data: SpanData<'s>,
+}
+
+impl PreparedSpan {
+    fn input(&self) -> SpanInput<'_> {
+        SpanInput {
+            frame_start: self.frame_start,
+            output_window: self.output_window,
+            plan: self.plan,
+            index_bricks: self.plan.brick_count(),
+            data: SpanData::Spill(&self.store),
+        }
+    }
+}
+
+impl SpanInput<'_> {
+    fn open(&self, limits: &Limits) -> Result<SpanReader<'_>, Error> {
+        match self.data {
+            SpanData::Spill(store) => {
+                Ok(SpanReader::Spill(TiledFile::open(store.reader()?, limits)?))
+            }
+            SpanData::Snapshot(path) => {
+                let file = BufReader::with_capacity(
+                    STREAM_BUFFER_BYTES,
+                    fs::File::open(path).map_err(io_error)?,
+                );
+                let file = TiledFile::open(file, limits)?;
+                let whole = file.index().plan;
+                // The span's windows are a run of the snapshot's windows on
+                // the same tiles.
+                if whole.tile_width != self.plan.tile_width
+                    || whole.tile_height != self.plan.tile_height
+                    || whole.window_frames.min(self.plan.frame_count) != self.plan.window_frames
+                    || self.frame_start % whole.window_frames != 0
+                    || self.frame_start + self.plan.frame_count > whole.frame_count
+                {
+                    return Err(Error::Invalid("snapshot span address"));
+                }
+                let offset =
+                    (self.frame_start / whole.window_frames) as usize * self.plan.tile_count();
+                Ok(SpanReader::Snapshot(SpanView {
+                    file,
+                    plan: self.plan,
+                    offset,
+                }))
+            }
+        }
+    }
+}
+
+/// A span's windows inside the snapshot, as a source of their own: brick
+/// `b` of the span is brick `offset + b` of the snapshot.
+struct SpanView {
+    file: TiledFile<BufReader<fs::File>>,
+    plan: TilePlan,
+    offset: usize,
+}
+
+enum SpanReader<'s> {
+    Spill(TiledFile<crate::spill::SpillReader<'s>>),
+    Snapshot(SpanView),
+}
+
+impl SpanReader<'_> {
+    fn brick_bytes(&self, brick: usize) -> u64 {
+        match self {
+            SpanReader::Spill(file) => file.index().brick_bytes(brick),
+            SpanReader::Snapshot(view) => view.file.index().brick_bytes(view.offset + brick),
+        }
+    }
+}
+
+impl BrickSource for SpanReader<'_> {
+    fn plan(&self) -> TilePlan {
+        match self {
+            SpanReader::Spill(file) => file.plan(),
+            SpanReader::Snapshot(view) => view.plan,
+        }
+    }
+    fn timebase(&self) -> (u32, u32) {
+        match self {
+            SpanReader::Spill(file) => file.timebase(),
+            SpanReader::Snapshot(view) => view.file.timebase(),
+        }
+    }
+    fn load_brick(&mut self, brick: usize, limits: &Limits) -> Result<vvf_core::Scene, Error> {
+        if brick >= self.plan().brick_count() {
+            return Err(Error::Invalid("brick index"));
+        }
+        match self {
+            SpanReader::Spill(file) => file.load_brick(brick, limits),
+            SpanReader::Snapshot(view) => view.file.load_brick(view.offset + brick, limits),
+        }
+    }
+    fn stream_brick(
+        &mut self,
+        brick: usize,
+        from: u32,
+        to: u32,
+        limits: &Limits,
+        emit: &mut vvf_core::tiled::FrameSink<'_>,
+    ) -> Option<Result<(), Error>> {
+        if brick >= self.plan().brick_count() {
+            return Some(Err(Error::Invalid("brick index")));
+        }
+        match self {
+            SpanReader::Spill(file) => file.stream_brick(brick, from, to, limits, emit),
+            SpanReader::Snapshot(view) => {
+                view.file
+                    .stream_brick(view.offset + brick, from, to, limits, emit)
+            }
+        }
+    }
+    fn brick_cost(&self, brick: usize) -> Option<u64> {
+        (brick < self.plan().brick_count()).then(|| self.brick_bytes(brick))
+    }
+    fn fetch_brick(
+        &mut self,
+        brick: usize,
+        limits: &Limits,
+    ) -> Option<Result<vvf_core::tiled::BrickJob, Error>> {
+        if brick >= self.plan().brick_count() {
+            return Some(Err(Error::Invalid("brick index")));
+        }
+        match self {
+            SpanReader::Spill(file) => file.fetch_brick(brick, limits),
+            SpanReader::Snapshot(view) => view.file.fetch_brick(view.offset + brick, limits),
+        }
+    }
 }
 
 /// The consumer's tail events, for the thread that may start the next
@@ -149,6 +420,7 @@ fn consolidation_budget(
     headroom: usize,
     plan: &TilePlan,
     workers: usize,
+    index_bricks: usize,
 ) -> Result<BrickBudget, Error> {
     let largest = largest_tile(plan);
     let samples = brick_samples(largest, plan.frame_count as usize);
@@ -157,7 +429,7 @@ fn consolidation_budget(
         headroom,
         samples,
         scratch(samples, largest, BRICK_SCRATCH_TENTHS),
-        STREAM_BUFFER_BYTES + plan.brick_count() * 16,
+        STREAM_BUFFER_BYTES + index_bricks * 16,
         workers,
         "memory budget: tile timeline",
     )
@@ -326,12 +598,18 @@ pub(super) struct SpanEncoding<'a> {
     /// VVF-TAIL-001 T3: start the next span's first pass in this span's tail
     /// (opt-in: measured no gain beside T2's late helpers).
     pub tail_lookahead: bool,
+    /// VVF-MADP-001 P1. Opt-in: true only under `--winner-ranking` (and
+    /// never with `--no-winner-ranking`).
+    pub winner_ranking: bool,
+    /// VVF-QQDE-001: path of the per-brick ranking log (`--rank-log`).
+    pub rank_log: Option<&'a str>,
 }
 
 pub(super) fn run(
     stream: &mut SourceStream<Box<dyn std::io::Read>>,
     writer: &mut TiledWriter<BufWriter<fs::File>>,
     ledger: &Ledger,
+    mut snapshots: Option<&mut super::snapshot::Snapshots<'_>>,
     encoding: SpanEncoding<'_>,
 ) -> Result<(BrickStats, SpillStats), Error> {
     let SpanEncoding {
@@ -349,11 +627,22 @@ pub(super) fn run(
         overlap,
         tail_order,
         tail_lookahead,
+        winner_ranking,
+        rank_log,
     } = encoding;
     let info = stream.info();
     let limits = ledger.limits();
     let mut stats = BrickStats::new();
     let mut spills = SpillStats::default();
+    let pass1_first = snapshots.as_ref().is_some_and(|s| s.pass1_first());
+    if pass1_first
+        && final_plan.window_count() > 1
+        && final_plan.window_frames % windowed.window_frames != 0
+    {
+        return Err(Error::Invalid(
+            "--snapshot requires --span-frames to be a multiple of --window-frames; use --snapshot-interleave",
+        ));
+    }
     // Freeze caps against serial stage headroom before storing RAM
     // intermediates or overlapping stages. Scheduling never changes them.
     let base_headroom = ledger.available();
@@ -371,7 +660,14 @@ pub(super) fn run(
         let input_room = base_headroom.saturating_sub(window_bytes + spill_writer_bytes(&plan));
         let mut input =
             window_budget(ledger, input_room, &plan, coded, Some(spill_coder), workers)?;
-        let mut output = consolidation_budget(ledger, base_headroom, &plan, workers)?;
+        // Every snapshot reader holds the whole clip's index, even when
+        // rebuilding a single span. Freeze caps with that cost included.
+        let index_bricks = if pass1_first {
+            windowed.brick_count()
+        } else {
+            plan.brick_count()
+        };
+        let mut output = consolidation_budget(ledger, base_headroom, &plan, workers, index_bricks)?;
         input.concurrency = input.concurrency.min(plan.tile_count());
         output.concurrency = output.concurrency.min(plan.tile_count());
         let allowance = requested_ram
@@ -401,7 +697,7 @@ pub(super) fn run(
             format!("{spill}.span-{index}"),
             allowance,
             quota,
-            &lossless,
+            lossless,
             coded,
             spill_coder,
             target,
@@ -412,6 +708,103 @@ pub(super) fn run(
     };
     let timebase = (info.timebase_num, info.timebase_den);
     let mut history: Option<Vec<u64>> = None;
+    let log = match rank_log {
+        Some(path) => {
+            let mut file = BufWriter::new(fs::File::create(path)?);
+            file.write_all(RANK_LOG_HEADER.as_bytes())?;
+            Some(file)
+        }
+        None => None,
+    };
+    let mut ranks = TileRanks {
+        enabled: winner_ranking,
+        priors: vec![None; final_plan.tile_count()],
+        log,
+    };
+    // VVF-QQDE-001 P2: with a snapshot, every span's first pass runs first.
+    // Each span's exact bricks are published into the snapshot and the
+    // span's own spill is released, so the whole clip is playable before any
+    // second pass. Pass 2 then reads each span's windows from the snapshot,
+    // in span order and tile order as before, so the output is unchanged.
+    // Here the snapshot is the only copy of pass 1: one that cannot be
+    // published fails the encode.
+    if let Some(snapshots) = snapshots.as_deref_mut().filter(|s| s.pass1_first()) {
+        for index in 0..final_plan.window_count() {
+            let spec = layout(index)?;
+            let span = make(
+                &mut *stream,
+                index,
+                &spec,
+                ledger,
+                spec.allowance,
+                &spec.input,
+                true,
+            )?;
+            if span.frame_start != spec.frame_start || span.plan != spec.plan {
+                return Err(Error::Invalid("prepared span source address"));
+            }
+            spills.add(span.plan.brick_count(), span.store.len(), span.elapsed);
+            spills.schedule.merge(span.schedule);
+            spills.peak_memory = spills.peak_memory.max(span.store.peak_memory_bytes());
+            if span.store.in_memory() {
+                spills.memory_spans += 1;
+            } else {
+                spills.disk_spans += 1;
+            }
+            snapshots.publish_span(&span.plan, span.store.reader()?, ledger);
+            if let Some(reason) = &snapshots.stopped {
+                eprintln!("vvf: snapshot not published: {reason}");
+                return Err(Error::Invalid(
+                    "snapshot not published (pass 1 first keeps no other spill; use --snapshot-interleave)",
+                ));
+            }
+        }
+        let path = snapshots.path();
+        let snapshot_bricks = windowed.brick_count();
+        for index in 0..final_plan.window_count() {
+            // Layout depends only on frozen headroom and the source plan;
+            // recompute it rather than retaining one allocation per span.
+            let spec = layout(index)?;
+            let plan = spec.plan;
+            let input = SpanInput {
+                frame_start: spec.frame_start,
+                output_window: index,
+                plan,
+                index_bricks: snapshot_bricks,
+                data: SpanData::Snapshot(path),
+            };
+            let costs = if tail_order {
+                match history.take() {
+                    Some(times) if times.len() == plan.tile_count() => Some(times),
+                    _ => Some(spill_costs(&input, &limits)?),
+                }
+            } else {
+                None
+            };
+            let times = Mutex::new(vec![0u64; plan.tile_count()]);
+            let policy = TailPolicy {
+                cost: costs.as_deref(),
+                on_tail: None,
+                record: Some(&times),
+            };
+            let started = Instant::now();
+            let (consolidated, schedule) = consolidate(
+                &input,
+                options,
+                coded,
+                writer,
+                ledger,
+                &spec.output,
+                policy,
+                &mut ranks,
+            )?;
+            history = Some(times.into_inner().unwrap_or_else(|e| e.into_inner()));
+            stats.merge(consolidated);
+            spills.consolidated.merge(schedule);
+            spills.consolidate += started.elapsed();
+        }
+        return Ok((stats, spills));
+    }
     let first = layout(0)?;
     let mut current = make(
         &mut *stream,
@@ -426,6 +819,14 @@ pub(super) fn run(
         let spec = layout(index)?;
         if current.frame_start != spec.frame_start || current.plan != spec.plan {
             return Err(Error::Invalid("prepared span source address"));
+        }
+        // VVF-QQDE-001 P1: this span's exact pass-1 bricks extend the
+        // published snapshot before its second pass starts.
+        if let Some(snapshots) = snapshots.as_deref_mut() {
+            match current.store.reader() {
+                Ok(reader) => snapshots.publish_span(&current.plan, reader, ledger),
+                Err(error) => snapshots.stop(format!("spill: {error}")),
+            }
         }
         spills.add(
             current.plan.brick_count(),
@@ -471,7 +872,7 @@ pub(super) fn run(
         let costs = if tail_order {
             match history.take() {
                 Some(times) if times.len() == current.plan.tile_count() => Some(times),
-                _ => Some(spill_costs(&current, &limits)?),
+                _ => Some(spill_costs(&current.input(), &limits)?),
             }
         } else {
             None
@@ -505,16 +906,20 @@ pub(super) fn run(
             std::thread::scope(|scope| {
                 let current_ref = &current;
                 let writer_ref = &mut *writer;
+                let ranks = &mut ranks;
+                let shadow = expenditure::current();
                 let running = scope.spawn(move || {
+                    let _shadow = shadow.map(|context| context.enter());
                     let begun = Instant::now();
                     let result = consolidate(
-                        current_ref,
+                        &current_ref.input(),
                         options,
                         coded,
                         writer_ref,
                         ledger,
                         &consumer,
                         policy,
+                        ranks,
                     );
                     (result, begun.elapsed())
                 });
@@ -552,17 +957,21 @@ pub(super) fn run(
                 let current_ref = &current;
                 let writer_ref = &mut *writer;
                 let signal_ref = &signal;
+                let ranks = &mut ranks;
+                let shadow = expenditure::current();
                 let running = scope.spawn(move || {
+                    let _shadow = shadow.map(|context| context.enter());
                     let _finish = Finish(signal_ref);
                     let begun = Instant::now();
                     let result = consolidate(
-                        current_ref,
+                        &current_ref.input(),
                         options,
                         coded,
                         writer_ref,
                         ledger,
                         &consumer,
                         policy,
+                        ranks,
                     );
                     (result, begun.elapsed())
                 });
@@ -641,13 +1050,14 @@ pub(super) fn run(
         } else {
             (
                 consolidate(
-                    &current,
+                    &current.input(),
                     options,
                     coded,
                     writer,
                     ledger,
                     &spec.output,
                     policy,
+                    &mut ranks,
                 ),
                 Pending::None,
                 started.elapsed(),

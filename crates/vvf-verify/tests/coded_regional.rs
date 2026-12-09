@@ -69,8 +69,7 @@ fn programme_only_coding_never_discards_regional_transforms() {
         .unwrap();
     assert_eq!(reference.frames[1], vec![[40, 60, 80]]);
     for bytes in [
-        vvf_container::encode_zonal_scene(&scene, &EncodeOptions::default(), &limits)
-            .unwrap(),
+        vvf_container::encode_zonal_scene(&scene, &EncodeOptions::default(), &limits).unwrap(),
         encode_smallest(&scene, None, &EncodeOptions::default(), &limits).unwrap(),
         encode_smallest(&scene, Some(&reference), &EncodeOptions::default(), &limits).unwrap(),
         vvf_compiler::coded::encode_coded(&scene, None, &limits).unwrap(),

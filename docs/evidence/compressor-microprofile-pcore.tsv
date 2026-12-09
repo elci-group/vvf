@@ -1,0 +1,22 @@
+# bricks=6 tile=256 window=32 rounds=3 clock_ghz=3.77/3.78
+# decisions=301989888 bits_per_decision=0.0264 trace_decisions=50331648 trace_bits_per_decision=0.0125
+stage	unit	ns_per_unit	cycles_per_unit	seconds
+encode	decision	7.108	26.8	2.146
+adapt_only	decision	5.652	21.4	1.707
+frozen	decision	5.271	19.9	1.592
+predict	decision	1.432	5.4	0.432
+predict_price	decision	3.043	11.5	0.919
+decode	decision	6.199	23.4	1.872
+trace_scan	trace_decision	0.315	1.2	0.016
+coder_1	trace_decision	1.247	4.7	0.063
+coder_2	trace_decision	0.682	2.6	0.034
+coder_decode	trace_decision	1.913	7.2	0.096
+# derived split of one coded decision (ns, cycles):
+#   range coder (encode - adapt_only): 1.455 ns, 5.5 cycles
+#   adaptation (adapt_only - frozen): 0.381 ns, 1.4 cycles
+#   model walk, bias, selection bookkeeping (frozen - predict_price): 2.228 ns, 8.4 cycles
+#   pricing the other predictor (predict_price - predict): 1.611 ns, 6.1 cycles
+#   prediction: 1.432 ns, 5.4 cycles
+#   bare encoder on a trace (coder_1 - trace_scan): 0.932 ns, 3.5 cycles
+#   two interleaved encoders (coder_2 - trace_scan): 0.367 ns, 1.4 cycles
+#   bare decoder on a trace (coder_decode - trace_scan): 1.598 ns, 6.0 cycles

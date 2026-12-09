@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "qualification": false,
+  "scope": "16x16x16 synthetic development microbenchmarks, fixed baseline-first order; cache/order bias prevents speed claims",
+  "command": "cargo run --release -p vvf-verify --example jev_contest",
+  "platform": "Linux-6.18.7-76061807-generic-x86_64-with-glibc2.39",
+  "peak_rss_bytes": null,
+  "snapshot_latency_ns": null,
+  "playback_fps": null,
+  "results": [
+    {
+      "source_programme": "synthetic-fade",
+      "runs": 5,
+      "selected_bytes": 71,
+      "exact_errors": 0,
+      "compile_ns": {
+        "median": 134858,
+        "p95_nearest_rank": 166550,
+        "min": 78009,
+        "max": 166550
+      },
+      "baseline_contest_ns": {
+        "median": 5754483,
+        "p95_nearest_rank": 7200262,
+        "min": 4072102,
+        "max": 7200262
+      },
+      "observed_contest_ns": {
+        "median": 4310899,
+        "p95_nearest_rank": 6720276,
+        "min": 3933573,
+        "max": 6720276
+      },
+      "selected_decode_ns": {
+        "median": 167379,
+        "p95_nearest_rank": 923784,
+        "min": 152895,
+        "max": 923784
+      },
+      "feature_ns": {
+        "median": 785,
+        "p95_nearest_rank": 825,
+        "min": 336,
+        "max": 825
+      }
+    },
+    {
+      "source_programme": "synthetic-noise",
+      "runs": 5,
+      "selected_bytes": 12880,
+      "exact_errors": 0,
+      "compile_ns": {
+        "median": 279633,
+        "p95_nearest_rank": 360339,
+        "min": 269233,
+        "max": 360339
+      },
+      "baseline_contest_ns": {
+        "median": 9137958,
+        "p95_nearest_rank": 11172818,
+        "min": 9032435,
+        "max": 11172818
+      },
+      "observed_contest_ns": {
+        "median": 9127061,
+        "p95_nearest_rank": 12561270,
+        "min": 9046464,
+        "max": 12561270
+      },
+      "selected_decode_ns": {
+        "median": 1256535,
+        "p95_nearest_rank": 1262512,
+        "min": 1251046,
+        "max": 1262512
+      },
+      "feature_ns": {
+        "median": 483,
+        "p95_nearest_rank": 526,
+        "min": 349,
+        "max": 526
+      }
+    },
+    {
+      "source_programme": "synthetic-static",
+      "runs": 5,
+      "selected_bytes": 65,
+      "exact_errors": 0,
+      "compile_ns": {
+        "median": 210766,
+        "p95_nearest_rank": 248621,
+        "min": 100381,
+        "max": 248621
+      },
+      "baseline_contest_ns": {
+        "median": 4830372,
+        "p95_nearest_rank": 11133160,
+        "min": 3913826,
+        "max": 11133160
+      },
+      "observed_contest_ns": {
+        "median": 5631495,
+        "p95_nearest_rank": 8272969,
+        "min": 3858853,
+        "max": 8272969
+      },
+      "selected_decode_ns": {
+        "median": 202875,
+        "p95_nearest_rank": 246044,
+        "min": 110327,
+        "max": 246044
+      },
+      "feature_ns": {
+        "median": 3386,
+        "p95_nearest_rank": 3774,
+        "min": 1762,
+        "max": 3774
+      }
+    }
+  ]
+}

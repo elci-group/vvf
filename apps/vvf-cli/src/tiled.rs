@@ -12,6 +12,8 @@
 //! bricks in RAM with disk fallback. Consolidation rebuilds each tile's span
 //! timeline while an admitted successor may ingest. Completed span stores are
 //! released after their last consumer; output remains in canonical order.
+#[path = "snapshot.rs"]
+mod snapshot;
 #[path = "span_pipeline.rs"]
 mod span_pipeline;
 use super::{
@@ -22,13 +24,16 @@ use std::fs;
 use std::io::{BufReader, BufWriter, Write};
 use std::sync::{mpsc, Mutex};
 use std::time::{Duration, Instant};
+use vvf_compiler::coded::{note_rank, rank_path, RankPath, WinnerMeasurement};
 use vvf_compiler::tiled::{
-    compile_brick_with, native_options, tile_timeline, tile_video, verify_brick, BrickSearch,
+    compile_brick_ranked_paths, native_options, tile_timeline, tile_video, verify_brick,
+    BrickSearch,
 };
 use vvf_compiler::SceneCompileOptions;
 use vvf_container::tiled::{is_tiled, TiledFile, TiledWriter};
 use vvf_core::tiled::{BrickSource, TilePlan};
 use vvf_core::{Error, Limits, Rgb};
+use vvf_core::expenditure::{self, Address, Operation};
 use vvf_decoder::tiled::TiledDecoder;
 
 type FileDecoder = TiledDecoder<TiledFile<BufReader<fs::File>>>;
@@ -60,9 +65,10 @@ pub(crate) fn is_tiled_file(path: &str) -> Result<bool, Error> {
     Ok(is_tiled(&prefix[..got]))
 }
 
-fn open_decoder(path: &str, limits: &Limits) -> Result<FileDecoder, Error> {
+/// `workers` bricks decode at once; the frames are the same for any count.
+fn open_decoder(path: &str, limits: &Limits, workers: usize) -> Result<FileDecoder, Error> {
     let reader = BufReader::new(fs::File::open(path).map_err(io_error)?);
-    TiledDecoder::new(TiledFile::open(reader, limits)?, *limits)
+    Ok(TiledDecoder::new(TiledFile::open(reader, limits)?, *limits)?.with_workers(workers))
 }
 
 /// Deletes a partially written output unless the encode completes, so a
@@ -411,19 +417,47 @@ fn compile_and_verify(
     coded: bool,
     limits: &Limits,
 ) -> Compiled {
-    let brick = compile_brick_with(
+    compile_and_verify_ranked(samples, options, coded, limits, RankPath::Both)
+        .map(|(brick, error, _, _)| (brick, error))
+}
+
+/// `compile_and_verify` on one ranking path. The measurement is set only
+/// when both paths ran and both lengths were recorded. The last value is
+/// what the compile measured, with its time (verification excluded), for
+/// the ranking log only.
+fn compile_and_verify_ranked(
+    samples: &vvf_core::Video,
+    options: &SceneCompileOptions,
+    coded: bool,
+    limits: &Limits,
+    path: RankPath,
+) -> Result<(Vec<u8>, u8, Option<WinnerMeasurement>, RankedCompile), Error> {
+    let started = Instant::now();
+    let (brick, measured, paths) = compile_brick_ranked_paths(
         samples,
         options,
         limits,
         BrickSearch::MotionOrModulation,
         coded,
+        path,
     )?;
     let verify = Limits {
         max_output_bytes: limits.max_output_bytes.saturating_sub(brick.capacity()),
         ..*limits
     };
+    let compiled = RankedCompile {
+        paths,
+        time: started.elapsed(),
+    };
     let error = verify_brick(&brick, samples, options.pixels.max_error, &verify)?;
-    Ok((brick, error))
+    Ok((brick, error, measured, compiled))
+}
+
+/// One ranked compile's measurements and time, for `--rank-log` only.
+#[derive(Clone, Copy)]
+struct RankedCompile {
+    paths: vvf_compiler::tiled::BrickPaths,
+    time: Duration,
 }
 
 /// How a pass's bricks were scheduled: the concurrency its budget
@@ -522,6 +556,7 @@ where
 {
     let started = Instant::now();
     let limits = budget.limits(ledger);
+    let shadow = expenditure::current();
     let need = |tile: usize| sample_bytes(tile).saturating_add(budget.held);
     let hold = |tile: usize| {
         ledger.boundary(stage);
@@ -571,6 +606,9 @@ where
                     on_tail(1);
                 }
             }
+            let _shadow = shadow.as_ref().map(|context| {
+                context.with_tile(tile).enter()
+            });
             let compiled = compile(&mut state, tile, &limits);
             let took = begun.elapsed();
             schedule.busy += took;
@@ -601,11 +639,15 @@ where
         for _ in 0..concurrency {
             let (queue, finished) = (&queue, finished.clone());
             let (init, compile, limits) = (&init, &compile, &limits);
+            let shadow = shadow.clone();
             scope.spawn(move || {
                 let mut state = init();
                 loop {
                     let next = queue.lock().unwrap_or_else(|e| e.into_inner()).recv();
                     let Ok(tile) = next else { break };
+                    let _shadow = shadow.as_ref().map(|context| {
+                        context.with_tile(tile).enter()
+                    });
                     let begun = Instant::now();
                     // A panicking brick must still report, or the main
                     // thread would wait for it forever.
@@ -873,9 +915,12 @@ fn write_windows<W: Write>(
             return Ok((stats, schedule, index));
         }
         let (start, end) = plan.window(index);
+        let _shadow = expenditure::current().map(|context| context.with_address(Address {
+            phase: 1, frame_start: stream.frames_read(), frames: end - start, tile: None,
+        }).enter());
         window.resize_with((end - start) as usize, Vec::new);
         for frame in window.iter_mut() {
-            if !stream.read_frame(frame)? {
+            if !expenditure::measure(Operation::SourceRead, Some(info.pixels() as u64 * 3), || stream.read_frame(frame))? {
                 return Err(Error::Invalid("source length"));
             }
         }
@@ -887,14 +932,14 @@ fn write_windows<W: Write>(
             &|tile| brick_samples(plan.tile(tile).pixels(), window.len()),
             || Ok(()),
             |_: &mut (), tile, brick_limits| {
-                let samples = tile_video(
+                let samples = expenditure::measure(Operation::TileCopy, None, || tile_video(
                     window,
                     plan.width,
                     plan.tile(tile),
                     info.timebase_num,
                     info.timebase_den,
                     &limits,
-                )?;
+                ))?;
                 match spill {
                     Some(SpillCoder::Samples) if coded => spill_and_verify(&samples, brick_limits),
                     _ => compile_and_verify(&samples, options, coded, brick_limits),
@@ -916,7 +961,7 @@ fn write_windows<W: Write>(
 /// exact by construction, decoded and checked against them all the same so
 /// that the chain from source to output stays verified.
 fn spill_and_verify(samples: &vvf_core::Video, limits: &Limits) -> Compiled {
-    let brick = vvf_container::coded::encode_samples(samples, limits)?;
+    let brick = expenditure::measure(Operation::SpillEncode, None, || vvf_container::coded::encode_samples(samples, limits))?;
     let verify = Limits {
         max_output_bytes: limits.max_output_bytes.saturating_sub(brick.capacity()),
         ..*limits
@@ -993,6 +1038,39 @@ pub(crate) fn encode(
         !args.iter().any(|a| a == "--no-candidate-exclusion"),
     );
     vvf_compiler::coded::take_candidate_stats();
+    // VVF-MADP-001 P1: pass 2 may skip a candidate the previous window beat
+    // by more than 2%. Opt-in (`--winner-ranking`) since 2026-12-02: on 945
+    // native-4K transitions it cost +1.25% bytes against a +0.1% gate
+    // (docs/evidence/qqde-phase0.md §6.3). `--no-winner-ranking` still turns
+    // it off and wins over `--winner-ranking`. Cleared here so the report is
+    // this encode's.
+    let winner_ranking = args.iter().any(|a| a == "--winner-ranking")
+        && !args.iter().any(|a| a == "--no-winner-ranking");
+    vvf_compiler::coded::take_rank_stats();
+    // Footprint quota (opt-in): a programme, re-plan or samples encode is
+    // cancelled once its footprint reaches the most compact complete
+    // candidate. `active` (committed bytes) and `proven` (committed and
+    // pending bytes plus the least the rest can cost) keep every file;
+    // `projected`
+    // (committed bytes or their projection) may cancel a winner. Cancelled
+    // samples go unmeasured, which winner ranking cannot accept.
+    let footprint = match super::option(args, "--footprint-quota") {
+        None => None,
+        Some("active") => Some(vvf_container::coded::FootprintRule::Active),
+        Some("projected") => Some(vvf_container::coded::FootprintRule::Projected),
+        Some("proven") => Some(vvf_container::coded::FootprintRule::Proven),
+        Some(_) => {
+            return Err(Error::Invalid(
+                "--footprint-quota must be active, proven or projected",
+            ))
+        }
+    };
+    if footprint.is_some() && winner_ranking {
+        return Err(Error::Invalid(
+            "--footprint-quota leaves samples lengths unmeasured, which --winner-ranking keeps",
+        ));
+    }
+    vvf_compiler::coded::set_footprint_quota(footprint);
     // VVF-TAIL-001 T2: planners recruit workers freed while they run.
     vvf_compiler::helpers::set_late_join(!args.iter().any(|a| a == "--no-late-help"));
     vvf_compiler::helpers::take_late_stats();
@@ -1043,6 +1121,22 @@ pub(crate) fn encode(
         SpillCoder::Samples
     };
     let mut single = None;
+    // VVF-QQDE-001 P2: snapshots default to all pass 1 before refinement;
+    // --snapshot-interleave retains the original per-span order.
+    let mut snapshots = super::option(args, "--snapshot")
+        .map(|path| {
+            let keep = args.iter().any(|a| a == "--snapshot-keep");
+            let pass1_first = !args.iter().any(|a| a == "--snapshot-interleave");
+            snapshot::Snapshots::new(
+                path,
+                destination,
+                timebase,
+                encode_started,
+                keep,
+                pass1_first,
+            )
+        })
+        .transpose()?;
     let (plan, stats, spills, pending) = match (&spill, final_plan) {
         (Some(spill), Some(final_plan)) => {
             drop(writer_reservation);
@@ -1057,6 +1151,7 @@ pub(crate) fn encode(
                 &mut stream,
                 &mut writer,
                 ledger,
+                snapshots.as_mut(),
                 span_pipeline::SpanEncoding {
                     final_plan,
                     windowed,
@@ -1079,6 +1174,8 @@ pub(crate) fn encode(
                     overlap: !args.iter().any(|a| a == "--no-span-overlap"),
                     tail_order: !args.iter().any(|a| a == "--no-tail-order"),
                     tail_lookahead: args.iter().any(|a| a == "--tail-lookahead"),
+                    winner_ranking,
+                    rank_log: super::option(args, "--rank-log"),
                 },
             )?;
             seal(writer)?;
@@ -1142,7 +1239,7 @@ pub(crate) fn encode(
             }
             SourceInput::Stdin => Reference::Digest(source_digest),
         };
-        let mut decoder = open_decoder(destination, &ledger.stage())?;
+        let mut decoder = open_decoder(destination, &ledger.stage(), workers)?;
         let _index = ledger.reserve(
             decoder.source().index().resident_bytes(),
             "memory budget: tiled index",
@@ -1162,6 +1259,18 @@ pub(crate) fn encode(
         Some(verification)
     };
     pending.complete = true;
+    // VVF-QQDE-001 P1: the snapshot path moves to the verified output.
+    if let Some(snapshots) = snapshots.as_mut() {
+        if two_pass && snapshots.stopped.is_none() {
+            // The output is already verified. A final publication failure
+            // preserves it and the previous playable snapshot.
+            if let Err(error) = snapshots.refine(destination) {
+                snapshots.stop(format!("refine: {error}"));
+            }
+        } else if !two_pass {
+            snapshots.stop("one pass".into());
+        }
+    }
     let container = fs::metadata(destination).map_err(io_error)?.len();
     println!(
         "tiled=v12 width={} height={} frames={} tile={}x{} window_frames={} tiles={} windows={} bricks={} container_bytes={} payload_bytes={} brick_bytes_min={} brick_bytes_max={} brick_max_error={}",
@@ -1181,9 +1290,10 @@ pub(crate) fn encode(
         stats.worst_error
     );
     let candidates = vvf_compiler::coded::take_candidate_stats();
+    let rank = vvf_compiler::coded::take_rank_stats();
     let seconds = |micros: u64| micros as f64 / 1e6;
     println!(
-        "candidates programme={}/{}/{:.1}s replan={}/{}/{:.1}s samples={}/{}/{:.1}s replan_skipped={}",
+        "candidates programme={}/{}/{:.1}s replan={}/{}/{:.1}s samples={}/{}/{:.1}s replan_skipped={} ranked={} skipped_planner={} skipped_samples={} quota_cancelled={}/{}/{}",
         candidates.programme[0],
         candidates.programme[1],
         seconds(candidates.programme[2]),
@@ -1193,7 +1303,13 @@ pub(crate) fn encode(
         candidates.samples[0],
         candidates.samples[1],
         seconds(candidates.samples[2]),
-        candidates.replan_skipped
+        candidates.replan_skipped,
+        rank.ranked,
+        rank.skipped_planner,
+        rank.skipped_samples,
+        candidates.quota_cancelled[0],
+        candidates.quota_cancelled[1],
+        candidates.quota_cancelled[2]
     );
     if let Some(spills) = &spills {
         println!(
@@ -1251,6 +1367,9 @@ pub(crate) fn encode(
         spills.schedule.report("pass1");
         spills.consolidated.report("pass2");
     }
+    if let Some(snapshots) = &snapshots {
+        println!("{}", snapshots.report());
+    }
     if let Some(schedule) = &single {
         schedule.report("pass1");
     }
@@ -1283,6 +1402,16 @@ pub(crate) fn decode_window(path: &str, args: &[String]) -> Result<Option<u32>, 
     Ok(window.map(|frames| u32::try_from(frames).unwrap_or(u32::MAX)))
 }
 
+/// `--workers N` of `decode`, `verify` and `inspect`: bricks decoded at once
+/// (the default as for encoding). Only tiled files accept it; the frames are
+/// the same at every count.
+pub(crate) fn decode_workers(path: &str, args: &[String]) -> Result<usize, Error> {
+    if args.iter().any(|a| a == "--workers") && (path == "-" || !is_tiled_file(path)?) {
+        return Err(Error::Invalid("--workers applies to tiled files"));
+    }
+    workers(args)
+}
+
 /// Decode windows: the file's windows, cut into `window` frames when given.
 fn decode_windows(plan: TilePlan, window: Option<u32>) -> Vec<(u32, u32)> {
     let mut ranges = Vec::new();
@@ -1305,9 +1434,10 @@ pub(crate) fn decode(
     path: &str,
     destination: &str,
     window: Option<u32>,
+    workers: usize,
     limits: &Limits,
 ) -> Result<(), Error> {
-    let mut decoder = open_decoder(path, limits)?;
+    let mut decoder = open_decoder(path, limits, workers)?;
     let plan = decoder.plan();
     let (num, den) = decoder.source().timebase();
     // `-o -` streams RGBV to stdout (for a player or another encoder); a file
@@ -1334,6 +1464,41 @@ pub(crate) fn decode(
         out.write_all(&n.to_le_bytes()).map_err(io_error)?;
     }
     let mut row = Vec::new();
+    // VVF-PDR prototype, opt-in: publish each frame as soon as every tile
+    // has it, instead of after its window (`decode_progressive`).
+    if std::env::var_os("VVF_PROGRESSIVE").is_some_and(|v| v != "0") {
+        let lookahead = std::env::var("VVF_PROGRESSIVE_LOOKAHEAD")
+            .ok()
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(2);
+        let ahead = std::env::var("VVF_PROGRESSIVE_AHEAD")
+            .ok()
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(1);
+        // Write-and-retrieve for parsed bricks (VVF_PROGRESSIVE_SPILL=DIR).
+        if let Some(dir) = std::env::var_os("VVF_PROGRESSIVE_SPILL") {
+            decoder = decoder.with_progressive_spill(Some(dir.into()));
+        }
+        // One request over the whole file, so windows can overlap; with
+        // `--window-frames`, one request per range as before.
+        let ranges = match window {
+            None => vec![(0, plan.frame_count)],
+            Some(_) => decode_windows(plan, window),
+        };
+        for (start, end) in ranges {
+            decoder.decode_progressive(start, end, lookahead, ahead, &mut |_, frame| {
+                row.clear();
+                row.extend(frame.iter().flatten());
+                out.write_all(&row).map_err(io_error)?;
+                out.flush().map_err(io_error)
+            })?;
+        }
+        out.flush().map_err(io_error)?;
+        if let Some(pending) = pending.as_mut() {
+            pending.complete = true;
+        }
+        return Ok(());
+    }
     for (start, end) in decode_windows(plan, window) {
         for frame in decoder.decode_sequence(start, end)?.frames {
             row.clear();
@@ -1355,9 +1520,10 @@ pub(crate) fn inspect_or_verify(
     source: Option<SourceInput<'_>>,
     max_error: u8,
     window: Option<u32>,
+    workers: usize,
     limits: &Limits,
 ) -> Result<(), Error> {
-    let mut decoder = open_decoder(path, limits)?;
+    let mut decoder = open_decoder(path, limits, workers)?;
     let plan = decoder.plan();
     let index = decoder.source().index().clone();
     let sizes: Vec<u64> = (0..plan.brick_count())

@@ -1,0 +1,37 @@
+== iphone 64->32 12:59:07 load=10.74
+  resegment 74.63 574.90 563904
+    wall_s=74.602 read_s=0.073 bytes_in=123461898 bytes_out=124854266 ratio=1.0113
+    bricks samples=40 programme=56 other=0 reselected=0 gates_in=3410976 gates_out=6517921 refits=6518
+    worker_s samples=199.273 programme=382.056 other=0.000
+  bytes=124854266 dec_w8=15.89 111.07 442280 match first_w8=3.48 3.43
+== iphone 64->16 13:00:45 load=8.76
+  resegment 74.77 578.29 505316
+    wall_s=74.753 read_s=0.064 bytes_in=123461898 bytes_out=127011018 ratio=1.0287
+    bricks samples=40 programme=56 other=0 reselected=0 gates_in=3410976 gates_out=12731336 refits=17759
+    worker_s samples=214.067 programme=365.741 other=0.000
+  bytes=127011018 dec_w8=17.95 124.05 258240 match first_w8=1.82 2.34
+== iphone 64->8 13:02:22 load=8.76
+  resegment 97.36 700.99 475316
+    wall_s=97.331 read_s=0.058 bytes_in=123461898 bytes_out=129817755 ratio=1.0515
+    bricks samples=40 programme=56 other=0 reselected=0 gates_in=3410976 gates_out=25155408 refits=59710
+    worker_s samples=269.273 programme=482.507 other=0.000
+  bytes=129817755 dec_w8=21.06 124.60 162372 match first_w8=1.56 2.01
+== 4k 64->32 13:04:24 load=12.96
+  resegment 101.07 765.65 568004
+    wall_s=101.058 read_s=0.029 bytes_in=57021128 bytes_out=58391386 ratio=1.0240
+    bricks samples=91 programme=179 other=0 reselected=0 gates_in=42850416 gates_out=53420117 refits=608636
+    worker_s samples=406.950 programme=384.299 other=0.000
+  bytes=58391386 dec_w8=32.46 211.69 1010132 match first_w8=7.03 7.33
+== 4k 64->16 13:06:52 load=10.24
+  resegment 103.11 806.45 515292
+    wall_s=103.089 read_s=0.029 bytes_in=57021128 bytes_out=61174865 ratio=1.0728
+    bricks samples=91 programme=179 other=0 reselected=0 gates_in=42850416 gates_out=74728706 refits=1743531
+    worker_s samples=421.466 programme=388.331 other=0.000
+  bytes=61174865 dec_w8=30.32 201.04 582632 match first_w8=3.08 3.14
+== 4k 64->8 13:09:12 load=8.17
+  resegment 113.89 876.47 513900
+    wall_s=113.872 read_s=0.030 bytes_in=57021128 bytes_out=66267305 ratio=1.1622
+    bricks samples=91 programme=179 other=0 reselected=0 gates_in=42850416 gates_out=116574485 refits=3568063
+    worker_s samples=444.531 programme=448.404 other=0.000
+  bytes=66267305 dec_w8=29.94 199.86 362252 match first_w8=1.59 1.63
+== done 13:11:39

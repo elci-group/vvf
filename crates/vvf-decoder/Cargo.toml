@@ -15,5 +15,8 @@ acceleration = ["dep:vvf-accelerators"]
 gpu = ["acceleration", "vvf-accelerators/gpu"]
 mesut = ["dep:vvf-execution"]
 
+[dev-dependencies]
+vvf-container = { workspace = true }
+
 [lints]
 workspace = true

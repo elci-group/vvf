@@ -1,0 +1,39 @@
+{
+  "schema":"vvf.vvfd-001.latency-baseline/v1",
+  "engine":"serial tiled Decoder",
+  "mesut":false,
+  "approximate":false,
+  "fidelity_rechecked":false,
+  "listening_conducted":false,
+  "file":"/home/sal/vvf/artifacts/iphone-video-encode-20261202/iphone.vvf",
+  "width":1440,
+  "height":1920,
+  "frames":374,
+  "tile":[256,256],
+  "window_frames":64,
+  "tiles":48,
+  "windows":6,
+  "timebase":[7487,224400],
+  "frame_budget_ms":33.365,
+  "open_ms":0.041,
+  "rss_after_open_kib":2284,
+  "rss_hwm_kib":90308,
+  "user_hz":100,
+  "prediction_rule":"a later 8-frame window predicts when its ms/frame is within 25 percent of the 0..8 window",
+  "note":"Startup and short windows of the existing serial tiled decoder. Output is dropped after a fingerprint. The source was not compared. 480p, 720p, 1080p and UHD files were not measured. VVFD-L, VVFD-F and VVFD-M are not separate engines. CPU ticks use the 10 ms /proc clock.",
+  "predictions":[
+  {"label":"next_in_same_bricks","start":8,"end":16,"ratio_to_startup":1.025,"within_25_percent":true},
+  {"label":"middle_aligned","start":128,"end":136,"ratio_to_startup":0.412,"within_25_percent":false},
+  {"label":"middle_crossing","start":188,"end":196,"ratio_to_startup":2.164,"within_25_percent":false},
+  {"label":"tail","start":366,"end":374,"ratio_to_startup":0.933,"within_25_percent":true}
+  ],
+  "rows":[
+  {"label":"first_frame","start":0,"end":1,"frames":1,"crosses_brick_window":false,"wall_ms":19558.959,"ms_per_frame":19558.959,"cpu_ticks":1951,"frame_budget_ms":33.365,"within_frame_budget":false,"fingerprint":"d26c44cae3aaae6a","rss_before_kib":2284,"rss_after_kib":32480},
+  {"label":"first_frame_repeat","start":0,"end":1,"frames":1,"crosses_brick_window":false,"wall_ms":18967.870,"ms_per_frame":18967.870,"cpu_ticks":1894,"frame_budget_ms":33.365,"within_frame_budget":false,"fingerprint":"d26c44cae3aaae6a","rss_before_kib":24376,"rss_after_kib":33148},
+  {"label":"startup_window","start":0,"end":8,"frames":8,"crosses_brick_window":false,"wall_ms":19941.088,"ms_per_frame":2492.636,"cpu_ticks":1991,"frame_budget_ms":33.365,"within_frame_budget":false,"fingerprint":"cc83c2625514a7c6","rss_before_kib":33148,"rss_after_kib":90564},
+  {"label":"next_in_same_bricks","start":8,"end":16,"frames":8,"crosses_brick_window":false,"wall_ms":20432.675,"ms_per_frame":2554.084,"cpu_ticks":2041,"frame_budget_ms":33.365,"within_frame_budget":false,"fingerprint":"7053125b056380a0","rss_before_kib":31644,"rss_after_kib":90980},
+  {"label":"middle_aligned","start":128,"end":136,"frames":8,"crosses_brick_window":false,"wall_ms":8215.214,"ms_per_frame":1026.902,"cpu_ticks":815,"frame_budget_ms":33.365,"within_frame_budget":false,"fingerprint":"5b71559a448a98f5","rss_before_kib":31644,"rss_after_kib":89176},
+  {"label":"middle_crossing","start":188,"end":196,"frames":8,"crosses_brick_window":true,"wall_ms":43151.976,"ms_per_frame":5393.997,"cpu_ticks":4306,"frame_budget_ms":33.365,"within_frame_budget":false,"fingerprint":"315f852be8e40a85","rss_before_kib":31644,"rss_after_kib":90840},
+  {"label":"tail","start":366,"end":374,"frames":8,"crosses_brick_window":false,"wall_ms":18602.559,"ms_per_frame":2325.320,"cpu_ticks":1852,"frame_budget_ms":33.365,"within_frame_budget":false,"fingerprint":"33c3b7ecae5f82a7","rss_before_kib":31644,"rss_after_kib":88216}
+  ]
+}

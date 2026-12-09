@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/vvf-core", "crates/vvf-compiler", "crates/vvf-container", "crates/vvf-decoder", "crates/vvf-execution", "crates/vvf-verify", "crates/vvf-network", "crates/vvf-accelerators", "apps/vvf-cli"]
+members = ["crates/vvf-core", "crates/vvf-compiler", "crates/vvf-container", "crates/vvf-decoder", "crates/vvf-execution", "crates/vvf-verify", "crates/vvf-network", "crates/vvf-accelerators", "apps/vvf-cli", "apps/vvfa-convert", "benchmarks/tdqb"]
 default-members = ["crates/vvf-core", "crates/vvf-compiler", "crates/vvf-container", "crates/vvf-decoder", "crates/vvf-execution", "crates/vvf-verify", "apps/vvf-cli"]
 
 [workspace.package]

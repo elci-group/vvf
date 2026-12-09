@@ -1,0 +1,16 @@
+qualification:
+  specification: TDQB-1
+  encoder_revision: "1797871-dirty"
+  decoder_revision: "1797871-dirty"
+  bitstream_version: "scene wire versions accepted by parse_scene"
+  execution_backend: cpu-scalar
+  architecture: x86_64-linux
+  arithmetic_contract: integer-exact
+  qualified_primitives: []
+  corpus_digest: "079563ef6750f273c3ddb620cf9577327e9e4fccc1d7bb7173d245701bc9bfb0"
+  total_trials: 9
+  observed_failures: 0
+  fault_injection_passed: false
+  bounded_fault_model_passed: true
+  qualification_status: pending
+  note: "Harness measurements describe the workspace that was compiled, including any uncommitted crate changes."

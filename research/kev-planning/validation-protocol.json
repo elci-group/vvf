@@ -1,0 +1,153 @@
+{
+  "schema": "vvf.kev.corpus-protocol/v1",
+  "fixed_before_execution": true,
+  "repetitions": 3,
+  "rotation": "disabled; native coded sample coordinates",
+  "heuristic_frozen": "programme if repeated_fraction >= .5 else samples; no tuning from development outcomes",
+  "cases": [
+    {
+      "case_id": "music-0-top-left-8",
+      "source_programme": "music",
+      "source": "experiments/hdp-6HNFGLCaVFI/source/youtube-1080.mp4",
+      "seconds": 0,
+      "x": 0,
+      "y": 0,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "validation"
+    },
+    {
+      "case_id": "music-0-top-left-32",
+      "source_programme": "music",
+      "source": "experiments/hdp-6HNFGLCaVFI/source/youtube-1080.mp4",
+      "seconds": 0,
+      "x": 0,
+      "y": 0,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "validation"
+    },
+    {
+      "case_id": "music-0-centre-8",
+      "source_programme": "music",
+      "source": "experiments/hdp-6HNFGLCaVFI/source/youtube-1080.mp4",
+      "seconds": 0,
+      "x": 896,
+      "y": 476,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "validation"
+    },
+    {
+      "case_id": "music-0-centre-32",
+      "source_programme": "music",
+      "source": "experiments/hdp-6HNFGLCaVFI/source/youtube-1080.mp4",
+      "seconds": 0,
+      "x": 896,
+      "y": 476,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "validation"
+    },
+    {
+      "case_id": "music-0-bottom-right-8",
+      "source_programme": "music",
+      "source": "experiments/hdp-6HNFGLCaVFI/source/youtube-1080.mp4",
+      "seconds": 0,
+      "x": 1792,
+      "y": 952,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "validation"
+    },
+    {
+      "case_id": "music-0-bottom-right-32",
+      "source_programme": "music",
+      "source": "experiments/hdp-6HNFGLCaVFI/source/youtube-1080.mp4",
+      "seconds": 0,
+      "x": 1792,
+      "y": 952,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "validation"
+    },
+    {
+      "case_id": "music-120-top-left-8",
+      "source_programme": "music",
+      "source": "experiments/hdp-6HNFGLCaVFI/source/youtube-1080.mp4",
+      "seconds": 120,
+      "x": 0,
+      "y": 0,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "validation"
+    },
+    {
+      "case_id": "music-120-top-left-32",
+      "source_programme": "music",
+      "source": "experiments/hdp-6HNFGLCaVFI/source/youtube-1080.mp4",
+      "seconds": 120,
+      "x": 0,
+      "y": 0,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "validation"
+    },
+    {
+      "case_id": "music-120-centre-8",
+      "source_programme": "music",
+      "source": "experiments/hdp-6HNFGLCaVFI/source/youtube-1080.mp4",
+      "seconds": 120,
+      "x": 896,
+      "y": 476,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "validation"
+    },
+    {
+      "case_id": "music-120-centre-32",
+      "source_programme": "music",
+      "source": "experiments/hdp-6HNFGLCaVFI/source/youtube-1080.mp4",
+      "seconds": 120,
+      "x": 896,
+      "y": 476,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "validation"
+    },
+    {
+      "case_id": "music-120-bottom-right-8",
+      "source_programme": "music",
+      "source": "experiments/hdp-6HNFGLCaVFI/source/youtube-1080.mp4",
+      "seconds": 120,
+      "x": 1792,
+      "y": 952,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "validation"
+    },
+    {
+      "case_id": "music-120-bottom-right-32",
+      "source_programme": "music",
+      "source": "experiments/hdp-6HNFGLCaVFI/source/youtube-1080.mp4",
+      "seconds": 120,
+      "x": 1792,
+      "y": 952,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "validation"
+    }
+  ]
+}

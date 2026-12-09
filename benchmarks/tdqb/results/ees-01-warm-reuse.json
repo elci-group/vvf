@@ -1,0 +1,181 @@
+{
+  "schema": "vvf.ees-01-warm/v1",
+  "revision": "1797871-dirty",
+  "architecture": "x86_64-linux",
+  "peak_rss_kib": 4332,
+  "prior_decodes": 1,
+  "hardware_counters": {
+    "cycles": "unavailable",
+    "instructions": "unavailable",
+    "cache_misses": "unavailable",
+    "branch_misses": "unavailable",
+    "reason": "perf is not installed; /proc/sys/kernel/perf_event_paranoid is 2. Counters were not estimated."
+  },
+  "stage_notes": {
+    "warm_playback": "median of decode_sequence on one Decoder after that Decoder has already decoded the brick once",
+    "prep_parse": "one parse_scene, including version-13 range expansion when the file is version 13. A single observation, not a median",
+    "prep_prepare": "one Decoder::new_scene. A single observation, not a median",
+    "first_execute": "the decode_sequence that precedes the warm median. A single observation, and not part of warm_playback",
+    "excluded_from_warm": "prep_parse_ns, prep_prepare_ns, and first_execute_ns are not added into warm_ns",
+    "verification": "verify_brick is not on this path. The sample compare is outside the warm clock",
+    "replaces": "this file does not replace ees-01-decoder-costs.json"
+  },
+  "clips": [
+    {
+      "name": "moving",
+      "frames": 32,
+      "channel_samples": 18432,
+      "repeats": 9,
+      "candidates": [
+        { "id": "native", "available": true, "reason": "", "bytes": 3168, "wire": 3, "mode": "", "field_only": false, "motion": 1, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 20899, "prep_prepare_ns": 1384, "first_execute_ns": 61188, "warm_ns": 60695, "warm_min_ns": 60348, "warm_max_ns": 66780, "warm_rss_kib": 0, "gates": 192, "constant_gates": 192, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 0, "piecewise_knots": 0, "raw_samples": 0, "full_span_gates": 192, "output_pixels": 6144 },
+        { "id": "v13-f", "available": true, "reason": "", "bytes": 305, "wire": 13, "mode": "programme", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 123371, "prep_prepare_ns": 4195, "first_execute_ns": 39171, "warm_ns": 38523, "warm_min_ns": 38148, "warm_max_ns": 42927, "warm_rss_kib": 0, "gates": 402, "constant_gates": 402, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 0, "piecewise_knots": 0, "raw_samples": 0, "full_span_gates": 147, "output_pixels": 6144 },
+        { "id": "v13-r", "available": true, "reason": "", "bytes": 708, "wire": 13, "mode": "programme", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 208728, "prep_prepare_ns": 2776, "first_execute_ns": 37564, "warm_ns": 37347, "warm_min_ns": 37122, "warm_max_ns": 40719, "warm_rss_kib": 0, "gates": 192, "constant_gates": 147, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 45, "piecewise_knots": 0, "raw_samples": 1440, "full_span_gates": 192, "output_pixels": 6144 },
+        { "id": "v13-s", "available": true, "reason": "", "bytes": 1483, "wire": 13, "mode": "samples", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 1111875, "prep_prepare_ns": 1998, "first_execute_ns": 61105, "warm_ns": 61381, "warm_min_ns": 60944, "warm_max_ns": 66057, "warm_rss_kib": 0, "gates": 192, "constant_gates": 0, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 192, "piecewise_knots": 0, "raw_samples": 6144, "full_span_gates": 192, "output_pixels": 6144 },
+        { "id": "v13-w", "available": true, "reason": "", "bytes": 305, "wire": 13, "mode": "programme", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 121271, "prep_prepare_ns": 4650, "first_execute_ns": 38775, "warm_ns": 39077, "warm_min_ns": 38401, "warm_max_ns": 40724, "warm_rss_kib": 0, "gates": 402, "constant_gates": 402, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 0, "piecewise_knots": 0, "raw_samples": 0, "full_span_gates": 147, "output_pixels": 6144 }
+      ]
+    },
+    {
+      "name": "exceptions",
+      "frames": 32,
+      "channel_samples": 18432,
+      "repeats": 9,
+      "candidates": [
+        { "id": "native", "available": true, "reason": "", "bytes": 4156, "wire": 4, "mode": "", "field_only": false, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 32488, "prep_prepare_ns": 1657, "first_execute_ns": 70829, "warm_ns": 71699, "warm_min_ns": 70120, "warm_max_ns": 79024, "warm_rss_kib": 0, "gates": 192, "constant_gates": 192, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 0, "piecewise_knots": 0, "raw_samples": 0, "full_span_gates": 192, "output_pixels": 6144 },
+        { "id": "v13-f", "available": true, "reason": "", "bytes": 470, "wire": 13, "mode": "programme", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 593969, "prep_prepare_ns": 2639, "first_execute_ns": 61814, "warm_ns": 62735, "warm_min_ns": 61351, "warm_max_ns": 68498, "warm_rss_kib": 0, "gates": 192, "constant_gates": 0, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 192, "piecewise_knots": 0, "raw_samples": 6144, "full_span_gates": 192, "output_pixels": 6144 },
+        { "id": "v13-r", "available": true, "reason": "", "bytes": 470, "wire": 13, "mode": "programme", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 584772, "prep_prepare_ns": 2602, "first_execute_ns": 61415, "warm_ns": 62313, "warm_min_ns": 61634, "warm_max_ns": 66936, "warm_rss_kib": 0, "gates": 192, "constant_gates": 0, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 192, "piecewise_knots": 0, "raw_samples": 6144, "full_span_gates": 192, "output_pixels": 6144 },
+        { "id": "v13-s", "available": true, "reason": "", "bytes": 467, "wire": 13, "mode": "samples", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 1002832, "prep_prepare_ns": 1918, "first_execute_ns": 60936, "warm_ns": 61984, "warm_min_ns": 61042, "warm_max_ns": 63312, "warm_rss_kib": 0, "gates": 192, "constant_gates": 0, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 192, "piecewise_knots": 0, "raw_samples": 6144, "full_span_gates": 192, "output_pixels": 6144 },
+        { "id": "v13-w", "available": true, "reason": "", "bytes": 467, "wire": 13, "mode": "samples", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 1007446, "prep_prepare_ns": 2207, "first_execute_ns": 61605, "warm_ns": 61852, "warm_min_ns": 60984, "warm_max_ns": 62175, "warm_rss_kib": 0, "gates": 192, "constant_gates": 0, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 192, "piecewise_knots": 0, "raw_samples": 6144, "full_span_gates": 192, "output_pixels": 6144 }
+      ]
+    },
+    {
+      "name": "exposure",
+      "frames": 32,
+      "channel_samples": 18432,
+      "repeats": 9,
+      "candidates": [
+        { "id": "native", "available": true, "reason": "", "bytes": 3472, "wire": 5, "mode": "", "field_only": false, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 27898, "prep_prepare_ns": 1551, "first_execute_ns": 62292, "warm_ns": 62855, "warm_min_ns": 62255, "warm_max_ns": 68651, "warm_rss_kib": 0, "gates": 192, "constant_gates": 192, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 0, "piecewise_knots": 0, "raw_samples": 0, "full_span_gates": 192, "output_pixels": 6144 },
+        { "id": "v13-f", "available": true, "reason": "", "bytes": 2051, "wire": 13, "mode": "programme", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 695578, "prep_prepare_ns": 2656, "first_execute_ns": 62874, "warm_ns": 62616, "warm_min_ns": 61883, "warm_max_ns": 63953, "warm_rss_kib": 0, "gates": 192, "constant_gates": 0, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 192, "piecewise_knots": 0, "raw_samples": 6144, "full_span_gates": 192, "output_pixels": 6144 },
+        { "id": "v13-r", "available": true, "reason": "", "bytes": 2051, "wire": 13, "mode": "programme", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 668953, "prep_prepare_ns": 2246, "first_execute_ns": 60871, "warm_ns": 62497, "warm_min_ns": 61707, "warm_max_ns": 63368, "warm_rss_kib": 0, "gates": 192, "constant_gates": 0, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 192, "piecewise_knots": 0, "raw_samples": 6144, "full_span_gates": 192, "output_pixels": 6144 },
+        { "id": "v13-s", "available": true, "reason": "", "bytes": 2007, "wire": 13, "mode": "samples", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 1150540, "prep_prepare_ns": 2223, "first_execute_ns": 61301, "warm_ns": 62319, "warm_min_ns": 62006, "warm_max_ns": 63741, "warm_rss_kib": 0, "gates": 192, "constant_gates": 0, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 192, "piecewise_knots": 0, "raw_samples": 6144, "full_span_gates": 192, "output_pixels": 6144 },
+        { "id": "v13-w", "available": true, "reason": "", "bytes": 2007, "wire": 13, "mode": "samples", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 1108436, "prep_prepare_ns": 1961, "first_execute_ns": 60860, "warm_ns": 62209, "warm_min_ns": 60830, "warm_max_ns": 67824, "warm_rss_kib": 0, "gates": 192, "constant_gates": 0, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 192, "piecewise_knots": 0, "raw_samples": 6144, "full_span_gates": 192, "output_pixels": 6144 }
+      ]
+    },
+    {
+      "name": "regional-exposure",
+      "frames": 32,
+      "channel_samples": 18432,
+      "repeats": 9,
+      "candidates": [
+        { "id": "native", "available": true, "reason": "", "bytes": 3816, "wire": 16, "mode": "", "field_only": false, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 28725, "prep_prepare_ns": 1610, "first_execute_ns": 86432, "warm_ns": 84950, "warm_min_ns": 84149, "warm_max_ns": 86839, "warm_rss_kib": 0, "gates": 192, "constant_gates": 192, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 0, "piecewise_knots": 0, "raw_samples": 0, "full_span_gates": 192, "output_pixels": 6144 },
+        { "id": "v13-f", "available": true, "reason": "", "bytes": 2310, "wire": 13, "mode": "programme", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 726813, "prep_prepare_ns": 2443, "first_execute_ns": 62171, "warm_ns": 62254, "warm_min_ns": 61806, "warm_max_ns": 64509, "warm_rss_kib": 0, "gates": 192, "constant_gates": 0, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 192, "piecewise_knots": 0, "raw_samples": 6144, "full_span_gates": 192, "output_pixels": 6144 },
+        { "id": "v13-r", "available": true, "reason": "", "bytes": 2310, "wire": 13, "mode": "programme", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 696355, "prep_prepare_ns": 2050, "first_execute_ns": 61073, "warm_ns": 63041, "warm_min_ns": 61549, "warm_max_ns": 65978, "warm_rss_kib": 0, "gates": 192, "constant_gates": 0, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 192, "piecewise_knots": 0, "raw_samples": 6144, "full_span_gates": 192, "output_pixels": 6144 },
+        { "id": "v13-s", "available": true, "reason": "", "bytes": 2323, "wire": 13, "mode": "samples", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 1183405, "prep_prepare_ns": 2222, "first_execute_ns": 61524, "warm_ns": 62627, "warm_min_ns": 61271, "warm_max_ns": 63876, "warm_rss_kib": 0, "gates": 192, "constant_gates": 0, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 192, "piecewise_knots": 0, "raw_samples": 6144, "full_span_gates": 192, "output_pixels": 6144 },
+        { "id": "v13-w", "available": true, "reason": "", "bytes": 2310, "wire": 13, "mode": "programme", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 723549, "prep_prepare_ns": 2066, "first_execute_ns": 61863, "warm_ns": 63836, "warm_min_ns": 61860, "warm_max_ns": 64575, "warm_rss_kib": 0, "gates": 192, "constant_gates": 0, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 192, "piecewise_knots": 0, "raw_samples": 6144, "full_span_gates": 192, "output_pixels": 6144 }
+      ]
+    },
+    {
+      "name": "sprite-24x8x12-e4",
+      "frames": 12,
+      "channel_samples": 6912,
+      "repeats": 9,
+      "candidates": [
+        { "id": "native", "available": true, "reason": "", "bytes": 2741, "wire": 6, "mode": "", "field_only": false, "motion": 1, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 19748, "prep_prepare_ns": 1421, "first_execute_ns": 24312, "warm_ns": 23646, "warm_min_ns": 23475, "warm_max_ns": 23955, "warm_rss_kib": 0, "gates": 192, "constant_gates": 192, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 0, "piecewise_knots": 0, "raw_samples": 0, "full_span_gates": 192, "output_pixels": 2304 },
+        { "id": "v13-f", "available": true, "reason": "", "bytes": 309, "wire": 13, "mode": "programme", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 112564, "prep_prepare_ns": 3710, "first_execute_ns": 19435, "warm_ns": 17274, "warm_min_ns": 17069, "warm_max_ns": 17849, "warm_rss_kib": 0, "gates": 280, "constant_gates": 228, "linear_gates": 52, "piecewise_gates": 0, "raw_gates": 0, "piecewise_knots": 0, "raw_samples": 0, "full_span_gates": 132, "output_pixels": 2304 },
+        { "id": "v13-r", "available": true, "reason": "", "bytes": 401, "wire": 13, "mode": "programme", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 141925, "prep_prepare_ns": 2293, "first_execute_ns": 16100, "warm_ns": 16030, "warm_min_ns": 15827, "warm_max_ns": 16275, "warm_rss_kib": 0, "gates": 192, "constant_gates": 132, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 60, "piecewise_knots": 0, "raw_samples": 720, "full_span_gates": 192, "output_pixels": 2304 },
+        { "id": "v13-s", "available": true, "reason": "", "bytes": 657, "wire": 13, "mode": "samples", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 451600, "prep_prepare_ns": 1947, "first_execute_ns": 23915, "warm_ns": 23689, "warm_min_ns": 23479, "warm_max_ns": 24443, "warm_rss_kib": 0, "gates": 192, "constant_gates": 0, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 192, "piecewise_knots": 0, "raw_samples": 2304, "full_span_gates": 192, "output_pixels": 2304 },
+        { "id": "v13-w", "available": true, "reason": "", "bytes": 309, "wire": 13, "mode": "programme", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 107825, "prep_prepare_ns": 2851, "first_execute_ns": 18924, "warm_ns": 17420, "warm_min_ns": 17110, "warm_max_ns": 17624, "warm_rss_kib": 0, "gates": 280, "constant_gates": 228, "linear_gates": 52, "piecewise_gates": 0, "raw_gates": 0, "piecewise_knots": 0, "raw_samples": 0, "full_span_gates": 132, "output_pixels": 2304 }
+      ]
+    },
+    {
+      "name": "sprite-32x12x16-e6",
+      "frames": 16,
+      "channel_samples": 18432,
+      "repeats": 9,
+      "candidates": [
+        { "id": "native", "available": true, "reason": "", "bytes": 5353, "wire": 6, "mode": "", "field_only": false, "motion": 1, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 37563, "prep_prepare_ns": 2671, "first_execute_ns": 62268, "warm_ns": 62088, "warm_min_ns": 61598, "warm_max_ns": 62650, "warm_rss_kib": 0, "gates": 384, "constant_gates": 384, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 0, "piecewise_knots": 0, "raw_samples": 0, "full_span_gates": 384, "output_pixels": 6144 },
+        { "id": "v13-f", "available": true, "reason": "", "bytes": 415, "wire": 13, "mode": "programme", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 172387, "prep_prepare_ns": 5807, "first_execute_ns": 47960, "warm_ns": 46290, "warm_min_ns": 45765, "warm_max_ns": 46512, "warm_rss_kib": 0, "gates": 564, "constant_gates": 450, "linear_gates": 114, "piecewise_gates": 0, "raw_gates": 0, "piecewise_knots": 0, "raw_samples": 0, "full_span_gates": 258, "output_pixels": 6144 },
+        { "id": "v13-r", "available": true, "reason": "", "bytes": 590, "wire": 13, "mode": "programme", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 276427, "prep_prepare_ns": 4161, "first_execute_ns": 39517, "warm_ns": 38994, "warm_min_ns": 38587, "warm_max_ns": 39274, "warm_rss_kib": 0, "gates": 384, "constant_gates": 258, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 126, "piecewise_knots": 0, "raw_samples": 2016, "full_span_gates": 384, "output_pixels": 6144 },
+        { "id": "v13-s", "available": true, "reason": "", "bytes": 979, "wire": 13, "mode": "samples", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 1007916, "prep_prepare_ns": 3814, "first_execute_ns": 62242, "warm_ns": 62523, "warm_min_ns": 62283, "warm_max_ns": 63075, "warm_rss_kib": 0, "gates": 384, "constant_gates": 0, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 384, "piecewise_knots": 0, "raw_samples": 6144, "full_span_gates": 384, "output_pixels": 6144 },
+        { "id": "v13-w", "available": true, "reason": "", "bytes": 415, "wire": 13, "mode": "programme", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 165713, "prep_prepare_ns": 5419, "first_execute_ns": 47673, "warm_ns": 46016, "warm_min_ns": 45589, "warm_max_ns": 55370, "warm_rss_kib": 0, "gates": 564, "constant_gates": 450, "linear_gates": 114, "piecewise_gates": 0, "raw_gates": 0, "piecewise_knots": 0, "raw_samples": 0, "full_span_gates": 258, "output_pixels": 6144 }
+      ]
+    },
+    {
+      "name": "sprite-40x16x20-e8",
+      "frames": 20,
+      "channel_samples": 38400,
+      "repeats": 9,
+      "candidates": [
+        { "id": "native", "available": true, "reason": "", "bytes": 8829, "wire": 6, "mode": "", "field_only": false, "motion": 1, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 61706, "prep_prepare_ns": 4313, "first_execute_ns": 125549, "warm_ns": 125936, "warm_min_ns": 125000, "warm_max_ns": 127474, "warm_rss_kib": 0, "gates": 640, "constant_gates": 640, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 0, "piecewise_knots": 0, "raw_samples": 0, "full_span_gates": 640, "output_pixels": 12800 },
+        { "id": "v13-f", "available": true, "reason": "", "bytes": 517, "wire": 13, "mode": "programme", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 236719, "prep_prepare_ns": 10616, "first_execute_ns": 98728, "warm_ns": 96380, "warm_min_ns": 95592, "warm_max_ns": 102281, "warm_rss_kib": 0, "gates": 944, "constant_gates": 744, "linear_gates": 200, "piecewise_gates": 0, "raw_gates": 0, "piecewise_knots": 0, "raw_samples": 0, "full_span_gates": 424, "output_pixels": 12800 },
+        { "id": "v13-r", "available": true, "reason": "", "bytes": 782, "wire": 13, "mode": "programme", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 488137, "prep_prepare_ns": 8414, "first_execute_ns": 81064, "warm_ns": 81148, "warm_min_ns": 79345, "warm_max_ns": 86026, "warm_rss_kib": 0, "gates": 704, "constant_gates": 504, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 200, "piecewise_knots": 0, "raw_samples": 3184, "full_span_gates": 576, "output_pixels": 12800 },
+        { "id": "v13-s", "available": true, "reason": "", "bytes": 1367, "wire": 13, "mode": "samples", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 1960094, "prep_prepare_ns": 5863, "first_execute_ns": 125899, "warm_ns": 126705, "warm_min_ns": 124814, "warm_max_ns": 129356, "warm_rss_kib": 0, "gates": 640, "constant_gates": 0, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 640, "piecewise_knots": 0, "raw_samples": 12800, "full_span_gates": 640, "output_pixels": 12800 },
+        { "id": "v13-w", "available": true, "reason": "", "bytes": 517, "wire": 13, "mode": "programme", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 241442, "prep_prepare_ns": 9935, "first_execute_ns": 96306, "warm_ns": 95232, "warm_min_ns": 94939, "warm_max_ns": 96114, "warm_rss_kib": 0, "gates": 944, "constant_gates": 744, "linear_gates": 200, "piecewise_gates": 0, "raw_gates": 0, "piecewise_knots": 0, "raw_samples": 0, "full_span_gates": 424, "output_pixels": 12800 }
+      ]
+    },
+    {
+      "name": "sprite-48x16x24-e10",
+      "frames": 24,
+      "channel_samples": 55296,
+      "repeats": 9,
+      "candidates": [
+        { "id": "native", "available": true, "reason": "", "bytes": 10669, "wire": 6, "mode": "", "field_only": false, "motion": 1, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 76572, "prep_prepare_ns": 5139, "first_execute_ns": 183313, "warm_ns": 180208, "warm_min_ns": 177870, "warm_max_ns": 183031, "warm_rss_kib": 0, "gates": 768, "constant_gates": 768, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 0, "piecewise_knots": 0, "raw_samples": 0, "full_span_gates": 768, "output_pixels": 18432 },
+        { "id": "v13-f", "available": true, "reason": "", "bytes": 592, "wire": 13, "mode": "programme", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 296411, "prep_prepare_ns": 11425, "first_execute_ns": 153448, "warm_ns": 152252, "warm_min_ns": 150786, "warm_max_ns": 152376, "warm_rss_kib": 0, "gates": 1228, "constant_gates": 918, "linear_gates": 310, "piecewise_gates": 0, "raw_gates": 0, "piecewise_knots": 0, "raw_samples": 0, "full_span_gates": 438, "output_pixels": 18432 },
+        { "id": "v13-r", "available": true, "reason": "", "bytes": 928, "wire": 13, "mode": "programme", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 592394, "prep_prepare_ns": 10588, "first_execute_ns": 130715, "warm_ns": 202171, "warm_min_ns": 125507, "warm_max_ns": 215475, "warm_rss_kib": 0, "gates": 928, "constant_gates": 618, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 310, "piecewise_knots": 0, "raw_samples": 4780, "full_span_gates": 608, "output_pixels": 18432 },
+        { "id": "v13-s", "available": true, "reason": "", "bytes": 1687, "wire": 13, "mode": "samples", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 3130523, "prep_prepare_ns": 12557, "first_execute_ns": 189411, "warm_ns": 180774, "warm_min_ns": 178421, "warm_max_ns": 210752, "warm_rss_kib": 0, "gates": 768, "constant_gates": 0, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 768, "piecewise_knots": 0, "raw_samples": 18432, "full_span_gates": 768, "output_pixels": 18432 },
+        { "id": "v13-w", "available": true, "reason": "", "bytes": 592, "wire": 13, "mode": "programme", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 320359, "prep_prepare_ns": 11388, "first_execute_ns": 153085, "warm_ns": 151244, "warm_min_ns": 149518, "warm_max_ns": 158894, "warm_rss_kib": 0, "gates": 1228, "constant_gates": 918, "linear_gates": 310, "piecewise_gates": 0, "raw_gates": 0, "piecewise_knots": 0, "raw_samples": 0, "full_span_gates": 438, "output_pixels": 18432 }
+      ]
+    },
+    {
+      "name": "sprite-67x8x64-e4",
+      "frames": 64,
+      "channel_samples": 102912,
+      "repeats": 9,
+      "candidates": [
+        { "id": "native", "available": true, "reason": "", "bytes": 7629, "wire": 6, "mode": "", "field_only": false, "motion": 1, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 50181, "prep_prepare_ns": 3658, "first_execute_ns": 327992, "warm_ns": 329473, "warm_min_ns": 325416, "warm_max_ns": 330945, "warm_rss_kib": 0, "gates": 536, "constant_gates": 536, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 0, "piecewise_knots": 0, "raw_samples": 0, "full_span_gates": 536, "output_pixels": 34304 },
+        { "id": "v13-f", "available": true, "reason": "", "bytes": 647, "wire": 13, "mode": "programme", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 244462, "prep_prepare_ns": 8473, "first_execute_ns": 246175, "warm_ns": 245425, "warm_min_ns": 241218, "warm_max_ns": 297893, "warm_rss_kib": 0, "gates": 1040, "constant_gates": 780, "linear_gates": 260, "piecewise_gates": 0, "raw_gates": 0, "piecewise_knots": 0, "raw_samples": 0, "full_span_gates": 268, "output_pixels": 34304 },
+        { "id": "v13-r", "available": false, "reason": "gate-sparse re-plan does not run at 64 frames", "bytes": null },
+        { "id": "v13-s", "available": true, "reason": "", "bytes": 2142, "wire": 13, "mode": "samples", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 5091579, "prep_prepare_ns": 6704, "first_execute_ns": 332643, "warm_ns": 335718, "warm_min_ns": 333993, "warm_max_ns": 337017, "warm_rss_kib": 0, "gates": 536, "constant_gates": 0, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 536, "piecewise_knots": 0, "raw_samples": 34304, "full_span_gates": 536, "output_pixels": 34304 },
+        { "id": "v13-w", "available": true, "reason": "", "bytes": 647, "wire": 13, "mode": "programme", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 251600, "prep_prepare_ns": 10182, "first_execute_ns": 253148, "warm_ns": 247074, "warm_min_ns": 241225, "warm_max_ns": 267875, "warm_rss_kib": 0, "gates": 1040, "constant_gates": 780, "linear_gates": 260, "piecewise_gates": 0, "raw_gates": 0, "piecewise_knots": 0, "raw_samples": 0, "full_span_gates": 268, "output_pixels": 34304 }
+      ]
+    },
+    {
+      "name": "sprite-48x16x24-e10-frozen",
+      "frames": 24,
+      "channel_samples": 55296,
+      "repeats": 9,
+      "candidates": [
+        { "id": "native", "available": true, "reason": "", "bytes": 12948, "wire": 2, "mode": "", "field_only": false, "motion": 1, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 71410, "prep_prepare_ns": 5100, "first_execute_ns": 187629, "warm_ns": 180415, "warm_min_ns": 179078, "warm_max_ns": 185556, "warm_rss_kib": 0, "gates": 768, "constant_gates": 768, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 0, "piecewise_knots": 0, "raw_samples": 0, "full_span_gates": 768, "output_pixels": 18432 },
+        { "id": "v13-f", "available": true, "reason": "", "bytes": 3502, "wire": 13, "mode": "programme", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 479742, "prep_prepare_ns": 14039, "first_execute_ns": 150456, "warm_ns": 151731, "warm_min_ns": 151025, "warm_max_ns": 153478, "warm_rss_kib": 0, "gates": 1228, "constant_gates": 918, "linear_gates": 310, "piecewise_gates": 0, "raw_gates": 0, "piecewise_knots": 0, "raw_samples": 0, "full_span_gates": 438, "output_pixels": 18432 },
+        { "id": "v13-r", "available": true, "reason": "", "bytes": 4706, "wire": 13, "mode": "programme", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 935184, "prep_prepare_ns": 15874, "first_execute_ns": 132291, "warm_ns": 126332, "warm_min_ns": 125918, "warm_max_ns": 133300, "warm_rss_kib": 0, "gates": 928, "constant_gates": 618, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 310, "piecewise_knots": 0, "raw_samples": 4780, "full_span_gates": 608, "output_pixels": 18432 },
+        { "id": "v13-s", "available": true, "reason": "", "bytes": 5787, "wire": 13, "mode": "samples", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 3519858, "prep_prepare_ns": 8205, "first_execute_ns": 189451, "warm_ns": 183735, "warm_min_ns": 180306, "warm_max_ns": 300193, "warm_rss_kib": 0, "gates": 768, "constant_gates": 0, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 768, "piecewise_knots": 0, "raw_samples": 18432, "full_span_gates": 768, "output_pixels": 18432 },
+        { "id": "v13-w", "available": true, "reason": "", "bytes": 3502, "wire": 13, "mode": "programme", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 491206, "prep_prepare_ns": 12598, "first_execute_ns": 154146, "warm_ns": 151464, "warm_min_ns": 150304, "warm_max_ns": 152444, "warm_rss_kib": 0, "gates": 1228, "constant_gates": 918, "linear_gates": 310, "piecewise_gates": 0, "raw_gates": 0, "piecewise_knots": 0, "raw_samples": 0, "full_span_gates": 438, "output_pixels": 18432 }
+      ]
+    },
+    {
+      "name": "sprite-67x8x64-e4-frozen",
+      "frames": 64,
+      "channel_samples": 102912,
+      "repeats": 9,
+      "candidates": [
+        { "id": "native", "available": true, "reason": "", "bytes": 9220, "wire": 2, "mode": "", "field_only": false, "motion": 1, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 53005, "prep_prepare_ns": 3721, "first_execute_ns": 328325, "warm_ns": 327641, "warm_min_ns": 325942, "warm_max_ns": 331421, "warm_rss_kib": 0, "gates": 536, "constant_gates": 536, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 0, "piecewise_knots": 0, "raw_samples": 0, "full_span_gates": 536, "output_pixels": 34304 },
+        { "id": "v13-f", "available": true, "reason": "", "bytes": 3319, "wire": 13, "mode": "programme", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 410878, "prep_prepare_ns": 8605, "first_execute_ns": 251361, "warm_ns": 240797, "warm_min_ns": 240024, "warm_max_ns": 242307, "warm_rss_kib": 0, "gates": 1040, "constant_gates": 780, "linear_gates": 260, "piecewise_gates": 0, "raw_gates": 0, "piecewise_knots": 0, "raw_samples": 0, "full_span_gates": 268, "output_pixels": 34304 },
+        { "id": "v13-r", "available": false, "reason": "gate-sparse re-plan does not run at 64 frames", "bytes": null },
+        { "id": "v13-s", "available": true, "reason": "", "bytes": 6418, "wire": 13, "mode": "samples", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 5950384, "prep_prepare_ns": 5017, "first_execute_ns": 335558, "warm_ns": 337658, "warm_min_ns": 332974, "warm_max_ns": 341722, "warm_rss_kib": 0, "gates": 536, "constant_gates": 0, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 536, "piecewise_knots": 0, "raw_samples": 34304, "full_span_gates": 536, "output_pixels": 34304 },
+        { "id": "v13-w", "available": true, "reason": "", "bytes": 3319, "wire": 13, "mode": "programme", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 405380, "prep_prepare_ns": 7740, "first_execute_ns": 248090, "warm_ns": 240961, "warm_min_ns": 239452, "warm_max_ns": 243184, "warm_rss_kib": 0, "gates": 1040, "constant_gates": 780, "linear_gates": 260, "piecewise_gates": 0, "raw_gates": 0, "piecewise_knots": 0, "raw_samples": 0, "full_span_gates": 268, "output_pixels": 34304 }
+      ]
+    },
+    {
+      "name": "sprite-67x8x64-e4-flicker",
+      "frames": 64,
+      "channel_samples": 102912,
+      "repeats": 9,
+      "candidates": [
+        { "id": "native", "available": true, "reason": "", "bytes": 113668, "wire": 1, "mode": "", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 407249, "prep_prepare_ns": 10975, "first_execute_ns": 511492, "warm_ns": 343982, "warm_min_ns": 336906, "warm_max_ns": 524198, "warm_rss_kib": 0, "gates": 536, "constant_gates": 0, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 536, "piecewise_knots": 0, "raw_samples": 34304, "full_span_gates": 536, "output_pixels": 34304 },
+        { "id": "v13-f", "available": true, "reason": "", "bytes": 45775, "wire": 13, "mode": "programme", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 5386601, "prep_prepare_ns": 5975, "first_execute_ns": 343041, "warm_ns": 335751, "warm_min_ns": 333307, "warm_max_ns": 339139, "warm_rss_kib": 0, "gates": 536, "constant_gates": 0, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 536, "piecewise_knots": 0, "raw_samples": 34304, "full_span_gates": 536, "output_pixels": 34304 },
+        { "id": "v13-r", "available": false, "reason": "gate-sparse re-plan does not run at 64 frames", "bytes": null },
+        { "id": "v13-s", "available": true, "reason": "", "bytes": 48677, "wire": 13, "mode": "samples", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 9047652, "prep_prepare_ns": 5384, "first_execute_ns": 343007, "warm_ns": 338262, "warm_min_ns": 335194, "warm_max_ns": 343231, "warm_rss_kib": 0, "gates": 536, "constant_gates": 0, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 536, "piecewise_knots": 0, "raw_samples": 34304, "full_span_gates": 536, "output_pixels": 34304 },
+        { "id": "v13-w", "available": true, "reason": "", "bytes": 45775, "wire": 13, "mode": "programme", "field_only": true, "motion": 0, "incorrect_first": 0, "incorrect_retained": 0, "prep_parse_ns": 5506866, "prep_prepare_ns": 6987, "first_execute_ns": 341594, "warm_ns": 337347, "warm_min_ns": 336466, "warm_max_ns": 343044, "warm_rss_kib": 0, "gates": 536, "constant_gates": 0, "linear_gates": 0, "piecewise_gates": 0, "raw_gates": 536, "piecewise_knots": 0, "raw_samples": 34304, "full_span_gates": 536, "output_pixels": 34304 }
+      ]
+    }
+  ]
+}

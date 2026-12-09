@@ -1,0 +1,8 @@
+# target/release/examples/ssa_phase1c artifacts/iphone-video-encode-20261202/iphone.vvf 0,3
+# 2026-12-08, release build of the main working tree, serial bricks, host load average ~9.5
+file=artifacts/iphone-video-encode-20261202/iphone.vvf dims=1440x1920 frames=374 tile=256x256 window_frames=64 tiles=48 windows=6
+probe_wall_s=56.414 (includes the extra no-cursor evaluation)
+mode,bricks,samples,bytes,gates_per_pixel_window,read_s,stream_s,parse_s,evaluate_s,evaluate_nocursor_s,ns_per_sample_decode,cursor_mismatched_bricks
+keyed-samples,6,23592960,7259552,0.00,0.016,4.487,0.000,0.000,0.000,190.9,0
+programme,71,255066112,92844958,1.08,0.191,0.000,28.137,3.873,4.167,126.2,0
+samples,19,75235328,29152684,0.00,0.055,15.099,0.000,0.000,0.000,201.4,0

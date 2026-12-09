@@ -130,9 +130,8 @@ fn main() -> Result<(), Error> {
             for x0 in (0..w).step_by(tile) {
                 let (bw, bh) = (tile.min(w - x0), tile.min(h - y0));
                 let at = |t: usize, x: i32, y: i32| -> Option<Rgb> {
-                    (x >= 0 && y >= 0 && (x as usize) < bw && (y as usize) < bh).then(|| {
-                        video.frames[f0 + t][(y0 + y as usize) * w + x0 + x as usize]
-                    })
+                    (x >= 0 && y >= 0 && (x as usize) < bw && (y as usize) < bh)
+                        .then(|| video.frames[f0 + t][(y0 + y as usize) * w + x0 + x as usize])
                 };
                 // Per block: accumulated displacement at each frame.
                 let started = Instant::now();
@@ -152,7 +151,10 @@ fn main() -> Result<(), Error> {
                                     let mut valid = true;
                                     'block: for y in 0..ch as i32 {
                                         for x in 0..cw as i32 {
-                                            let (px, py) = (bx as i32 + x + offset.0, by as i32 + y + offset.1);
+                                            let (px, py) = (
+                                                bx as i32 + x + offset.0,
+                                                by as i32 + y + offset.1,
+                                            );
                                             match (at(t - 1, px, py), at(t, px + dx, py + dy)) {
                                                 (Some(a), Some(b)) => {
                                                     for c in 0..3 {
@@ -197,7 +199,9 @@ fn main() -> Result<(), Error> {
                                 .collect();
                             if let Some(followed) = followed {
                                 raster.push(
-                                    (0..window).map(|t| at(t, x as i32, y as i32).unwrap()).collect(),
+                                    (0..window)
+                                        .map(|t| at(t, x as i32, y as i32).unwrap())
+                                        .collect(),
                                 );
                                 body.push(followed);
                             }

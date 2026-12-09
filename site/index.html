@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VVF video format</title>
+<meta name="claude:search" content="Project website for VVF, an experimental exact video format that stores every pixel as a timeline of gates. It shows measured results against FFV1, x264, AV1 and FLAC, the benchmark and test methodology, the scripts to reproduce them, download links and a GitHub star button. Laid out like a medicine-box label in white, emerald and pink.">
+<meta name="description" content="VVF is an experimental, exact video format written in safe Rust. Measured results, methodology, scripts and downloads.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="#top"><b>VVF</b>Vectoral Video Format</a>
+  <div class="links"><a href="#results">Results</a><a href="decoder.html">Decoder</a><a href="#method">Method</a><a href="#tests">Tests</a><a href="#scripts">Scripts</a><a href="#download">Download</a></div>
+  <a class="btn star" href="https://github.com/elci-group/vvf" aria-label="Star elci-group/vvf on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .67.42l1.88 3.8 4.2.61a.75.75 0 0 1 .41 1.28l-3.04 2.96.72 4.18a.75.75 0 0 1-1.09.79L8 12.33l-3.75 1.97a.75.75 0 0 1-1.09-.8l.72-4.17L.84 6.37a.75.75 0 0 1 .41-1.28l4.2-.61L7.33.67A.75.75 0 0 1 8 .25Z"/></svg>Star<span class="count" data-stars></span></a>
+</div></nav>
+
+<header id="top">
+  <div class="band wrap hero">
+    <div>
+      <h1>Exact video, stored as one timeline per pixel</h1>
+      <p>VVF is an experimental video format and reference implementation in safe Rust. Every pixel's colour over time is cut into gates (constant, linear, piecewise or raw samples) and entropy-coded. It is exact by default. Every result below is measured, with the losses printed beside the wins.</p>
+    </div>
+    <div class="acts">
+      <a class="btn go" href="#download">Download</a>
+      <a class="btn" href="decoder.html">How it decodes</a>
+      <a class="btn" href="https://github.com/elci-group/vvf"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.01 8.01 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>Source on GitHub</a>
+      <a class="btn star" href="https://github.com/elci-group/vvf"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .67.42l1.88 3.8 4.2.61a.75.75 0 0 1 .41 1.28l-3.04 2.96.72 4.18a.75.75 0 0 1-1.09.79L8 12.33l-3.75 1.97a.75.75 0 0 1-1.09-.8l.72-4.17L.84 6.37a.75.75 0 0 1 .41-1.28l4.2-.61L7.33.67A.75.75 0 0 1 8 .25Z"/></svg>Star<span class="count" data-stars></span></a>
+    </div>
+  </div>
+  <div class="pic"><div class="wrap">
+    <div class="fig"><svg id="tl" role="img" aria-label="Twenty pixel timelines across 64 frames, each cut into constant, linear and raw gates, with a scene cut at frame 40"></svg></div>
+    <p class="cap">Illustration: each row is one pixel, left to right is time. The planner chooses gate boundaries per pixel by byte cost; a cut ends most gates at once.</p>
+  </div></div>
+  <div class="wrap figs">
+    <div><span class="big win">−49%</span><span>bytes against lossless AV1 (libaom) on a 960×540, 32-frame crop of real footage, both exact</span></div>
+    <div><span class="big win">2.13%</span><span>of raw RGB for 30 s of native 4K (381 MB), decoded SHA-256 equal to the source</span></div>
+    <div><span class="big loss">74×</span><span>larger than lossy SVT-AV1 at 4K (38.5 dB). VVF is not a consumer lossy codec</span></div>
+    <div><span class="big loss">0.26 fps</span><span>4K decode, about 490× slower than dav1d on the same machine</span></div>
+  </div>
+</header>
+
+<main>
+<section id="results" class="band wrap">
+  <h2>Results: VVF wins where the output must be exact</h2>
+  <p>All files decode back to their source and are compared frame by frame. Sizes include container framing. Measured on one shared 12-core desktop (Intel Core 5 120U, 7.5 GB), single runs, December 2026.</p>
+
+  <div class="grid2">
+    <div class="panel">
+      <h3 style="margin-top:0">Lossless, 960×540 × 32 frames</h3>
+      <div class="bars" id="b960"></div>
+      <p class="note">Centre crop at t = 10 s of a 4K interview, 49.8 MB as RGB24. <span id="b960n"></span></p>
+    </div>
+    <div class="panel">
+      <h3 style="margin-top:0">Lossless, 240×135 × 720 frames (30 s)</h3>
+      <div class="bars" id="b240"></div>
+      <p class="note">The same 30 s, area-downscaled, 70.0 MB as RGB24. libaom's lossless mode left 13 of 720 frames off by one level at this size.</p>
+    </div>
+  </div>
+
+  <h3>Lossy, at matched PSNR: the crossover is near 48–49 dB</h3>
+  <p><code>--max-error E</code> bounds every channel of every sample to within E levels. It loosens gate fitting; there is no quantiser or rate–distortion search, so VVF's lossy files shrink little while AV1's fall 10–60×. AV1 bytes at VVF's PSNR are interpolated log-linearly between bracketing crf points (4:4:4 libaom, or 4:2:0 SVT-AV1 where marked).</p>
+  <div class="scroll"><table class="stack" id="lossy"><thead><tr><th>Source</th><th>VVF setting</th><th class="r">VVF bytes</th><th class="r">RGB PSNR</th><th class="r">AV1 at that PSNR</th><th class="r">VVF against AV1</th></tr></thead><tbody></tbody></table></div>
+
+  <div class="grid2">
+    <div>
+      <h3>Native 4K, 30 s, 720 frames</h3>
+      <div class="scroll"><table class="stack" id="k4"><thead><tr><th></th><th class="r">VVF tiled, exact</th><th class="r">SVT-AV1 p8 crf 35</th></tr></thead><tbody></tbody></table></div>
+      <p class="note">VVF: <code>--tiled --memory-profile consumer</code>, 8 workers, ledger high-water 494 MiB under the 512 MiB declaration. The source is itself a 9.15 MB YouTube AV1 file, so no lossless coder can be expected to beat AV1 on these pixels.</p>
+    </div>
+    <div>
+      <h3>Lossless audio, 60 s stereo, 48 kHz, 16-bit</h3>
+      <div class="bars" id="aud"></div>
+      <p class="note">One lossy-derived recording; evidence about that source only. VVF archival encodes at 4.4× real time against FLAC -8's 181×, and decodes at 412×.</p>
+    </div>
+  </div>
+
+  <h3>Where VVF loses: tiny synthetic clips</h3>
+  <p>The first benchmark (16×12 RGB8, 32 frames) is kept because it is unfavourable: temporal AV1 beats VVF on four of five structured clips, and noise expands VVF 21% past raw. These files predate the entropy-coded container.</p>
+  <div class="scroll"><table class="stack" id="syn"><thead><tr><th>Clip</th><th class="r">Raw RGB</th><th class="r">VVF</th><th class="r">FFV1</th><th class="r">AV1 crf 0</th><th class="r">VVF against AV1</th></tr></thead><tbody></tbody></table></div>
+  <p class="note">Evidence: <a href="https://github.com/elci-group/vvf/blob/main/docs/evidence/vmt-phase0.md">VMT Phase 0</a> (lossless and matched-PSNR AV1), <a href="https://github.com/elci-group/vvf/blob/main/docs/evidence/merge-measurement.md">merge measurement</a> (4K and clip rivals), <a href="https://github.com/elci-group/vvf/blob/main/docs/evidence/audio-corpus-nba.json">audio corpus run</a>, <a href="https://github.com/elci-group/vvf/blob/main/docs/benchmark.md">foundational benchmark</a>, <a href="https://github.com/elci-group/vvf/blob/main/docs/evidence/codec-compare-crop960-20261208.tsv">scripted 960 crop run</a>.</p>
+</section>
+
+<section id="decoder" class="band" style="background:var(--panel);border-block:1px solid var(--rule)"><div class="wrap">
+  <h2>How the decoder works</h2>
+  <p>Decoding works like a function: it takes a file, a tick and a rectangle, and returns RGB8. The <a href="decoder.html">decoder guide</a> walks through every stage with live demos that use the decoder's own integer arithmetic.</p>
+  <div class="dl">
+    <div class="panel"><h3>Check, then route</h3><p class="note">The decoder checks the 32-byte header, the sizes and the CRC-32 before allocating anything. A u16 version then picks one of 16 formats.</p></div>
+    <div class="panel"><h3>Range-decode</h3><p class="note">Version 13 range-codes gate programmes or raw samples. Each sample is predicted from its neighbours with the median edge predictor, and keyed segments allow seeking.</p></div>
+    <div class="panel"><h3>Find the gate, sample it</h3><p class="note">A binary search finds the gate active at the tick. Constant, linear, piecewise and raw gates are all evaluated in integers, with no earlier frames needed.</p></div>
+    <div class="panel"><h3>Compose, never clamp</h3><p class="note">Gain, offsets and modulation are applied, then a single range check. A colour out of range fails the request instead of being clamped. Sprites are drawn last.</p></div>
+  </div>
+  <a class="btn go" href="decoder.html">Read the decoder guide</a>
+</div></section>
+
+<section id="method" class="band warn"><div class="wrap">
+  <h2>Benchmark method</h2>
+  <ul>
+    <li><b>Exactness is checked, never assumed.</b> Every output is decoded and compared with the source byte for byte. Lossless rows that are not exact are reported as such, not dropped.</li>
+    <li><b>Frames are paired by index.</b> ffmpeg's PSNR filter pairs by timestamp, which misaligns Matroska millisecond stamps against 1/24 s streams; the scripts compare raw RGB24 dumps.</li>
+    <li><b>Convert, then crop.</b> Sources are converted to RGB24 before cropping or scaling, so no codec is charged for colour conversion. Odd heights are padded for AV1 and x264, then cropped back.</li>
+    <li><b>Known encoder traps.</b> libaom needs <code>-aom-params lossless=1</code>; <code>-lossless 1</code> is silently ignored by this ffmpeg. 4:2:0 AV1 has a PSNR ceiling on RGB sources (45.9 dB on the 960 crop), so near-lossless comparisons use 4:4:4.</li>
+    <li><b>Pinned tools.</b> ffmpeg 6.1.1-3ubuntu5, libaom 3.8.2, SVT-AV1 1.7.0, dav1d. The foundational harness fails on a different version rather than silently changing the comparison.</li>
+    <li><b>Timing.</b> Single wall-clock runs including start-up and I/O on a shared, loaded desktop. Peak RSS from GNU time. No confidence intervals; treat timings as ±30%.</li>
+    <li><b>Hashes recorded.</b> Each report keeps the source SHA-256, the executable SHA-256, exact commands, tool versions and machine description.</li>
+    <li><b>Source limits.</b> All real footage is decoded YouTube AV1; there is no uncompressed master in the repository yet. Audio is one lossy-derived recording.</li>
+  </ul>
+</div></section>
+
+<section id="tests" class="band wrap">
+  <h2>Test method: every encode proves itself</h2>
+  <div class="grid2">
+    <ol class="steps">
+      <li><b>Self-verifying encoder.</b> <code>vvf encode</code> re-reads a file source and requires the same SHA-256, then decodes its own output in frame windows and compares it before writing. The report ends with <code>source_sha256</code> and <code>decoded_sha256</code>; a failed encode removes its output.</li>
+      <li><b>Conformance.</b> <code>vvf verify --conformance</code> checks a container against the wire specs (versions 1–14); <code>verify --source</code> checks any file against a source stream.</li>
+      <li><b>Round-trip properties.</b> Hundreds of random gate programmes of every gate kind, every synthetic fixture and procedural clips, lossless and lossy, must round-trip exactly and deterministically.</li>
+      <li><b>Corruption.</b> Every truncation, an appended byte, bit flips per file and random payloads with recomputed checksums must fail cleanly or parse to a valid scene, never panic.</li>
+      <li><b>Limits.</b> Output, gate, width, work and allocation limits refuse oversized files with a typed <code>Error::Limit</code>. A declared memory budget either holds the encode or writes nothing.</li>
+      <li><b>Determinism.</b> Tiled files are byte-identical at every worker count and with each scheduling measure ablated.</li>
+    </ol>
+    <div>
+      <div class="panel">
+        <h3 style="margin-top:0">Continuous integration</h3>
+        <p>On every push and pull request, on Ubuntu 24.04 and Windows: docs sync check, <code>cargo fmt --check</code>, Clippy with <code>-D warnings</code>, and the whole workspace test suite in debug and release. The audio lane adds strict WAV/RF64 handling, wire conformance fixtures built from explicit fields, and a weekly bounded decoder mutation run of 100,000 iterations.</p>
+        <p id="testcount">The release-mode workspace suite ran 751 tests, all passing, on 2026-12-08.</p>
+      </div>
+      <h3>Run them</h3>
+      <pre><code>cargo test --workspace --locked --offline
+cargo test --workspace --release --locked --offline
+cargo clippy --workspace --all-targets --locked --offline -- -D warnings
+bin/vvf verify out.vvf --conformance --source in.rgbv</code></pre>
+      <p class="note" style="margin-top:10px">The decoder and container crates use safe Rust and the standard library only. This is bounded testing, not a security certification or production qualification.</p>
+    </div>
+  </div>
+</section>
+
+<section id="scripts" class="band" style="background:var(--panel);border-block:1px solid var(--rule)"><div class="wrap">
+  <h2>Scripts: reproduce every table</h2>
+  <p>Build the release binary first: <code>cargo build --release --locked -p vvf-cli</code>. Each script writes a new output directory and refuses one that exists.</p>
+  <div id="scr"></div>
+</div></section>
+
+<section id="download" class="band wrap">
+  <h2>Download</h2>
+  <p id="rel">Prebuilt binaries are attached to tagged GitHub releases. Each archive holds <code>vvf</code>, <code>vvf-audio</code>, the README and licence, with a SHA-256 file beside it.</p>
+  <div class="dl">
+    <div class="panel"><h3>Linux x86_64</h3><p class="note">Built and tested on Ubuntu 24.04.</p><a class="btn go bin" href="https://github.com/elci-group/vvf/releases/latest/download/vvf-x86_64-linux.tar.gz">vvf-x86_64-linux.tar.gz</a></div>
+    <div class="panel"><h3>Windows x86_64</h3><p class="note">Built and tested on the Windows runner.</p><a class="btn go bin" href="https://github.com/elci-group/vvf/releases/latest/download/vvf-x86_64-windows.zip">vvf-x86_64-windows.zip</a></div>
+    <div class="panel"><h3>Audio converter</h3><p class="note">A hosted service that turns WAV, FLAC, AIFF or ALAC into exact <code>.vvfa</code>, verified sample by sample. Run it with Docker.</p><a class="btn" href="https://github.com/elci-group/vvf/tree/main/apps/vvfa-convert">vvfa-convert</a></div>
+    <div class="panel"><h3>Source</h3><p class="note">Any platform with stable Rust; no network needed after <code>cargo fetch</code>.</p><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="https://github.com/elci-group/vvf/archive/refs/heads/main.zip">.zip</a><a class="btn" href="https://github.com/elci-group/vvf/archive/refs/heads/main.tar.gz">.tar.gz</a></span></div>
+  </div>
+  <h3>Build and try</h3>
+  <pre><code>git clone https://github.com/elci-group/vvf && cd vvf
+cargo build --release --locked -p vvf-cli
+target/release/vvf generate flash -o flash.rgbv
+target/release/vvf encode flash.rgbv -o flash.vvf
+target/release/vvf verify flash.vvf --conformance --source flash.rgbv
+target/release/vvf decode flash.vvf -o flash.decoded.rgbv</code></pre>
+  <p class="note" style="margin-top:10px">The CLI reads and writes RGBV: the bytes <code>RGBV</code>, five little-endian u32 (width, height, timebase numerator, denominator, frames), then RGB24 frames. Pipe from ffmpeg with <code>-f rawvideo -pix_fmt rgb24 pipe:1</code> behind that header, into <code>vvf encode -</code>.</p>
+</section>
+</main>
+
+<footer class="band"><div class="wrap">
+  <p style="margin:0">VVF is MIT licensed. Experimental: not a production codec, and no general compression advantage is claimed.</p>
+  <span style="display:flex;gap:18px;flex-wrap:wrap"><a href="https://github.com/elci-group/vvf">Repository</a><a href="https://github.com/elci-group/vvf/issues">Issues</a><a href="https://github.com/elci-group/vvf/tree/main/specs">Wire specs</a><a href="https://github.com/elci-group/vvf/tree/main/docs/evidence">All evidence</a></span>
+</div></footer>
+
+<script>
+{
+const R = 'https://github.com/elci-group/vvf';
+const fmt = n => n.toLocaleString('en-US');
+const mb = n => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e8 ? 0 : 2) + ' MB' : (n / 1e3).toFixed(0) + ' kB';
+
+const bars = (id, rows, note) => {
+  const max = Math.max(...rows.map(r => r[1]));
+  document.getElementById(id).innerHTML = rows.map(([l, b, v, x]) =>
+    `<span class="l">${l}</span><span class="t"><i class="${v ? 'v' : ''}" style="width:${(100 * b / max).toFixed(1)}%"></i></span><span class="n">${mb(b)}${x ? ' ' + x : ''}</span>`).join('');
+};
+const C960 = [['VVF', 1089401, 1], ['libaom AV1 lossless', 2136466], ['FFV1', 2239413], ['x264 lossless', 2254091]];
+bars('b960', C960);
+document.getElementById('b960n').textContent = 'All four from one run of tools/codec_compare.py on 2026-12-08, which reproduces the VMT Phase 0 sizes and source hash.';
+bars('b240', [['VVF', 5214935, 1], ['x264 lossless', 7194575], ['libaom AV1 lossless', 8904099, 0, '*'], ['FFV1', 14001987]]);
+bars('aud', [['VVF archival', 3828708, 1], ['FLAC -12', 3810261], ['WavPack level 8', 3850135], ['FLAC -8', 3853823], ['TTA', 3935323], ['ALAC', 4682330], ['zstd -19', 10435484]]);
+
+const lossy = [
+  ['240×135×720', 4, 2244024, 49.03, '≈ 2.43 MB', '−8%', 1],
+  ['240×135×720', 8, 1701254, 44.83, '≈ 1.28 MB', '+33%'],
+  ['240×135×720', 16, 1224282, 39.27, '≈ 0.34 MB (4:2:0)', '3.6×'],
+  ['960×540×32', 4, 901601, 51.85, '≈ 0.22 MB', '4.0×'],
+  ['960×540×32', 8, 876688, 48.19, '< 147 kB', '> 5.9×'],
+  ['960×540×32', 16, 881301, 43.01, '< 34 kB (4:2:0)', '> 25.8×'],
+];
+document.querySelector('#lossy tbody').innerHTML = lossy.map(r =>
+  `<tr><td>${r[0]}</td><td><code>--max-error ${r[1]}</code></td><td class="r">${fmt(r[2])}</td><td class="r">${r[3].toFixed(2)} dB</td><td class="r">${r[4]}</td><td class="r ${r[6] ? 'win' : 'loss'}"><b>${r[5]}</b></td></tr>`).join('');
+
+const k4 = [
+  ['Bytes', '381,332,048 (2.13% of raw)', '5,183,393'],
+  ['Fidelity', 'exact', '38.48 dB pooled PSNR'],
+  ['Encode wall time', '17,137 s', '67.3 s'],
+  ['Decode wall time', '2,802 s', '5.73 s (dav1d)'],
+  ['Peak RSS', '694 MiB', '4.2 GiB'],
+];
+document.querySelector('#k4 tbody').innerHTML = k4.map(r => `<tr><td>${r[0]}</td><td class="r">${r[1]}</td><td class="r">${r[2]}</td></tr>`).join('');
+
+const syn = [['Static field', 3108, 9291, 1840], ['Smooth gradient', 3684, 8724, 2266], ['Flashing region', 4452, 9467, 2621], ['Hard cut', 5412, 7069, 1889], ['Noise', 22308, 33311, 29275]];
+document.querySelector('#syn tbody').innerHTML = syn.map(([n, v, f, a]) => {
+  const d = 100 * (v / a - 1);
+  return `<tr><td>${n}</td><td class="r">18,432</td><td class="r">${fmt(v)}</td><td class="r">${fmt(f)}</td><td class="r">${fmt(a)}</td><td class="r ${d < 0 ? 'win' : 'loss'}"><b>${d < 0 ? '−' : '+'}${Math.abs(d).toFixed(1)}%</b></td></tr>`;
+}).join('');
+
+const scripts = [
+  ['tools/codec_compare.py', 'VVF against FFV1, lossless x264, libaom AV1 (lossless and a crf ladder) and SVT-AV1 on any clip ffmpeg can decode. Checks exactness, computes index-paired RGB PSNR and the matched-PSNR AV1 size. Writes report.json and results.tsv.',
+    'python3 tools/codec_compare.py --vvf target/release/vvf \\\n  --source footage.mp4 --start 10 --frames 32 --crop 960x540 \\\n  --output results/crop960'],
+  ['tools/benchmark.py', 'The foundational, pinned harness: synthetic 16×12 clips against FFV1 and libaom AV1 crf 0, requiring exact RGB24 equality. Fails on a different ffmpeg or libaom version.',
+    'python3 tools/benchmark.py --vvf target/release/vvf --output results/foundational'],
+  ['tools/audio_corpus_benchmark.py', 'Exact lossless comparison of vvf-audio against FLAC, ALAC, WavPack, TTA and zstd on real WAV sources, plus per-mechanism ablations of the archival profile.',
+    'python3 tools/audio_corpus_benchmark.py --help'],
+  ['tools/ablation.py', 'Turns each encoder stage off in turn (motion, curves, gain, entropy coding and others) and records the byte cost of removing it.',
+    'python3 tools/ablation.py --help'],
+];
+document.getElementById('scr').innerHTML = scripts.map(([p, d, c], i) =>
+  `<div class="script"><div class="hd"><h3><a href="${R}/blob/main/${p}">${p}</a></h3><button class="btn copy" data-i="${i}">Copy command</button></div><p>${d}</p><pre><code>${c.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</code></pre></div>`).join('');
+document.getElementById('scr').addEventListener('click', e => {
+  const b = e.target.closest('.copy'); if (!b) return;
+  navigator.clipboard.writeText(scripts[b.dataset.i][2]).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy command', 1500); }, () => { b.textContent = 'Select and copy'; });
+});
+
+/* Pixel-timeline picture */
+const s = document.getElementById('tl');
+const draw = () => {
+  const W = s.clientWidth, H = s.clientHeight; if (!W || !H) return;
+  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const T = 64, CUT = 40, top = 30, bot = 28, left = 4, N = 20;
+  const rh = (H - top - bot) / N, x = t => left + (W - left * 2) * t / T;
+  const pal = [[214, 160, 128], [189, 134, 104], [62, 84, 120], [40, 56, 80], [168, 176, 170], [90, 96, 92], [230, 214, 190]];
+  const mix = (c, k) => c.map(v => Math.max(0, Math.min(255, Math.round(v + k))));
+  const col = c => `rgb(${c.join(',')})`;
+  let defs = '', body = '', g = 0;
+  for (let r = 0; r < N; r++) {
+    const y = top + r * rh;
+    const plan = r === 0 ? [[0, 14, 'c'], [14, 30, 'l'], [30, 40, 'r'], [40, 64, 'c']] : (() => {
+      const out = []; let t = 0;
+      while (t < T) {
+        let e = Math.min(T, t + 4 + Math.floor(rnd() * 18));
+        if (t < CUT && e > CUT && r % 7) e = CUT;
+        const k = rnd(); out.push([t, e, k < .5 ? 'c' : k < .82 ? 'l' : 'r']); t = e;
+      }
+      return out;
+    })();
+    const base = pal[(r >> 2) % pal.length], after = pal[(r * 3 + 2) % pal.length];
+    for (const [a, b, k] of plan) {
+      const c0 = mix(a >= CUT ? after : base, (rnd() - .5) * 40), c1 = mix(c0, (rnd() - .5) * 70);
+      const x0 = x(a) + .75, w = Math.max(.5, x(b) - x(a) - 1.5);
+      if (k === 'c') body += `<rect x="${x0}" y="${y}" width="${w}" height="${rh - 2}" fill="${col(c0)}"/>`;
+      else if (k === 'l') { defs += `<linearGradient id="g${g}"><stop offset="0" stop-color="${col(c0)}"/><stop offset="1" stop-color="${col(c1)}"/></linearGradient>`; body += `<rect x="${x0}" y="${y}" width="${w}" height="${rh - 2}" fill="url(#g${g++})"/>`; }
+      else for (let t = a; t < b; t++) body += `<rect x="${x(t)}" y="${y}" width="${x(t + 1) - x(t) + .3}" height="${rh - 2}" fill="${col(mix(c0, (rnd() - .5) * 90))}"/>`;
+    }
+  }
+  const lab = (t, txt) => { const cx = Math.min(W - 50, Math.max(40, x(t))); return `<text x="${cx}" y="${top - 12}" text-anchor="middle">${txt}</text><line x1="${x(t)}" x2="${x(t)}" y1="${top - 8}" y2="${top - 1}" stroke="var(--ink)" stroke-width="1.5"/>`; };
+  const narrow = W < 520;
+  const ann = lab(7, 'constant') + lab(22, narrow ? 'linear' : 'linear ramp') + lab(35, narrow ? 'raw' : 'raw samples') +
+    `<line x1="${x(CUT)}" x2="${x(CUT)}" y1="${top}" y2="${H - bot + 6}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 3"/><text x="${x(CUT) + 6}" y="${H - 8}">scene cut</text>` +
+    `<text x="${left}" y="${H - 8}">frame 0</text><text x="${W - left}" y="${H - 8}" text-anchor="end">frame ${T}</text>`;
+  s.innerHTML = `<defs>${defs}</defs>${body}${ann}`;
+};
+const ro = new ResizeObserver(draw); ro.observe(s);
+
+/* Live star count and release check; the page reads fine if either call fails. */
+fetch('https://api.github.com/repos/elci-group/vvf').then(r => r.ok ? r.json() : null).then(d => {
+  if (d && typeof d.stargazers_count === 'number') document.querySelectorAll('[data-stars]').forEach(e => e.textContent = fmt(d.stargazers_count));
+}).catch(() => {});
+fetch('https://api.github.com/repos/elci-group/vvf/releases/latest').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(d => {
+  const tag = String(d.tag_name || ''); const p = document.getElementById('rel');
+  p.textContent = `Latest release: ${tag}. Each archive holds vvf, vvf-audio, the README and licence, with a SHA-256 file beside it.`;
+}).catch(st => {
+  if (st !== 404) return;
+  document.getElementById('rel').textContent = 'No release has been tagged yet, so the binary links below will start working with the first tag. Until then, build from source below.';
+  document.querySelectorAll('.bin').forEach(a => a.classList.remove('go'));
+});
+}
+</script>
+</body>
+</html>

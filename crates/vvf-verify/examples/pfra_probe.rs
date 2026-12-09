@@ -117,13 +117,33 @@ fn main() -> Result<(), Error> {
         let prev = &planes[t - 1];
         let (x, y) = (p % w, p / w);
         let at = |plane: &Vec<[i32; 3]>, xx: usize, yy: usize| plane[yy * w + xx][ch];
-        let a = if x > 0 { at(cur, x - 1, y) } else if y > 0 { at(cur, x, y - 1) } else { 128 };
+        let a = if x > 0 {
+            at(cur, x - 1, y)
+        } else if y > 0 {
+            at(cur, x, y - 1)
+        } else {
+            128
+        };
         let b = if y > 0 { at(cur, x, y - 1) } else { a };
-        let c = if x > 0 && y > 0 { at(cur, x - 1, y - 1) } else { b };
+        let c = if x > 0 && y > 0 {
+            at(cur, x - 1, y - 1)
+        } else {
+            b
+        };
         let (pa, pb, pc) = (
-            if x > 0 { at(prev, x - 1, y) } else if y > 0 { at(prev, x, y - 1) } else { 128 },
+            if x > 0 {
+                at(prev, x - 1, y)
+            } else if y > 0 {
+                at(prev, x, y - 1)
+            } else {
+                128
+            },
             if y > 0 { at(prev, x, y - 1) } else { a },
-            if x > 0 && y > 0 { at(prev, x - 1, y - 1) } else { b },
+            if x > 0 && y > 0 {
+                at(prev, x - 1, y - 1)
+            } else {
+                b
+            },
         );
         let here = prev[p][ch];
         let spatial = med(a, b, c);
@@ -133,7 +153,11 @@ fn main() -> Result<(), Error> {
     };
 
     let mut rows: Vec<(&str, Entropy, f64)> = Vec::new();
-    for (name, set) in [("med", &[0usize][..]), ("vvf", &[0, 1][..]), ("pcp", &(0..PREDICTORS).collect::<Vec<_>>()[..])] {
+    for (name, set) in [
+        ("med", &[0usize][..]),
+        ("vvf", &[0, 1][..]),
+        ("pcp", &(0..PREDICTORS).collect::<Vec<_>>()[..]),
+    ] {
         let mut entropy = Entropy::new();
         // Per pixel and predictor: decayed absolute residual (sum over
         // channels), the decoder-repeatable confidence.
@@ -141,10 +165,7 @@ fn main() -> Result<(), Error> {
         let started = Instant::now();
         for t in 1..frames {
             for p in 0..w * h {
-                let choice = *set
-                    .iter()
-                    .min_by_key(|&&k| (errors[p][k], k))
-                    .unwrap_or(&0);
+                let choice = *set.iter().min_by_key(|&&k| (errors[p][k], k)).unwrap_or(&0);
                 let mut cost = [0u32; PREDICTORS];
                 for ch in 0..3 {
                     let actual = planes[t][p][ch];
@@ -161,12 +182,16 @@ fn main() -> Result<(), Error> {
         }
         rows.push((name, entropy, started.elapsed().as_secs_f64()));
     }
-    for (name, set) in [("oracle2", &[0usize, 1][..]), ("oracle7", &(0..PREDICTORS).collect::<Vec<_>>()[..])] {
+    for (name, set) in [
+        ("oracle2", &[0usize, 1][..]),
+        ("oracle7", &(0..PREDICTORS).collect::<Vec<_>>()[..]),
+    ] {
         let mut entropy = Entropy::new();
         let started = Instant::now();
         for t in 1..frames {
             for p in 0..w * h {
-                let predicted: Vec<[i32; PREDICTORS]> = (0..3).map(|ch| predict(t, p, ch)).collect();
+                let predicted: Vec<[i32; PREDICTORS]> =
+                    (0..3).map(|ch| predict(t, p, ch)).collect();
                 let best = *set
                     .iter()
                     .min_by_key(|&&k| {
@@ -184,7 +209,11 @@ fn main() -> Result<(), Error> {
     }
     // Which predictors the causal PCP selection actually used.
     let samples = ((frames - 1) * w * h) as f64;
-    println!("source={} width={w} height={h} frames={frames} predictors={}", args[0], NAMES.join(","));
+    println!(
+        "source={} width={w} height={h} frames={frames} predictors={}",
+        args[0],
+        NAMES.join(",")
+    );
     let base = rows[1].1.bits_per_pixel();
     for (name, entropy, seconds) in &rows {
         let bits = entropy.bits_per_pixel();

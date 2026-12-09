@@ -1,0 +1,152 @@
+{
+  "schema": "vvf.kev.corpus-protocol/v1",
+  "fixed_before_execution": true,
+  "repetitions": 3,
+  "rotation": "disabled; native coded sample coordinates",
+  "cases": [
+    {
+      "case_id": "big-buck-bunny-5-top-left-8",
+      "source_programme": "big-buck-bunny",
+      "source": "/tmp/vvf-kev-public/bbb.ogg",
+      "seconds": 5,
+      "x": 0,
+      "y": 0,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "development"
+    },
+    {
+      "case_id": "big-buck-bunny-5-top-left-32",
+      "source_programme": "big-buck-bunny",
+      "source": "/tmp/vvf-kev-public/bbb.ogg",
+      "seconds": 5,
+      "x": 0,
+      "y": 0,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "development"
+    },
+    {
+      "case_id": "big-buck-bunny-5-centre-8",
+      "source_programme": "big-buck-bunny",
+      "source": "/tmp/vvf-kev-public/bbb.ogg",
+      "seconds": 5,
+      "x": 296,
+      "y": 136,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "development"
+    },
+    {
+      "case_id": "big-buck-bunny-5-centre-32",
+      "source_programme": "big-buck-bunny",
+      "source": "/tmp/vvf-kev-public/bbb.ogg",
+      "seconds": 5,
+      "x": 296,
+      "y": 136,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "development"
+    },
+    {
+      "case_id": "big-buck-bunny-5-bottom-right-8",
+      "source_programme": "big-buck-bunny",
+      "source": "/tmp/vvf-kev-public/bbb.ogg",
+      "seconds": 5,
+      "x": 592,
+      "y": 272,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "development"
+    },
+    {
+      "case_id": "big-buck-bunny-5-bottom-right-32",
+      "source_programme": "big-buck-bunny",
+      "source": "/tmp/vvf-kev-public/bbb.ogg",
+      "seconds": 5,
+      "x": 592,
+      "y": 272,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "development"
+    },
+    {
+      "case_id": "big-buck-bunny-20-top-left-8",
+      "source_programme": "big-buck-bunny",
+      "source": "/tmp/vvf-kev-public/bbb.ogg",
+      "seconds": 20,
+      "x": 0,
+      "y": 0,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "development"
+    },
+    {
+      "case_id": "big-buck-bunny-20-top-left-32",
+      "source_programme": "big-buck-bunny",
+      "source": "/tmp/vvf-kev-public/bbb.ogg",
+      "seconds": 20,
+      "x": 0,
+      "y": 0,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "development"
+    },
+    {
+      "case_id": "big-buck-bunny-20-centre-8",
+      "source_programme": "big-buck-bunny",
+      "source": "/tmp/vvf-kev-public/bbb.ogg",
+      "seconds": 20,
+      "x": 296,
+      "y": 136,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "development"
+    },
+    {
+      "case_id": "big-buck-bunny-20-centre-32",
+      "source_programme": "big-buck-bunny",
+      "source": "/tmp/vvf-kev-public/bbb.ogg",
+      "seconds": 20,
+      "x": 296,
+      "y": 136,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "development"
+    },
+    {
+      "case_id": "big-buck-bunny-20-bottom-right-8",
+      "source_programme": "big-buck-bunny",
+      "source": "/tmp/vvf-kev-public/bbb.ogg",
+      "seconds": 20,
+      "x": 592,
+      "y": 272,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "development"
+    },
+    {
+      "case_id": "big-buck-bunny-20-bottom-right-32",
+      "source_programme": "big-buck-bunny",
+      "source": "/tmp/vvf-kev-public/bbb.ogg",
+      "seconds": 20,
+      "x": 592,
+      "y": 272,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "development"
+    }
+  ]
+}

@@ -1,0 +1,370 @@
+{
+  "schema": 1,
+  "scope": "candidate construction inclusive times; upstream scene compile measured separately",
+  "exclusive_time_ns": null,
+  "allocation_bytes": null,
+  "per_candidate_decode_ns": null,
+  "reference": "docs/evidence/planner-profile.md",
+  "records": [
+    {
+      "source_programme": "synthetic-static",
+      "run": 0,
+      "candidate": "Programme(0)",
+      "planning_ns": 141360,
+      "bytes": 65,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-static",
+      "run": 0,
+      "candidate": "Replan",
+      "planning_ns": 281828,
+      "bytes": 65,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-static",
+      "run": 0,
+      "candidate": "Samples",
+      "planning_ns": 7736116,
+      "bytes": 97,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-fade",
+      "run": 0,
+      "candidate": "Programme(0)",
+      "planning_ns": 214515,
+      "bytes": 71,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-fade",
+      "run": 0,
+      "candidate": "Replan",
+      "planning_ns": 359430,
+      "bytes": 71,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-fade",
+      "run": 0,
+      "candidate": "Samples",
+      "planning_ns": 6145342,
+      "bytes": 98,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-noise",
+      "run": 0,
+      "candidate": "Programme(0)",
+      "planning_ns": 1891292,
+      "bytes": 12880,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-noise",
+      "run": 0,
+      "candidate": "Replan",
+      "planning_ns": 2156276,
+      "bytes": 12880,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-noise",
+      "run": 0,
+      "candidate": "Samples",
+      "planning_ns": 4999504,
+      "bytes": 12952,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-static",
+      "run": 1,
+      "candidate": "Programme(0)",
+      "planning_ns": 89915,
+      "bytes": 65,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-static",
+      "run": 1,
+      "candidate": "Replan",
+      "planning_ns": 181008,
+      "bytes": 65,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-static",
+      "run": 1,
+      "candidate": "Samples",
+      "planning_ns": 4996616,
+      "bytes": 97,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-fade",
+      "run": 1,
+      "candidate": "Programme(0)",
+      "planning_ns": 142687,
+      "bytes": 71,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-fade",
+      "run": 1,
+      "candidate": "Replan",
+      "planning_ns": 241695,
+      "bytes": 71,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-fade",
+      "run": 1,
+      "candidate": "Samples",
+      "planning_ns": 3925176,
+      "bytes": 98,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-noise",
+      "run": 1,
+      "candidate": "Programme(0)",
+      "planning_ns": 1889155,
+      "bytes": 12880,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-noise",
+      "run": 1,
+      "candidate": "Replan",
+      "planning_ns": 2183899,
+      "bytes": 12880,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-noise",
+      "run": 1,
+      "candidate": "Samples",
+      "planning_ns": 5063385,
+      "bytes": 12952,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-static",
+      "run": 2,
+      "candidate": "Programme(0)",
+      "planning_ns": 89847,
+      "bytes": 65,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-static",
+      "run": 2,
+      "candidate": "Replan",
+      "planning_ns": 180780,
+      "bytes": 65,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-static",
+      "run": 2,
+      "candidate": "Samples",
+      "planning_ns": 3587501,
+      "bytes": 97,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-fade",
+      "run": 2,
+      "candidate": "Programme(0)",
+      "planning_ns": 121126,
+      "bytes": 71,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-fade",
+      "run": 2,
+      "candidate": "Replan",
+      "planning_ns": 226043,
+      "bytes": 71,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-fade",
+      "run": 2,
+      "candidate": "Samples",
+      "planning_ns": 3586061,
+      "bytes": 98,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-noise",
+      "run": 2,
+      "candidate": "Programme(0)",
+      "planning_ns": 1896019,
+      "bytes": 12880,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-noise",
+      "run": 2,
+      "candidate": "Replan",
+      "planning_ns": 2144652,
+      "bytes": 12880,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-noise",
+      "run": 2,
+      "candidate": "Samples",
+      "planning_ns": 4995887,
+      "bytes": 12952,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-static",
+      "run": 3,
+      "candidate": "Programme(0)",
+      "planning_ns": 248716,
+      "bytes": 65,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-static",
+      "run": 3,
+      "candidate": "Replan",
+      "planning_ns": 375577,
+      "bytes": 65,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-static",
+      "run": 3,
+      "candidate": "Samples",
+      "planning_ns": 7646779,
+      "bytes": 97,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-fade",
+      "run": 3,
+      "candidate": "Programme(0)",
+      "planning_ns": 124247,
+      "bytes": 71,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-fade",
+      "run": 3,
+      "candidate": "Replan",
+      "planning_ns": 211951,
+      "bytes": 71,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-fade",
+      "run": 3,
+      "candidate": "Samples",
+      "planning_ns": 3614673,
+      "bytes": 98,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-noise",
+      "run": 3,
+      "candidate": "Programme(0)",
+      "planning_ns": 1877846,
+      "bytes": 12880,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-noise",
+      "run": 3,
+      "candidate": "Replan",
+      "planning_ns": 2207382,
+      "bytes": 12880,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-noise",
+      "run": 3,
+      "candidate": "Samples",
+      "planning_ns": 5031195,
+      "bytes": 12952,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-static",
+      "run": 4,
+      "candidate": "Programme(0)",
+      "planning_ns": 90983,
+      "bytes": 65,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-static",
+      "run": 4,
+      "candidate": "Replan",
+      "planning_ns": 185338,
+      "bytes": 65,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-static",
+      "run": 4,
+      "candidate": "Samples",
+      "planning_ns": 5354168,
+      "bytes": 97,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-fade",
+      "run": 4,
+      "candidate": "Programme(0)",
+      "planning_ns": 120894,
+      "bytes": 71,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-fade",
+      "run": 4,
+      "candidate": "Replan",
+      "planning_ns": 209015,
+      "bytes": 71,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-fade",
+      "run": 4,
+      "candidate": "Samples",
+      "planning_ns": 4635432,
+      "bytes": 98,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-noise",
+      "run": 4,
+      "candidate": "Programme(0)",
+      "planning_ns": 3443411,
+      "bytes": 12880,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-noise",
+      "run": 4,
+      "candidate": "Replan",
+      "planning_ns": 2257859,
+      "bytes": 12880,
+      "status": "Constructed"
+    },
+    {
+      "source_programme": "synthetic-noise",
+      "run": 4,
+      "candidate": "Samples",
+      "planning_ns": 6848634,
+      "bytes": 12952,
+      "status": "Constructed"
+    }
+  ]
+}

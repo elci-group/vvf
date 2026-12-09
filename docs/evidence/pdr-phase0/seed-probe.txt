@@ -1,0 +1,12 @@
+file=/tmp/claude-1000/s/450856349412/scratchpad/reseg/iphone-s64.vvf samples_bricks=40 cut_frames=16 cuts_after_first=120
+cuts 1.. fresh bytes 40.676 MB
+  inherit (tree, dependent)                    +1.053 MB vs fresh (+2.59%)
+  seed-inh (96 ratios, dependent)              +0.155 MB vs fresh (+0.38%)
+  seed-self (96 ratios + 192 B, independent)   +0.247 MB vs fresh (+0.61%)
+43.76 s 202496 KiB
+file=/tmp/claude-1000/s/450856349412/scratchpad/reseg/4k-s64.vvf samples_bricks=91 cut_frames=16 cuts_after_first=273
+cuts 1.. fresh bytes 15.541 MB
+  inherit (tree, dependent)                    +0.046 MB vs fresh (+0.30%)
+  seed-inh (96 ratios, dependent)              +0.001 MB vs fresh (+0.01%)
+  seed-self (96 ratios + 192 B, independent)   +0.087 MB vs fresh (+0.56%)
+110.98 s 159072 KiB

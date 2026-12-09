@@ -143,10 +143,7 @@ impl<'a> LeaseCoordinator<'a> {
             .slots
             .get(&task)
             .ok_or(Error::Invalid("DX unknown task"))?;
-        if slot.active.is_some()
-            || slot.accepted.is_some()
-            || !self.execution.is_ready(task)
-        {
+        if slot.active.is_some() || slot.accepted.is_some() || !self.execution.is_ready(task) {
             return Err(Error::Invalid("DX task not assignable"));
         }
         let attempt = slot

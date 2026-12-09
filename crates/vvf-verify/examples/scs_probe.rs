@@ -124,7 +124,9 @@ fn main() -> Result<(), Error> {
     let video = source_read(&mut std::io::BufReader::new(file), &limits)?;
     let tile: u32 = args[1].parse().map_err(|_| Error::Invalid("tile"))?;
     let window: usize = args[2].parse().map_err(|_| Error::Invalid("window"))?;
-    let spill_window: usize = args[3].parse().map_err(|_| Error::Invalid("spill window"))?;
+    let spill_window: usize = args[3]
+        .parse()
+        .map_err(|_| Error::Invalid("spill window"))?;
     let mut options = SceneCompileOptions::default();
     options.pixels.max_work = limits.max_work;
     let encode = encode_options(&options);
@@ -150,7 +152,8 @@ fn main() -> Result<(), Error> {
                 // Pass 2: discovery (planner and stages).
                 plan_reuse::take_stats();
                 let rss = phase_start();
-                let (alt, t_alt) = timed(|| compile_scene_alternatives(&samples, &options, &limits));
+                let (alt, t_alt) =
+                    timed(|| compile_scene_alternatives(&samples, &options, &limits));
                 let rss_alt = phase_peak(rss);
                 let alt = alt?;
                 let (planned, reused) = plan_reuse::take_stats();
@@ -166,8 +169,9 @@ fn main() -> Result<(), Error> {
                 let rss = phase_start();
                 let (native, t_native) = timed(|| encode_scene(&alt.primary, &encode, &limits));
                 let native = native?;
-                let scenes: Vec<&vvf_core::Scene> =
-                    std::iter::once(&alt.primary).chain(alt.field_only.as_ref()).collect();
+                let scenes: Vec<&vvf_core::Scene> = std::iter::once(&alt.primary)
+                    .chain(alt.field_only.as_ref())
+                    .collect();
                 let (coded, t_coded) = timed(|| {
                     encode_coded_excluding(&scenes, Some(&samples), &limits, Exclusion::Geometry)
                 });
@@ -191,8 +195,7 @@ fn main() -> Result<(), Error> {
 
                 // Pass 2: certification.
                 let rss = phase_start();
-                let (error, t_verify) =
-                    timed(|| verify_brick(&winner, &samples, 0, &limits));
+                let (error, t_verify) = timed(|| verify_brick(&winner, &samples, 0, &limits));
                 let rss_verify = phase_peak(rss);
                 error?;
                 let (_, t_digest) = timed(|| digest(&samples));

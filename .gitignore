@@ -8,3 +8,6 @@ __pycache__/
 
 # Nested cargo build dirs (root /target/ does not cover them)
 apps/vvfa-player/target/
+
+# Local media supplied for measurement (personal footage, third-party audio); not for the public repository
+/test-assets/

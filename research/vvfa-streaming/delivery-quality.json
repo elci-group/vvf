@@ -1,0 +1,17 @@
+{
+  "listening_conducted":false,
+  "stoi":null,
+  "visqol":null,
+  "note":"SNR and spectral distance are objective. They are not a claim of perceptual transparency.",
+  "rows":[
+  {"asset":"iphone","label":"vvfa-d-64k-archival","fidelity":"approximate","bitrate_bps":56238.642094,"snr_delivery_db":42.374878,"snr_source_db":0.120688,"segmental_snr_db":33.696658,"max_abs_error":63,"clipping":0,"log_spectral_distance_db":3.462581,"onset_preservation":1.000000,"band_energy_l1":0.000054,"listening_conducted":false},
+  {"asset":"iphone","label":"vvfa-d-64k-full-analysis","fidelity":"approximate","bitrate_bps":51841.622114,"snr_delivery_db":41.806883,"snr_source_db":0.120727,"segmental_snr_db":31.823354,"max_abs_error":63,"clipping":0,"log_spectral_distance_db":null,"onset_preservation":null,"band_energy_l1":null,"listening_conducted":false},
+  {"asset":"iphone","label":"vvfa-d-64k-stored","fidelity":"approximate","bitrate_bps":56574.605708,"snr_delivery_db":42.330197,"snr_source_db":0.120577,"segmental_snr_db":33.706602,"max_abs_error":63,"clipping":0,"log_spectral_distance_db":null,"onset_preservation":null,"band_energy_l1":null,"listening_conducted":false},
+  {"asset":"interview","label":"vvfa-d-64k-archival","fidelity":"approximate","bitrate_bps":62718.776154,"snr_delivery_db":26.816109,"snr_source_db":-0.566651,"segmental_snr_db":23.487666,"max_abs_error":511,"clipping":0,"log_spectral_distance_db":5.577128,"onset_preservation":1.000000,"band_energy_l1":0.010280,"listening_conducted":false},
+  {"asset":"interview","label":"vvfa-d-64k-full-analysis","fidelity":"approximate","bitrate_bps":63143.817679,"snr_delivery_db":26.753789,"snr_source_db":-0.567241,"segmental_snr_db":23.430851,"max_abs_error":511,"clipping":0,"log_spectral_distance_db":null,"onset_preservation":null,"band_energy_l1":null,"listening_conducted":false},
+  {"asset":"interview","label":"vvfa-d-64k-stored","fidelity":"approximate","bitrate_bps":62990.382213,"snr_delivery_db":26.768590,"snr_source_db":-0.567339,"segmental_snr_db":23.435382,"max_abs_error":511,"clipping":0,"log_spectral_distance_db":null,"onset_preservation":null,"band_energy_l1":null,"listening_conducted":false},
+  {"asset":"suno","label":"vvfa-d-64k-archival","fidelity":"approximate","bitrate_bps":59821.983003,"snr_delivery_db":21.510529,"snr_source_db":3.091706,"segmental_snr_db":19.291117,"max_abs_error":1023,"clipping":0,"log_spectral_distance_db":4.494268,"onset_preservation":0.989691,"band_energy_l1":0.005482,"listening_conducted":false},
+  {"asset":"suno","label":"vvfa-d-64k-full-analysis","fidelity":"approximate","bitrate_bps":61549.801700,"snr_delivery_db":21.586654,"snr_source_db":3.089708,"segmental_snr_db":19.350629,"max_abs_error":1023,"clipping":0,"log_spectral_distance_db":null,"onset_preservation":null,"band_energy_l1":null,"listening_conducted":false},
+  {"asset":"suno","label":"vvfa-d-64k-stored","fidelity":"approximate","bitrate_bps":60155.977337,"snr_delivery_db":21.500064,"snr_source_db":3.086310,"segmental_snr_db":19.247659,"max_abs_error":1023,"clipping":0,"log_spectral_distance_db":null,"onset_preservation":null,"band_energy_l1":null,"listening_conducted":false}
+  ]
+}

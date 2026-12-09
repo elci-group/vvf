@@ -478,7 +478,6 @@ fn try_clone_scene(dense: &Scene) -> Result<Scene, Error> {
     })
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::optimise;

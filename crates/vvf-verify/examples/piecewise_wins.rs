@@ -72,7 +72,10 @@ fn main() -> Result<(), Error> {
     let video = source_read(&mut std::io::BufReader::new(file), &limits)?;
     let tile: u32 = args[1].parse().map_err(|_| Error::Invalid("tile"))?;
     let window: usize = args[2].parse().map_err(|_| Error::Invalid("window"))?;
-    let max_bricks: usize = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(usize::MAX);
+    let max_bricks: usize = args
+        .get(3)
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(usize::MAX);
     let stride: usize = args.get(4).and_then(|s| s.parse().ok()).unwrap_or(1);
     // Optional sixth argument: the lossy error bound (default 0, lossless).
     let max_error: u8 = args.get(5).and_then(|s| s.parse().ok()).unwrap_or(0);
@@ -107,8 +110,14 @@ fn main() -> Result<(), Error> {
                 let with = compile(&samples, &plain, &limits)?;
                 let without = compile(&samples, &plain, &no_piecewise)?;
                 let started = Instant::now();
-                let bytes_with =
-                    compile_brick_with(&samples, &full, &limits, BrickSearch::MotionOrModulation, true)?.len();
+                let bytes_with = compile_brick_with(
+                    &samples,
+                    &full,
+                    &limits,
+                    BrickSearch::MotionOrModulation,
+                    true,
+                )?
+                .len();
                 let t_with = started.elapsed().as_millis();
                 let started = Instant::now();
                 let bytes_without = compile_brick_with(
@@ -128,14 +137,17 @@ fn main() -> Result<(), Error> {
                         };
                         wins += 1;
                         let (start, end) = (gate.start as usize, gate.end as usize);
-                        let timeline: Vec<Rgb> =
-                            samples.frames[start..end].iter().map(|f| f[pixel]).collect();
+                        let timeline: Vec<Rgb> = samples.frames[start..end]
+                            .iter()
+                            .map(|f| f[pixel])
+                            .collect();
                         let len = timeline.len();
                         let mut max_dev = 0i32;
                         let mut turns = 0usize;
                         let mut max_step = 0i32;
                         for c in 0..3 {
-                            let (a, b) = (i32::from(timeline[0][c]), i32::from(timeline[len - 1][c]));
+                            let (a, b) =
+                                (i32::from(timeline[0][c]), i32::from(timeline[len - 1][c]));
                             let mut last_sign = 0i32;
                             for (i, v) in timeline.iter().enumerate() {
                                 let line = a + (b - a) * i as i32 / (len as i32 - 1).max(1);

@@ -10,6 +10,7 @@ type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
 fn vvf(args: &[&str]) -> Result<Output> {
     Ok(Command::new(env!("CARGO_BIN_EXE_vvf"))
+        .env("VVF_ALLOW_ANY_MEMORY_BUDGET", "1")
         .args(args)
         .output()?)
 }
@@ -116,6 +117,7 @@ fn default_encode_considers_v13_from_stdin_lossy_and_under_a_budget() -> Result<
     // source samples directly.
     let target = path(&dir, "stdin.vvf");
     let mut child = Command::new(env!("CARGO_BIN_EXE_vvf"))
+        .env("VVF_ALLOW_ANY_MEMORY_BUDGET", "1")
         .args(["encode", "-", "-o", &target])
         .stdin(std::process::Stdio::piped())
         .stdout(std::process::Stdio::piped())

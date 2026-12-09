@@ -1,0 +1,90 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "name": "file: docs/directives/VVF-AUD-002.md",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (12656 bytes)"
+    },
+    {
+      "name": "file: docs/evidence/audio-completion.md",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (10645 bytes)"
+    },
+    {
+      "name": "file: tools/audio_qualify.py",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (50389 bytes)"
+    },
+    {
+      "name": "file: crates/vvf-container/tests/audio_conformance.rs",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (8360 bytes)"
+    },
+    {
+      "name": "file: .github/workflows/audio.yml",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (6710 bytes)"
+    },
+    {
+      "name": "file: crates/vvf-container/tests/audio_profiles.rs",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (4538 bytes)"
+    },
+    {
+      "name": "audio codec and conformance release",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 1564 ms)"
+    },
+    {
+      "name": "standalone CLI regression",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 552 ms)"
+    },
+    {
+      "name": "qualification harness regression",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 1509 ms)"
+    },
+    {
+      "name": "standalone audio process integration",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 602 ms)"
+    },
+    {
+      "name": "audio conformance debug arithmetic",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 8675 ms)"
+    },
+    {
+      "name": "bounded audio mutation smoke",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 1610 ms)"
+    },
+    {
+      "name": "new audio target clippy",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 3720 ms)"
+    },
+    {
+      "name": "new audio target format",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 109 ms)"
+    }
+  ],
+  "duration_ms": 18373
+}

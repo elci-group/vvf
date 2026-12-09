@@ -1,0 +1,1031 @@
+{
+  "schema": "vvf.heuristic-control/v1",
+  "development_fits": [
+    {
+      "depth": 0,
+      "selected_bytes": 1523250,
+      "regret_bytes": 26483
+    },
+    {
+      "depth": 1,
+      "selected_bytes": 1504264,
+      "regret_bytes": 7497
+    },
+    {
+      "depth": 2,
+      "selected_bytes": 1496768,
+      "regret_bytes": 1
+    }
+  ],
+  "qualified": false,
+  "methodology": "Exact deterministic depth 0/1/2 search; minimum 3 training cases per leaf; minimizes aggregate measured serialized bytes. Depth selected by leave-one-programme-out development folds, ties prefer shallower depth; validation loaded only after final model persisted. Features only, no source identifiers in predictor. Validation labels were previously observed and are not untouched qualification. Predictions and storage effects are hypothetical; no search skipped.",
+  "selected_depth": 0,
+  "fit_ns": 7701,
+  "cv_regret_bytes": {
+    "0": 113786,
+    "1": 113786,
+    "2": 113786
+  },
+  "cv_folds": [
+    {
+      "held_source": "interview",
+      "depth": 0,
+      "storage_regret_percent": 27.804724692356064
+    },
+    {
+      "held_source": "interview",
+      "depth": 1,
+      "storage_regret_percent": 27.804724692356064
+    },
+    {
+      "held_source": "interview",
+      "depth": 2,
+      "storage_regret_percent": 27.804724692356064
+    },
+    {
+      "held_source": "iphone",
+      "depth": 0,
+      "storage_regret_percent": 5.622185331114005
+    },
+    {
+      "held_source": "iphone",
+      "depth": 1,
+      "storage_regret_percent": 5.622185331114005
+    },
+    {
+      "held_source": "iphone",
+      "depth": 2,
+      "storage_regret_percent": 5.622185331114005
+    }
+  ],
+  "prediction_ns_per_case": {
+    "median": 48.0,
+    "p95": 81.58333333333333
+  },
+  "results": {
+    "development": {
+      "repeat_threshold": {
+        "cases": 24,
+        "optimal_choices": 8,
+        "accuracy": 0.3333333333333333,
+        "cost_weighted_accuracy": 0.18854367502888061,
+        "reference_bytes": 1496767,
+        "selected_bytes": 1592394,
+        "storage_regret_percent": 6.388903550118363,
+        "worst_case_regret_percent": 26.282815626199962,
+        "predictions": [
+          {
+            "case_id": "iphone-0-top-left-8",
+            "candidate": "samples",
+            "bytes": 41622,
+            "decode_ns": 32377913
+          },
+          {
+            "case_id": "iphone-0-top-left-32",
+            "candidate": "samples",
+            "bytes": 180073,
+            "decode_ns": 121508666
+          },
+          {
+            "case_id": "iphone-0-centre-8",
+            "candidate": "samples",
+            "bytes": 52656,
+            "decode_ns": 28421386
+          },
+          {
+            "case_id": "iphone-0-centre-32",
+            "candidate": "samples",
+            "bytes": 232704,
+            "decode_ns": 119788269
+          },
+          {
+            "case_id": "iphone-0-bottom-right-8",
+            "candidate": "samples",
+            "bytes": 40589,
+            "decode_ns": 27110665
+          },
+          {
+            "case_id": "iphone-0-bottom-right-32",
+            "candidate": "samples",
+            "bytes": 177479,
+            "decode_ns": 112762216
+          },
+          {
+            "case_id": "iphone-6-top-left-8",
+            "candidate": "samples",
+            "bytes": 41733,
+            "decode_ns": 26109863
+          },
+          {
+            "case_id": "iphone-6-top-left-32",
+            "candidate": "samples",
+            "bytes": 156381,
+            "decode_ns": 109518992
+          },
+          {
+            "case_id": "iphone-6-centre-8",
+            "candidate": "samples",
+            "bytes": 64955,
+            "decode_ns": 30451015
+          },
+          {
+            "case_id": "iphone-6-centre-32",
+            "candidate": "samples",
+            "bytes": 246973,
+            "decode_ns": 122878640
+          },
+          {
+            "case_id": "iphone-6-bottom-right-8",
+            "candidate": "samples",
+            "bytes": 36495,
+            "decode_ns": 26100558
+          },
+          {
+            "case_id": "iphone-6-bottom-right-32",
+            "candidate": "samples",
+            "bytes": 168151,
+            "decode_ns": 118654192
+          },
+          {
+            "case_id": "interview-10-top-left-8",
+            "candidate": "programme",
+            "bytes": 3546,
+            "decode_ns": 7968694
+          },
+          {
+            "case_id": "interview-10-top-left-32",
+            "candidate": "programme",
+            "bytes": 15433,
+            "decode_ns": 16398621
+          },
+          {
+            "case_id": "interview-10-centre-8",
+            "candidate": "programme",
+            "bytes": 365,
+            "decode_ns": 6821117
+          },
+          {
+            "case_id": "interview-10-centre-32",
+            "candidate": "programme",
+            "bytes": 1045,
+            "decode_ns": 8766157
+          },
+          {
+            "case_id": "interview-10-bottom-right-8",
+            "candidate": "programme",
+            "bytes": 11395,
+            "decode_ns": 10235635
+          },
+          {
+            "case_id": "interview-10-bottom-right-32",
+            "candidate": "programme",
+            "bytes": 34353,
+            "decode_ns": 25750945
+          },
+          {
+            "case_id": "interview-520-top-left-8",
+            "candidate": "programme",
+            "bytes": 298,
+            "decode_ns": 3666720
+          },
+          {
+            "case_id": "interview-520-top-left-32",
+            "candidate": "programme",
+            "bytes": 6707,
+            "decode_ns": 26227168
+          },
+          {
+            "case_id": "interview-520-centre-8",
+            "candidate": "programme",
+            "bytes": 3799,
+            "decode_ns": 6410866
+          },
+          {
+            "case_id": "interview-520-centre-32",
+            "candidate": "programme",
+            "bytes": 6061,
+            "decode_ns": 20195782
+          },
+          {
+            "case_id": "interview-520-bottom-right-8",
+            "candidate": "programme",
+            "bytes": 7095,
+            "decode_ns": 9570036
+          },
+          {
+            "case_id": "interview-520-bottom-right-32",
+            "candidate": "programme",
+            "bytes": 62486,
+            "decode_ns": 43485103
+          }
+        ]
+      },
+      "always_programme": {
+        "cases": 24,
+        "optimal_choices": 10,
+        "accuracy": 0.4166666666666667,
+        "cost_weighted_accuracy": 0.2903066792628973,
+        "reference_bytes": 1496767,
+        "selected_bytes": 1523250,
+        "storage_regret_percent": 1.76934686561101,
+        "worst_case_regret_percent": 26.282815626199962,
+        "predictions": [
+          {
+            "case_id": "iphone-0-top-left-8",
+            "candidate": "programme",
+            "bytes": 40313,
+            "decode_ns": 18832624
+          },
+          {
+            "case_id": "iphone-0-top-left-32",
+            "candidate": "programme",
+            "bytes": 172143,
+            "decode_ns": 78542789
+          },
+          {
+            "case_id": "iphone-0-centre-8",
+            "candidate": "programme",
+            "bytes": 49651,
+            "decode_ns": 19598207
+          },
+          {
+            "case_id": "iphone-0-centre-32",
+            "candidate": "programme",
+            "bytes": 223892,
+            "decode_ns": 72636887
+          },
+          {
+            "case_id": "iphone-0-bottom-right-8",
+            "candidate": "programme",
+            "bytes": 39450,
+            "decode_ns": 19414811
+          },
+          {
+            "case_id": "iphone-0-bottom-right-32",
+            "candidate": "programme",
+            "bytes": 169576,
+            "decode_ns": 69758011
+          },
+          {
+            "case_id": "iphone-6-top-left-8",
+            "candidate": "programme",
+            "bytes": 34889,
+            "decode_ns": 17364153
+          },
+          {
+            "case_id": "iphone-6-top-left-32",
+            "candidate": "programme",
+            "bytes": 150802,
+            "decode_ns": 62101987
+          },
+          {
+            "case_id": "iphone-6-centre-8",
+            "candidate": "programme",
+            "bytes": 57620,
+            "decode_ns": 19201148
+          },
+          {
+            "case_id": "iphone-6-centre-32",
+            "candidate": "programme",
+            "bytes": 237700,
+            "decode_ns": 72389630
+          },
+          {
+            "case_id": "iphone-6-bottom-right-8",
+            "candidate": "programme",
+            "bytes": 33958,
+            "decode_ns": 18270983
+          },
+          {
+            "case_id": "iphone-6-bottom-right-32",
+            "candidate": "programme",
+            "bytes": 160673,
+            "decode_ns": 74706839
+          },
+          {
+            "case_id": "interview-10-top-left-8",
+            "candidate": "programme",
+            "bytes": 3546,
+            "decode_ns": 7968694
+          },
+          {
+            "case_id": "interview-10-top-left-32",
+            "candidate": "programme",
+            "bytes": 15433,
+            "decode_ns": 16398621
+          },
+          {
+            "case_id": "interview-10-centre-8",
+            "candidate": "programme",
+            "bytes": 365,
+            "decode_ns": 6821117
+          },
+          {
+            "case_id": "interview-10-centre-32",
+            "candidate": "programme",
+            "bytes": 1045,
+            "decode_ns": 8766157
+          },
+          {
+            "case_id": "interview-10-bottom-right-8",
+            "candidate": "programme",
+            "bytes": 11395,
+            "decode_ns": 10235635
+          },
+          {
+            "case_id": "interview-10-bottom-right-32",
+            "candidate": "programme",
+            "bytes": 34353,
+            "decode_ns": 25750945
+          },
+          {
+            "case_id": "interview-520-top-left-8",
+            "candidate": "programme",
+            "bytes": 298,
+            "decode_ns": 3666720
+          },
+          {
+            "case_id": "interview-520-top-left-32",
+            "candidate": "programme",
+            "bytes": 6707,
+            "decode_ns": 26227168
+          },
+          {
+            "case_id": "interview-520-centre-8",
+            "candidate": "programme",
+            "bytes": 3799,
+            "decode_ns": 6410866
+          },
+          {
+            "case_id": "interview-520-centre-32",
+            "candidate": "programme",
+            "bytes": 6061,
+            "decode_ns": 20195782
+          },
+          {
+            "case_id": "interview-520-bottom-right-8",
+            "candidate": "programme",
+            "bytes": 7095,
+            "decode_ns": 9570036
+          },
+          {
+            "case_id": "interview-520-bottom-right-32",
+            "candidate": "programme",
+            "bytes": 62486,
+            "decode_ns": 43485103
+          }
+        ]
+      },
+      "always_replan": {
+        "cases": 24,
+        "optimal_choices": 14,
+        "accuracy": 0.5833333333333334,
+        "cost_weighted_accuracy": 0.689616556122917,
+        "reference_bytes": 1496767,
+        "selected_bytes": 1533913,
+        "storage_regret_percent": 2.4817489963367745,
+        "worst_case_regret_percent": 102.26035307704998,
+        "predictions": [
+          {
+            "case_id": "iphone-0-top-left-8",
+            "candidate": "replan",
+            "bytes": 39888,
+            "decode_ns": 19269406
+          },
+          {
+            "case_id": "iphone-0-top-left-32",
+            "candidate": "replan",
+            "bytes": 171906,
+            "decode_ns": 70200034
+          },
+          {
+            "case_id": "iphone-0-centre-8",
+            "candidate": "replan",
+            "bytes": 48784,
+            "decode_ns": 20585937
+          },
+          {
+            "case_id": "iphone-0-centre-32",
+            "candidate": "replan",
+            "bytes": 222965,
+            "decode_ns": 67847039
+          },
+          {
+            "case_id": "iphone-0-bottom-right-8",
+            "candidate": "replan",
+            "bytes": 37526,
+            "decode_ns": 18161629
+          },
+          {
+            "case_id": "iphone-0-bottom-right-32",
+            "candidate": "replan",
+            "bytes": 167714,
+            "decode_ns": 64510688
+          },
+          {
+            "case_id": "iphone-6-top-left-8",
+            "candidate": "replan",
+            "bytes": 34889,
+            "decode_ns": 17214893
+          },
+          {
+            "case_id": "iphone-6-top-left-32",
+            "candidate": "replan",
+            "bytes": 150802,
+            "decode_ns": 62689171
+          },
+          {
+            "case_id": "iphone-6-centre-8",
+            "candidate": "replan",
+            "bytes": 57580,
+            "decode_ns": 20353912
+          },
+          {
+            "case_id": "iphone-6-centre-32",
+            "candidate": "replan",
+            "bytes": 237690,
+            "decode_ns": 68827009
+          },
+          {
+            "case_id": "iphone-6-bottom-right-8",
+            "candidate": "replan",
+            "bytes": 32946,
+            "decode_ns": 21561871
+          },
+          {
+            "case_id": "iphone-6-bottom-right-32",
+            "candidate": "replan",
+            "bytes": 160481,
+            "decode_ns": 69095156
+          },
+          {
+            "case_id": "interview-10-top-left-8",
+            "candidate": "replan",
+            "bytes": 4072,
+            "decode_ns": 7286900
+          },
+          {
+            "case_id": "interview-10-top-left-32",
+            "candidate": "replan",
+            "bytes": 17932,
+            "decode_ns": 30882043
+          },
+          {
+            "case_id": "interview-10-centre-8",
+            "candidate": "replan",
+            "bytes": 399,
+            "decode_ns": 4117159
+          },
+          {
+            "case_id": "interview-10-centre-32",
+            "candidate": "replan",
+            "bytes": 1044,
+            "decode_ns": 7889139
+          },
+          {
+            "case_id": "interview-10-bottom-right-8",
+            "candidate": "replan",
+            "bytes": 12470,
+            "decode_ns": 15315017
+          },
+          {
+            "case_id": "interview-10-bottom-right-32",
+            "candidate": "replan",
+            "bytes": 37301,
+            "decode_ns": 49757622
+          },
+          {
+            "case_id": "interview-520-top-left-8",
+            "candidate": "replan",
+            "bytes": 298,
+            "decode_ns": 4413437
+          },
+          {
+            "case_id": "interview-520-top-left-32",
+            "candidate": "replan",
+            "bytes": 11295,
+            "decode_ns": 34047142
+          },
+          {
+            "case_id": "interview-520-centre-8",
+            "candidate": "replan",
+            "bytes": 3803,
+            "decode_ns": 4761089
+          },
+          {
+            "case_id": "interview-520-centre-32",
+            "candidate": "replan",
+            "bytes": 12259,
+            "decode_ns": 39840147
+          },
+          {
+            "case_id": "interview-520-bottom-right-8",
+            "candidate": "replan",
+            "bytes": 7761,
+            "decode_ns": 7225033
+          },
+          {
+            "case_id": "interview-520-bottom-right-32",
+            "candidate": "replan",
+            "bytes": 62108,
+            "decode_ns": 66884267
+          }
+        ]
+      },
+      "storage_tree": {
+        "cases": 24,
+        "optimal_choices": 10,
+        "accuracy": 0.4166666666666667,
+        "cost_weighted_accuracy": 0.2903066792628973,
+        "reference_bytes": 1496767,
+        "selected_bytes": 1523250,
+        "storage_regret_percent": 1.76934686561101,
+        "worst_case_regret_percent": 26.282815626199962,
+        "predictions": [
+          {
+            "case_id": "iphone-0-top-left-8",
+            "candidate": "programme",
+            "bytes": 40313,
+            "decode_ns": 18832624
+          },
+          {
+            "case_id": "iphone-0-top-left-32",
+            "candidate": "programme",
+            "bytes": 172143,
+            "decode_ns": 78542789
+          },
+          {
+            "case_id": "iphone-0-centre-8",
+            "candidate": "programme",
+            "bytes": 49651,
+            "decode_ns": 19598207
+          },
+          {
+            "case_id": "iphone-0-centre-32",
+            "candidate": "programme",
+            "bytes": 223892,
+            "decode_ns": 72636887
+          },
+          {
+            "case_id": "iphone-0-bottom-right-8",
+            "candidate": "programme",
+            "bytes": 39450,
+            "decode_ns": 19414811
+          },
+          {
+            "case_id": "iphone-0-bottom-right-32",
+            "candidate": "programme",
+            "bytes": 169576,
+            "decode_ns": 69758011
+          },
+          {
+            "case_id": "iphone-6-top-left-8",
+            "candidate": "programme",
+            "bytes": 34889,
+            "decode_ns": 17364153
+          },
+          {
+            "case_id": "iphone-6-top-left-32",
+            "candidate": "programme",
+            "bytes": 150802,
+            "decode_ns": 62101987
+          },
+          {
+            "case_id": "iphone-6-centre-8",
+            "candidate": "programme",
+            "bytes": 57620,
+            "decode_ns": 19201148
+          },
+          {
+            "case_id": "iphone-6-centre-32",
+            "candidate": "programme",
+            "bytes": 237700,
+            "decode_ns": 72389630
+          },
+          {
+            "case_id": "iphone-6-bottom-right-8",
+            "candidate": "programme",
+            "bytes": 33958,
+            "decode_ns": 18270983
+          },
+          {
+            "case_id": "iphone-6-bottom-right-32",
+            "candidate": "programme",
+            "bytes": 160673,
+            "decode_ns": 74706839
+          },
+          {
+            "case_id": "interview-10-top-left-8",
+            "candidate": "programme",
+            "bytes": 3546,
+            "decode_ns": 7968694
+          },
+          {
+            "case_id": "interview-10-top-left-32",
+            "candidate": "programme",
+            "bytes": 15433,
+            "decode_ns": 16398621
+          },
+          {
+            "case_id": "interview-10-centre-8",
+            "candidate": "programme",
+            "bytes": 365,
+            "decode_ns": 6821117
+          },
+          {
+            "case_id": "interview-10-centre-32",
+            "candidate": "programme",
+            "bytes": 1045,
+            "decode_ns": 8766157
+          },
+          {
+            "case_id": "interview-10-bottom-right-8",
+            "candidate": "programme",
+            "bytes": 11395,
+            "decode_ns": 10235635
+          },
+          {
+            "case_id": "interview-10-bottom-right-32",
+            "candidate": "programme",
+            "bytes": 34353,
+            "decode_ns": 25750945
+          },
+          {
+            "case_id": "interview-520-top-left-8",
+            "candidate": "programme",
+            "bytes": 298,
+            "decode_ns": 3666720
+          },
+          {
+            "case_id": "interview-520-top-left-32",
+            "candidate": "programme",
+            "bytes": 6707,
+            "decode_ns": 26227168
+          },
+          {
+            "case_id": "interview-520-centre-8",
+            "candidate": "programme",
+            "bytes": 3799,
+            "decode_ns": 6410866
+          },
+          {
+            "case_id": "interview-520-centre-32",
+            "candidate": "programme",
+            "bytes": 6061,
+            "decode_ns": 20195782
+          },
+          {
+            "case_id": "interview-520-bottom-right-8",
+            "candidate": "programme",
+            "bytes": 7095,
+            "decode_ns": 9570036
+          },
+          {
+            "case_id": "interview-520-bottom-right-32",
+            "candidate": "programme",
+            "bytes": 62486,
+            "decode_ns": 43485103
+          }
+        ]
+      }
+    },
+    "validation": {
+      "repeat_threshold": {
+        "cases": 12,
+        "optimal_choices": 6,
+        "accuracy": 0.5,
+        "cost_weighted_accuracy": 0.29433981960399747,
+        "reference_bytes": 212187,
+        "selected_bytes": 253784,
+        "storage_regret_percent": 19.603934265529933,
+        "worst_case_regret_percent": 31.775264577713216,
+        "predictions": [
+          {
+            "case_id": "music-0-top-left-8",
+            "candidate": "programme",
+            "bytes": 145,
+            "decode_ns": 5178523
+          },
+          {
+            "case_id": "music-0-top-left-32",
+            "candidate": "programme",
+            "bytes": 145,
+            "decode_ns": 5193424
+          },
+          {
+            "case_id": "music-0-centre-8",
+            "candidate": "programme",
+            "bytes": 302,
+            "decode_ns": 6422362
+          },
+          {
+            "case_id": "music-0-centre-32",
+            "candidate": "programme",
+            "bytes": 321,
+            "decode_ns": 5731568
+          },
+          {
+            "case_id": "music-0-bottom-right-8",
+            "candidate": "programme",
+            "bytes": 145,
+            "decode_ns": 3843436
+          },
+          {
+            "case_id": "music-0-bottom-right-32",
+            "candidate": "programme",
+            "bytes": 145,
+            "decode_ns": 5148372
+          },
+          {
+            "case_id": "music-120-top-left-8",
+            "candidate": "samples",
+            "bytes": 11621,
+            "decode_ns": 21980405
+          },
+          {
+            "case_id": "music-120-top-left-32",
+            "candidate": "samples",
+            "bytes": 70446,
+            "decode_ns": 109933322
+          },
+          {
+            "case_id": "music-120-centre-8",
+            "candidate": "samples",
+            "bytes": 25401,
+            "decode_ns": 27539252
+          },
+          {
+            "case_id": "music-120-centre-32",
+            "candidate": "samples",
+            "bytes": 86132,
+            "decode_ns": 121452540
+          },
+          {
+            "case_id": "music-120-bottom-right-8",
+            "candidate": "samples",
+            "bytes": 10691,
+            "decode_ns": 28246724
+          },
+          {
+            "case_id": "music-120-bottom-right-32",
+            "candidate": "samples",
+            "bytes": 48290,
+            "decode_ns": 93054859
+          }
+        ]
+      },
+      "always_programme": {
+        "cases": 12,
+        "optimal_choices": 6,
+        "accuracy": 0.5,
+        "cost_weighted_accuracy": 0.29433981960399747,
+        "reference_bytes": 212187,
+        "selected_bytes": 223443,
+        "storage_regret_percent": 5.304754768199738,
+        "worst_case_regret_percent": 34.52118540289004,
+        "predictions": [
+          {
+            "case_id": "music-0-top-left-8",
+            "candidate": "programme",
+            "bytes": 145,
+            "decode_ns": 5178523
+          },
+          {
+            "case_id": "music-0-top-left-32",
+            "candidate": "programme",
+            "bytes": 145,
+            "decode_ns": 5193424
+          },
+          {
+            "case_id": "music-0-centre-8",
+            "candidate": "programme",
+            "bytes": 302,
+            "decode_ns": 6422362
+          },
+          {
+            "case_id": "music-0-centre-32",
+            "candidate": "programme",
+            "bytes": 321,
+            "decode_ns": 5731568
+          },
+          {
+            "case_id": "music-0-bottom-right-8",
+            "candidate": "programme",
+            "bytes": 145,
+            "decode_ns": 3843436
+          },
+          {
+            "case_id": "music-0-bottom-right-32",
+            "candidate": "programme",
+            "bytes": 145,
+            "decode_ns": 5148372
+          },
+          {
+            "case_id": "music-120-top-left-8",
+            "candidate": "programme",
+            "bytes": 9924,
+            "decode_ns": 13834912
+          },
+          {
+            "case_id": "music-120-top-left-32",
+            "candidate": "programme",
+            "bytes": 61443,
+            "decode_ns": 63653529
+          },
+          {
+            "case_id": "music-120-centre-8",
+            "candidate": "programme",
+            "bytes": 20110,
+            "decode_ns": 19463816
+          },
+          {
+            "case_id": "music-120-centre-32",
+            "candidate": "programme",
+            "bytes": 75156,
+            "decode_ns": 86724789
+          },
+          {
+            "case_id": "music-120-bottom-right-8",
+            "candidate": "programme",
+            "bytes": 10985,
+            "decode_ns": 14069467
+          },
+          {
+            "case_id": "music-120-bottom-right-32",
+            "candidate": "programme",
+            "bytes": 44622,
+            "decode_ns": 60862798
+          }
+        ]
+      },
+      "always_replan": {
+        "cases": 12,
+        "optimal_choices": 12,
+        "accuracy": 1,
+        "cost_weighted_accuracy": 1.0,
+        "reference_bytes": 212187,
+        "selected_bytes": 212187,
+        "storage_regret_percent": 0.0,
+        "worst_case_regret_percent": 0.0,
+        "predictions": [
+          {
+            "case_id": "music-0-top-left-8",
+            "candidate": "replan",
+            "bytes": 145,
+            "decode_ns": 4484510
+          },
+          {
+            "case_id": "music-0-top-left-32",
+            "candidate": "replan",
+            "bytes": 145,
+            "decode_ns": 4904379
+          },
+          {
+            "case_id": "music-0-centre-8",
+            "candidate": "replan",
+            "bytes": 302,
+            "decode_ns": 4053417
+          },
+          {
+            "case_id": "music-0-centre-32",
+            "candidate": "replan",
+            "bytes": 321,
+            "decode_ns": 5528009
+          },
+          {
+            "case_id": "music-0-bottom-right-8",
+            "candidate": "replan",
+            "bytes": 145,
+            "decode_ns": 3469599
+          },
+          {
+            "case_id": "music-0-bottom-right-32",
+            "candidate": "replan",
+            "bytes": 145,
+            "decode_ns": 5865245
+          },
+          {
+            "case_id": "music-120-top-left-8",
+            "candidate": "replan",
+            "bytes": 9571,
+            "decode_ns": 14202804
+          },
+          {
+            "case_id": "music-120-top-left-32",
+            "candidate": "replan",
+            "bytes": 61350,
+            "decode_ns": 54972713
+          },
+          {
+            "case_id": "music-120-centre-8",
+            "candidate": "replan",
+            "bytes": 19276,
+            "decode_ns": 17903218
+          },
+          {
+            "case_id": "music-120-centre-32",
+            "candidate": "replan",
+            "bytes": 74025,
+            "decode_ns": 64111573
+          },
+          {
+            "case_id": "music-120-bottom-right-8",
+            "candidate": "replan",
+            "bytes": 8166,
+            "decode_ns": 13322375
+          },
+          {
+            "case_id": "music-120-bottom-right-32",
+            "candidate": "replan",
+            "bytes": 38596,
+            "decode_ns": 52287649
+          }
+        ]
+      },
+      "storage_tree": {
+        "cases": 12,
+        "optimal_choices": 6,
+        "accuracy": 0.5,
+        "cost_weighted_accuracy": 0.29433981960399747,
+        "reference_bytes": 212187,
+        "selected_bytes": 223443,
+        "storage_regret_percent": 5.304754768199738,
+        "worst_case_regret_percent": 34.52118540289004,
+        "predictions": [
+          {
+            "case_id": "music-0-top-left-8",
+            "candidate": "programme",
+            "bytes": 145,
+            "decode_ns": 5178523
+          },
+          {
+            "case_id": "music-0-top-left-32",
+            "candidate": "programme",
+            "bytes": 145,
+            "decode_ns": 5193424
+          },
+          {
+            "case_id": "music-0-centre-8",
+            "candidate": "programme",
+            "bytes": 302,
+            "decode_ns": 6422362
+          },
+          {
+            "case_id": "music-0-centre-32",
+            "candidate": "programme",
+            "bytes": 321,
+            "decode_ns": 5731568
+          },
+          {
+            "case_id": "music-0-bottom-right-8",
+            "candidate": "programme",
+            "bytes": 145,
+            "decode_ns": 3843436
+          },
+          {
+            "case_id": "music-0-bottom-right-32",
+            "candidate": "programme",
+            "bytes": 145,
+            "decode_ns": 5148372
+          },
+          {
+            "case_id": "music-120-top-left-8",
+            "candidate": "programme",
+            "bytes": 9924,
+            "decode_ns": 13834912
+          },
+          {
+            "case_id": "music-120-top-left-32",
+            "candidate": "programme",
+            "bytes": 61443,
+            "decode_ns": 63653529
+          },
+          {
+            "case_id": "music-120-centre-8",
+            "candidate": "programme",
+            "bytes": 20110,
+            "decode_ns": 19463816
+          },
+          {
+            "case_id": "music-120-centre-32",
+            "candidate": "programme",
+            "bytes": 75156,
+            "decode_ns": 86724789
+          },
+          {
+            "case_id": "music-120-bottom-right-8",
+            "candidate": "programme",
+            "bytes": 10985,
+            "decode_ns": 14069467
+          },
+          {
+            "case_id": "music-120-bottom-right-32",
+            "candidate": "programme",
+            "bytes": 44622,
+            "decode_ns": 60862798
+          }
+        ]
+      }
+    }
+  }
+}

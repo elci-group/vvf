@@ -1,0 +1,265 @@
+{
+  "schema": "vvf.audio.mechanism-diagnostics/v1",
+  "limitations": [
+    "One startup-inclusive run per ablation on two supplied held-out PCM assets.",
+    "Not a representative-corpus qualification or repeated timing campaign.",
+    "Frozen balanced profile was not changed in response to these results."
+  ],
+  "binary_sha256": "3e82c6c6feb577aeade0c4f08e21d1215beea8c4d100d86c9a9bea374926587a",
+  "results": [
+    {
+      "source": "suno-triggered",
+      "source_sha256": "31d27a47ccec7d1744b5a7a32de3337b97f9a56162b50d5f18041af406cfe3c4",
+      "variant": "no_sse",
+      "argv": [
+        "--profile",
+        "balanced",
+        "--no-sse"
+      ],
+      "encoded_bytes": 12646939,
+      "difference_from_balanced": 0,
+      "encode_s": 13.54358560899982,
+      "exact": true,
+      "encoded_sha256": "c02b3fd5c7a21c2b3a252e7aeaa45e2fe1fe39e8f0c03ae6b84a8b660f24bb97"
+    },
+    {
+      "source": "suno-triggered",
+      "source_sha256": "31d27a47ccec7d1744b5a7a32de3337b97f9a56162b50d5f18041af406cfe3c4",
+      "variant": "no_trp_including_lpc",
+      "argv": [
+        "--profile",
+        "balanced",
+        "--no-trp"
+      ],
+      "encoded_bytes": 22604052,
+      "difference_from_balanced": 9957113,
+      "encode_s": 2.9226471129995844,
+      "exact": true,
+      "encoded_sha256": "9ff6b27164b08e7c71862df2ba334d0295a55ce4aabb86d82714153e1435a7e7"
+    },
+    {
+      "source": "suno-triggered",
+      "source_sha256": "31d27a47ccec7d1744b5a7a32de3337b97f9a56162b50d5f18041af406cfe3c4",
+      "variant": "no_aadc",
+      "argv": [
+        "--profile",
+        "balanced",
+        "--no-aadc"
+      ],
+      "encoded_bytes": 14356164,
+      "difference_from_balanced": 1709225,
+      "encode_s": 7.4254392550001285,
+      "exact": true,
+      "encoded_sha256": "f1a94dac293a454bfe50729feda97f9dfdeffff07174e0c7101bfe1226690dc3"
+    },
+    {
+      "source": "suno-triggered",
+      "source_sha256": "31d27a47ccec7d1744b5a7a32de3337b97f9a56162b50d5f18041af406cfe3c4",
+      "variant": "no_lpc",
+      "argv": [
+        "--block-frames",
+        "4096",
+        "--rice",
+        "--rice-partitions",
+        "--no-psdr"
+      ],
+      "encoded_bytes": 14996653,
+      "difference_from_balanced": 2349714,
+      "encode_s": 5.203744983999968,
+      "exact": true,
+      "encoded_sha256": "0bcbcb8fc01886f4129e16dfbfac948229a95c2bd75e4e076734544f0420122b"
+    },
+    {
+      "source": "suno-triggered",
+      "source_sha256": "31d27a47ccec7d1744b5a7a32de3337b97f9a56162b50d5f18041af406cfe3c4",
+      "variant": "no_rice_including_partitions",
+      "argv": [
+        "--block-frames",
+        "4096",
+        "--lpc",
+        "--no-psdr"
+      ],
+      "encoded_bytes": 16899625,
+      "difference_from_balanced": 4252686,
+      "encode_s": 6.078587761000563,
+      "exact": true,
+      "encoded_sha256": "9d17cdfd2d2e890f2103b25989c371e828bcb2035884d33705fa27923c665f3f"
+    },
+    {
+      "source": "suno-triggered",
+      "source_sha256": "31d27a47ccec7d1744b5a7a32de3337b97f9a56162b50d5f18041af406cfe3c4",
+      "variant": "no_partitions",
+      "argv": [
+        "--block-frames",
+        "4096",
+        "--rice",
+        "--lpc",
+        "--no-psdr"
+      ],
+      "encoded_bytes": 12790058,
+      "difference_from_balanced": 143119,
+      "encode_s": 10.420062000000144,
+      "exact": true,
+      "encoded_sha256": "8773e74d5338436d18d84f3803f383026162e5bb4abc687d05012624b213725b"
+    },
+    {
+      "source": "suno-triggered",
+      "source_sha256": "31d27a47ccec7d1744b5a7a32de3337b97f9a56162b50d5f18041af406cfe3c4",
+      "variant": "with_psdr",
+      "argv": [
+        "--block-frames",
+        "4096",
+        "--rice",
+        "--rice-partitions",
+        "--lpc"
+      ],
+      "encoded_bytes": 12646939,
+      "difference_from_balanced": 0,
+      "encode_s": 20.781805288000214,
+      "exact": true,
+      "encoded_sha256": "c02b3fd5c7a21c2b3a252e7aeaa45e2fe1fe39e8f0c03ae6b84a8b660f24bb97"
+    },
+    {
+      "source": "suno-triggered",
+      "source_sha256": "31d27a47ccec7d1744b5a7a32de3337b97f9a56162b50d5f18041af406cfe3c4",
+      "variant": "with_adaptive",
+      "argv": [
+        "--profile",
+        "balanced",
+        "--adaptive-blocks"
+      ],
+      "encoded_bytes": 12606108,
+      "difference_from_balanced": -40831,
+      "encode_s": 24.90177138799936,
+      "exact": true,
+      "encoded_sha256": "9621557fa9aadcddfdba0fd05ce3de86b109f9daf45bd9138a8b3cd4eed31494"
+    },
+    {
+      "source": "iphone-camera",
+      "source_sha256": "cb682ce2cfc8324cedacf62de3c76d03af6e4878fcf316b50208c25d640bb0bc",
+      "variant": "no_sse",
+      "argv": [
+        "--profile",
+        "balanced",
+        "--no-sse"
+      ],
+      "encoded_bytes": 488525,
+      "difference_from_balanced": 0,
+      "encode_s": 0.2412223270002869,
+      "exact": true,
+      "encoded_sha256": "2fcc6e858dea8ad5e32a8a87709bc337f5200366953d06e61bc40b71bc1a8d52"
+    },
+    {
+      "source": "iphone-camera",
+      "source_sha256": "cb682ce2cfc8324cedacf62de3c76d03af6e4878fcf316b50208c25d640bb0bc",
+      "variant": "no_trp_including_lpc",
+      "argv": [
+        "--profile",
+        "balanced",
+        "--no-trp"
+      ],
+      "encoded_bytes": 872977,
+      "difference_from_balanced": 384452,
+      "encode_s": 0.0525993909996032,
+      "exact": true,
+      "encoded_sha256": "04f4ba00e1c854ea45843c342e4042a27b4d5104d277823231c59f5b0ff17cd1"
+    },
+    {
+      "source": "iphone-camera",
+      "source_sha256": "cb682ce2cfc8324cedacf62de3c76d03af6e4878fcf316b50208c25d640bb0bc",
+      "variant": "no_aadc",
+      "argv": [
+        "--profile",
+        "balanced",
+        "--no-aadc"
+      ],
+      "encoded_bytes": 488525,
+      "difference_from_balanced": 0,
+      "encode_s": 0.3257401979999486,
+      "exact": true,
+      "encoded_sha256": "2fcc6e858dea8ad5e32a8a87709bc337f5200366953d06e61bc40b71bc1a8d52"
+    },
+    {
+      "source": "iphone-camera",
+      "source_sha256": "cb682ce2cfc8324cedacf62de3c76d03af6e4878fcf316b50208c25d640bb0bc",
+      "variant": "no_lpc",
+      "argv": [
+        "--block-frames",
+        "4096",
+        "--rice",
+        "--rice-partitions",
+        "--no-psdr"
+      ],
+      "encoded_bytes": 598383,
+      "difference_from_balanced": 109858,
+      "encode_s": 0.11867759300002945,
+      "exact": true,
+      "encoded_sha256": "1d4cd2e4089c167e372970356499b11e6f19dc8b516d5d95edd1e2a698db121b"
+    },
+    {
+      "source": "iphone-camera",
+      "source_sha256": "cb682ce2cfc8324cedacf62de3c76d03af6e4878fcf316b50208c25d640bb0bc",
+      "variant": "no_rice_including_partitions",
+      "argv": [
+        "--block-frames",
+        "4096",
+        "--lpc",
+        "--no-psdr"
+      ],
+      "encoded_bytes": 665063,
+      "difference_from_balanced": 176538,
+      "encode_s": 0.13170287999946595,
+      "exact": true,
+      "encoded_sha256": "d811be8bc61045520821b67dcf4330a539653ac84f4776716f2bf5ae1007fdf9"
+    },
+    {
+      "source": "iphone-camera",
+      "source_sha256": "cb682ce2cfc8324cedacf62de3c76d03af6e4878fcf316b50208c25d640bb0bc",
+      "variant": "no_partitions",
+      "argv": [
+        "--block-frames",
+        "4096",
+        "--rice",
+        "--lpc",
+        "--no-psdr"
+      ],
+      "encoded_bytes": 492658,
+      "difference_from_balanced": 4133,
+      "encode_s": 0.24974748300064675,
+      "exact": true,
+      "encoded_sha256": "47534e72dafb20a152522c3e15f17bf2c2bff2ba36f78d4ed3abe4df78135861"
+    },
+    {
+      "source": "iphone-camera",
+      "source_sha256": "cb682ce2cfc8324cedacf62de3c76d03af6e4878fcf316b50208c25d640bb0bc",
+      "variant": "with_psdr",
+      "argv": [
+        "--block-frames",
+        "4096",
+        "--rice",
+        "--rice-partitions",
+        "--lpc"
+      ],
+      "encoded_bytes": 488525,
+      "difference_from_balanced": 0,
+      "encode_s": 0.30094495699995605,
+      "exact": true,
+      "encoded_sha256": "2fcc6e858dea8ad5e32a8a87709bc337f5200366953d06e61bc40b71bc1a8d52"
+    },
+    {
+      "source": "iphone-camera",
+      "source_sha256": "cb682ce2cfc8324cedacf62de3c76d03af6e4878fcf316b50208c25d640bb0bc",
+      "variant": "with_adaptive",
+      "argv": [
+        "--profile",
+        "balanced",
+        "--adaptive-blocks"
+      ],
+      "encoded_bytes": 487990,
+      "difference_from_balanced": -535,
+      "encode_s": 0.6146861050001462,
+      "exact": true,
+      "encoded_sha256": "cc151afc5978218eb633feb0b9f105e1c5084f0eb841b61531c3d3307606797a"
+    }
+  ]
+}

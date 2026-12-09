@@ -9,6 +9,7 @@ type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
 fn vvf(args: &[&str], stdin: Option<&[u8]>) -> Result<Output> {
     let mut child = Command::new(env!("CARGO_BIN_EXE_vvf"))
+        .env("VVF_ALLOW_ANY_MEMORY_BUDGET", "1")
         .args(args)
         .stdin(if stdin.is_some() {
             Stdio::piped()
@@ -139,8 +140,8 @@ fn budgets_choose_plans_and_unsealed_files_are_rejected() -> Result<()> {
             "-o",
             &tiled,
             "--tiled",
-            "--memory-profile",
-            "micro",
+            "--memory-budget",
+            "128MiB",
         ],
         None,
     )?;

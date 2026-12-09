@@ -27,8 +27,8 @@ use std::mem::size_of;
 
 use vvf_core::temporal::{OffsetCurve, Region};
 use vvf_core::{
-    Error, Gate, GainCurve, GainGroup, GainRegion, Limits, Programme, RegionalGain, Scene, Video,
-    GateKind, MAX_GAIN_REGIONS,
+    Error, GainCurve, GainGroup, GainRegion, Gate, GateKind, Limits, Programme, RegionalGain,
+    Scene, Video, MAX_GAIN_REGIONS,
 };
 
 use crate::gain_opt::{make_knots, rounded_gain_interval};
@@ -80,9 +80,7 @@ pub(super) fn optimise(
     // scratch coexist with the baseline wire during admission.
     let knot_storage = frames
         .checked_mul(4 * size_of::<(u32, [u16; 3])>())
-        .and_then(|bytes| {
-            bytes.checked_add(frames.checked_mul(4 * size_of::<(u32, [i16; 3])>())?)
-        })
+        .and_then(|bytes| bytes.checked_add(frames.checked_mul(4 * size_of::<(u32, [i16; 3])>())?))
         .ok_or(Error::Limit("regional gain candidate allocation"))?;
     let field_storage = pixels
         .checked_mul(size_of::<Vec<Gate>>())
@@ -158,10 +156,7 @@ pub(super) fn optimise(
             // A rect intersecting an admitted region either re-covers exact
             // pixels (never smaller) or would break the disjoint-sibling
             // invariant; skip it either way.
-            if admitted
-                .iter()
-                .any(|entry| entry.region.intersects(rect))
-            {
+            if admitted.iter().any(|entry| entry.region.intersects(rect)) {
                 continue;
             }
             for &index in &rect_pixels {
@@ -345,7 +340,12 @@ fn lattice_rects(width: u32, height: u32) -> Vec<Region> {
         push(0, 0, half_width, half_height);
         push(half_width, 0, width - half_width, half_height);
         push(0, half_height, half_width, height - half_height);
-        push(half_width, half_height, width - half_width, height - half_height);
+        push(
+            half_width,
+            half_height,
+            width - half_width,
+            height - half_height,
+        );
     }
     rects
 }
@@ -378,8 +378,7 @@ fn infer_group(
     work: &mut Work,
 ) -> Result<Option<GainGroup>, Error> {
     let frames = video.frames.len();
-    let frame_count =
-        u32::try_from(frames).map_err(|_| Error::Limit("regional gain frames"))?;
+    let frame_count = u32::try_from(frames).map_err(|_| Error::Limit("regional gain frames"))?;
     if members.is_empty() {
         return Ok(Some(identity_group(frame_count)));
     }

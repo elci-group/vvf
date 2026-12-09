@@ -26,14 +26,16 @@ mod mesut_backend;
 mod motion;
 
 pub mod cidm;
-pub mod regional_gain_opt;
-pub mod ssp;
 pub mod coded;
+pub mod contest;
+pub mod advisor;
 pub mod experts;
 pub mod hdls;
-pub mod hdls_source;
 pub mod hdls_scoped;
+pub mod hdls_source;
 pub mod property_video;
+pub mod regional_gain_opt;
+pub mod ssp;
 pub mod temporal;
 pub mod tiled;
 pub mod zoned;
@@ -498,13 +500,42 @@ pub mod planner_profile {
         };
     }
     counters!(
-        plans, samples, work, ns_prep, ns_search, ns_rebuild, starts, starts_static_fast,
-        end_iters, break_knot_bound, constant_run, constant_tests, constant_fits,
-        linear_skip_cost, linear_skip_knots, linear_tests, linear_samples, linear_fits,
-        piecewise_tries, piecewise_fits, piecewise_ns, piecewise_work, short_skip,
-        win_constant, win_linear, win_piecewise, win_raw,
-        len_constant, len_linear, len_piecewise, len_raw,
-        pw_iters, pw_fail_cost, pw_fail_cap, pw_fail_first, pw_needed_at_start,
+        plans,
+        samples,
+        work,
+        ns_prep,
+        ns_search,
+        ns_rebuild,
+        starts,
+        starts_static_fast,
+        end_iters,
+        break_knot_bound,
+        constant_run,
+        constant_tests,
+        constant_fits,
+        linear_skip_cost,
+        linear_skip_knots,
+        linear_tests,
+        linear_samples,
+        linear_fits,
+        piecewise_tries,
+        piecewise_fits,
+        piecewise_ns,
+        piecewise_work,
+        short_skip,
+        win_constant,
+        win_linear,
+        win_piecewise,
+        win_raw,
+        len_constant,
+        len_linear,
+        len_piecewise,
+        len_raw,
+        pw_iters,
+        pw_fail_cost,
+        pw_fail_cap,
+        pw_fail_first,
+        pw_needed_at_start,
     );
     /// Adds to a counter outside a plan's local counts (the fitter).
     pub(crate) fn bump(counter: &AtomicU64, by: u64) {
@@ -743,10 +774,7 @@ fn compile_pixels_serial(
     // A plan large enough for helpers takes the chunked path even with none
     // yet, so that workers freed while it runs can join (VVF-TAIL-001 T2).
     // Lossless plans of any size take it to reuse twins' plans (VVF-BB P1).
-    if permit.count() > 0
-        || (wanted > 0 && helpers::late_join())
-        || plan_reuse::applies(options)
-    {
+    if permit.count() > 0 || (wanted > 0 && helpers::late_join()) || plan_reuse::applies(options) {
         let pixels = plan_pixels_helped(video, options, limits, work, permit)?;
         let programme = Programme {
             width: video.width,
@@ -924,38 +952,36 @@ fn plan_pixels_helped(
         let chunk = next.fetch_add(1, Ordering::Relaxed);
         (chunk < chunks).then_some(chunk)
     };
-    let plan_chunk = |chunk: usize,
-                      local: &mut Work,
-                      scratch: &mut PlanScratch,
-                      timeline: &mut Vec<Rgb>| {
-        let start = chunk * helpers::CHUNK;
-        let end = (start + helpers::CHUNK).min(planned_count);
-        let mut planned = Vec::new();
-        let result: Planned = reserve(&mut planned, end - start, limits).and_then(|()| {
-            for index in start..end {
-                let pixel = at(index);
-                timeline.clear();
-                timeline.extend(video.frames.iter().map(|frame| frame[pixel]));
-                let before = local.charged;
-                let (gates, bytes) = plan_pixel_reusing(
-                    scratch,
-                    timeline,
-                    options,
-                    limits,
-                    local,
-                    output_budget,
-                    limits.max_gates,
-                    limits.max_knots,
-                )?;
-                planned.push((gates, bytes, local.charged - before));
+    let plan_chunk =
+        |chunk: usize, local: &mut Work, scratch: &mut PlanScratch, timeline: &mut Vec<Rgb>| {
+            let start = chunk * helpers::CHUNK;
+            let end = (start + helpers::CHUNK).min(planned_count);
+            let mut planned = Vec::new();
+            let result: Planned = reserve(&mut planned, end - start, limits).and_then(|()| {
+                for index in start..end {
+                    let pixel = at(index);
+                    timeline.clear();
+                    timeline.extend(video.frames.iter().map(|frame| frame[pixel]));
+                    let before = local.charged;
+                    let (gates, bytes) = plan_pixel_reusing(
+                        scratch,
+                        timeline,
+                        options,
+                        limits,
+                        local,
+                        output_budget,
+                        limits.max_gates,
+                        limits.max_knots,
+                    )?;
+                    planned.push((gates, bytes, local.charged - before));
+                }
+                Ok(planned)
+            });
+            if result.is_err() {
+                stop.store(true, Ordering::Relaxed);
             }
-            Ok(planned)
-        });
-        if result.is_err() {
-            stop.store(true, Ordering::Relaxed);
-        }
-        *slots[chunk].lock().unwrap_or_else(|e| e.into_inner()) = Some(result);
-    };
+            *slots[chunk].lock().unwrap_or_else(|e| e.into_inner()) = Some(result);
+        };
     let helper = || -> Result<(), Error> {
         let mut local = Work::sharing(shared.clone());
         let mut scratch = PlanScratch::default();
@@ -1034,7 +1060,11 @@ fn plan_pixels_helped(
                 };
                 let Some(planned) = slot.into_inner().unwrap_or_else(|e| e.into_inner()) else {
                     // Only a thread that failed before claiming leaves a chunk.
-                    flushed.iter().find(|r| r.is_err()).cloned().unwrap_or(Ok(()))?;
+                    flushed
+                        .iter()
+                        .find(|r| r.is_err())
+                        .cloned()
+                        .unwrap_or(Ok(()))?;
                     return Err(Error::Invalid("unplanned pixel chunk"));
                 };
                 current = planned?.into_iter();
@@ -1196,8 +1226,13 @@ fn compile_scene_stages(
         // admitted only on a strict complete-file reduction; exhaustion
         // keeps whatever the earlier stages selected.
         let regional_baseline = primary;
-        match regional_gain_opt::optimise(video, &regional_baseline, options, &stage_limits, &mut work)
-        {
+        match regional_gain_opt::optimise(
+            video,
+            &regional_baseline,
+            options,
+            &stage_limits,
+            &mut work,
+        ) {
             Ok(Some(scene)) => {
                 if retain && is_field_only(&regional_baseline) {
                     field_only = Some(regional_baseline);
@@ -2132,7 +2167,10 @@ fn scene_allocation_bound(scene: &Scene) -> Result<usize, Error> {
             .and_then(|n| {
                 n.checked_add(std::mem::size_of::<vvf_core::RegionalGain>())
                     .and_then(|n| {
-                        n.checked_add(std::mem::size_of::<vvf_core::GainGroup>() * (regional.regions.len() + 1))
+                        n.checked_add(
+                            std::mem::size_of::<vvf_core::GainGroup>()
+                                * (regional.regions.len() + 1),
+                        )
                     })
             })
             .ok_or(Error::Limit("regional gain allocation"))?;
@@ -2357,7 +2395,9 @@ fn container_work_bound(scene: &Scene, limits: &Limits, work: &mut Work) -> Resu
         // Gain knots cost ten bytes; offset knots the same; each region adds
         // its rectangle plus the offset-present flag and counts.
         let mut knots = regional.default.gain.knots.len();
-        let mut wire_extra = knots.checked_mul(10).ok_or(Error::Limit("regional wire work"))?;
+        let mut wire_extra = knots
+            .checked_mul(10)
+            .ok_or(Error::Limit("regional wire work"))?;
         if let Some(offset) = &regional.default.offset {
             knots += offset.knots.len();
             wire_extra += offset.knots.len() * 10 + 5;
@@ -2529,8 +2569,11 @@ fn plan_pixel_reusing(
     gate_costs.validate()?;
     let n = samples.len();
     #[cfg(feature = "planner-profile")]
-    let (mut prof, prof_started, prof_charged) =
-        (planner_profile::Local::default(), std::time::Instant::now(), work.charged);
+    let (mut prof, prof_started, prof_charged) = (
+        planner_profile::Local::default(),
+        std::time::Instant::now(),
+        work.charged,
+    );
     profile! { prof.plans = 1; prof.samples = n as u64; }
     // One unit per sample also covers the linear preparation scans below
     // (forced knots, identical runs or prefix sums), which keeps every
@@ -4061,7 +4104,13 @@ mod tests {
                             let value = match pixel % 5 {
                                 0 => 40,
                                 1 => 20 + tick * 7,
-                                2 => if tick < 6 { 10 } else { 90 },
+                                2 => {
+                                    if tick < 6 {
+                                        10
+                                    } else {
+                                        90
+                                    }
+                                }
                                 3 => (pixel * 31 + tick * 73) % 251,
                                 _ => (tick * tick + pixel) % 60,
                             };
@@ -4076,9 +4125,13 @@ mod tests {
             let result = compile_pixels_serial(&video, options, limits, &mut work);
             (result, work.remaining)
         };
-        let full = serial_of(&CompileOptions::default(), &Limits::default(), usize::MAX / 2)
-            .0
-            .unwrap();
+        let full = serial_of(
+            &CompileOptions::default(),
+            &Limits::default(),
+            usize::MAX / 2,
+        )
+        .0
+        .unwrap();
         let gates: usize = full.pixels.iter().map(Vec::len).sum();
         let mut cases = Vec::new();
         for max_error in [0, 4] {
@@ -4088,13 +4141,34 @@ mod tests {
             };
             cases.push((options.clone(), Limits::default(), usize::MAX / 2));
             for g in [gates / 2, gates - 1, gates, gates + 1] {
-                cases.push((options.clone(), Limits { max_gates: g, ..Limits::default() }, usize::MAX / 2));
+                cases.push((
+                    options.clone(),
+                    Limits {
+                        max_gates: g,
+                        ..Limits::default()
+                    },
+                    usize::MAX / 2,
+                ));
             }
             for k in [0, 1, 5] {
-                cases.push((options.clone(), Limits { max_knots: k, ..Limits::default() }, usize::MAX / 2));
+                cases.push((
+                    options.clone(),
+                    Limits {
+                        max_knots: k,
+                        ..Limits::default()
+                    },
+                    usize::MAX / 2,
+                ));
             }
             for bytes in [40_000, 90_000, 200_000] {
-                cases.push((options.clone(), Limits { max_output_bytes: bytes, ..Limits::default() }, usize::MAX / 2));
+                cases.push((
+                    options.clone(),
+                    Limits {
+                        max_output_bytes: bytes,
+                        ..Limits::default()
+                    },
+                    usize::MAX / 2,
+                ));
             }
             for budget in [5_000, 200_000, 2_000_000] {
                 cases.push((options.clone(), Limits::default(), budget));
@@ -4134,12 +4208,19 @@ mod tests {
             }
         }
         // Every kind of budget both binds and doesn't somewhere above.
-        assert!(succeeded >= 8 && limited >= 8, "{succeeded} ok, {limited} limited");
+        assert!(
+            succeeded >= 8 && limited >= 8,
+            "{succeeded} ok, {limited} limited"
+        );
         // The lossless cases above reused twins' plans (VVF-BB P1).
         assert!(plan_reuse::take_stats().1 > 0, "no twin plan was reused");
         // Workers offered while a plan runs join it (T2), and the
         // programme is still the serial one.
-        let (serial, serial_left) = serial_of(&CompileOptions::default(), &Limits::default(), usize::MAX / 2);
+        let (serial, serial_left) = serial_of(
+            &CompileOptions::default(),
+            &Limits::default(),
+            usize::MAX / 2,
+        );
         // Reuse would leave this small fixture too few chunks to join.
         plan_reuse::set_enabled(false);
         helpers::set_late_join(true);
@@ -4160,7 +4241,10 @@ mod tests {
         plan_reuse::set_enabled(true);
         assert_eq!(pixels.ok(), Some(serial.unwrap().pixels));
         assert_eq!(work.remaining, serial_left);
-        assert!(helpers::take_late_stats() > 0, "no worker joined the running plan");
+        assert!(
+            helpers::take_late_stats() > 0,
+            "no worker joined the running plan"
+        );
     }
 
     /// VVF-BB P1: a timeline shifted by a constant colour offset gets the
@@ -4169,9 +4253,15 @@ mod tests {
     #[test]
     fn twin_timelines_get_the_shifted_plan_and_the_same_work() {
         let shapes: Vec<Vec<[i16; 3]>> = vec![
-            (0..40).map(|t| [t * 3 % 50, (t * t) % 37, -(t % 9)]).collect(),
-            (0..40).map(|t| if t < 17 { [0, 0, 0] } else { [30, -12, 5] }).collect(),
-            (0..40).map(|t| [(t * 37 % 61) - 30, (t * 23 % 41) - 20, t % 3]).collect(),
+            (0..40)
+                .map(|t| [t * 3 % 50, (t * t) % 37, -(t % 9)])
+                .collect(),
+            (0..40)
+                .map(|t| if t < 17 { [0, 0, 0] } else { [30, -12, 5] })
+                .collect(),
+            (0..40)
+                .map(|t| [(t * 37 % 61) - 30, (t * 23 % 41) - 20, t % 3])
+                .collect(),
             (0..40).map(|t| [t, t, t]).collect(),
         ];
         let limits = Limits::default();

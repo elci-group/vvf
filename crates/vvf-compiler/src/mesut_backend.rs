@@ -69,9 +69,8 @@ pub(super) fn compile(
     let shared = Arc::new(AtomicUsize::new(parent.remaining));
     let (output_bound, scratch, work_estimate) = costs(n, options)?;
     // What one pixel of a wave holds: its timeline and its worst-case output.
-    let per_pixel = output_bound
-        + n * size_of::<Rgb>()
-        + (2 * size_of::<Vec<Gate>>() + size_of::<usize>());
+    let per_pixel =
+        output_bound + n * size_of::<Rgb>() + (2 * size_of::<Vec<Gate>>() + size_of::<usize>());
     let cpus = std::thread::available_parallelism().map_or(1, usize::from);
     let mut gates_used = 0;
     let mut knots_used = 0;

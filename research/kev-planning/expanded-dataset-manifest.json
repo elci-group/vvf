@@ -1,0 +1,26 @@
+{
+  "schema": "vvf.kev.dataset/v1",
+  "trained": false,
+  "qualified": false,
+  "files": {
+    "expanded-development.jsonl": {
+      "records": 36,
+      "sha256": "71bf8a52abfe1ef4113eebf1c08ef5bd351a5188c652f7a02708187f22d504d6"
+    },
+    "expanded-validation.jsonl": {
+      "records": 24,
+      "sha256": "a8d7271458df7d7aaea23c29b3c4e0bdb4af725bd4411aa6f10b0f3d249c7819"
+    }
+  },
+  "source_groups": {
+    "development": [
+      "big-buck-bunny",
+      "interview",
+      "iphone"
+    ],
+    "validation": [
+      "music",
+      "sintel"
+    ]
+  }
+}

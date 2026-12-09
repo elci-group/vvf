@@ -73,7 +73,42 @@ pub trait BrickSource {
         let _ = (brick, from, to, limits, emit);
         None
     }
+
+    /// What decoding brick `brick` is expected to cost, in any unit that
+    /// grows with the work (a file source gives its coded length). Parallel
+    /// decoding issues the costliest bricks of a window first. `None`: no
+    /// estimate, and bricks go in tile order.
+    fn brick_cost(&self, brick: usize) -> Option<u64> {
+        let _ = brick;
+        None
+    }
+
+    /// Reads brick `brick` and returns a job that decodes it on any thread,
+    /// so the reads stay serial and the decodes run in parallel.
+    /// `None`: this source cannot separate the two, and the decoder stays
+    /// serial. The default fetches nothing.
+    fn fetch_brick(&mut self, brick: usize, limits: &Limits) -> Option<Result<BrickJob, Error>> {
+        let _ = (brick, limits);
+        None
+    }
 }
+
+/// What a [`BrickJob`] yields.
+pub enum Expanded {
+    /// Its frames went to the sink, in tick order.
+    Streamed,
+    /// It cannot stream: the caller decodes this scene, which covers the
+    /// brick's tile and window.
+    Scene(Box<crate::Scene>),
+}
+
+/// A fetched brick (see [`BrickSource::fetch_brick`]): called as
+/// `job(from, to, limits, emit)`, it does what `stream_brick` does for ticks
+/// `from..to` of the brick's window, or returns the scene `load_brick`
+/// would have, under `limits`.
+pub type BrickJob = Box<
+    dyn FnOnce(u32, u32, &Limits, &mut FrameSink<'_>) -> Result<Expanded, Error> + Send,
+>;
 
 /// One tile's pixel rectangle.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

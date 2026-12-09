@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "complete_cost_attribution": false,
+  "surfaces": [
+    {
+      "surface": "programme_vs_samples",
+      "priority": "P0",
+      "inspection_entry": "crates/vvf-compiler/src/coded.rs",
+      "instrumentation": "attempt timing and size"
+    },
+    {
+      "surface": "second_pass_refinement",
+      "priority": "P0",
+      "inspection_entry": "apps/vvf-cli/src/span_pipeline.rs",
+      "instrumentation": "not instrumented"
+    },
+    {
+      "surface": "gate_family",
+      "priority": "P0",
+      "inspection_entry": "crates/vvf-compiler/src/lib.rs",
+      "instrumentation": "existing planner-profile counters"
+    },
+    {
+      "surface": "temporal_span",
+      "priority": "P1",
+      "inspection_entry": "crates/vvf-compiler/src/temporal.rs",
+      "instrumentation": "not instrumented"
+    },
+    {
+      "surface": "shared_modulation",
+      "priority": "P1",
+      "inspection_entry": "crates/vvf-compiler/src/lib.rs",
+      "instrumentation": "not instrumented"
+    },
+    {
+      "surface": "motion_sprites",
+      "priority": "P1",
+      "inspection_entry": "crates/vvf-compiler/src/lib.rs",
+      "instrumentation": "not instrumented"
+    },
+    {
+      "surface": "regional_decomposition",
+      "priority": "P1",
+      "inspection_entry": "crates/vvf-compiler/src/regional_gain_opt.rs",
+      "instrumentation": "not instrumented"
+    },
+    {
+      "surface": "global_gain",
+      "priority": "P1",
+      "inspection_entry": "crates/vvf-compiler/src/gain_opt.rs",
+      "instrumentation": "not instrumented"
+    },
+    {
+      "surface": "curve_complexity",
+      "priority": "P2",
+      "inspection_entry": "crates/vvf-compiler/src/curve_opt.rs",
+      "instrumentation": "not instrumented"
+    },
+    {
+      "surface": "shared_dictionaries",
+      "priority": "P2",
+      "inspection_entry": "crates/vvf-compiler/src/lib.rs",
+      "instrumentation": "not instrumented"
+    },
+    {
+      "surface": "brick_dimensions",
+      "priority": "P2",
+      "inspection_entry": "crates/vvf-compiler/src/tiled.rs",
+      "instrumentation": "not instrumented"
+    },
+    {
+      "surface": "decoder_complexity",
+      "priority": "P2",
+      "inspection_entry": "crates/vvf-decoder/src/lib.rs",
+      "instrumentation": "selected decode only in probe"
+    }
+  ]
+}

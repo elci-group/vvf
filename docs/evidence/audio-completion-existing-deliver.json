@@ -1,0 +1,108 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "name": "file: crates/vvf-container/src/audio.rs",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (22665 bytes)"
+    },
+    {
+      "name": "file: specs/audio-v1.md",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (11204 bytes)"
+    },
+    {
+      "name": "file: docs/evidence/audio-reference.json",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (7576 bytes)"
+    },
+    {
+      "name": "file: docs/evidence/audio-lane.json",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (786 bytes)"
+    },
+    {
+      "name": "file: docs/evidence/audio-residual.json",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (5608 bytes)"
+    },
+    {
+      "name": "file: crates/vvf-container/src/audio/lpc.rs",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (5320 bytes)"
+    },
+    {
+      "name": "file: docs/evidence/audio-corpus-nba.json",
+      "pass": true,
+      "kind": "file",
+      "message": "OK (17953 bytes)"
+    },
+    {
+      "name": "audio reconstruction and hostile input",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 351 ms)"
+    },
+    {
+      "name": "audio format",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 151 ms)"
+    },
+    {
+      "name": "standalone audio frontend",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 2056 ms)"
+    },
+    {
+      "name": "audio clippy",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 1603 ms)"
+    },
+    {
+      "name": "parallel queue and seek reconstruction",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 151 ms)"
+    },
+    {
+      "name": "hostile workers and existing container library",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 1206 ms)"
+    },
+    {
+      "name": "standalone frontend clippy",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 3156 ms)"
+    },
+    {
+      "name": "audio decode lane lifecycle and exact timeline",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 153 ms)"
+    },
+    {
+      "name": "Rice feature negotiation and adaptive block coverage",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 151 ms)"
+    },
+    {
+      "name": "LPC and partitioned Rice reconstruction, negotiation and hostile payloads",
+      "pass": true,
+      "kind": "command",
+      "message": "OK (exit 0, 452 ms)"
+    }
+  ],
+  "duration_ms": 9441
+}

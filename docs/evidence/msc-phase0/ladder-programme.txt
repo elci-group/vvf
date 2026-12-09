@@ -1,0 +1,29 @@
+== /tmp/claude-1000/s/450856349412/scratchpad/reseg/iphone-s64.vvf 14:52:00 load=0.89
+file=/tmp/claude-1000/s/450856349412/scratchpad/reseg/iphone-s64.vvf bricks=8 pixels=29097984 rounds=3
+variant	bytes	size_vs_today	decode_ns_per_px	speedup	choice_B	flag_B	tree_B	zero_px	temporal_px
+stored programme	9861653	-0.94%	111.19	1.58x	0	0	0	-	-
+today	9955600	+0.00%	175.93	1.00x	0	0	0	-	-
+explicit	10568945	+6.16%	88.84	1.98x	753188	0	9727527	0.0%	9.9%
+explicit+zflag	10604960	+6.52%	73.15	2.41x	753188	2644433	7177314	57.0%	9.9%
+temporal	12818482	+28.76%	94.49	1.86x	140678	0	12601113	0.0%	100.0%
+temporal+zflag	12815377	+28.73%	82.10	2.14x	140678	2769218	9872096	45.6%	100.0%
+block8+zflag	9749811	-2.07%	71.83	2.45x	162160	2688732	6871511	58.4%	11.4%
+block16+zflag	9753204	-2.03%	72.19	2.44x	144299	2688295	6893117	58.3%	8.2%
+block32+zflag	9777389	-1.79%	72.17	2.44x	141464	2691094	6917293	58.1%	7.3%
+predict_both only	0	-	55.96	3.14x	0	0	0	-	-
+predict temporal only	0	-	31.20	5.64x	0	0	0	-	-
+== /tmp/claude-1000/s/450856349412/scratchpad/reseg/4k-s64.vvf 14:54:29 load=1.13
+file=/tmp/claude-1000/s/450856349412/scratchpad/reseg/4k-s64.vvf bricks=8 pixels=31195136 rounds=3
+variant	bytes	size_vs_today	decode_ns_per_px	speedup	choice_B	flag_B	tree_B	zero_px	temporal_px
+stored programme	1677402	-9.98%	46.19	3.30x	0	0	0	-	-
+today	1863399	+0.00%	152.25	1.00x	0	0	0	-	-
+explicit	2418822	+29.81%	73.77	2.06x	608767	0	1675030	0.0%	58.0%
+explicit+zflag	2271328	+21.89%	44.65	3.41x	608767	678354	969656	91.7%	58.0%
+temporal	2085692	+11.93%	69.58	2.19x	55866	0	1898127	0.0%	100.0%
+temporal+zflag	1942201	+4.23%	40.91	3.72x	55866	678878	1194177	90.5%	100.0%
+block8+zflag	1511976	-18.86%	43.01	3.54x	72280	637644	790197	92.8%	81.0%
+block16+zflag	1514811	-18.71%	42.69	3.57x	60024	641782	801062	92.7%	78.7%
+block32+zflag	1526016	-18.11%	42.62	3.57x	57023	644719	812264	92.6%	77.8%
+predict_both only	0	-	36.88	4.13x	0	0	0	-	-
+predict temporal only	0	-	18.98	8.02x	0	0	0	-	-
+== done 14:56:21

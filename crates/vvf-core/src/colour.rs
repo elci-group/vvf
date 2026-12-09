@@ -53,13 +53,25 @@ fn q14(x: f64) -> i32 {
 #[derive(Clone, Copy, Debug)]
 struct Coeffs {
     // Full-range YCbCr -> RGB (U = Cb-128, V = Cr-128)
-    r_y: i32, r_u: i32, r_v: i32,
-    g_y: i32, g_u: i32, g_v: i32,
-    b_y: i32, b_u: i32, b_v: i32,
+    r_y: i32,
+    r_u: i32,
+    r_v: i32,
+    g_y: i32,
+    g_u: i32,
+    g_v: i32,
+    b_y: i32,
+    b_u: i32,
+    b_v: i32,
     // Full-range RGB -> YCbCr
-    y_r: i32, y_g: i32, y_b: i32,
-    u_r: i32, u_g: i32, u_b: i32,
-    v_r: i32, v_g: i32, v_b: i32,
+    y_r: i32,
+    y_g: i32,
+    y_b: i32,
+    u_r: i32,
+    u_g: i32,
+    u_b: i32,
+    v_r: i32,
+    v_g: i32,
+    v_b: i32,
 }
 
 impl Matrix {
@@ -72,48 +84,84 @@ impl Matrix {
                 // R = Y + 1.402*V
                 // G = Y - 0.344136*U - 0.714136*V
                 // B = Y + 1.772*U
-                r_y: ONE, r_u: 0, r_v: q14(1.402000),
-                g_y: ONE, g_u: -q14(0.344136), g_v: -q14(0.714136),
-                b_y: ONE, b_u: q14(1.772000), b_v: 0,
+                r_y: ONE,
+                r_u: 0,
+                r_v: q14(1.402000),
+                g_y: ONE,
+                g_u: -q14(0.344136),
+                g_v: -q14(0.714136),
+                b_y: ONE,
+                b_u: q14(1.772000),
+                b_v: 0,
                 // RGB -> YCbCr (full range)
                 // Y  =  0.299*R + 0.587*G + 0.114*B
                 // Cb = -0.168736*R - 0.331264*G + 0.5*B + 128
                 // Cr =  0.5*R - 0.418688*G - 0.081312*B + 128
-                y_r: q14(0.299),     y_g: q14(0.587),     y_b: q14(0.114),
-                u_r: -q14(0.168736), u_g: -q14(0.331264), u_b: q14(0.5),
-                v_r: q14(0.5),       v_g: -q14(0.418688), v_b: -q14(0.081312),
+                y_r: q14(0.299),
+                y_g: q14(0.587),
+                y_b: q14(0.114),
+                u_r: -q14(0.168736),
+                u_g: -q14(0.331264),
+                u_b: q14(0.5),
+                v_r: q14(0.5),
+                v_g: -q14(0.418688),
+                v_b: -q14(0.081312),
             },
             Matrix::Bt709 => Coeffs {
                 // YCbCr -> RGB (full range)
                 // R = Y + 1.5748*V
                 // G = Y - 0.187324*U - 0.468124*V
                 // B = Y + 1.8556*U
-                r_y: ONE, r_u: 0, r_v: q14(1.574800),
-                g_y: ONE, g_u: -q14(0.187324), g_v: -q14(0.468124),
-                b_y: ONE, b_u: q14(1.855600), b_v: 0,
+                r_y: ONE,
+                r_u: 0,
+                r_v: q14(1.574800),
+                g_y: ONE,
+                g_u: -q14(0.187324),
+                g_v: -q14(0.468124),
+                b_y: ONE,
+                b_u: q14(1.855600),
+                b_v: 0,
                 // RGB -> YCbCr (full range)
                 // Y  =  0.2126*R + 0.7152*G + 0.0722*B
                 // Cb = -0.114572*R - 0.385428*G + 0.5*B + 128
                 // Cr =  0.5*R - 0.454153*G - 0.045847*B + 128
-                y_r: q14(0.2126),     y_g: q14(0.7152),     y_b: q14(0.0722),
-                u_r: -q14(0.114572),  u_g: -q14(0.385428),  u_b: q14(0.5),
-                v_r: q14(0.5),        v_g: -q14(0.454153),  v_b: -q14(0.045847),
+                y_r: q14(0.2126),
+                y_g: q14(0.7152),
+                y_b: q14(0.0722),
+                u_r: -q14(0.114572),
+                u_g: -q14(0.385428),
+                u_b: q14(0.5),
+                v_r: q14(0.5),
+                v_g: -q14(0.454153),
+                v_b: -q14(0.045847),
             },
             Matrix::Bt2020 => Coeffs {
                 // YCbCr -> RGB (full range)
                 // R = Y + 1.4746*V
                 // G = Y - 0.164553*U - 0.571353*V
                 // B = Y + 1.8814*U
-                r_y: ONE, r_u: 0, r_v: q14(1.474600),
-                g_y: ONE, g_u: -q14(0.164553), g_v: -q14(0.571353),
-                b_y: ONE, b_u: q14(1.881400), b_v: 0,
+                r_y: ONE,
+                r_u: 0,
+                r_v: q14(1.474600),
+                g_y: ONE,
+                g_u: -q14(0.164553),
+                g_v: -q14(0.571353),
+                b_y: ONE,
+                b_u: q14(1.881400),
+                b_v: 0,
                 // RGB -> YCbCr (full range)
                 // Y  =  0.2627*R + 0.6780*G + 0.0593*B
                 // Cb = -0.139630*R - 0.360370*G + 0.5*B + 128
                 // Cr =  0.5*R - 0.459779*G - 0.040221*B + 128
-                y_r: q14(0.2627),     y_g: q14(0.6780),     y_b: q14(0.0593),
-                u_r: -q14(0.139630),  u_g: -q14(0.360370),  u_b: q14(0.5),
-                v_r: q14(0.5),        v_g: -q14(0.459779),  v_b: -q14(0.040221),
+                y_r: q14(0.2627),
+                y_g: q14(0.6780),
+                y_b: q14(0.0593),
+                u_r: -q14(0.139630),
+                u_g: -q14(0.360370),
+                u_b: q14(0.5),
+                v_r: q14(0.5),
+                v_g: -q14(0.459779),
+                v_b: -q14(0.040221),
             },
         }
     }
@@ -143,7 +191,11 @@ impl ColourContext {
             None => Range::Limited, // Y4M default
             _ => return None,
         };
-        Some(Self { matrix, range, depth: Depth::B8 })
+        Some(Self {
+            matrix,
+            range,
+            depth: Depth::B8,
+        })
     }
 
     /// Returns the canonical Y4M tags for this context.
@@ -202,12 +254,7 @@ impl ColourContext {
 /// Convert YCbCr (at given depth) to RGB8 using the defined context.
 /// The input Y, Cb, Cr are code values in [0..max_val] for the depth.
 /// Returns clamped RGB8.
-pub fn ycbcr_to_rgb8(
-    ctx: ColourContext,
-    y: u16,
-    cb: u16,
-    cr: u16,
-) -> Result<Rgb, Error> {
+pub fn ycbcr_to_rgb8(ctx: ColourContext, y: u16, cb: u16, cr: u16) -> Result<Rgb, Error> {
     let coeffs = ctx.matrix.coeffs();
     let y_i = i32::from(y);
     let cb_i = i32::from(cb);
@@ -250,10 +297,7 @@ pub fn ycbcr_to_rgb8(
 
 /// Convert RGB8 to YCbCr (at given depth) using the defined context.
 /// Returns (Y, Cb, Cr) as u16 in [0..max_val] for the depth.
-pub fn rgb8_to_ycbcr(
-    ctx: ColourContext,
-    rgb: Rgb,
-) -> Result<(u16, u16, u16), Error> {
+pub fn rgb8_to_ycbcr(ctx: ColourContext, rgb: Rgb) -> Result<(u16, u16, u16), Error> {
     let coeffs = ctx.matrix.coeffs();
     let r = i32::from(rgb[0]);
     let g = i32::from(rgb[1]);
@@ -351,8 +395,12 @@ mod tests {
             let rgb2 = ycbcr_to_rgb8(ctx, y, cb, cr).unwrap();
             for c in 0..3 {
                 // Q14 + limited range scaling: up to 8 LSB for saturated colours
-                assert!((rgb[c] as i32 - rgb2[c] as i32).abs() <= 8,
-                    "roundtrip failed for {:?}: got {:?}", rgb, rgb2);
+                assert!(
+                    (rgb[c] as i32 - rgb2[c] as i32).abs() <= 8,
+                    "roundtrip failed for {:?}: got {:?}",
+                    rgb,
+                    rgb2
+                );
             }
         }
     }
@@ -376,8 +424,12 @@ mod tests {
             let rgb2 = ycbcr_to_rgb8(ctx, y, cb, cr).unwrap();
             for c in 0..3 {
                 // Q14 + limited range scaling: up to 5 LSB for mid-grays
-                assert!((rgb[c] as i32 - rgb2[c] as i32).abs() <= 5,
-                    "bt601 roundtrip failed for {:?}: got {:?}", rgb, rgb2);
+                assert!(
+                    (rgb[c] as i32 - rgb2[c] as i32).abs() <= 5,
+                    "bt601 roundtrip failed for {:?}: got {:?}",
+                    rgb,
+                    rgb2
+                );
             }
         }
     }
@@ -389,17 +441,18 @@ mod tests {
             range: Range::Limited,
             depth: Depth::B8,
         };
-        let colours = [
-            [64, 128, 192],
-            [200, 100, 50],
-        ];
+        let colours = [[64, 128, 192], [200, 100, 50]];
         for rgb in colours {
             let (y, cb, cr) = rgb8_to_ycbcr(ctx, rgb).unwrap();
             let rgb2 = ycbcr_to_rgb8(ctx, y, cb, cr).unwrap();
             for c in 0..3 {
                 // Q14 + limited range scaling: up to 8 LSB for saturated colours
-                assert!((rgb[c] as i32 - rgb2[c] as i32).abs() <= 8,
-                    "bt2020 roundtrip failed for {:?}: got {:?}", rgb, rgb2);
+                assert!(
+                    (rgb[c] as i32 - rgb2[c] as i32).abs() <= 8,
+                    "bt2020 roundtrip failed for {:?}: got {:?}",
+                    rgb,
+                    rgb2
+                );
             }
         }
     }
@@ -411,19 +464,18 @@ mod tests {
             range: Range::Full,
             depth: Depth::B8,
         };
-        let colours = [
-            [0, 0, 0],
-            [255, 255, 255],
-            [128, 128, 128],
-            [255, 0, 0],
-        ];
+        let colours = [[0, 0, 0], [255, 255, 255], [128, 128, 128], [255, 0, 0]];
         for rgb in colours {
             let (y, cb, cr) = rgb8_to_ycbcr(ctx, rgb).unwrap();
             let rgb2 = ycbcr_to_rgb8(ctx, y, cb, cr).unwrap();
             for c in 0..3 {
                 // Q14 precision allows ±1 LSB round-trip error
-                assert!((rgb[c] as i32 - rgb2[c] as i32).abs() <= 1,
-                    "full range roundtrip failed for {:?}: got {:?}", rgb, rgb2);
+                assert!(
+                    (rgb[c] as i32 - rgb2[c] as i32).abs() <= 1,
+                    "full range roundtrip failed for {:?}: got {:?}",
+                    rgb,
+                    rgb2
+                );
             }
         }
     }
@@ -441,7 +493,11 @@ mod tests {
     fn y4m_tags_roundtrip() {
         for matrix in [Matrix::Bt601, Matrix::Bt709, Matrix::Bt2020] {
             for range in [Range::Limited, Range::Full] {
-                let ctx = ColourContext { matrix, range, depth: Depth::B8 };
+                let ctx = ColourContext {
+                    matrix,
+                    range,
+                    depth: Depth::B8,
+                };
                 let (m, r) = ctx.y4m_tags();
                 let parsed = ColourContext::from_y4m_tags(m, Some(r));
                 assert_eq!(parsed, Some(ctx));
@@ -457,18 +513,43 @@ mod tests {
 
     #[test]
     fn black_white_limited_bt709() {
-        let ctx = ColourContext { matrix: Matrix::Bt709, range: Range::Limited, depth: Depth::B8 };
+        let ctx = ColourContext {
+            matrix: Matrix::Bt709,
+            range: Range::Limited,
+            depth: Depth::B8,
+        };
         let rgb = ycbcr_to_rgb8(ctx, 16, 128, 128).unwrap();
         // Q14 precision: limited range endpoints have ~2 LSB error
-        assert!((rgb[0] as i32).abs() <= 2 && (rgb[1] as i32).abs() <= 2 && (rgb[2] as i32).abs() <= 2);
+        assert!(
+            (rgb[0] as i32).abs() <= 2 && (rgb[1] as i32).abs() <= 2 && (rgb[2] as i32).abs() <= 2
+        );
         let rgb = ycbcr_to_rgb8(ctx, 235, 128, 128).unwrap();
-        assert!((rgb[0] as i32 - 255).abs() <= 2 && (rgb[1] as i32 - 255).abs() <= 2 && (rgb[2] as i32 - 255).abs() <= 2);
+        assert!(
+            (rgb[0] as i32 - 255).abs() <= 2
+                && (rgb[1] as i32 - 255).abs() <= 2
+                && (rgb[2] as i32 - 255).abs() <= 2
+        );
     }
 
     #[test]
     fn check_supported_passes() {
-        assert!(check_supported(ColourContext { matrix: Matrix::Bt709, range: Range::Limited, depth: Depth::B8 }).is_ok());
-        assert!(check_supported(ColourContext { matrix: Matrix::Bt709, range: Range::Limited, depth: Depth::B10 }).is_ok());
-        assert!(check_supported(ColourContext { matrix: Matrix::Bt709, range: Range::Limited, depth: Depth::B12 }).is_ok());
+        assert!(check_supported(ColourContext {
+            matrix: Matrix::Bt709,
+            range: Range::Limited,
+            depth: Depth::B8
+        })
+        .is_ok());
+        assert!(check_supported(ColourContext {
+            matrix: Matrix::Bt709,
+            range: Range::Limited,
+            depth: Depth::B10
+        })
+        .is_ok());
+        assert!(check_supported(ColourContext {
+            matrix: Matrix::Bt709,
+            range: Range::Limited,
+            depth: Depth::B12
+        })
+        .is_ok());
     }
 }

@@ -1,0 +1,10 @@
+[project]
+name = "vvf"
+
+[tools]
+traci = true
+
+[rules]
+documentation = true
+security = true
+testing = true

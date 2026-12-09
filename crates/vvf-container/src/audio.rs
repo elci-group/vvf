@@ -57,6 +57,20 @@ impl Default for Options {
     }
 }
 impl Options {
+    /// Compression-oriented preset with all Rice and LPC experts enabled.
+    /// Keeps the standard source block size and disables adaptive subdivision
+    /// and PSDR, so work remains block-local and predictable.
+    pub fn balanced() -> Self {
+        Self {
+            rice: true,
+            lpc: true,
+            rice_partitions: true,
+            block_frames: MAX_FRAMES,
+            psdr: false,
+            adaptive: false,
+            ..Self::default()
+        }
+    }
     /// Experimental archival preset: every opt-in compression expert, 4096-frame
     /// blocks with bounded subdivision. Reconstruction guarantees are unchanged.
     pub fn archival() -> Self {
@@ -473,9 +487,17 @@ fn block(samples: &[i32], channels: usize, o: Options, mid: bool, float: bool) -
 }
 pub mod adaptive;
 pub mod clock;
+/// Experimental VVFA-D delivery bitstream. Not part of the normative lossless path.
+pub mod delivery;
 pub mod lane;
 mod lpc;
 pub mod parallel;
+/// Experimental census of a reconstructed presentation.
+/// Not part of the normative lossless path.
+pub mod presentation;
+/// Decoder-side inspection and approximate-delivery experiments.
+/// Not part of the normative lossless path.
+pub mod projection;
 mod rice;
 pub mod seek;
 pub mod stream;

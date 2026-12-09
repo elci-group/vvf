@@ -149,6 +149,46 @@ pub(super) fn encode_partitioned(values: &[u64], width: u8, limit: usize) -> Opt
     }
     Some(bits.finish())
 }
+/// Smallest single-parameter Rice length in bytes, including when it does not beat packing.
+pub(super) fn measured_bytes(values: &[u64], width: u8) -> Option<usize> {
+    cost(values, width, usize::MAX).map(|(_, bytes)| bytes)
+}
+/// Best partitioned-Rice length in bytes, including when it does not beat packing.
+/// `None` when `width` is outside 1..=35 or a partition would be shorter than 16 samples.
+pub(super) fn partitioned_len(values: &[u64], width: u8) -> Option<usize> {
+    if width == 0 || width > 35 || values.len() < 2 * MIN_PARTITION {
+        return None;
+    }
+    let mut best: Option<usize> = None;
+    for order in 1..=MAX_PARTITION_ORDER {
+        let parts = 1usize << order;
+        if values.len() / parts < MIN_PARTITION {
+            break;
+        }
+        let mut bits = 8 * (1 + parts);
+        let mut valid = true;
+        for i in 0..parts {
+            let part = &values[i * values.len() / parts..(i + 1) * values.len() / parts];
+            let Some(part_bits) = parameters(part, width)
+                .into_iter()
+                .map(|k| part.iter().map(|&v| value_bits(v, k, width)).sum::<usize>())
+                .min()
+            else {
+                valid = false;
+                break;
+            };
+            bits += part_bits;
+        }
+        if !valid {
+            continue;
+        }
+        let bytes = bits.div_ceil(8);
+        if best.map_or(true, |held| bytes < held) {
+            best = Some(bytes);
+        }
+    }
+    best
+}
 struct Input<'a> {
     data: &'a [u8],
     at: usize,

@@ -284,7 +284,10 @@ pub(crate) fn rounded_gain_interval(base: i64, actual: i64) -> (i64, i64) {
     )
 }
 
-pub(crate) fn make_knots(gains: &[[u16; 3]], limits: &Limits) -> Result<Vec<(u32, [u16; 3])>, Error> {
+pub(crate) fn make_knots(
+    gains: &[[u16; 3]],
+    limits: &Limits,
+) -> Result<Vec<(u32, [u16; 3])>, Error> {
     let mut dense = Vec::new();
     let dense_bytes = gains
         .len()

@@ -4,17 +4,19 @@
 #![forbid(unsafe_code)]
 use vvf_core::{Error, Limits, Rgb, Video};
 
-pub use vvf_core::colour;
-pub use colour::{check_supported, rgb8_to_ycbcr, ycbcr_to_rgb8, ColourContext, Depth, Matrix, Range};
+pub use colour::{
+    check_supported, rgb8_to_ycbcr, ycbcr_to_rgb8, ColourContext, Depth, Matrix, Range,
+};
 pub use sha256::Sha256;
+pub use vvf_core::colour;
 pub mod media;
 pub mod probe;
 pub mod sha256;
 pub mod ssp_probe;
 mod stream;
-pub use stream::{window_frames, QualityAccumulator, SourceInfo, SourceStream};
 pub use media::{MediaFormat, MediaInfo, MediaStream};
-pub use y4m::{parse_header, read_frame, write_header, write_frame, Y4mFrame, Y4mHeader};
+pub use stream::{window_frames, QualityAccumulator, SourceInfo, SourceStream};
+pub use y4m::{parse_header, read_frame, write_frame, write_header, Y4mFrame, Y4mHeader};
 mod y4m;
 
 /// Generate a deterministic 16x12, 32-tick RGB8 sequence at 24 ticks/second.
@@ -142,9 +144,7 @@ pub fn synthetic(name: &str) -> Result<Video, Error> {
                             [416 + ((t * 23) % 33); 3]
                         };
                         let detail = [40 + x * 7, 60 + y * 5, 70 + ((x + y) % 9) * 5];
-                        std::array::from_fn(|c| {
-                            (((detail[c] as u32) * gains[c] + 128) / 256) as u8
-                        })
+                        std::array::from_fn(|c| (((detail[c] as u32) * gains[c] + 128) / 256) as u8)
                     }
                     "exposure-offset" => {
                         // Left half stays at source detail; the right half is

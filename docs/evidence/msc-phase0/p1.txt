@@ -1,0 +1,48 @@
+== 4k block-samples encode 16:44:43 load=1.50
+  encode 209.19 1535.48 954212 bytes=51190131 source_sha256=921f3bf2750765c8
+  reference bytes=57021128
+  today     first=13.15 f16=13.65 total=31.31 buffer30=27.07 buffer_native=26.49 frames=128 rss_mib=1862 rc=0 sha=921f3bf2750765c8
+  block     first=6.48 f16=6.92 total=16.11 buffer30=11.88 buffer_native=11.26 frames=128 rss_mib=1643 rc=0 sha=921f3bf2750765c8
+  today  P  first=3.46 f16=5.71 total=26.98 buffer30=22.75 buffer_native=21.69 frames=128 rss_mib=2012 rc=0 sha=921f3bf2750765c8
+  block  P  first=1.14 f16=2.44 total=12.42 buffer30=8.19 buffer_native=7.13 frames=128 rss_mib=447 rc=0 sha=921f3bf2750765c8
+  today     first=12.79 f16=13.33 total=30.43 buffer30=26.38 buffer_native=25.78 frames=128 rss_mib=1864 rc=0 sha=921f3bf2750765c8
+  block     first=5.72 f16=6.24 total=15.36 buffer30=11.16 buffer_native=10.60 frames=128 rss_mib=1676 rc=0 sha=921f3bf2750765c8
+  today  P  first=3.50 f16=5.69 total=26.94 buffer30=22.71 buffer_native=21.65 frames=128 rss_mib=1999 rc=0 sha=921f3bf2750765c8
+  block  P  first=1.09 f16=2.32 total=12.30 buffer30=8.07 buffer_native=7.01 frames=128 rss_mib=447 rc=0 sha=921f3bf2750765c8
+  split today:
+    probe_wall_s=91.669 (includes the extra no-cursor evaluation)
+    mode,bricks,samples,bytes,gates_per_pixel_window,read_s,stream_s,parse_s,evaluate_s,evaluate_nocursor_s,ns_per_sample_decode,cursor_mismatched_bricks
+    keyed-samples,51,197394432,10826761,0.00,0.002,26.072,0.000,0.000,0.000,132.1,0
+    programme,179,713031680,38783889,3.85,0.007,0.000,19.985,11.286,12.967,43.9,0
+    samples,40,151257088,7408254,0.00,0.001,20.097,0.000,0.000,0.000,132.9,0
+  split block:
+    file=/home/sal/vvf/target/msc-work/4k-block.vvf dims=3840x2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2
+    probe_wall_s=38.195 (includes the extra no-cursor evaluation)
+    mode,bricks,samples,bytes,gates_per_pixel_window,read_s,stream_s,parse_s,evaluate_s,evaluate_nocursor_s,ns_per_sample_decode,cursor_mismatched_bricks
+    block-samples,52,215744512,4493056,0.00,0.001,5.701,0.000,0.000,0.000,26.4,0
+    keyed-block-samples,210,812384256,42386067,0.00,0.008,29.164,0.000,0.000,0.000,35.9,0
+    programme,8,33554432,4308784,3.18,0.001,0.000,1.893,0.637,0.722,75.4,0
+== iphone block-samples encode 16:53:15 load=1.98
+  encode 103.80 761.24 705328 bytes=121693201 source_sha256=825007a10c6ac4af
+  reference bytes=123461898
+  today     first=8.86 f16=9.04 total=18.31 buffer30=15.50 buffer_native=15.50 frames=128 rss_mib=727 rc=0 sha=825007a10c6ac4af
+  block     first=5.04 f16=5.23 total=9.84 buffer30=7.06 buffer_native=7.06 frames=128 rss_mib=703 rc=0 sha=825007a10c6ac4af
+  today  P  first=4.70 f16=5.22 total=14.98 buffer30=10.77 buffer_native=10.77 frames=128 rss_mib=819 rc=0 sha=825007a10c6ac4af
+  block  P  first=3.13 f16=3.66 total=8.93 buffer30=4.78 buffer_native=4.78 frames=128 rss_mib=554 rc=0 sha=825007a10c6ac4af
+  today     first=6.78 f16=7.00 total=16.07 buffer30=13.12 buffer_native=13.12 frames=128 rss_mib=708 rc=0 sha=825007a10c6ac4af
+  block     first=5.01 f16=5.25 total=10.00 buffer30=7.15 buffer_native=7.15 frames=128 rss_mib=696 rc=0 sha=825007a10c6ac4af
+  today  P  first=4.77 f16=5.29 total=15.16 buffer30=10.95 buffer_native=10.95 frames=128 rss_mib=817 rc=0 sha=825007a10c6ac4af
+  block  P  first=3.17 f16=3.71 total=9.05 buffer30=4.88 buffer_native=4.88 frames=128 rss_mib=554 rc=0 sha=825007a10c6ac4af
+  split today:
+    probe_wall_s=56.545 (includes the extra no-cursor evaluation)
+    mode,bricks,samples,bytes,gates_per_pixel_window,read_s,stream_s,parse_s,evaluate_s,evaluate_nocursor_s,ns_per_sample_decode,cursor_mismatched_bricks
+    keyed-samples,8,31981568,11014996,0.00,0.002,5.868,0.000,0.000,0.000,183.5,0
+    programme,56,198967296,72650255,1.10,0.013,0.000,21.894,2.729,2.981,123.8,0
+    samples,32,122945536,39795815,0.00,0.006,22.777,0.000,0.000,0.000,185.3,0
+  split block:
+    file=/home/sal/vvf/target/msc-work/iphone-block.vvf dims=1440x1920 frames=128 tile=256x256 window_frames=64 tiles=48 windows=2
+    probe_wall_s=33.499 (includes the extra no-cursor evaluation)
+    mode,bricks,samples,bytes,gates_per_pixel_window,read_s,stream_s,parse_s,evaluate_s,evaluate_nocursor_s,ns_per_sample_decode,cursor_mismatched_bricks
+    keyed-block-samples,69,258736128,78245616,0.00,0.014,19.424,0.000,0.000,0.000,75.1,0
+    programme,27,95158272,43446753,1.09,0.007,0.000,11.221,1.299,1.401,131.6,0
+== done 16:58:11

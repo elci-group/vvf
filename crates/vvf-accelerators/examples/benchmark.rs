@@ -19,6 +19,7 @@ struct Options {
     warmup: usize,
     iterations: usize,
     backend: Selection,
+    samples: usize,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -31,7 +32,7 @@ enum Selection {
 
 fn main() -> Result<(), Box<dyn Error>> {
     let options = parse_args()?;
-    let samples = workload();
+    let samples = workload(options.samples);
     let scalar = Accelerators::new(Backend::Scalar)?;
     let expected = scalar.reconstruct(&samples)?;
 
@@ -54,12 +55,14 @@ fn parse_args() -> Result<Options, Box<dyn Error>> {
         warmup: DEFAULT_WARMUP,
         iterations: DEFAULT_ITERATIONS,
         backend: Selection::All,
+        samples: WIDTH * HEIGHT,
     };
     let mut args = std::env::args().skip(1);
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "--warmup" => options.warmup = parse_count("--warmup", args.next())?,
             "--iterations" => options.iterations = parse_count("--iterations", args.next())?,
+            "--samples" => options.samples = parse_count("--samples", args.next())?,
             "--backend" => {
                 options.backend = match args.next().as_deref() {
                     Some("all") => Selection::All,
@@ -71,7 +74,7 @@ fn parse_args() -> Result<Options, Box<dyn Error>> {
                 };
             }
             "--help" | "-h" => {
-                println!("Usage: benchmark [--backend all|scalar|packed|gpu] [--warmup N] [--iterations N]");
+                println!("Usage: benchmark [--backend all|scalar|packed|gpu] [--warmup N] [--iterations N] [--samples N]");
                 std::process::exit(0);
             }
             other => return Err(format!("unknown argument: {other}; use --help").into()),
@@ -79,6 +82,13 @@ fn parse_args() -> Result<Options, Box<dyn Error>> {
     }
     if options.iterations == 0 {
         return Err("--iterations must be greater than zero".into());
+    }
+    if options.samples == 0 || options.samples > vvf_accelerators::MAX_BATCH_SAMPLES {
+        return Err(format!(
+            "--samples must be 1..={}",
+            vvf_accelerators::MAX_BATCH_SAMPLES
+        )
+        .into());
     }
     Ok(options)
 }
@@ -90,8 +100,8 @@ fn parse_count(option: &str, value: Option<String>) -> Result<usize, Box<dyn Err
         .map_err(|error| format!("invalid {option} value: {error}").into())
 }
 
-fn workload() -> Vec<LinearSample> {
-    (0..WIDTH * HEIGHT)
+fn workload(count: usize) -> Vec<LinearSample> {
+    (0..count)
         .map(|index| {
             let i = index as u32;
             let span = 1 + (i.wrapping_mul(31) % 65_535);

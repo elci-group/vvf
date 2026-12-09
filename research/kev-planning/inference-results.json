@@ -1,0 +1,157 @@
+{
+  "schema": "vvf.kev.inference/v2",
+  "qualified": false,
+  "research_memory_exception": true,
+  "checkpoint": "jaredpalmer/kev-0.5b@edf1dc6d7f8d983c0adfd251e80a686e5539fc61",
+  "source_commit": "0588f85f17efe63b02b759afce26e2a40e5fad52",
+  "methodology": "1 sequential call per development source, standalone shadow process. First call and cached calls not separated; no speed claims. Upstream model server capped at 1800 MiB and 300 seconds. Reference labels never enter inference request. Exactness labels refer to previously independently decoded candidate contests.",
+  "successful": 2,
+  "correct": 0,
+  "heuristic_correct": 1,
+  "median_end_to_end_ms": 7748.357317,
+  "records": [
+    {
+      "source_programme": "iphone",
+      "split": "development",
+      "repeat": 0,
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 16,
+        "sampled_pairs": 240,
+        "repeated_fraction": 0.3875,
+        "mean_absolute_delta": 0.0027015250544662308
+      },
+      "feature_ns": 5431083,
+      "advice": {
+        "schema": "vvf.kev.shadow/v1",
+        "ranking": [
+          "samples",
+          "programme",
+          "replan"
+        ],
+        "probabilities": {
+          "programme": 0.1928,
+          "replan": 0.0431,
+          "samples": 0.7641
+        },
+        "confidence": 0.6462,
+        "influences_encoding": false,
+        "reported_run": "jaredpalmer/kev-0.5b@edf1dc6d7f8d983c0adfd251e80a686e5539fc61"
+      },
+      "end_to_end_ns": 8059499529,
+      "reference_winner": "replan",
+      "heuristic_top1": "samples",
+      "correct": false,
+      "reference_total_construction_ms": 256.461705
+    },
+    {
+      "source_programme": "interview",
+      "split": "development",
+      "repeat": 0,
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 16,
+        "sampled_pairs": 240,
+        "repeated_fraction": 0.9416666666666667,
+        "mean_absolute_delta": 0.00020697167755991285
+      },
+      "feature_ns": 7399796,
+      "advice": {
+        "schema": "vvf.kev.shadow/v1",
+        "ranking": [
+          "samples",
+          "programme",
+          "replan"
+        ],
+        "probabilities": {
+          "programme": 0.2242,
+          "replan": 0.0475,
+          "samples": 0.7283
+        },
+        "confidence": 0.5925,
+        "influences_encoding": false,
+        "reported_run": "jaredpalmer/kev-0.5b@edf1dc6d7f8d983c0adfd251e80a686e5539fc61"
+      },
+      "end_to_end_ns": 7437215105,
+      "reference_winner": "programme",
+      "heuristic_top1": "programme",
+      "correct": false,
+      "reference_total_construction_ms": 125.72533
+    }
+  ],
+  "service_measurements": {
+    "RuntimeMaxUSec": "5min",
+    "MainPID": "128843",
+    "MemoryCurrent": "1202814976",
+    "MemoryPeak": "1301364736",
+    "MemoryMax": "1887436800"
+  },
+  "process_memory_status": {
+    "VmHWM": "1230808 kB",
+    "VmRSS": "1191364 kB"
+  },
+  "served_metadata": {
+    "models": [
+      {
+        "name": "kev-latest",
+        "description": "Kev pointer head on Qwen/Qwen2.5-0.5B, serving jaredpalmer/kev-0.5b@edf1dc6d7f8d983c0adfd251e80a686e5539fc61 at temperature 1.00",
+        "release_date": "2026-09-18",
+        "run": "jaredpalmer/kev-0.5b@edf1dc6d7f8d983c0adfd251e80a686e5539fc61",
+        "base": "Qwen/Qwen2.5-0.5B",
+        "lora": 16,
+        "device": "cpu",
+        "backend": "torch",
+        "dtype": "bfloat16",
+        "temperature": 1.0,
+        "max_state_tokens": 65536,
+        "truncate_states": false,
+        "cuda_graphs": null,
+        "prefix_cache": {
+          "size": 4,
+          "min_state_tokens": 384,
+          "max_tokens": 65536,
+          "hits": 0,
+          "misses": 0,
+          "cached_states": 0,
+          "oom_retries": 0
+        },
+        "batches": {
+          "count": 2,
+          "requests": 2,
+          "queued": 0
+        }
+      },
+      {
+        "name": "jev-latest",
+        "description": "Kev pointer head on Qwen/Qwen2.5-0.5B, serving jaredpalmer/kev-0.5b@edf1dc6d7f8d983c0adfd251e80a686e5539fc61 at temperature 1.00",
+        "release_date": "2026-09-18",
+        "run": "jaredpalmer/kev-0.5b@edf1dc6d7f8d983c0adfd251e80a686e5539fc61",
+        "base": "Qwen/Qwen2.5-0.5B",
+        "lora": 16,
+        "device": "cpu",
+        "backend": "torch",
+        "dtype": "bfloat16",
+        "temperature": 1.0,
+        "max_state_tokens": 65536,
+        "truncate_states": false,
+        "cuda_graphs": null,
+        "prefix_cache": {
+          "size": 4,
+          "min_state_tokens": 384,
+          "max_tokens": 65536,
+          "hits": 0,
+          "misses": 0,
+          "cached_states": 0,
+          "oom_retries": 0
+        },
+        "batches": {
+          "count": 2,
+          "requests": 2,
+          "queued": 0
+        }
+      }
+    ]
+  }
+}

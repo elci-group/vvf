@@ -1,0 +1,19 @@
+== /tmp/claude-1000/s/450856349412/scratchpad/reseg/iphone-s64.vvf 14:44:43 load=6.00
+file=/tmp/claude-1000/s/450856349412/scratchpad/reseg/iphone-s64.vvf bricks=12 pixels=50331648 symbols=150994944 nonzero_pixels=40.22% stored_bytes=17268112
+real decoder: 183.15 ns/px; V0 colour stream 63.17 ns/px = 34.5% of it
+variant	steps	bytes	size_vs_v0	bits_per_px	colour_ns_per_px	colour_speedup	projected_brick_ns_per_px	projected_brick_speedup
+V0 binary	24/px	17266312	+0.00%	2.744	63.17	1.00x	183.15	1.00x
+V1 zflag	1+24·nz	17302204	+0.21%	2.750	34.38	1.84x	154.36	1.19x
+V2 nibble	6/px	17712700	+2.59%	2.815	36.37	1.74x	156.35	1.17x
+V3 rans	3/px	18473295	+6.99%	2.936	15.83	3.99x	135.81	1.35x
+V4 zf+rans	1+3·nz	17753806	+2.82%	2.822	11.77	5.37x	131.75	1.39x
+== /tmp/claude-1000/s/450856349412/scratchpad/reseg/4k-s64.vvf 14:45:57 load=3.04
+file=/tmp/claude-1000/s/450856349412/scratchpad/reseg/4k-s64.vvf bricks=12 pixels=47972352 symbols=143917056 nonzero_pixels=6.46% stored_bytes=2325541
+real decoder: 165.95 ns/px; V0 colour stream 71.57 ns/px = 43.1% of it
+variant	steps	bytes	size_vs_v0	bits_per_px	colour_ns_per_px	colour_speedup	projected_brick_ns_per_px	projected_brick_speedup
+V0 binary	24/px	2324365	+0.00%	0.388	71.57	1.00x	165.95	1.00x
+V1 zflag	1+24·nz	2157308	-7.19%	0.360	9.35	7.66x	103.73	1.60x
+V2 nibble	6/px	2170903	-6.60%	0.362	29.41	2.43x	123.79	1.34x
+V3 rans	3/px	2397831	+3.16%	0.400	16.33	4.38x	110.71	1.50x
+V4 zf+rans	1+3·nz	2181051	-6.17%	0.364	6.08	11.77x	100.46	1.65x
+== done 14:46:59

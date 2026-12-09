@@ -14,7 +14,9 @@ fn main() -> std::process::ExitCode {
         return std::process::ExitCode::SUCCESS;
     }
     if args.is_empty() || args[0] == "--help" {
-        println!("vvf-audio encode input.pcm|input.wav -o output.vvfa [--rate 48000 --channels 2] [--format i32|f32-bits] [--profile default|archival] [--block-frames N] [--rice] [--rice-partitions] [--lpc] [--adaptive-blocks] [--workers 1..32] [--queue-blocks 1..64] [--worker-memory-bytes N] [--no-sse] [--no-trp] [--no-aadc] [--no-psdr] [--max-samples N] [--max-bytes N]\nvvf-audio decode input.vvfa -o output.pcm [--start N] [--frames N] [--index-bytes N] [--decode-ahead-blocks 1..64] [--decode-memory-bytes N] [--decode-wait-ms N] [--max-samples N] [--max-bytes N]\nPCM consists of interleaved little-endian 32-bit samples. WAV input (PCM 8/16/24/32-bit, float32) supplies rate, channels and format; integer samples are sign-extended. Decoded output is 32-bit PCM. Options apply in order.");
+        println!(
+            "vvf-audio encode input.pcm|input.wav -o output.vvfa [--rate 48000 --channels 2] [--format i32|f32-bits] [--profile default|balanced|archival] [--block-frames N] [--rice] [--rice-partitions] [--lpc] [--adaptive-blocks] [--workers 1..32] [--queue-blocks 1..64] [--worker-memory-bytes N] [--no-sse] [--no-trp] [--no-aadc] [--no-psdr] [--max-samples N] [--max-bytes N]\nvvf-audio decode input.vvfa -o output.pcm [--start N] [--frames N] [--index-bytes N] [--decode-ahead-blocks 1..64] [--decode-memory-bytes N] [--decode-wait-ms N] [--max-samples N] [--max-bytes N]\nPCM consists of interleaved little-endian 32-bit samples. WAV input (PCM 8/16/24/32-bit, float32) supplies rate, channels and format; integer samples are sign-extended. Decoded output is 32-bit PCM. Options apply in order."
+        );
         return std::process::ExitCode::SUCCESS;
     }
     match args[0].as_str() {

@@ -219,7 +219,13 @@ mod tests {
         );
         let empty = RegionalGain {
             default: group(gain),
-            regions: vec![region(0, 0, 0, 12, group(vec![(0, [256; 3]), (1, [256; 3])]))],
+            regions: vec![region(
+                0,
+                0,
+                0,
+                12,
+                group(vec![(0, [256; 3]), (1, [256; 3])]),
+            )],
         };
         assert_eq!(
             empty.validate(16, 12, 2, &Limits::default()),
@@ -290,10 +296,15 @@ mod tests {
             Err(Error::Limit("regional gain knots"))
         ));
         assert!(matches!(
-            regional.validate(16, 12, 2, &Limits {
-                max_work: 5,
-                ..Limits::default()
-            }),
+            regional.validate(
+                16,
+                12,
+                2,
+                &Limits {
+                    max_work: 5,
+                    ..Limits::default()
+                }
+            ),
             Err(Error::Limit("regional gain work"))
         ));
     }
@@ -309,12 +320,21 @@ mod tests {
             default: group(gain.clone()),
             regions,
         };
-        assert_eq!(full.validate(MAX_GAIN_REGIONS as u32, 1, 2, &Limits::default()), Ok(()));
+        assert_eq!(
+            full.validate(MAX_GAIN_REGIONS as u32, 1, 2, &Limits::default()),
+            Ok(())
+        );
         assert_eq!(
             full.group_at(3, 0).gain.knots,
             full.regions[3].group.gain.knots
         );
-        assert_eq!(full.group_at(MAX_GAIN_REGIONS as u32 - 1, 0).gain.knots.len(), 2);
+        assert_eq!(
+            full.group_at(MAX_GAIN_REGIONS as u32 - 1, 0)
+                .gain
+                .knots
+                .len(),
+            2
+        );
         assert_eq!(full.group_at(0, 1).gain.knots.len(), 2);
         let mut over = full.clone();
         over.regions.push(region(0, 0, 1, 1, group(gain)));
@@ -333,7 +353,10 @@ mod tests {
         assert_eq!(zero.validate(4, 4, 2, &Limits::default()), Ok(()));
         let wide = two_frame(1025);
         assert!(wide.validate(4, 4, 2, &Limits::default()).is_err());
-        assert_eq!(two_frame(1024).validate(4, 4, 2, &Limits::default()), Ok(()));
+        assert_eq!(
+            two_frame(1024).validate(4, 4, 2, &Limits::default()),
+            Ok(())
+        );
     }
 
     #[test]

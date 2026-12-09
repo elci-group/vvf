@@ -8,14 +8,57 @@
 //! brick the source can stream (`BrickSource::stream_brick`: version 13
 //! samples) is decoded frame by frame from its last key; any other is loaded
 //! as a scene.
+//!
+//! With [`TiledDecoder::with_workers`] above one, bricks decode in parallel,
+//! as tiled encoding compiles them (VVF-PAR-001). The calling thread reads
+//! each brick from the source (`BrickSource::fetch_brick`), costliest first
+//! within a window (VVF-TAIL-001 T1), and hands it to a worker, which writes
+//! its tile straight into the output frames. Tiles are disjoint, so the
+//! frames are the serial decoder's for any worker count. Each brick in
+//! flight decodes under a fixed share of the memory the output leaves; if
+//! any brick fails, the range is decoded again serially, so errors are the
+//! serial decoder's too.
 use crate::Decoder;
-use vvf_core::tiled::{BrickSource, TilePlan};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{mpsc, Mutex};
+use vvf_core::tiled::{BrickJob, BrickSource, Expanded, TilePlan, TileRect};
 use vvf_core::{Error, Limits, Rgb, Video};
+
+/// Scratch a parallel brick decode is allowed per tile pixel, besides twice
+/// its raw samples (a parsed scene and its decoded frames) and its coded
+/// bytes. The encoder's brick cap uses the same per-pixel term.
+const DECODE_SCRATCH_PER_PIXEL: usize = 128;
 
 pub struct TiledDecoder<S> {
     source: S,
     plan: TilePlan,
     limits: Limits,
+    workers: usize,
+    serial_fallbacks: u64,
+    /// Progressive decode only: where parsed bricks' frames go instead of
+    /// keeping the parsed scene resident (see `with_progressive_spill`).
+    progressive_spill: Option<std::path::PathBuf>,
+}
+
+/// One brick's part of a decode request.
+#[derive(Clone, Copy)]
+struct Share {
+    brick: usize,
+    rect: TileRect,
+    /// Ticks `lo..hi` of the brick's window.
+    lo: u32,
+    hi: u32,
+    /// Output frame of tick `lo`.
+    first: usize,
+}
+
+/// How a parallel attempt ended.
+enum Parallel {
+    Done(Vec<Vec<Rgb>>),
+    /// Not attempted: the frames are untouched.
+    Declined(Vec<Vec<Rgb>>),
+    /// A brick failed: the frames are partly written.
+    Failed(Vec<Vec<Rgb>>),
 }
 
 impl<S: BrickSource> TiledDecoder<S> {
@@ -26,7 +69,38 @@ impl<S: BrickSource> TiledDecoder<S> {
             source,
             plan,
             limits,
+            workers: 1,
+            serial_fallbacks: 0,
+            progressive_spill: None,
         })
+    }
+
+    /// Decodes up to `workers` bricks at once (at least one, the default).
+    /// It never changes the frames or the errors, only the time.
+    /// Progressive decode: write-and-retrieve instead of sustain-in-memory
+    /// for parsed (non-streaming) bricks. With a directory, such a brick is
+    /// parsed, evaluated `PROGRESSIVE_CHUNK` frames at a time into an
+    /// unlinked file there, and its scene dropped at once; its frames are
+    /// read back as they are handed over. Without one (the default), the
+    /// scene stays resident until the brick's last frame is handed over.
+    /// The frames are the same either way.
+    pub fn with_progressive_spill(mut self, dir: Option<std::path::PathBuf>) -> Self {
+        self.progressive_spill = dir;
+        self
+    }
+
+    pub fn with_workers(mut self, workers: usize) -> Self {
+        self.workers = workers.max(1);
+        self
+    }
+
+    pub fn workers(&self) -> usize {
+        self.workers
+    }
+
+    /// Parallel attempts that failed and were decoded again serially.
+    pub fn serial_fallbacks(&self) -> u64 {
+        self.serial_fallbacks
     }
 
     pub fn source(&self) -> &S {
@@ -47,12 +121,16 @@ impl<S: BrickSource> TiledDecoder<S> {
 
     /// Reconstructs the half-open tick interval `[start, end)`.
     pub fn decode_sequence(&mut self, start: u32, end: u32) -> Result<Video, Error> {
+        let _context = vvf_core::expenditure::current().map(|context| context.with_request(start, end).enter());
+        vvf_core::expenditure::measure(vvf_core::expenditure::Operation::Decode, None, || self.decode_sequence_observed(start, end))
+    }
+
+    fn decode_sequence_observed(&mut self, start: u32, end: u32) -> Result<Video, Error> {
         let plan = self.plan;
         if start >= end || end > plan.frame_count {
             return Err(Error::Invalid("sequence interval"));
         }
-        let width = plan.width as usize;
-        let pixels = width * plan.height as usize;
+        let pixels = plan.width as usize * plan.height as usize;
         let count = (end - start) as usize;
         let output_bytes = pixels
             .checked_mul(count)
@@ -62,10 +140,7 @@ impl<S: BrickSource> TiledDecoder<S> {
             return Err(Error::Limit("sequence output bytes"));
         }
         // Each brick loads and decodes under what the output leaves.
-        let brick_limits = Limits {
-            max_output_bytes: self.limits.max_output_bytes - output_bytes,
-            ..self.limits
-        };
+        let headroom = self.limits.max_output_bytes - output_bytes;
         let mut frames = Vec::new();
         frames
             .try_reserve_exact(count)
@@ -78,50 +153,17 @@ impl<S: BrickSource> TiledDecoder<S> {
             frame.resize(pixels, [0; 3]);
             frames.push(frame);
         }
-        for window in plan.window_of(start)..=plan.window_of(end - 1) {
-            let (window_start, window_end) = plan.window(window);
-            let (from, to) = (start.max(window_start), end.min(window_end));
-            for tile in 0..plan.tile_count() {
-                let brick = window as usize * plan.tile_count() + tile;
-                let rect = plan.tile(tile);
-                let tile_width = rect.width as usize;
-                let first = (from - start) as usize;
-                let place = |frames: &mut [Vec<Rgb>], offset: usize, tile_frame: &[Rgb]| {
-                    let frame = &mut frames[first + offset];
-                    for (row, samples) in tile_frame.chunks_exact(tile_width).enumerate() {
-                        let at = (rect.y as usize + row) * width + rect.x as usize;
-                        frame[at..at + samples.len()].copy_from_slice(samples);
-                    }
-                };
-                // A brick the source can stream (version 13 samples) is
-                // decoded frame by frame into the output, never expanded.
-                let (lo, hi) = (from - window_start, to - window_start);
-                let mut streamed = 0u32;
-                let mut emit = |tick: u32, tile_frame: &[Rgb]| {
-                    if tick < lo || tick >= hi || tick - lo != streamed {
-                        return Err(Error::Invalid("streamed brick order"));
-                    }
-                    place(&mut frames, (tick - lo) as usize, tile_frame);
-                    streamed += 1;
-                    Ok(())
-                };
-                if let Some(result) =
-                    self.source
-                        .stream_brick(brick, lo, hi, &brick_limits, &mut emit)
-                {
-                    result?;
-                    if streamed != hi - lo {
-                        return Err(Error::Invalid("streamed brick frames"));
-                    }
-                    continue;
-                }
-                let scene = self.source.load_brick(brick, &brick_limits)?;
-                let decoded = Decoder::new_scene(scene, brick_limits)?.decode_sequence(lo, hi)?;
-                for (offset, tile_frame) in decoded.frames.iter().enumerate() {
-                    place(&mut frames, offset, tile_frame);
-                }
+        let shares = self.shares(start, end);
+        let frames = match self.decode_parallel(&shares, frames, headroom) {
+            Parallel::Done(frames) => frames,
+            Parallel::Declined(frames) => self.decode_serial(&shares, frames, headroom)?,
+            // Every pixel of every frame belongs to one brick, so the serial
+            // pass overwrites whatever the attempt left.
+            Parallel::Failed(frames) => {
+                self.serial_fallbacks += 1;
+                self.decode_serial(&shares, frames, headroom)?
             }
-        }
+        };
         let (timebase_num, timebase_den) = self.source.timebase();
         Ok(Video {
             width: plan.width,
@@ -132,8 +174,504 @@ impl<S: BrickSource> TiledDecoder<S> {
         })
     }
 
+    /// The bricks `[start, end)` overlaps, windows in order and tiles in
+    /// order within each window.
+    fn shares(&self, start: u32, end: u32) -> Vec<Share> {
+        let plan = self.plan;
+        let mut shares = Vec::new();
+        for window in plan.window_of(start)..=plan.window_of(end - 1) {
+            let (window_start, window_end) = plan.window(window);
+            let (from, to) = (start.max(window_start), end.min(window_end));
+            for tile in 0..plan.tile_count() {
+                shares.push(Share {
+                    brick: window as usize * plan.tile_count() + tile,
+                    rect: plan.tile(tile),
+                    lo: from - window_start,
+                    hi: to - window_start,
+                    first: (from - start) as usize,
+                });
+            }
+        }
+        shares
+    }
+
+    /// One brick at a time, each under all of `headroom`.
+    fn decode_serial(
+        &mut self,
+        shares: &[Share],
+        mut frames: Vec<Vec<Rgb>>,
+        headroom: usize,
+    ) -> Result<Vec<Vec<Rgb>>, Error> {
+        let width = self.plan.width as usize;
+        let brick_limits = Limits {
+            max_output_bytes: headroom,
+            ..self.limits
+        };
+        for &share in shares {
+            let (lo, hi) = (share.lo, share.hi);
+            let mut streamed = 0u32;
+            let mut emit = |tick: u32, tile_frame: &[Rgb]| {
+                if tick < lo || tick >= hi || tick - lo != streamed {
+                    return Err(Error::Invalid("streamed brick order"));
+                }
+                place(
+                    &mut frames[share.first + (tick - lo) as usize],
+                    width,
+                    share.rect,
+                    tile_frame,
+                );
+                streamed += 1;
+                Ok(())
+            };
+            // A brick the source can stream (version 13 samples) is decoded
+            // frame by frame into the output, never expanded.
+            if let Some(result) =
+                self.source
+                    .stream_brick(share.brick, lo, hi, &brick_limits, &mut emit)
+            {
+                result?;
+                if streamed != hi - lo {
+                    return Err(Error::Invalid("streamed brick frames"));
+                }
+                continue;
+            }
+            let scene = self.source.load_brick(share.brick, &brick_limits)?;
+            let decoded = Decoder::new_scene(scene, brick_limits)?.decode_sequence(lo, hi)?;
+            for (offset, tile_frame) in decoded.frames.iter().enumerate() {
+                place(&mut frames[share.first + offset], width, share.rect, tile_frame);
+            }
+        }
+        Ok(frames)
+    }
+
+    /// Up to `workers` bricks at once, if the source can fetch bricks and
+    /// `headroom` admits at least two.
+    ///
+    /// Memory: the calling thread holds one fetched brick while it waits for
+    /// a worker, and each worker one brick's coded bytes plus what it decodes
+    /// under the cap. The cap is fixed for the request (it depends on the
+    /// plan, the coded lengths and the headroom, not on timing), and
+    /// `(concurrency + 1) * largest + concurrency * cap <= headroom`.
+    fn decode_parallel(
+        &mut self,
+        shares: &[Share],
+        frames: Vec<Vec<Rgb>>,
+        headroom: usize,
+    ) -> Parallel {
+        if self.workers < 2 || shares.len() < 2 {
+            return Parallel::Declined(frames);
+        }
+        let plan = self.plan;
+        let tile_pixels = plan.tile_width as usize * plan.tile_height as usize;
+        let raw = tile_pixels
+            .saturating_mul(plan.window_frames as usize)
+            .saturating_mul(std::mem::size_of::<Rgb>());
+        let largest = shares
+            .iter()
+            .map(|share| self.source.brick_cost(share.brick).unwrap_or(0))
+            .max()
+            .unwrap_or(0);
+        let largest = usize::try_from(largest).unwrap_or(usize::MAX);
+        let need = raw
+            .saturating_mul(2)
+            .saturating_add(tile_pixels.saturating_mul(DECODE_SCRATCH_PER_PIXEL));
+        let room = headroom.saturating_sub(largest);
+        let concurrency = (room / need.saturating_add(largest).max(1))
+            .min(self.workers)
+            .min(shares.len());
+        if concurrency < 2 {
+            return Parallel::Declined(frames);
+        }
+        let cap = Limits {
+            max_output_bytes: room / concurrency - largest,
+            ..self.limits
+        };
+        // Issue order: windows in order, and within a window the costliest
+        // bricks first (ties in tile order), so the longest decodes do not
+        // start last (the encoder's VVF-TAIL-001 T1).
+        let mut order = shares.to_vec();
+        let tiles = plan.tile_count();
+        let source = &self.source;
+        order.sort_by_key(|share| {
+            (
+                share.brick / tiles,
+                std::cmp::Reverse(source.brick_cost(share.brick).unwrap_or(0)),
+            )
+        });
+        // The first fetch tells whether the source can fetch at all.
+        let first = match self.source.fetch_brick(order[0].brick, &cap) {
+            None => return Parallel::Declined(frames),
+            Some(Err(_)) => return Parallel::Failed(frames),
+            Some(Ok(job)) => job,
+        };
+        let width = plan.width as usize;
+        let cells: Vec<Mutex<Vec<Rgb>>> = frames.into_iter().map(Mutex::new).collect();
+        let failed = AtomicBool::new(false);
+        let context = vvf_core::expenditure::current();
+        let source = &mut self.source;
+        let (send, receive) = mpsc::sync_channel::<(Share, BrickJob)>(0);
+        let receive = Mutex::new(receive);
+        std::thread::scope(|scope| {
+            for _ in 0..concurrency {
+                let (receive, cells, failed, context) = (&receive, &cells, &failed, &context);
+                scope.spawn(move || {
+                    let _context = context.clone().map(|context| context.enter());
+                    loop {
+                        let next = lock(receive).recv();
+                        let Ok((share, job)) = next else { break };
+                        if failed.load(Ordering::Relaxed) {
+                            continue;
+                        }
+                        if run(share, job, &cap, cells, width).is_err() {
+                            failed.store(true, Ordering::Relaxed);
+                        }
+                    }
+                });
+            }
+            let mut issue = Some((order[0], first));
+            for &share in &order[1..] {
+                if let Some(next) = issue.take() {
+                    if send.send(next).is_err() {
+                        break;
+                    }
+                }
+                if failed.load(Ordering::Relaxed) {
+                    break;
+                }
+                match source.fetch_brick(share.brick, &cap) {
+                    Some(Ok(job)) => issue = Some((share, job)),
+                    _ => {
+                        failed.store(true, Ordering::Relaxed);
+                        break;
+                    }
+                }
+            }
+            if let Some(next) = issue {
+                let _ = send.send(next);
+            }
+            // Dropping the sender ends the workers once the queue drains.
+            drop(send);
+        });
+        let frames = cells
+            .into_iter()
+            .map(|cell| cell.into_inner().unwrap_or_else(|poisoned| poisoned.into_inner()))
+            .collect();
+        if failed.into_inner() {
+            Parallel::Failed(frames)
+        } else {
+            Parallel::Done(frames)
+        }
+    }
+
+    /// Progressive reconstruction of `[start, end)` (VVF-PDR prototype):
+    /// each frame goes to `emit` as soon as every tile has produced it, in
+    /// tick order, instead of after the whole decode window.
+    ///
+    /// Every brick runs on its own thread, which can pause after any frame.
+    /// `workers` permits bound how many decode at once: a thread holds one
+    /// while it decodes and releases it while it waits to hand over a frame.
+    /// A streaming (samples) brick hands over each frame as it decodes it.
+    /// Any other brick is parsed whole, then evaluated `PROGRESSIVE_CHUNK`
+    /// frames at a time. A brick may run `lookahead` frames ahead of
+    /// publication; one output frame is assembled at a time.
+    ///
+    /// Anticipation: the bricks of up to `ahead` windows are in flight at
+    /// once (1: one window after another). Permits go to the earliest
+    /// window waiting, so later windows only use capacity the frames due
+    /// first cannot, and their parsing overlaps the current window's
+    /// publication instead of stalling at its boundary.
+    ///
+    /// The frames are the serial decoder's. An error ends the request
+    /// (frames already emitted stay emitted): there is no serial redo. The
+    /// source must fetch bricks (`BrickSource::fetch_brick`).
+    pub fn decode_progressive(
+        &mut self,
+        start: u32,
+        end: u32,
+        lookahead: usize,
+        ahead: usize,
+        emit: &mut FrameSink<'_>,
+    ) -> Result<(), Error> {
+        let plan = self.plan;
+        if start >= end || end > plan.frame_count {
+            return Err(Error::Invalid("sequence interval"));
+        }
+        let pixels = plan.width as usize * plan.height as usize;
+        let frame_bytes = pixels * std::mem::size_of::<Rgb>();
+        let tiles = plan.tile_count();
+        let (lookahead, ahead) = (lookahead.max(1), ahead.max(1));
+        // One output frame; the rest of the headroom is split between the
+        // bricks that can be in flight for their own decode state.
+        let headroom = self
+            .limits
+            .max_output_bytes
+            .checked_sub(frame_bytes)
+            .ok_or(Error::Limit("sequence output bytes"))?;
+        let cap = Limits {
+            max_output_bytes: headroom / tiles.saturating_mul(ahead).max(1),
+            ..self.limits
+        };
+        let width = plan.width as usize;
+        let shares = self.shares(start, end);
+        let windows: Vec<&[Share]> = shares.chunks(tiles).collect();
+        let permits = Permits::new(self.workers, windows.len());
+        let context = vvf_core::expenditure::current();
+        let source = &mut self.source;
+        let spill = self.progressive_spill.as_deref();
+        type Tiles = mpsc::Receiver<Result<Vec<Rgb>, Error>>;
+        std::thread::scope(|scope| {
+            // Owned by this closure, so they drop before the scope joins: a
+            // thread blocked handing over a frame then fails and exits.
+            let mut pending: std::collections::VecDeque<Vec<Tiles>> = Default::default();
+            let mut spawned = 0usize;
+            let mut frame = vec![[0u8; 3]; pixels];
+            for (index, window) in windows.iter().enumerate() {
+                while spawned < windows.len() && spawned < index + ahead {
+                    let mut receivers = Vec::with_capacity(tiles);
+                    for share in windows[spawned] {
+                        let job = match source.fetch_brick(share.brick, &cap) {
+                            Some(job) => job?,
+                            None => {
+                                return Err(Error::Invalid(
+                                    "progressive decode needs fetchable bricks",
+                                ))
+                            }
+                        };
+                        let (send, receive) = mpsc::sync_channel(lookahead);
+                        receivers.push(receive);
+                        let (permits, cap, context) = (&permits, &cap, &context);
+                        let (share, priority) = (*share, spawned);
+                        scope.spawn(move || {
+                            let _context = context.clone().map(|context| context.enter());
+                            permits.acquire(priority);
+                            let result =
+                                progressive_brick(share, job, cap, permits, priority, spill, &send);
+                            permits.release();
+                            if let Err(error) = result {
+                                let _ = send.send(Err(error));
+                            }
+                        });
+                    }
+                    pending.push_back(receivers);
+                    spawned += 1;
+                }
+                let receivers = pending
+                    .pop_front()
+                    .ok_or(Error::Invalid("progressive window"))?;
+                let (lo, hi, first) = (window[0].lo, window[0].hi, window[0].first);
+                for offset in 0..hi - lo {
+                    for (share, receive) in window.iter().zip(&receivers) {
+                        let tile = match receive.recv() {
+                            Ok(Ok(tile)) => tile,
+                            Ok(Err(error)) => return Err(error),
+                            Err(_) => return Err(Error::Invalid("progressive brick ended early")),
+                        };
+                        place(&mut frame, width, share.rect, &tile);
+                    }
+                    emit(start + first as u32 + offset, &frame)?;
+                }
+            }
+            Ok(())
+        })
+    }
+
     pub fn decode_frame(&mut self, tick: u32) -> Result<Vec<Rgb>, Error> {
         let mut video = self.decode_sequence(tick, tick + 1)?;
         video.frames.pop().ok_or(Error::Invalid("decoded frame"))
+    }
+}
+
+/// Frames of a parsed brick evaluated at once by [`TiledDecoder::decode_progressive`].
+const PROGRESSIVE_CHUNK: u32 = 4;
+
+/// Receives each published frame of [`TiledDecoder::decode_progressive`]:
+/// its index and its pixels.
+pub type FrameSink<'a> = dyn FnMut(u32, &[Rgb]) -> Result<(), Error> + 'a;
+
+/// Counting permits: how many progressive bricks decode at once. A free
+/// permit goes to a thread of the earliest window waiting (priority = window
+/// position in the request), so anticipation never delays frames due first.
+struct Permits {
+    state: Mutex<PermitState>,
+    /// One per priority, so a release wakes exactly one eligible thread.
+    ready: Vec<std::sync::Condvar>,
+}
+
+struct PermitState {
+    free: usize,
+    waiting: Vec<usize>,
+}
+
+impl PermitState {
+    fn earliest(&self) -> Option<usize> {
+        self.waiting.iter().position(|&count| count > 0)
+    }
+}
+
+impl Permits {
+    fn new(count: usize, priorities: usize) -> Self {
+        Self {
+            state: Mutex::new(PermitState {
+                free: count.max(1),
+                waiting: vec![0; priorities.max(1)],
+            }),
+            ready: (0..priorities.max(1)).map(|_| std::sync::Condvar::new()).collect(),
+        }
+    }
+
+    fn acquire(&self, priority: usize) {
+        let mut state = lock(&self.state);
+        state.waiting[priority] += 1;
+        while !(state.free > 0 && state.earliest() == Some(priority)) {
+            state = self.ready[priority]
+                .wait(state)
+                .unwrap_or_else(|poisoned| poisoned.into_inner());
+        }
+        state.waiting[priority] -= 1;
+        state.free -= 1;
+        if state.free > 0 {
+            if let Some(next) = state.earliest() {
+                self.ready[next].notify_one();
+            }
+        }
+    }
+
+    fn release(&self) {
+        let mut state = lock(&self.state);
+        state.free += 1;
+        if let Some(next) = state.earliest() {
+            self.ready[next].notify_one();
+        }
+    }
+}
+
+/// One brick of a progressive decode, called holding a permit (and
+/// returning holding one). Each tile frame is handed over without it.
+fn progressive_brick(
+    share: Share,
+    job: BrickJob,
+    cap: &Limits,
+    permits: &Permits,
+    priority: usize,
+    spill: Option<&std::path::Path>,
+    send: &mpsc::SyncSender<Result<Vec<Rgb>, Error>>,
+) -> Result<(), Error> {
+    let (lo, hi) = (share.lo, share.hi);
+    let hand_over = |tile: Vec<Rgb>| {
+        permits.release();
+        let sent = send.send(Ok(tile));
+        permits.acquire(priority);
+        sent.map_err(|_| Error::Invalid("progressive publisher ended"))
+    };
+    let mut streamed = 0u32;
+    let mut emit = |tick: u32, tile_frame: &[Rgb]| {
+        if tick < lo || tick >= hi || tick - lo != streamed {
+            return Err(Error::Invalid("streamed brick order"));
+        }
+        streamed += 1;
+        hand_over(tile_frame.to_vec())
+    };
+    match job(lo, hi, cap, &mut emit)? {
+        Expanded::Streamed if streamed == hi - lo => Ok(()),
+        Expanded::Streamed => Err(Error::Invalid("streamed brick frames")),
+        Expanded::Scene(scene) if spill.is_some() => {
+            use std::io::{Read, Write};
+            let io = |e: std::io::Error| Error::Io(e.to_string());
+            let dir = spill.ok_or(Error::Invalid("progressive spill"))?;
+            let path = dir.join(format!(
+                "vvf-progressive-{}-{}.tile",
+                std::process::id(),
+                share.brick
+            ));
+            let decoder = Decoder::new_scene(*scene, *cap)?;
+            let mut file = std::fs::OpenOptions::new()
+                .read(true)
+                .write(true)
+                .create_new(true)
+                .open(&path)
+                .map_err(io)?;
+            // Unlinked at once: the file lives only as long as its handle.
+            std::fs::remove_file(&path).map_err(io)?;
+            {
+                let mut out = std::io::BufWriter::with_capacity(1 << 20, &mut file);
+                let mut tick = lo;
+                while tick < hi {
+                    let to = (tick + PROGRESSIVE_CHUNK).min(hi);
+                    for tile_frame in decoder.decode_sequence(tick, to)?.frames {
+                        out.write_all(tile_frame.as_flattened()).map_err(io)?;
+                    }
+                    tick = to;
+                }
+                out.flush().map_err(io)?;
+            }
+            drop(decoder);
+            std::io::Seek::rewind(&mut file).map_err(io)?;
+            let mut reader = std::io::BufReader::with_capacity(1 << 20, file);
+            let pixels = share.rect.pixels();
+            let mut bytes = vec![0u8; pixels * 3];
+            for _ in lo..hi {
+                reader.read_exact(&mut bytes).map_err(io)?;
+                let tile: Vec<Rgb> = bytes.as_chunks::<3>().0.to_vec();
+                hand_over(tile)?;
+            }
+            Ok(())
+        }
+        Expanded::Scene(scene) => {
+            let decoder = Decoder::new_scene(*scene, *cap)?;
+            let mut tick = lo;
+            while tick < hi {
+                let to = (tick + PROGRESSIVE_CHUNK).min(hi);
+                for tile_frame in decoder.decode_sequence(tick, to)?.frames {
+                    hand_over(tile_frame)?;
+                }
+                tick = to;
+            }
+            Ok(())
+        }
+    }
+}
+
+/// Decodes one fetched brick on a worker into its tile of `cells`.
+fn run(
+    share: Share,
+    job: BrickJob,
+    cap: &Limits,
+    cells: &[Mutex<Vec<Rgb>>],
+    width: usize,
+) -> Result<(), Error> {
+    let (lo, hi) = (share.lo, share.hi);
+    let mut streamed = 0u32;
+    let mut emit = |tick: u32, tile_frame: &[Rgb]| {
+        if tick < lo || tick >= hi || tick - lo != streamed {
+            return Err(Error::Invalid("streamed brick order"));
+        }
+        let mut frame = lock(&cells[share.first + (tick - lo) as usize]);
+        place(&mut frame, width, share.rect, tile_frame);
+        streamed += 1;
+        Ok(())
+    };
+    match job(lo, hi, cap, &mut emit)? {
+        Expanded::Streamed if streamed == hi - lo => Ok(()),
+        Expanded::Streamed => Err(Error::Invalid("streamed brick frames")),
+        Expanded::Scene(scene) => {
+            let decoded = Decoder::new_scene(*scene, *cap)?.decode_sequence(lo, hi)?;
+            for (offset, tile_frame) in decoded.frames.iter().enumerate() {
+                let mut frame = lock(&cells[share.first + offset]);
+                place(&mut frame, width, share.rect, tile_frame);
+            }
+            Ok(())
+        }
+    }
+}
+
+fn lock<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
+    mutex.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+}
+
+/// Copies one tile frame into its rectangle of a full frame `width` wide.
+fn place(frame: &mut [Rgb], width: usize, rect: TileRect, tile_frame: &[Rgb]) {
+    for (row, samples) in tile_frame.chunks_exact(rect.width as usize).enumerate() {
+        let at = (rect.y as usize + row) * width + rect.x as usize;
+        frame[at..at + samples.len()].copy_from_slice(samples);
     }
 }

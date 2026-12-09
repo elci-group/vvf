@@ -1,0 +1,41 @@
+== iphone encode s64 12:38:38 load=2.17
+  encode 143.99 1074.88 721968
+  iphone-s64 bytes=123461898 dec_w8=15.66 109.30 746072 match first_w8=6.43 6.68
+  latency estimate:
+    file=/tmp/claude-1000/s/450856349412/scratchpad/reseg/iphone-s64.vvf tiles=48 window_frames=64 workers=8
+    serial_window0_s=23.835 serial_first_frame_s=17.412 slowest_brick_first_s=0.556
+    estimate_workers: whole_window_s=3.009 progressive_first_frame_s=2.267
+  resegment plain 36.88 286.52 504064
+    wall_s=36.870 read_s=0.051 bytes_in=123461898 bytes_out=127011018 ratio=1.0287
+    bricks samples=40 programme=56 other=0 reselected=0 gates_in=3410976 gates_out=12731336 refits=17759
+    worker_s samples=148.618 programme=138.293 other=0.000
+  iphone-r16-plain bytes=127011018 dec_w8=15.72 108.90 258312 match first_w8=1.40 1.75
+  resegment reselect 55.06 425.69 658532
+    wall_s=55.043 read_s=0.058 bytes_in=123461898 bytes_out=127011018 ratio=1.0287
+    bricks samples=40 programme=56 other=0 reselected=0 gates_in=3410976 gates_out=12731336 refits=17759
+    worker_s samples=148.553 programme=277.493 other=0.000
+  iphone-r16-reselect bytes=127011018 dec_w8=15.70 107.30 258196 match first_w8=1.37 1.75
+== 4k encode s64 12:44:08 load=7.31
+  encode 332.26 2522.78 931544
+  4k-s64 bytes=57021128 dec_w8=29.60 199.97 1909280 match first_w8=12.04 12.34
+  latency estimate:
+    file=/tmp/claude-1000/s/450856349412/scratchpad/reseg/4k-s64.vvf tiles=135 window_frames=64 workers=8
+    serial_window0_s=44.235 serial_first_frame_s=11.860 slowest_brick_first_s=0.404
+    estimate_workers: whole_window_s=5.538 progressive_first_frame_s=1.484
+  resegment plain 60.27 469.94 503988
+    wall_s=60.254 read_s=0.027 bytes_in=57021128 bytes_out=61174865 ratio=1.0728
+    bricks samples=91 programme=179 other=0 reselected=0 gates_in=42850416 gates_out=74728706 refits=1743531
+    worker_s samples=310.169 programme=159.668 other=0.000
+  4k-r16-plain bytes=61174865 dec_w8=31.29 203.67 586076 match first_w8=3.15 3.50
+  resegment reselect 125.34 980.52 707944
+    wall_s=125.322 read_s=0.032 bytes_in=57021128 bytes_out=60807255 ratio=1.0664
+    bricks samples=91 programme=179 other=0 reselected=115 gates_in=42850416 gates_out=74728706 refits=1743531
+    worker_s samples=344.149 programme=646.984 other=0.000
+  4k-r16-reselect bytes=60807255 dec_w8=38.51 250.33 583416 match first_w8=5.33 5.06
+== full iphone resegment 12:55:54
+  resegment 126.56 963.19 507880
+    wall_s=126.538 read_s=0.552 bytes_in=345824656 bytes_out=355461928 ratio=1.0279
+    bricks samples=105 programme=183 other=0 reselected=0 gates_in=10697544 gates_out=41605657 refits=22254
+    worker_s samples=435.336 programme=542.000 other=0.000
+  iphone-full-r16 bytes=355461928 dec_w8=56.65 382.99 258620 match first_w8=2.06 2.14
+== done 12:59:03

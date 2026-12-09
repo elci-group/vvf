@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the VVF decoder works</title>
+<meta name="claude:search" content="A visual, step-by-step guide to every part of the VVF video decoder: byte framing and checks, version routing, the version 13 range coder and predictors, parse-time expansion of storage tricks, per-pixel gate evaluation, gain, modulation and sprite composition, fast paths, tiled bricks, the other representations, limits, output, and the .vvfa audio decoder. Interactive demos compute with the decoder's own integer rules.">
+<meta name="description" content="Every stage of the VVF decoder, explained with diagrams and live demos that use the decoder's exact integer arithmetic.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+/* Decoder guide: one numbered stage per section, each with a picture or a live demo */
+.lede{font-size:18px;max-width:66ch}
+.promise{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));border-block:2px solid var(--rule);margin-top:26px}
+.promise div{padding:16px 18px;border-right:1px solid var(--rule)}
+.promise div:last-child{border-right:0}
+.promise b{display:block;font-size:19px;margin-bottom:4px}
+.promise span{color:var(--soft);font-size:15px}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:10px;counter-reset:f;margin:18px 0 6px;list-style:none;padding:0}
+.flow li{counter-increment:f}
+.flow a{display:block;height:100%;padding:12px 14px 12px;border:2px solid var(--rule);border-radius:4px;color:var(--ink);text-decoration:none;background:var(--bg);position:relative}
+.flow a:hover{background:var(--panel)}
+.flow a::before{content:counter(f);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--em);color:#fff;font-weight:800;font-size:14px;margin-bottom:6px}
+.flow b{display:block;font-size:16px;line-height:1.2}
+.flow span{display:block;font-size:13.5px;color:var(--soft);margin-top:4px;line-height:1.35}
+.stage{border-top:2px solid var(--rule)}
+.stage>.wrap>h2 .n,.stage.band>h2 .n{display:inline-grid;place-items:center;width:1.3em;height:1.3em;border-radius:50%;background:var(--em);color:#fff;font-size:.8em;margin-right:10px;vertical-align:.08em}
+.kicker{font-weight:600;color:var(--emk);text-transform:uppercase;font-size:13px;letter-spacing:.08em;margin-bottom:6px}
+.lab{background:var(--panel);border:1px solid var(--rule);border-radius:4px;padding:18px 20px;margin:18px 0}
+.lab>h3:first-child{margin-top:0}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:8px 0 14px}
+.ctrl label{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
+.ctrl input[type=range]{width:min(260px,60vw);accent-color:var(--em)}
+.ctrl input[type=number]{width:6.5em}
+.ctrl input[type=number],.ctrl input[type=text],.ctrl select{font:15px "JetBrains Mono",monospace;padding:8px 10px;border:2px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink);min-height:44px}
+.ctrl input[type=checkbox]{width:20px;height:20px;accent-color:var(--em)}
+.out{font:14px/1.55 "JetBrains Mono",monospace;background:var(--code);border:1px solid var(--rule);border-radius:4px;padding:12px 14px;overflow-x:auto;white-space:pre-wrap}
+.sw{display:inline-block;width:1.15em;height:1.15em;border:1px solid var(--rule);vertical-align:-.2em;border-radius:2px;margin-right:6px}
+.steps2{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.steps2 li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:10px 0;border-top:1px solid color-mix(in srgb,var(--rule) 30%,transparent)}
+.steps2 li:first-child{border-top:0}
+.steps2 .k{font-weight:800;color:var(--emk)}
+.steps2 .v{font:14px/1.5 "JetBrains Mono",monospace;overflow-wrap:anywhere;white-space:pre-wrap}
+.steps2 .s{white-space:nowrap;font:14px "JetBrains Mono",monospace}
+.steps2 li.off{opacity:.45}
+.steps2 li.bad .v{color:var(--pinkk);font-weight:600}
+.chartwrap{overflow-x:auto}.chart{width:100%;min-width:620px;height:auto;display:block;background:var(--bg);border:1px solid var(--rule);border-radius:4px}
+.chart text{font:600 15px "Schibsted Grotesk",sans-serif;fill:var(--ink)}
+.chart .soft{fill:var(--soft);font-weight:400}
+.bytes{display:flex;flex-wrap:wrap;gap:3px;margin:12px 0}
+.bytes span{font:13px "JetBrains Mono",monospace;padding:7px 0;width:2.9em;text-align:center;border:1px solid var(--rule);border-radius:3px;cursor:default;background:var(--bg)}
+.bytes span.wide{width:auto;padding-inline:12px}
+.bytes span[data-on]{outline:3px solid var(--em);outline-offset:1px}
+.f0{background:color-mix(in srgb,var(--em) 22%,var(--bg))!important}.f1{background:var(--pink)!important}.f2{background:color-mix(in srgb,var(--ink) 9%,var(--bg))!important}.f3{background:color-mix(in srgb,#3b7dd8 22%,var(--bg))!important}.f4{background:color-mix(in srgb,#e0a100 26%,var(--bg))!important}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:4px 0 8px}
+.legend i{display:inline-block;width:14px;height:14px;border:1px solid var(--rule);vertical-align:-2px;margin-right:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(17em,1fr));gap:16px;margin:16px 0}
+.card{border:1px solid var(--rule);border-radius:4px;padding:16px 18px;background:var(--bg)}
+.card h3{margin:0 0 4px}
+.card .tag{display:inline-block;font:600 12.5px "JetBrains Mono",monospace;background:var(--em);color:#fff;padding:2px 7px;border-radius:3px;margin-bottom:8px}
+.card .tag.lib{background:var(--pinkk);color:var(--bg)}
+.card p{font-size:15.5px}
+.card p:last-child{margin-bottom:0}
+.card svg{width:100%;height:auto;display:block;margin:6px 0 10px}
+.layers{display:grid;gap:6px;margin:16px 0;max-width:760px}
+.layer{display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:12px;align-items:center;border:2px solid var(--rule);border-radius:4px;padding:10px 14px;background:var(--bg)}
+.layer .n{font-weight:800;font-size:20px;color:var(--emk)}
+.layer b{display:block}
+.layer span{font-size:15px;color:var(--soft)}
+.layer.gate{background:color-mix(in srgb,var(--em) 14%,var(--bg))}
+.layer.check{background:var(--pink)}
+.bar{position:relative;height:42px;border:2px solid var(--rule);border-radius:3px;display:flex;overflow:hidden;margin:8px 0 4px}
+.bar .z{background:color-mix(in srgb,var(--em) 30%,var(--bg));display:grid;place-items:center;font-weight:700;font-size:14px}
+.bar .o{background:var(--pink);display:grid;place-items:center;font-weight:700;font-size:14px;flex:1}
+.bar .m{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--ink)}
+.bits{font:15px/1.9 "JetBrains Mono",monospace;overflow-wrap:anywhere;letter-spacing:.06em}
+.bits .d{background:color-mix(in srgb,var(--em) 30%,transparent)}
+.bits .cur{outline:2px solid var(--ink)}
+.med{display:grid;grid-template-columns:repeat(2,4.4em);grid-template-rows:repeat(2,4.4em);gap:4px;margin:6px 0}
+.med div{display:grid;place-items:center;border:2px solid var(--rule);border-radius:3px;font-weight:800;font-size:15px;text-align:center;line-height:1.1}
+.med div small{display:block;font-weight:400;font-size:12px}
+.tl{display:flex;height:40px;border:2px solid var(--rule);border-radius:3px;overflow:hidden;margin:10px 0 4px}
+.tl i{flex:1;border-right:1px solid color-mix(in srgb,var(--rule) 25%,transparent)}
+.tl i.key{box-shadow:inset 3px 0 0 var(--ink)}
+.tl i.skip{background:color-mix(in srgb,var(--ink) 6%,var(--bg))}
+.tl i.drop{background:var(--pink)}
+.tl i.show{background:var(--em)}
+.strip{display:flex;flex-wrap:wrap;gap:2px;margin:10px 0}
+.strip span{font:12.5px "JetBrains Mono",monospace;padding:6px 6px;border:1px solid var(--rule);border-radius:2px;background:var(--bg);min-width:2.2em;text-align:center}
+.strip span.hit{background:var(--em);color:#fff;font-weight:700}
+.strip span.meta{background:color-mix(in srgb,var(--ink) 9%,var(--bg))}
+.tiles{width:100%;height:auto;display:block;border:1px solid var(--rule);border-radius:4px;cursor:crosshair;touch-action:manipulation}
+.tiles text{font:700 22px "Schibsted Grotesk",sans-serif;fill:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px 36px;align-items:start}
+.why{border-left:4px solid var(--em);padding:2px 0 2px 14px;margin:14px 0}
+.why b{color:var(--emk)}
+ul.plain{padding-left:20px;margin:6px 0 12px}
+ul.plain li{margin-bottom:6px;max-width:72ch}
+.formula{font:15px/1.7 "JetBrains Mono",monospace;background:var(--code);border-left:4px solid var(--em);padding:10px 14px;margin:10px 0;overflow-x:auto;white-space:pre}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.steps2 li{grid-template-columns:1.8em minmax(0,1fr)}.steps2 .s{grid-column:2}.promise div{border-right:0;border-bottom:1px solid var(--rule)}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="index.html"><b>VVF</b>Vectoral Video Format</a>
+  <div class="links"><a href="index.html#results">Results</a><a href="decoder.html" aria-current="page" style="color:var(--emk)">Decoder</a><a href="index.html#method">Method</a><a href="index.html#tests">Tests</a><a href="index.html#download">Download</a></div>
+  <a class="btn star" href="https://github.com/elci-group/vvf" aria-label="Star elci-group/vvf on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .67.42l1.88 3.8 4.2.61a.75.75 0 0 1 .41 1.28l-3.04 2.96.72 4.18a.75.75 0 0 1-1.09.79L8 12.33l-3.75 1.97a.75.75 0 0 1-1.09-.8l.72-4.17L.84 6.37a.75.75 0 0 1 .41-1.28l4.2-.61L7.33.67A.75.75 0 0 1 8 .25Z"/></svg>Star<span class="count" data-stars></span></a>
+</div></nav>
+
+<header class="band wrap">
+  <p class="kicker">Decoder guide</p>
+  <h1>How a VVF file becomes pixels</h1>
+  <p class="lede" style="margin-top:16px">The decoder works like a function: give it a file, a frame number (a <em>tick</em>) and a rectangle, and it returns RGB8 pixels. This page follows a file through every stage, from its first byte to the output frames. Each demo below runs the decoder's own integer rules in your browser.</p>
+  <div class="promise">
+    <div><b>Exact</b><span>Integer arithmetic only, with no floating point. Out-of-range colours are rejected, never clamped, so a decoded file either matches its source or fails.</span></div>
+    <div><b>Random access</b><span>Most file types decode any frame directly from the file, without replaying earlier frames. The exceptions say so below.</span></div>
+    <div><b>Bounded</b><span>Every count is checked against the file's remaining bytes and against limits before anything is allocated, and work is charged as it runs. A file that breaks a limit fails with a typed error and does not crash.</span></div>
+  </div>
+  <h2 style="margin-top:34px;font-size:24px">The route through the decoder</h2>
+  <ol class="flow">
+    <li><a href="#bytes"><b>Check the bytes</b><span>Magic, version, flags, sizes, CRC-32</span></a></li>
+    <li><a href="#route"><b>Pick a decoder</b><span>The u16 version chooses one of 16 formats</span></a></li>
+    <li><a href="#entropy"><b>Undo the entropy coding</b><span>Version 13 range coder, predictors, keys</span></a></li>
+    <li><a href="#expand"><b>Expand storage</b><span>Dictionaries, colour lines and zones become plain gates</span></a></li>
+    <li><a href="#pixel"><b>Evaluate a pixel</b><span>Find the active gate, then sample it at the tick</span></a></li>
+    <li><a href="#compose"><b>Compose</b><span>Gain, offsets, modulation, range check, sprites</span></a></li>
+    <li><a href="#fast"><b>Fast paths</b><span>Ways to skip repeated work without changing a byte</span></a></li>
+    <li><a href="#tiled"><b>Tiled files</b><span>One brick resident at a time</span></a></li>
+    <li><a href="#others"><b>Other models</b><span>Temporal, property, dot–line, depth and zone formats</span></a></li>
+    <li><a href="#limits"><b>Limits</b><span>Work meter and typed failures</span></a></li>
+    <li><a href="#output"><b>Write frames</b><span>RGBV out, checked against the source</span></a></li>
+    <li><a href="#audio"><b>Audio</b><span>The .vvfa block decoder</span></a></li>
+  </ol>
+</header>
+
+<main>
+<!-- 1 BYTES -->
+<section id="bytes" class="band wrap stage">
+  <h2><span class="n">1</span>Read and check the bytes</h2>
+  <div class="two">
+    <div>
+      <p>Every VVF video file starts with the same 32-byte header: the magic <code>VVF0</code>, a little-endian u16 <b>version</b>, a u16 of <b>mandatory feature flags</b>, then six u32 values: width, height, timebase numerator and denominator, frame count and pixel count. Version 12 (tiled) replaces the last of the six with three plan values, making a 40-byte header. Most versions end with an IEEE CRC-32 over every byte before it.</p>
+      <p>The parser refuses a file before allocating anything for it if:</p>
+      <ul class="plain">
+        <li>it is larger than <code>max_file_bytes</code> or the work limit;</li>
+        <li>its CRC-32 does not match (reflected polynomial <code>0xEDB88320</code>; it catches accidental corruption, not deliberate edits);</li>
+        <li>the magic is wrong, the flags are nonzero, or the version is unknown (<code>Error::Unsupported</code>);</li>
+        <li>a dimension or timebase value is zero, a value is over its limit, or the pixel count is not width × height;</li>
+        <li>a table would need more bytes than the file has left. Each count is checked first, so a forged count cannot trigger a huge allocation.</li>
+      </ul>
+    </div>
+    <div class="lab">
+      <h3>The first 45 bytes of a version 13 file</h3>
+      <p class="note">Example values for a 960×540, 32-frame, 24 fps file. Hover over or tab to a byte to see its field.</p>
+      <div class="legend"><span><i class="f0"></i>magic</span><span><i class="f1"></i>version, flags</span><span><i class="f2"></i>geometry, time</span><span><i class="f3"></i>mode</span><span><i class="f4"></i>payload length</span></div>
+      <div class="bytes" id="hdr" role="list"></div>
+      <div class="out" id="hdrinfo" aria-live="polite">Select a byte.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 ROUTE -->
+<section id="route" class="band stage" style="background:var(--panel)"><div class="wrap">
+  <h2><span class="n">2</span>Pick a decoder from the version</h2>
+  <p>Bytes 4–5 hold the version. <code>vvf decode</code> tests options and versions in a fixed order, and the first match decides:</p>
+  <ol class="plain">
+    <li><code>--hdls-cache-bytes N</code> → the paged version 10 decoder.</li>
+    <li>Version 12 → the tiled reader (<a href="#tiled">stage 8</a>).</li>
+    <li>Version 13 in samples or keyed-samples mode → frame-by-frame streaming from the nearest key (<a href="#keys">stage 3</a>).</li>
+    <li>Otherwise <code>Playback::open</code> checks 15, then 11, then scoped 10, plain 10, 9 and 8.</li>
+    <li>Anything left goes to <code>parse_scene</code>, which handles 13 (programme mode), 7, 16, 5, 4 and 1, and sends 2, 3, 6 and 14 to the field-scene parser.</li>
+  </ol>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Version</th><th>Name</th><th>What it stores</th><th>How it decodes</th></tr></thead>
+    <tbody id="vers"></tbody>
+  </table></div>
+  <p class="note">The default <code>vvf encode</code> writes version 13 when it is smaller, otherwise the smallest of 1–7. <code>--tiled</code> writes 12. The others come from explicit profiles or opt-in flags. Version 15 has two meanings: the SSP specification claims it for cross-shot references, but the CLI sends every version 15 file to the zone-tree decoder, and the SSP decoder is used only from tests. Version 16 has no specification file in <code>specs/</code> yet; its wire layout is documented in <code>vvf-container/src/regional_gain.rs</code>.</p>
+</div></section>
+
+<!-- 3 ENTROPY -->
+<section id="entropy" class="band wrap stage">
+  <h2><span class="n">3</span>Undo the entropy coding (version 13)</h2>
+  <p>Version 13 is the format plain <code>vvf encode</code> usually writes, and every tiled brick can be one. After the 32-byte header come a mode byte (0 programme, 1 samples, 2 keyed samples), a u64 payload length, the range-coded payload and a CRC-32: 45 bytes of framing in total. The decoder rejects a length mismatch, unconsumed payload bytes and trailing data.</p>
+
+  <h3 id="rc">The range coder: one bit at a time</h3>
+  <div class="two">
+    <div>
+      <p>The payload is a binary adaptive range coder, the scheme LZMA uses. The decoder holds a 32-bit <code>range</code> and a 32-bit <code>code</code> read from the payload. Every yes/no decision has its own probability <i>p</i>: the chance, out of 32768, that the next bit is 0.</p>
+      <div class="formula">bound = (range >> 15) × p
+code &lt; bound → bit 0:  range = bound
+                       p += (32768 − p) >> 5
+otherwise     → bit 1:  code −= bound
+                       range −= bound
+                       p −= p >> 5
+while range &lt; 2²⁴:     range <<= 8
+                       code = code << 8 | next byte</div>
+      <p>A likely bit narrows <code>range</code> only slightly, so it costs a fraction of a bit of output. An unlikely bit narrows it a lot. Each <i>p</i> moves 1/32 of the way toward each outcome it sees, so the coder learns the statistics as it goes. The decoder makes the same updates as the encoder, so nothing about the probabilities is stored in the file.</p>
+      <p class="why"><b>Why it is exact:</b> every step is integer arithmetic with fixed widths, so decoders on different machines produce identical bits. The first payload byte must be 0, and the decoder must consume the payload exactly.</p>
+    </div>
+    <div class="lab">
+      <h3>Encode bits, then step the decoder</h3>
+      <div class="ctrl">
+        <label>Bits <input type="text" id="rcbits" spellcheck="false" style="width:min(420px,70vw)"></label>
+      </div>
+      <div class="ctrl">
+        <button class="btn" data-rcp="skew">90% zeros</button><button class="btn" data-rcp="even">coin flips</button><button class="btn" data-rcp="zero">all zeros</button>
+      </div>
+      <p id="rcsum" style="font-weight:600"></p>
+      <div class="out" id="rcbytes"></div>
+      <div class="bar" aria-hidden="true"><div class="z" id="rcz">0</div><div class="o">1</div><div class="m" id="rcm"></div></div>
+      <p class="note" style="margin:0 0 8px">The bar is the current range. The green part is the share given to a 0, which is <i>p</i>/32768. The black line is <code>code</code>, and the side it falls on is the decoded bit.</p>
+      <div class="ctrl"><button class="btn go" id="rcstep">Decode next bit</button><button class="btn" id="rcall">Decode all</button><button class="btn" id="rcreset">Restart</button></div>
+      <div class="out" id="rcstate" aria-live="polite"></div>
+      <p class="bits" id="rcout"></p>
+    </div>
+  </div>
+
+  <h3>Models built from that bit</h3>
+  <ul class="plain">
+    <li><b>Bit tree:</b> an <i>n</i>-bit symbol is decoded most significant bit first, with a separate probability for each node of the tree. A symbol's earlier bits therefore select the probabilities used for its later ones.</li>
+    <li><b>Unsigned integer:</b> first its bit length (0–32) as a 6-bit tree, then the bits below the leading 1, each with its own probability by (context, length, position).</li>
+    <li><b>Colour value:</b> the pixel is transformed to <code>T(r, g, b) = (g, r − g, b − g)</code>, which removes most of the correlation between channels. Each channel is then coded as <code>(T[c] − prediction[c]) mod 256</code> with an 8-bit tree, in a context chosen by the channel and the local <b>activity</b>.</li>
+    <li><b>Trained starting points:</b> the probabilities of the colour trees and programme structure start from values trained on footage separate from the evaluation crops, not from 50/50. That makes a file's first frames cheaper.</li>
+  </ul>
+
+  <h3 id="predict">Prediction: guess each sample from its neighbours</h3>
+  <div class="two">
+    <div>
+      <p>Before coding a sample, both sides make the same guess from samples the decoder already has: <b>a</b> to the left, <b>b</b> above and <b>c</b> above-left, each already transformed. The guess is the <b>median edge predictor</b> from LOCO-I: if <i>c</i> looks like an edge above or beside the pixel, it picks the side without the edge; otherwise it extends the plane through the three neighbours.</p>
+      <div class="formula">MED(a, b, c) = min(a, b)    if c ≥ max(a, b)
+              max(a, b)    if c ≤ min(a, b)
+              a + b − c    otherwise
+activity     = |a−b| + |b−c| + |a−c|  →  bucket 0…7
+               (0, 1–2, 3–5, 6–10, 11–20, 21–40, 41–80, more)</div>
+      <p>Missing neighbours borrow: no left uses the upper (or 0), no upper uses <i>a</i>, no upper-left uses <i>b</i>. <b>Temporal prediction</b> works the same way on the neighbours' <i>changes</i> since an earlier tick, added to this pixel's own earlier value. Samples modes also add a <b>bias correction</b>: the running mean error in one of 25 contexts <code>5·q(a−c) + q(b−c)</code>, clamped and halved every 32 updates.</p>
+    </div>
+    <div class="lab">
+      <h3>Try the predictor (one channel)</h3>
+      <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:center">
+        <div class="med" aria-hidden="true"><div id="mc">c</div><div id="mb">b</div><div id="ma">a</div><div id="mx">x</div></div>
+        <div class="ctrl" style="flex-direction:column;align-items:flex-start;margin:0">
+          <label>a (left) <input type="range" min="0" max="255" value="120" id="ia"><span id="va"></span></label>
+          <label>b (up) <input type="range" min="0" max="255" value="200" id="ib"><span id="vb"></span></label>
+          <label>c (up-left) <input type="range" min="0" max="255" value="190" id="ic"><span id="vc"></span></label>
+          <label>x (actual) <input type="range" min="0" max="255" value="128" id="ix"><span id="vx"></span></label>
+        </div>
+      </div>
+      <div class="out" id="medout" aria-live="polite"></div>
+      <h3>Colour transform</h3>
+      <div class="ctrl"><label>Pixel colour <input type="color" id="tcol" value="#d29a5c"></label></div>
+      <div class="out" id="tout"></div>
+    </div>
+  </div>
+
+  <h3 id="modes">Three payload modes</h3>
+  <div class="cards">
+    <div class="card"><span class="tag">mode 0</span><h3>Programme</h3>
+      <p>Pixels in raster order, gates from tick 0 until each schedule reaches the frame count. For each gate:</p>
+      <ul class="plain">
+        <li>Its <b>kind</b> (constant, linear, piecewise, raw) is coded in a context made from the kinds of the left and upper pixels' gates at the same tick.</li>
+        <li>Its <b>end</b> is first guessed to be the left gate's end, then the upper gate's. One bit each says "ends here". Only if both miss is a duration coded.</li>
+        <li>Its <b>reference colour</b> is predicted spatially.</li>
+      </ul>
+      <p>Each kind then adds its own payload: an endpoint for linear; knot steps and values for piecewise, predicted from the previous knot; and for raw, one bit choosing spatial or temporal prediction, then the samples. After parsing, the file behaves exactly like a version 1 programme, with full random access.</p></div>
+    <div class="card"><span class="tag">mode 1</span><h3>Samples</h3>
+      <p>No gates at all: the decoder rebuilds every pixel of every frame. Frame 0 is predicted spatially. In later frames each pixel picks its predictor from two running costs, <i>E</i><sub>s</sub> (spatial) and <i>E</i><sub>t</sub> (temporal):</p>
+      <div class="formula" style="font-size:13.5px">temporal if Eₜ ≤ Eₛ, else spatial
+E ← E − (E >> 3) + cost</div>
+      <p>Each cost is the bits the value would have taken under that predictor, measured with a fixed integer table. The encoder and decoder update both counts identically, so the choice is never stored. A samples file decodes in order from frame 0.</p></div>
+    <div class="card"><span class="tag">mode 2</span><h3>Keyed samples</h3>
+      <p>The frames are split into <b>segments</b>, each starting at a key frame and coded like a mode 1 payload with fresh models. An index at the end lists each segment's first frame, byte length and CRC-32, followed by a trailer with the count and a CRC of the index.</p>
+      <p>To decode a range, the decoder starts from the last key at or before the first wanted frame, with two frames resident, and checks only the segments it reads. A damaged segment fails only the reads that need it. The encoder puts keys at estimated scene cuts, or every <code>--key-interval N</code> frames.</p></div>
+  </div>
+
+  <div class="lab" id="keys">
+    <h3>Seeking in a keyed-samples file</h3>
+    <p class="note">96 frames, with keys at frames 0, 24, 41 and 72. Choose the frames to decode.</p>
+    <div class="ctrl">
+      <label>First frame <input type="range" min="0" max="95" value="50" id="ks"><span id="ksv"></span></label>
+      <label>Last frame <input type="range" min="0" max="95" value="63" id="ke"><span id="kev"></span></label>
+    </div>
+    <div class="tl" id="ktl" aria-hidden="true"></div>
+    <div class="legend"><span><i style="background:var(--em)"></i>decoded and output</span><span><i style="background:var(--pink)"></i>decoded to warm up, not output</span><span><i class="f2"></i>never read</span><span><i style="box-shadow:inset 3px 0 0 var(--ink)"></i>key</span></div>
+    <div class="out" id="kout" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- 4 EXPAND -->
+<section id="expand" class="band stage" style="background:var(--panel)"><div class="wrap">
+  <h2><span class="n">4</span>Expand the storage tricks into one scene</h2>
+  <p>Versions 2–7 and 14 shrink files by sharing or squeezing gate data. None of these tricks survives parsing. The parser expands them back into ordinary per-pixel gates and hands the decoder one in-memory <b>scene</b>: a field (one gate schedule per pixel) plus optional gain, regional gain, modulation curves and sprites. They save bytes on disk, not work at decode time, and the expanded data still counts against the allocation and work limits.</p>
+  <div class="cards">
+    <div class="card"><span class="tag">v2</span><h3>Shared functions</h3>
+      <svg viewBox="0 0 300 92" aria-hidden="true"><rect x="4" y="8" width="96" height="76" rx="3" fill="var(--panel)" stroke="var(--rule)"/><text x="52" y="30" text-anchor="middle" font-size="13" fill="var(--ink)">dictionary</text><text x="52" y="52" text-anchor="middle" font-size="12" fill="var(--soft)">#7: linear</text><text x="52" y="70" text-anchor="middle" font-size="12" fill="var(--soft)">Δ(+40,−8,+3)</text><g fill="var(--em)"><rect x="200" y="10" width="96" height="16" rx="2"/><rect x="200" y="38" width="96" height="16" rx="2"/><rect x="200" y="66" width="96" height="16" rx="2"/></g><path d="M100 46 L196 18 M100 46 L196 46 M100 46 L196 74" stroke="var(--ink)" stroke-width="1.5" fill="none"/></svg>
+      <p>A gate with operator 4 carries only a u16 index into a dictionary of linear or piecewise <i>deltas</i>. Adding the deltas to the gate's own reference gives an ordinary Linear or PiecewiseLinear gate, which must be valid RGB8.</p></div>
+    <div class="card"><span class="tag">v3 · v14</span><h3>Colour lines (SS-1, SS-R)</h3>
+      <svg viewBox="0 0 300 92" aria-hidden="true"><line x1="20" y1="80" x2="280" y2="14" stroke="var(--ink)" stroke-width="2"/><circle cx="20" cy="80" r="6" fill="var(--ink)"/><text x="30" y="86" font-size="13" fill="var(--ink)">B</text><g fill="var(--em)"><circle cx="80" cy="65" r="5"/><circle cx="136" cy="51" r="5"/><circle cx="214" cy="31" r="5"/></g><text x="210" y="80" font-size="13" fill="var(--soft)">C = B + s·V</text></svg>
+      <p>A row (v3) or rectangle (v14) whose colours all lie on one integer line stores a base <i>B</i> and a direction <i>V</i> once. Each colour is then a single byte <i>s</i>. For example, B = (40, 60, 80), V = (2, 1, −1), s = 50 gives (140, 110, 30). A result outside 0–255 makes the file invalid; it is never clamped.</p></div>
+    <div class="card"><span class="tag">v6</span><h3>Colour-space contraction and null references</h3>
+      <svg viewBox="0 0 300 92" aria-hidden="true"><g font-size="13"><rect x="10" y="10" width="280" height="20" fill="var(--panel)" stroke="var(--rule)"/><rect x="110" y="10" width="80" height="20" fill="var(--em)"/><text x="12" y="46" fill="var(--ink)">R: min 100, max 180 → 1-byte residual</text><text x="12" y="66" fill="var(--ink)">G: always 64 → 0 bytes</text><text x="12" y="86" fill="var(--ink)">null ref = most frequent reference</text></g></svg>
+      <p>The scene stores each channel's observed range. A channel that never varies costs nothing; any other is a one-byte offset from its minimum. The scene's most frequent gate reference is stored once, and gates that use it set bit 7 and omit their reference.</p></div>
+    <div class="card"><span class="tag">v7</span><h3>Rectangular zones</h3>
+      <svg viewBox="0 0 300 92" aria-hidden="true"><rect x="10" y="8" width="170" height="78" fill="color-mix(in srgb,var(--em) 30%,var(--bg))" stroke="var(--rule)"/><rect x="180" y="8" width="110" height="40" fill="var(--pink)" stroke="var(--rule)"/><rect x="180" y="48" width="110" height="38" fill="var(--panel)" stroke="var(--rule)"/><text x="95" y="52" text-anchor="middle" font-size="13" fill="var(--ink)">1 schedule</text><text x="235" y="32" text-anchor="middle" font-size="13" fill="var(--ink)">1 schedule</text><text x="235" y="72" text-anchor="middle" font-size="13" fill="var(--ink)">1 schedule</text></svg>
+      <p>The frame is partitioned into non-overlapping rectangles. Each one stores a single temporal schedule for the whole clip, which the parser copies to every pixel inside it. <code>decode --cache-zones</code> can instead evaluate each shared schedule once (<a href="#fast">stage 7</a>).</p></div>
+    <div class="card"><span class="tag">v4 · v5 · v16</span><h3>Curves kept for run time</h3>
+      <svg viewBox="0 0 300 92" aria-hidden="true"><polyline points="10,70 80,40 150,58 220,20 290,46" fill="none" stroke="var(--em)" stroke-width="3"/><g fill="var(--ink)"><circle cx="10" cy="70" r="4"/><circle cx="80" cy="40" r="4"/><circle cx="150" cy="58" r="4"/><circle cx="220" cy="20" r="4"/><circle cx="290" cy="46" r="4"/></g><text x="12" y="88" font-size="13" fill="var(--soft)">knots at integer ticks</text></svg>
+      <p>Additive modulation curves (v4), global gain (v5) and regional gain groups (v16) are not expanded. The decoder samples each curve once per requested tick and applies it in the composition stage (<a href="#compose">stage 6</a>).</p></div>
+    <div class="card"><span class="tag">v2</span><h3>Sprites</h3>
+      <svg viewBox="0 0 300 92" aria-hidden="true"><rect x="6" y="6" width="288" height="80" fill="var(--panel)" stroke="var(--rule)"/><g fill="var(--pink)" stroke="var(--pinkk)"><rect x="30" y="40" width="40" height="30"/><rect x="130" y="30" width="40" height="30" opacity=".55"/><rect x="230" y="20" width="40" height="30" opacity=".3"/></g><path d="M74 55 L126 45 M174 45 L226 35" stroke="var(--ink)" stroke-dasharray="4 3"/></svg>
+      <p>A motion cache is an RGB bitmap with a 0/1 mask, a lifetime and one integer (x, y) position per active tick. It is drawn over the field at the end of composition, so the pixels beneath it stay intact and reappear unchanged when it moves away.</p></div>
+  </div>
+</div></section>
+
+<!-- 5 PIXEL -->
+<section id="pixel" class="band wrap stage">
+  <h2><span class="n">5</span>Evaluate one pixel at one tick</h2>
+  <p>Each pixel owns a <b>schedule</b>: gates that tile <code>[0, frame_count)</code> without gaps or overlaps. A gate has a start, an end (exclusive), a reference colour and a kind. To decode a pixel at tick <i>t</i>, the decoder binary-searches for the last gate starting at or before <i>t</i> and samples that gate at offset <code>t − start</code>. It never needs earlier frames.</p>
+  <div class="cards" style="margin-top:6px">
+    <div class="card"><h3>Constant</h3><p>The reference colour for every tick of the gate.</p></div>
+    <div class="card"><h3>Linear</h3><p>From the reference to <code>end</code> over <code>span = length − 1</code>: <code>ref + round(offset × (end − ref) / span)</code>, with ties rounded away from zero. Needs at least two ticks.</p></div>
+    <div class="card"><h3>Piecewise</h3><p>Knots <code>(offset, colour)</code>, the first at (0, reference) and the last at length − 1. Binary search for the knot pair, then the same rounding between them.</p></div>
+    <div class="card"><h3>Raw</h3><p>One stored sample per tick; the first must equal the reference. This is the fallback for content that no curve fits.</p></div>
+  </div>
+
+  <div class="lab">
+    <h3>Pixel lab: one pixel, 48 ticks, every stage</h3>
+    <p class="note">This pixel has four gates: constant 0–9, linear 10–21, piecewise 22–35 and raw 36–47. Move the tick and switch scene features on to watch each stage. The modulation slider can push a colour out of range, so you can see the decoder reject it.</p>
+    <div class="ctrl">
+      <label>Tick <input type="range" min="0" max="47" value="15" id="pt"><b id="ptv"></b></label>
+      <label><input type="checkbox" id="pg"> Gain fade (v5)</label>
+      <label><input type="checkbox" id="pm"> Modulation (v4)</label>
+      <label>strength <input type="range" min="0" max="80" value="24" id="pms" style="width:140px"><span id="pmsv"></span></label>
+      <label><input type="checkbox" id="ps"> Sprite over ticks 26–32</label>
+    </div>
+    <div class="chartwrap"><svg class="chart" id="pchart" viewBox="0 0 960 330" role="img" aria-label="Red, green and blue values of the pixel over 48 ticks, with its four gates marked"></svg></div>
+    <ol class="steps2" id="psteps" aria-live="polite"></ol>
+  </div>
+</section>
+
+<!-- 6 COMPOSE -->
+<section id="compose" class="band stage" style="background:var(--panel)"><div class="wrap">
+  <h2><span class="n">6</span>Compose the frame</h2>
+  <div class="two">
+    <div>
+      <p>Before touching pixels, the decoder samples every curve the scene uses once for the requested tick. It then runs this sequence for each pixel of the rectangle, in this order (from <code>vvf-decoder/src/lib.rs</code>). Intermediate values are signed 32-bit integers, and there is a single range check at the end.</p>
+      <div class="layers">
+        <div class="layer gate"><span class="n">1</span><div><b>Gate sample D</b><span>The active gate at the tick (<a href="#pixel">stage 5</a>).</span></div></div>
+        <div class="layer"><span class="n">2</span><div><b>× gain</b><span>Q8 coefficients (256 = unity, at most 1024): <code>(D × g + 128) / 256</code>. A v16 pixel uses its group's gain: the first region that contains it, or else the default group.</span></div></div>
+        <div class="layer"><span class="n">3</span><div><b>+ group offset</b><span>A v16 group's optional additive curve, in the range −510 to 510.</span></div></div>
+        <div class="layer"><span class="n">4</span><div><b>+ modulation</b><span>The offset of the pixel's assigned curve: its root curve plus at most one child level. Assignment 65535 means none.</span></div></div>
+        <div class="layer check"><span class="n">5</span><div><b>Range check</b><span>Any channel outside 0–255 fails the whole request with <code>Error::Invalid("modulated RGB out of range")</code>. The decoder never wraps or saturates a value.</span></div></div>
+        <div class="layer"><span class="n">6</span><div><b>Sprites</b><span>Active motion caches, sorted by (priority, cache id), replace masked pixels with their own colours. Sprites are not modulated.</span></div></div>
+      </div>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Why reject instead of clamp?</h3>
+      <p>The encoder checks every candidate file by decoding it. If the decoder quietly clamped an overflow, a broken file could still pass that check on one machine and decode differently elsewhere. Rejecting the value makes the failure visible to both sides.</p>
+      <h3>Why sample curves once per tick?</h3>
+      <p>A curve shared by a million pixels is evaluated once, not a million times. Its cost, roughly three times its knot count plus one, is charged to the work meter before any pixel is decoded, so a request that would run out of budget fails before doing the work.</p>
+      <h3>What a request may ask for</h3>
+      <p><code>decode_frame(t)</code>, <code>decode_region(t, rect)</code> or <code>decode_sequence(start, end)</code>. The tick must be below the frame count, and the rectangle must be non-empty and inside the image. The output, plus any scratch memory, must fit <code>max_output_bytes</code>.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- 7 FAST -->
+<section id="fast" class="band wrap stage">
+  <h2><span class="n">7</span>Fast paths that never change a byte</h2>
+  <p>All of these skip repeated work. Each one is held to the same contract as the reference path: identical pixels, the same requests accepted, the same work charged, and the same <code>Limit</code> failures. Most can be switched off to compare against the reference path.</p>
+  <div class="cards">
+    <div class="card"><span class="tag">on by default</span><h3>Gate cursor</h3>
+      <svg viewBox="0 0 300 70" aria-hidden="true"><g stroke="var(--rule)"><rect x="4" y="20" width="70" height="26" fill="var(--panel)"/><rect x="74" y="20" width="110" height="26" fill="color-mix(in srgb,var(--em) 30%,var(--bg))"/><rect x="184" y="20" width="112" height="26" fill="var(--panel)"/></g><g fill="var(--ink)"><circle cx="96" cy="33" r="4"/><circle cx="118" cy="33" r="4"/><circle cx="140" cy="33" r="4"/></g><path d="M96 14 C107 4 129 4 140 14" stroke="var(--emk)" fill="none" stroke-width="2"/><text x="150" y="64" font-size="12" fill="var(--soft)" text-anchor="middle">t, t+1, t+2: same gate, no search</text></svg>
+      <p>A sequence request remembers each pixel's active gate from one tick to the next and moves to the following gate only when one ends. It is used only for the same rectangle, at the same or next tick. Any other request does a fresh binary search. <code>VVF_NO_GATE_CURSOR=1</code> disables it.</p></div>
+    <div class="card"><span class="tag">on by default</span><h3>Row block headers</h3>
+      <svg viewBox="0 0 300 70" aria-hidden="true"><g stroke="var(--rule)"><rect x="4" y="18" width="190" height="30" fill="color-mix(in srgb,var(--em) 30%,var(--bg))"/><rect x="194" y="18" width="30" height="30" fill="var(--pink)"/><rect x="224" y="18" width="72" height="30" fill="color-mix(in srgb,var(--em) 30%,var(--bg))"/></g><text x="99" y="38" font-size="12" text-anchor="middle" fill="var(--ink)">run of ≥16: one header</text><text x="150" y="64" font-size="12" fill="var(--soft)" text-anchor="middle">one search per run, not per pixel</text></svg>
+      <p>Built once at load time and never stored in the file. A header covers a run of at least 16 pixels in a row whose gates share the same intervals, each constant or linear. It applies to full-width requests on field-only scenes. <code>VVF_NO_BLOCK_HEADERS=1</code> disables it.</p></div>
+    <div class="card"><span class="tag">--cache-zones</span><h3>Zonal cache</h3>
+      <p>Groups pixels whose horizontal schedules are identical, and keeps constant gate samples across ticks, so a frame re-evaluates only what changes. Grouping is bounded by the work limit. Scenes with gain, modulation or sprites, or that would exceed a limit, fall back to the standard decoder with a notice.</p></div>
+    <div class="card"><span class="tag">--hdls-cache-bytes N</span><h3>Paged dot–line decode</h3>
+      <p>Version 10 data is read from file-backed tiles held in an LRU cache of at most N bytes, and tiles are verified again when reloaded. One output frame is streamed at a time, so memory stays bounded however long the clip is.</p></div>
+    <div class="card"><span class="tag lib">build feature: acceleration</span><h3>Batched linear interpolation</h3>
+      <p><code>--backend scalar|packed|gpu|auto</code> evaluates linear gates in exact batches on the CPU (portable packed) or through wgpu compute. Scene composition and every non-linear gate stay on the scalar reference path. It handles standard scenes only.</p></div>
+    <div class="card"><span class="tag lib">build feature: mesut</span><h3>Parallel row stripes</h3>
+      <svg viewBox="0 0 300 70" aria-hidden="true"><g stroke="var(--rule)"><rect x="4" y="4" width="200" height="16" fill="color-mix(in srgb,var(--em) 40%,var(--bg))"/><rect x="4" y="20" width="200" height="15" fill="var(--pink)"/><rect x="4" y="35" width="200" height="15" fill="color-mix(in srgb,var(--em) 25%,var(--bg))"/><rect x="4" y="50" width="200" height="15" fill="var(--panel)"/></g><text x="214" y="16" font-size="12" fill="var(--ink)">worker 1</text><text x="214" y="31" font-size="12" fill="var(--ink)">worker 2</text><text x="214" y="46" font-size="12" fill="var(--ink)">worker 3</text><text x="214" y="61" font-size="12" fill="var(--ink)">worker 4</text></svg>
+      <p>A sequence is cut into full-width row stripes, with the first <code>height mod n</code> stripes one row taller. Each wave decodes a bounded run of frames per stripe, carrying gate cursors, and frames are released in tick order. The output therefore never depends on the number of workers or the order they finish. Tiny frames and single workers decode serially.</p></div>
+  </div>
+</section>
+
+<!-- 8 TILED -->
+<section id="tiled" class="band stage" style="background:var(--panel)"><div class="wrap">
+  <h2><span class="n">8</span>Tiled files: one brick at a time (version 12)</h2>
+  <div class="two">
+    <div>
+      <p><code>vvf encode --tiled</code> cuts the picture into <b>tiles</b> and the timeline into <b>windows</b>. Each tile × window is a <b>brick</b>: a complete, independent child file (version 1–7 or 13) with its own CRC, coordinates and ticks. Bricks share nothing.</p>
+      <ol class="plain">
+        <li><b>Read the end first.</b> The 16-byte trailer (<code>TEND</code>, the index offset and a CRC over the header and index) leads to the index (<code>TIDX</code>, the brick count and one u64 length per brick). A file without a valid trailer is <b>unsealed</b>, such as an interrupted encode, and is rejected.</li>
+        <li><b>Find the brick.</b> Brick <code>k = window × tiles + tile</code>. Its offset is 40 plus the lengths of all earlier bricks.</li>
+        <li><b>Decode locally.</b> Pixel (x, y) at tick t is the brick's pixel <code>(x − tile.x, y − tile.y)</code> at tick <code>t − window.start</code>.</li>
+        <li><b>Release it.</b> The decoder copies the brick's share into the output frames and frees it before parsing the next. A version 13 samples brick streams from its last key instead of being expanded.</li>
+      </ol>
+      <p>Only the index stays in memory, and the whole file is never resident. <code>--window-frames N</code> decodes N frames at a time to hold fewer frames, at the cost of parsing a brick more than once.</p>
+    </div>
+    <div class="lab" style="margin-top:0">
+      <h3>Find a pixel's brick</h3>
+      <p class="note">A 960×540 picture over 128 frames, with 256-pixel tiles and 64-frame windows: 12 tiles × 2 windows = 24 bricks. Click the picture or type a position.</p>
+      <svg class="tiles" id="tsvg" viewBox="0 0 960 540" role="img" aria-label="The picture divided into 4 by 3 tiles"></svg>
+      <div class="ctrl" style="margin-top:12px">
+        <label>x <input type="number" id="tx" min="0" max="959" value="700"></label>
+        <label>y <input type="number" id="ty" min="0" max="539" value="520"></label>
+        <label>tick <input type="range" id="tt" min="0" max="127" value="90"><span id="ttv"></span></label>
+      </div>
+      <div class="strip" id="tstrip" aria-hidden="true"></div>
+      <div class="out" id="tout2" aria-live="polite"></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 9 OTHERS -->
+<section id="others" class="band wrap stage">
+  <h2><span class="n">9</span>The other representations</h2>
+  <p>Six formats model video differently and have their own decoders. Each was added as an experiment, and each is admitted only when its complete file is smaller and decodes exactly.</p>
+  <div class="cards">
+    <div class="card"><span class="tag">v8</span><h3>Temporal scenes</h3>
+      <p>Wraps an unchanged v1–7 base scene with a root offset curve, up to 256 rectangular zone delta curves, and break rules with explicit precedence and expiry. The order for each pixel is:</p>
+      <ol class="plain" style="font-size:15px">
+        <li>base gate</li>
+        <li>gain</li>
+        <li>root offset</li>
+        <li>deepest zone delta, with each ancestor added once</li>
+        <li>per-pixel modulation</li>
+        <li>range check</li>
+        <li>the single winning break rule (highest priority, then lowest ordinal)</li>
+        <li>a second range check</li>
+      </ol>
+      <p>Base scenes with sprites are refused.</p></div>
+    <div class="card"><span class="tag">v9</span><h3>Property video</h3>
+      <p>A <code>PROP</code> section holds scalar properties (scopes, definitions, curves, and replace or add breaks), and a <code>PMAP</code> section maps three property keys to each rectangle's R, G and B. Each rectangle's colour is its properties evaluated at the tick, so a trajectory shared by many rectangles is stored once. Integers are LEB128 or zigzag-coded.</p></div>
+    <div class="card"><span class="tag">v10</span><h3>Hybrid dot–line</h3>
+      <svg viewBox="0 0 300 80" aria-hidden="true"><g fill="var(--panel)" stroke="var(--rule)"><rect x="4" y="4" width="120" height="72"/></g><g fill="var(--em)"><rect x="26" y="20" width="10" height="10"/><rect x="80" y="44" width="10" height="10"/><rect x="100" y="14" width="10" height="10"/></g><text x="136" y="24" font-size="14" fill="var(--ink)">DOTS: 1 colour per</text><text x="136" y="40" font-size="14" fill="var(--ink)">pixel, whole clip</text><text x="136" y="60" font-size="14" fill="var(--emk)">LINE: schedules for</text><text x="136" y="76" font-size="14" fill="var(--emk)">changing pixels</text></svg>
+      <p><code>DOTS</code> stores one persistent colour per pixel. <code>LINE</code> lists the addresses of the pixels that change, in increasing order, plus one embedded version 1 file holding their schedules. A row query copies the packed row and replaces only the line pixels in it. The scoped variant adds exception samples that show only during their intervals.</p></div>
+    <div class="card"><span class="tag">v11</span><h3>Depth planes (CIDM)</h3>
+      <p>Opaque textured planes at fixed depths, ordered far to near, under one camera position and zoom per tick. For each output sample and plane, both axes are computed with floor division:</p>
+      <div class="formula" style="font-size:12.5px">world = ⌊x·65536/zoom⌋
+      + ⌊cam·256/depth⌋
+local = ⌊world/256⌋ − origin</div>
+      <p class="note">x is the output coordinate, cam the camera position, and all values Q8 fixed point.</p>
+      <p>The nearest covering plane supplies the nearest-lower texel, otherwise the background does. A stored correction for that tick and pixel then replaces the result.</p></div>
+    <div class="card"><span class="tag">v15 (CLI)</span><h3>Zone trees</h3>
+      <p>A background colour plus zones, each with a rectangle, lifetime, priority, parent, dependencies and a rule (overwrite, additive or max). Each zone is a solid fill or a nested v1–7 or v13 file. Zones are drawn parents and dependencies first, then by priority and id. Unlike the core pipeline, the additive rule here saturates at 255.</p></div>
+    <div class="card"><span class="tag lib">v15 (library only)</span><h3>SSP shots</h3>
+      <p>A video stored shot by shot. A shot is either a complete version 13 file, or a primed payload that decodes against a foundation frame from an earlier shot. Foundation frames are kept in an LRU cache bounded by the file's declared <code>resident_frames</code>. References are at most one level deep. This decoder is not yet reachable from the CLI.</p></div>
+  </div>
+</section>
+
+<!-- 10 LIMITS -->
+<section id="limits" class="band stage warn"><div class="wrap">
+  <h2><span class="n">10</span>Limits and failures</h2>
+  <div class="two">
+    <div>
+      <p>The decoder takes a <code>Limits</code> value and treats it as a contract. Sizes are computed with checked arithmetic, so an overflow becomes <code>Error::Limit</code> instead of wrapping. Allocations use <code>try_reserve_exact</code>, so running out of memory becomes an error, not an abort. Work is charged as the decoder runs, and the first unit over budget stops the request.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Work unit</th><th>Charge</th></tr></thead>
+        <tbody>
+          <tr><td>Finding a pixel's gate</td><td>bit length of the gate count + 1</td></tr>
+          <tr><td>Sampling a gate</td><td>1, or knots + 1 for piecewise</td></tr>
+          <tr><td>Gain</td><td>3 × knots + 1 per tick, plus 3 per pixel</td></tr>
+          <tr><td>Modulation</td><td>3 × knots + 1 per curve per tick, plus 1 per pixel</td></tr>
+          <tr><td>Regional gain</td><td>each group's curves per tick, plus groups × pixels for region selection</td></tr>
+          <tr><td>Sprites</td><td>sorting the caches, plus each overlay's visible area</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Library defaults</h3>
+      <div class="scroll"><table>
+        <tbody>
+          <tr><td>Width, height</td><td class="r">4,096 each</td></tr>
+          <tr><td>Frames</td><td class="r">65,536</td></tr>
+          <tr><td>Pixels, gates, knots</td><td class="r">16,777,216 each</td></tr>
+          <tr><td>File bytes, output bytes</td><td class="r">256 MiB each</td></tr>
+          <tr><td>Work</td><td class="r">1,000,000,000</td></tr>
+          <tr><td>Motion caches</td><td class="r">32</td></tr>
+          <tr><td>Dictionary entries</td><td class="r">65,536</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note" style="margin-top:8px"><code>vvf decode</code> accepts <code>--max-work N</code> and <code>--max-output-bytes N</code> for larger files.</p>
+      <h3>Three kinds of failure</h3>
+      <ul class="plain">
+        <li><code>Invalid</code>: the bytes break a rule (checksum, topology, range).</li>
+        <li><code>Limit</code>: the file is valid but exceeds the declared budget.</li>
+        <li><code>Unsupported</code>: an unknown version, flag or feature.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<!-- 11 OUTPUT -->
+<section id="output" class="band wrap stage">
+  <h2><span class="n">11</span>Write the frames out</h2>
+  <div class="two">
+    <div>
+      <p><code>vvf decode in.vvf -o out.rgbv</code> writes RGBV: the bytes <code>RGBV</code>, five little-endian u32 values (width, height, timebase numerator, denominator and frame count), then RGB24 frames in order. Sequences stream to the writer as they are decoded, so a whole clip never has to be held in memory. <code>--start S --end E</code> decodes a half-open range of an untiled file.</p>
+      <p>The same decoder checks every encode. Before <code>vvf encode</code> writes its output, it decodes the result in frame windows and compares it with the source, then reports <code>source_sha256</code> and <code>decoded_sha256</code>. <code>vvf verify file.vvf --source in.rgbv</code> runs the same comparison later, and <code>--conformance</code> checks the file against the wire specifications.</p>
+    </div>
+    <div class="strip" style="align-content:flex-start" aria-label="RGBV layout">
+      <span class="meta">RGBV</span><span class="meta">width</span><span class="meta">height</span><span class="meta">tb num</span><span class="meta">tb den</span><span class="meta">frames</span><span class="hit">frame 0: RGB RGB RGB …</span><span class="hit">frame 1 …</span><span>…</span>
+    </div>
+  </div>
+</section>
+
+<!-- 12 AUDIO -->
+<section id="audio" class="band stage" style="background:var(--panel)"><div class="wrap">
+  <h2><span class="n">12</span>The audio decoder (.vvfa)</h2>
+  <div class="two">
+    <div>
+      <p><code>.vvfa</code> is a separate format. A 24-byte header (<code>VVFA</code>, version 1, format, mandatory feature bits, sample rate, channels, layout and total frames) is followed by independent <b>blocks</b> of 1–4096 frames. Each block has its first frame, frame count, payload length and CRC-32. Blocks must cover the stream in order, without gaps or overlaps, and depend on nothing outside themselves, so any block decodes on its own.</p>
+      <p>Each block payload holds one transform byte (independent channels, or reversible mid-side stereo) and one record per channel. A record names a prediction <b>mode</b> and a residual coding, and the decoder adds the residuals back to its predictions:</p>
+      <ul class="plain">
+        <li><b>Modes 0–10:</b> raw bits; offset from the minimum; previous sample; second-order gradient; a lag; channel 0 at the same frame or delayed (or negated); signed values; shifted offsets; and quantised linear prediction (LPC) of order 1–32, <code>y[n] = r[n] + ⌊Σ cᵢ·y[n−1−i] / 2^shift⌋</code> in i64.</li>
+        <li><b>Residuals:</b> fixed-width bit packing, bounded Rice, or partitioned Rice with up to 64 partitions, each with its own <i>k</i>. Signed residuals use zigzag mapping.</li>
+        <li><b>Float audio</b> is carried as its exact 32-bit patterns in mode 0, so NaNs, infinities and −0.0 survive.</li>
+      </ul>
+      <p>The encoder chooses every parameter, and the decoder never searches. Rice data larger than plain packing, non-canonical escape codes and non-zero padding are all refused.</p>
+    </div>
+    <div>
+      <div class="lab" style="margin-top:0">
+        <h3>Zigzag and Rice</h3>
+        <div class="ctrl"><label>residual r <input type="number" id="rr" value="-5"></label><label>k <input type="number" id="rk" min="0" max="31" value="2"></label></div>
+        <div class="out" id="rout" aria-live="polite"></div>
+      </div>
+      <div class="lab">
+        <h3>Mid-side stereo, reversed</h3>
+        <div class="ctrl"><label>L <input type="number" id="sl" value="1000"></label><label>R <input type="number" id="sr" value="-237"></label></div>
+        <div class="out" id="sout" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band wrap">
+  <h2>Read further</h2>
+  <p>Each stage above follows the wire specifications in <a href="https://github.com/elci-group/vvf/tree/main/specs"><code>specs/</code></a> and the code in <a href="https://github.com/elci-group/vvf/tree/main/crates/vvf-decoder/src"><code>crates/vvf-decoder</code></a>, <a href="https://github.com/elci-group/vvf/tree/main/crates/vvf-container/src"><code>vvf-container</code></a> and <a href="https://github.com/elci-group/vvf/tree/main/crates/vvf-core/src"><code>vvf-core</code></a>. The most useful starting points:</p>
+  <ul class="plain">
+    <li><a href="https://github.com/elci-group/vvf/blob/main/specs/reference-v0.md">reference-v0</a>: the original gate model and version 1 layout.</li>
+    <li><a href="https://github.com/elci-group/vvf/blob/main/specs/reference-v13.md">reference-v13</a>: the range coder, models, modes and trained probabilities.</li>
+    <li><a href="https://github.com/elci-group/vvf/blob/main/specs/reference-v12.md">reference-v12</a>: tiled bricks.</li>
+    <li><a href="https://github.com/elci-group/vvf/blob/main/specs/audio-v1.md">audio-v1</a>: the .vvfa stream.</li>
+  </ul>
+  <p class="note">This is an experimental decoder. It is tested by round trips, corruption and limit tests, but it has not been independently qualified, and cross-platform bit-exactness has been tested only locally.</p>
+</section>
+</main>
+
+<footer class="band"><div class="wrap">
+  <p style="margin:0">VVF is MIT licensed. Experimental: not a production codec, and no general compression advantage is claimed.</p>
+  <span style="display:flex;gap:18px;flex-wrap:wrap"><a href="index.html">Home</a><a href="https://github.com/elci-group/vvf">Repository</a><a href="https://github.com/elci-group/vvf/tree/main/specs">Wire specs</a><a href="https://github.com/elci-group/vvf/tree/main/docs/evidence">All evidence</a></span>
+</div></footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString('en-US');
+const hex = (n, w = 2) => n.toString(16).toUpperCase().padStart(w, '0');
+const css = c => `rgb(${c.join(',')})`;
+const sw = c => `<span class="sw" style="background:${css(c)}"></span>`;
+const rgbs = c => `(${c.join(', ')})`;
+
+/* Version table */
+const V = [
+  ['1', 'Native field', 'One gate schedule per pixel at fixed widths', 'Decoder: gate lookup, then sample'],
+  ['2', 'Dictionary + motion', 'Shared linear or piecewise functions; translated sprites', 'Functions expanded at parse; sprites drawn at compose'],
+  ['3', 'SS-1 rows', 'One colour line per row; each colour a 1-byte scalar', 'Expanded at parse'],
+  ['4', 'Shared curves', 'Additive modulation curves, root plus one child level', 'Sampled once per tick at compose'],
+  ['5', 'Global gain', 'One Q8 multiplicative RGB curve for the scene', 'Sampled once per tick at compose'],
+  ['6', 'DCSS + null refs', 'Contracted colour range; most frequent reference omitted', 'Expanded at parse'],
+  ['7', 'Rectangular zones', 'One schedule per rectangle', 'Expanded at parse, or --cache-zones'],
+  ['8', 'Temporal scene', 'Base v1–7 + root and zone curves + break rules', 'TemporalDecoder'],
+  ['9', 'Property video', 'Scalar properties mapped to rectangles', 'PropertyDecoder'],
+  ['10', 'Hybrid dot–line', 'Persistent colours + sparse changing schedules', 'HybridDecoder, ScopedDecoder or paged'],
+  ['11', 'Depth planes (CIDM)', 'Textured planes, camera, corrections', 'CidmDecoder'],
+  ['12', 'Tiled', 'Tile × window bricks, each a complete child file', 'Brick by brick from the index'],
+  ['13', 'Entropy-coded', 'Range-coded programme, samples or keyed samples', 'Programme parsed to a scene; samples streamed'],
+  ['14', 'SS-R regions', 'One colour line per rectangle', 'Expanded at parse'],
+  ['15', 'Zone tree / SSP', 'Composited zones (CLI) or shots with references (library)', 'ZonedDecoder; SspDecoder in tests only'],
+  ['16', 'Regional gain', 'Gain and offset groups over rectangles', 'Sampled once per tick at compose'],
+];
+$('vers').innerHTML = V.map(r => `<tr><td data-l="Version"><b>${r[0]}</b></td><td data-l="Name">${r[1]}</td><td data-l="Stores">${r[2]}</td><td data-l="Decodes">${r[3]}</td></tr>`).join('');
+
+/* Header byte map */
+{
+  const u32 = n => [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255];
+  const F = [
+    ['Magic', 'f0', [0x56, 0x56, 0x46, 0x30], 'ASCII "VVF0". Anything else: Error::Invalid("magic").'],
+    ['Version', 'f1', [13, 0], 'u16 little endian = 13. This picks the decoder.'],
+    ['Mandatory flags', 'f1', [0, 0], 'u16 = 0. A set bit names a feature this decoder must understand, so any nonzero value is refused.'],
+    ['Width', 'f2', u32(960), 'u32 = 960. Nonzero and at most max_width.'],
+    ['Height', 'f2', u32(540), 'u32 = 540. Nonzero and at most max_height.'],
+    ['Timebase numerator', 'f2', u32(1), 'u32 = 1. One tick lasts numerator / denominator seconds.'],
+    ['Timebase denominator', 'f2', u32(24), 'u32 = 24, so 24 ticks per second.'],
+    ['Frame count', 'f2', u32(32), 'u32 = 32 ticks, numbered 0 to 31.'],
+    ['Pixel count', 'f2', u32(518400), 'u32 = 518,400. Must equal width × height.'],
+    ['Mode', 'f3', [0], 'u8: 0 programme, 1 samples, 2 keyed samples.'],
+    ['Payload length', 'f4', [...u32(1089356), 0, 0, 0, 0], 'u64 = 1,089,356 here. The file must be exactly 45 bytes plus this.'],
+  ];
+  let h = '', i = 0;
+  F.forEach(([name, cls, bytes], f) => bytes.forEach(b => { h += `<span role="listitem" tabindex="0" class="${cls}" data-f="${f}" data-o="${i++}" aria-label="byte ${i - 1}: ${name}">${hex(b)}</span>`; }));
+  h += `<span class="wide f2" tabindex="0" data-f="p" aria-label="range-coded payload">range-coded payload …</span><span class="wide" tabindex="0" data-f="c" aria-label="CRC-32">CRC-32</span>`;
+  $('hdr').innerHTML = h;
+  const show = e => {
+    const t = e.target.closest('[data-f]'); if (!t) return;
+    document.querySelectorAll('#hdr [data-on]').forEach(x => x.removeAttribute('data-on'));
+    const f = t.dataset.f;
+    document.querySelectorAll(`#hdr [data-f="${f}"]`).forEach(x => x.setAttribute('data-on', ''));
+    if (f === 'p') $('hdrinfo').textContent = 'The range-coded payload (stage 3). It must be consumed exactly, with no bytes left over.';
+    else if (f === 'c') $('hdrinfo').textContent = 'u32 IEEE CRC-32 over every preceding byte. It is checked before anything else is parsed.';
+    else { const [n, , b, d] = F[f], first = +document.querySelector(`#hdr [data-f="${f}"]`).dataset.o; $('hdrinfo').textContent = `${n}, byte${b.length > 1 ? `s ${first}–${first + b.length - 1}` : ' ' + first}: ${d}`; }
+  };
+  $('hdr').addEventListener('mouseover', show); $('hdr').addEventListener('focusin', show);
+}
+
+/* Range coder: the version 13 binary coder with one adaptive probability */
+{
+  const T32 = 4294967296, TOP = 16777216;
+  const encode = bits => {
+    let low = 0, range = 0xFFFFFFFF, cache = 0, pending = 1, p = 16384; const out = [];
+    const shift = () => {
+      const lo32 = low % T32, carry = low >= T32 ? 1 : 0;
+      if (lo32 < 0xFF000000 || carry) {
+        let byte = cache;
+        do { out.push((byte + carry) & 255); byte = 0xFF; } while (--pending);
+        cache = Math.floor(lo32 / TOP) & 255;
+      }
+      pending++; low = (low % TOP) * 256;
+    };
+    for (const b of bits) {
+      const bound = (range >>> 15) * p;
+      if (b === 0) { range = bound; p += (32768 - p) >> 5; }
+      else { low += bound; range -= bound; p -= p >> 5; }
+      while (range < TOP) { range *= 256; shift(); }
+    }
+    for (let i = 0; i < 5; i++) shift();
+    return out;
+  };
+  let bits = [], bytes = [], st;
+  const reset = () => {
+    st = { pos: 5, code: ((bytes[1] << 24) >>> 0) + (bytes[2] << 16) + (bytes[3] << 8) + bytes[4], range: 0xFFFFFFFF, p: 16384, out: [], last: null };
+    paint();
+  };
+  const step = () => {
+    if (st.out.length >= bits.length) return;
+    const bound = (st.range >>> 15) * st.p, before = { range: st.range, code: st.code, p: st.p, bound };
+    let b;
+    if (st.code < bound) { b = 0; st.range = bound; st.p += (32768 - st.p) >> 5; }
+    else { b = 1; st.code -= bound; st.range -= bound; st.p -= st.p >> 5; }
+    let reads = 0;
+    while (st.range < TOP) { st.range *= 256; st.code = st.code * 256 + (bytes[st.pos++] ?? 0); reads++; }
+    st.out.push(b); st.last = { ...before, b, reads };
+    paint();
+  };
+  const paint = () => {
+    const l = st.last, r = l ? l.range : st.range, bd = l ? l.bound : (st.range >>> 15) * st.p, cd = l ? l.code : st.code;
+    $('rcz').style.width = (100 * bd / r).toFixed(2) + '%';
+    $('rcm').style.left = `calc(${(100 * cd / r).toFixed(2)}% - 1px)`;
+    const ok = st.out.length === bits.length && st.out.every((b, i) => b === bits[i]);
+    $('rcstate').textContent = l
+      ? `range = 0x${hex(l.range, 8)}   p = ${l.p} (${(100 * l.p / 32768).toFixed(1)}% for 0)\nbound = (range >> 15) × p = 0x${hex(l.bound, 8)}\ncode  = 0x${hex(l.code, 8)}  ${l.b ? '≥' : '<'} bound  →  bit ${l.b}\np becomes ${st.p}; ${l.reads ? `normalised, read ${l.reads} byte${l.reads > 1 ? 's' : ''}` : 'no byte read'}` +
+        (st.out.length === bits.length ? `\n\nAll ${bits.length} bits decoded${ok ? ', identical to the input.' : '. MISMATCH.'}` : '')
+      : `Ready. The first byte is 0x${hex(bytes[0])} (it must be 0); the next four seed code = 0x${hex(st.code, 8)}.`;
+    $('rcout').innerHTML = bits.map((b, i) => `<span class="${i < st.out.length ? 'd' : ''}${i === st.out.length - 1 ? ' cur' : ''}">${i < st.out.length ? st.out[i] : '·'}</span>`).join('');
+  };
+  const load = s => {
+    bits = [...s].filter(c => c === '0' || c === '1').slice(0, 256).map(Number);
+    if (!bits.length) bits = [0];
+    bytes = encode(bits);
+    $('rcsum').textContent = `${bits.length} bits → ${bytes.length} payload bytes (${(8 * bytes.length / bits.length).toFixed(2)} bits per input bit, including about 5 bytes of start and end overhead).`;
+    $('rcbytes').textContent = bytes.map(b => hex(b)).join(' ');
+    reset();
+  };
+  let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const preset = k => { seed = 11; const n = 256; const s = Array.from({ length: n }, () => k === 'zero' ? 0 : (rnd() < (k === 'skew' ? .1 : .5) ? 1 : 0)).join(''); $('rcbits').value = s; load(s); };
+  document.querySelectorAll('[data-rcp]').forEach(b => b.addEventListener('click', () => preset(b.dataset.rcp)));
+  $('rcbits').addEventListener('input', e => load(e.target.value));
+  $('rcstep').addEventListener('click', step);
+  $('rcall').addEventListener('click', () => { while (st.out.length < bits.length) step(); });
+  $('rcreset').addEventListener('click', reset);
+  preset('skew');
+}
+
+/* MED predictor and colour transform */
+{
+  const bucket = s => [0, 2, 5, 10, 20, 40, 80].findIndex(t => s <= t) < 0 ? 7 : [0, 2, 5, 10, 20, 40, 80].findIndex(t => s <= t);
+  const q = d => d <= -7 ? 0 : d <= -1 ? 1 : d === 0 ? 2 : d <= 6 ? 3 : 4;
+  const upd = () => {
+    const [a, b, c, x] = ['ia', 'ib', 'ic', 'ix'].map(i => +$(i).value);
+    ['a', 'b', 'c', 'x'].forEach((k, i) => { const v = [a, b, c, x][i]; $('v' + k).textContent = v; const el = $('m' + k); el.style.background = `rgb(${v},${v},${v})`; el.style.color = v > 140 ? '#000' : '#fff'; el.innerHTML = `${k}<small>${v}</small>`; });
+    let P, why;
+    if (c >= Math.max(a, b)) { P = Math.min(a, b); why = `c ≥ max(a, b): an edge, so take min(a, b)`; }
+    else if (c <= Math.min(a, b)) { P = Math.max(a, b); why = `c ≤ min(a, b): an edge, so take max(a, b)`; }
+    else { P = a + b - c; why = `c lies between a and b: a smooth surface, so a + b − c`; }
+    const r = ((x - P) % 256 + 256) % 256, act = Math.abs(a - b) + Math.abs(b - c) + Math.abs(a - c);
+    $('medout').textContent = `${why}\nprediction P = ${P}\nresidual (x − P) mod 256 = ${r}  (${r < 128 ? '+' + r : r - 256} signed)\nactivity |a−b|+|b−c|+|a−c| = ${act} → bucket ${bucket(act)} (selects the probability tree)\nbias context 5·q(a−c)+q(b−c) = ${5 * q(a - c) + q(b - c)} (one of 25; samples modes only)`;
+  };
+  ['ia', 'ib', 'ic', 'ix'].forEach(i => $(i).addEventListener('input', upd)); upd();
+  const tc = () => {
+    const v = $('tcol').value, r = parseInt(v.slice(1, 3), 16), g = parseInt(v.slice(3, 5), 16), b = parseInt(v.slice(5, 7), 16);
+    $('tout').innerHTML = `${sw([r, g, b])}RGB ${rgbs([r, g, b])}\nT = (g, r − g, b − g) = (${g}, ${r - g}, ${b - g})\nThe decoder restores g first, then r = g + (r−g), b = g + (b−g), all mod 256.`;
+  };
+  $('tcol').addEventListener('input', tc); tc();
+}
+
+/* Keyed-samples seek */
+{
+  const N = 96, K = [0, 24, 41, 72];
+  $('ktl').innerHTML = Array.from({ length: N }, (_, i) => `<i data-i="${i}" class="${K.includes(i) ? 'key' : ''}"></i>`).join('');
+  const cells = [...$('ktl').children];
+  const upd = e => {
+    let s = +$('ks').value, en = +$('ke').value;
+    if (s > en) { if (e && e.target.id === 'ks') { en = s; $('ke').value = s; } else { s = en; $('ks').value = en; } }
+    $('ksv').textContent = s; $('kev').textContent = en;
+    const key = Math.max(...K.filter(k => k <= s)), seg = K.indexOf(key);
+    const lastSeg = K.filter(k => k <= en).length - 1;
+    cells.forEach((c, i) => { c.classList.remove('skip', 'drop', 'show'); c.classList.add(i < key || i > en ? 'skip' : i < s ? 'drop' : 'show'); });
+    $('kout').textContent = `Frames ${s}–${en}: start at key ${key} (segment ${seg}), fresh models.\nDecode ${s - key} frame${s - key === 1 ? '' : 's'} only to warm up, then output ${en - s + 1}.\nSegments read and CRC-checked: ${seg === lastSeg ? seg : seg + '–' + lastSeg} of 0–3. ${seg > 0 ? `Segment${seg > 1 ? 's' : ''} 0${seg > 1 ? '–' + (seg - 1) : ''} ${seg > 1 ? 'are' : 'is'} never read.` : ''}\nAt most two frames are resident: the previous one (for temporal prediction) and the current one.`;
+  };
+  $('ks').addEventListener('input', upd); $('ke').addEventListener('input', upd); upd();
+}
+
+/* Pixel lab: the decoder's integer arithmetic, step by step */
+{
+  const half = d => Math.floor(d / 2);
+  const round = (num, den) => num >= 0 ? Math.floor((num + half(den)) / den) : -Math.floor((-num + half(den)) / den);
+  const interp = (a, b, off, span) => a.map((v, c) => Math.max(0, Math.min(255, v + round((b[c] - v) * off, span))));
+  const raw = [[70, 118, 176], [74, 121, 181], [69, 115, 174], [81, 126, 188], [77, 124, 183], [90, 131, 192], [86, 128, 186], [95, 138, 199], [99, 141, 203], [93, 136, 195], [104, 146, 210], [108, 150, 214]];
+  const G = [
+    { start: 0, end: 10, ref: [44, 92, 158], kind: 'Constant' },
+    { start: 10, end: 22, ref: [52, 96, 150], kind: 'Linear', endc: [226, 168, 64] },
+    { start: 22, end: 36, ref: [226, 168, 64], kind: 'Piecewise', knots: [[0, [226, 168, 64]], [5, [120, 204, 96]], [13, [36, 62, 44]]] },
+    { start: 36, end: 48, ref: raw[0], kind: 'Raw', samples: raw },
+  ];
+  const curve = (knots, t) => {
+    let i = 0; while (i < knots.length && knots[i][0] <= t) i++;
+    if (i === 0) return knots[0][1]; if (i === knots.length) return knots[knots.length - 1][1];
+    const [t0, v0] = knots[i - 1], [t1, v1] = knots[i];
+    return v0.map((v, c) => v + round((v1[c] - v) * (t - t0), t1 - t0));
+  };
+  const gainK = [[0, [256, 256, 256]], [47, [180, 190, 214]]];
+  const modK = s => [[0, [0, 0, 0]], [16, [s, s, s]], [30, [-s, -s, -s]], [47, [0, 0, 0]]];
+  const SPR = [255, 214, 224];
+  const bitlen = n => n ? Math.floor(Math.log2(n)) + 1 : 0;
+  const evalAt = (t, o) => {
+    const starts = G.map(g => g.start); let lo = 0, hi = G.length; const cmp = [];
+    while (lo < hi) { const mid = (lo + hi) >> 1; const yes = starts[mid] <= t; cmp.push(`start[${mid}] = ${starts[mid]} ${yes ? '≤' : '>'} ${t}`); if (yes) lo = mid + 1; else hi = mid; }
+    const gi = lo - 1, g = G[gi], off = t - g.start; let D, how, ev = 1;
+    if (g.kind === 'Constant') { D = g.ref; how = `Constant → the reference ${rgbs(g.ref)}`; }
+    else if (g.kind === 'Linear') { const span = g.end - g.start - 1; D = interp(g.ref, g.endc, off, span); how = `Linear, offset ${off} of span ${span}: ref + round(${off} × (end − ref) / ${span})\n= ${rgbs(g.ref)} + round(${off} × ${rgbs(g.endc.map((v, c) => v - g.ref[c]))} / ${span})`; }
+    else if (g.kind === 'Piecewise') {
+      ev = g.knots.length + 1; const k = g.knots; const ex = k.findIndex(q => q[0] === off);
+      if (ex >= 0) { D = k[ex][1]; how = `Piecewise, offset ${off} hits knot ${ex} exactly → ${rgbs(D)}`; }
+      else { let j = 0; while (k[j + 1][0] < off) j++; const [o0, c0] = k[j], [o1, c1] = k[j + 1]; D = interp(c0, c1, off - o0, o1 - o0); how = `Piecewise, offset ${off} between knots at ${o0} and ${o1}:\n${rgbs(c0)} + round(${off - o0} × ${rgbs(c1.map((v, c) => v - c0[c]))} / ${o1 - o0})`; }
+    } else { D = g.samples[off]; how = `Raw → stored sample ${off} of ${g.samples.length}`; }
+    let V = D.slice(), gain = null, mod = null;
+    if (o.gain) { gain = curve(gainK, t); V = V.map((v, c) => Math.floor((v * gain[c] + 128) / 256)); }
+    const afterGain = V.slice();
+    if (o.mod) { mod = curve(modK(o.s), t); V = V.map((v, c) => v + mod[c]); }
+    const bad = V.some(v => v < 0 || v > 255);
+    const spr = o.spr && t >= 26 && t < 33;
+    const final = bad ? null : spr ? SPR : V;
+    const work = bitlen(G.length) + 1 + ev + (o.gain ? 3 : 0) + (o.mod ? 1 : 0);
+    return { gi, g, off, D, how, cmp, ev, gain, afterGain, mod, V, bad, spr, final, work };
+  };
+  const opts = () => ({ gain: $('pg').checked, mod: $('pm').checked, s: +$('pms').value, spr: $('ps').checked });
+  const chart = (o, t) => {
+    const W = 960, H = 330, L = 46, R = 14, top = 16, gy = 262, x = k => L + (W - L - R) * (k + .5) / 48, y = v => top + (gy - 22 - top) * (1 - v / 255);
+    let s = '';
+    G.forEach((g, i) => { const x0 = L + (W - L - R) * g.start / 48, x1 = L + (W - L - R) * g.end / 48; s += `<rect x="${x0}" y="${gy}" width="${x1 - x0 - 2}" height="26" fill="${i % 2 ? 'var(--pink)' : 'color-mix(in srgb,var(--em) 28%,var(--bg))'}" stroke="var(--rule)"/><text x="${(x0 + x1) / 2}" y="${gy + 18}" text-anchor="middle">${g.kind} ${g.start}–${g.end - 1}</text>`; });
+    [0, 128, 255].forEach(v => s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)" stroke-opacity=".25"/><text class="soft" x="${L - 8}" y="${y(v) + 5}" text-anchor="end">${v}</text>`);
+    const all = Array.from({ length: 48 }, (_, k) => evalAt(k, o));
+    ['#d43c3c', '#1f9e57', '#3166d6'].forEach((col, c) => {
+      let d = '', pen = false;
+      all.forEach((r, k) => { if (r.bad) { pen = false; return; } d += `${pen ? 'L' : 'M'}${x(k).toFixed(1)} ${y(r.final[c]).toFixed(1)} `; pen = true; });
+      s += `<path d="${d}" fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round"/>`;
+    });
+    all.forEach((r, k) => { if (r.bad) s += `<text x="${x(k)}" y="${y(128) + 6}" text-anchor="middle" fill="var(--pinkk)" style="fill:var(--pinkk);font-size:18px">✕</text>`; });
+    all.forEach((r, k) => { s += `<rect x="${x(k) - 7}" y="${gy + 32}" width="14" height="14" fill="${r.bad ? 'none' : css(r.final)}" stroke="${r.bad ? 'var(--pinkk)' : 'none'}"/>`; });
+    s += `<line x1="${x(t)}" x2="${x(t)}" y1="${top + 10}" y2="${gy + 48}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4"/><text x="${Math.min(W - 40, Math.max(L + 30, x(t)))}" y="${top + 4}" text-anchor="middle">t = ${t}</text>`;
+    s += `<text class="soft" x="${L}" y="${H - 2}">R, G, B after every stage; squares show the decoded colour per tick; ✕ = rejected</text>`;
+    $('pchart').innerHTML = s;
+  };
+  const upd = () => {
+    const t = +$('pt').value, o = opts(); $('ptv').textContent = t; $('pmsv').textContent = o.s;
+    const r = evalAt(t, o);
+    const li = (k, title, v, sw2, cls = '') => `<li class="${cls}"><span class="k">${k}</span><div><b>${title}</b><div class="v">${v}</div></div><span class="s">${sw2 || ''}</span></li>`;
+    let h = li(1, 'Check the query', `tick ${t} < frame count 48; rectangle inside the image; output fits max_output_bytes`);
+    h += li(2, `Find the active gate: gate ${r.gi} (${r.g.kind}, ticks ${r.g.start}–${r.g.end - 1})`, `binary search over starts [0, 10, 22, 36]: ${r.cmp.join('; ')}\nwork: lookup ${bitlen(G.length) + 1}`);
+    h += li(3, 'Sample the gate', `${r.how}\n= ${rgbs(r.D)}   work: ${r.ev}`, sw(r.D) + rgbs(r.D));
+    h += li(4, 'Multiply by gain', r.gain ? `g(${t}) = ${rgbs(r.gain)} (Q8; 256 = 1.0)\n⌊(D × g + 128) / 256⌋ = ${rgbs(r.afterGain)}` : 'no gain curve in this scene', r.gain ? sw(r.afterGain) + rgbs(r.afterGain) : '', r.gain ? '' : 'off');
+    h += li(5, 'Add modulation', r.mod ? `offset(${t}) = ${rgbs(r.mod)}\n${rgbs(r.afterGain)} + ${rgbs(r.mod)} = ${rgbs(r.V)}` : 'pixel assignment 65535: no modulation', '', r.mod ? '' : 'off');
+    h += li(6, 'Range check', r.bad ? `${rgbs(r.V)} has a channel outside 0–255\n→ Error::Invalid("modulated RGB out of range"): the whole request fails` : `${rgbs(r.V)} is inside 0–255 ✓`, r.bad ? '' : sw(r.V) + rgbs(r.V), r.bad ? 'bad' : '');
+    h += li(7, 'Sprites', r.spr ? (r.bad ? 'not reached: the field underneath was rejected first' : `active sprite with its mask set here: opaque replacement → ${rgbs(SPR)}`) : 'no sprite covers this pixel at this tick', r.spr && !r.bad ? sw(SPR) + rgbs(SPR) : '', r.spr ? '' : 'off');
+    h += li('=', r.bad ? 'No pixel: the request fails' : 'Output pixel', r.bad ? 'Nothing is written. A valid file never contains this, because the encoder decodes every candidate before keeping it.' : `${rgbs(r.final)}   total work for this pixel: ${r.work}`, r.bad ? '' : `<span class="sw" style="width:2.2em;height:2.2em;background:${css(r.final)}"></span>`, r.bad ? 'bad' : '');
+    $('psteps').innerHTML = h;
+    chart(o, t);
+  };
+  ['pt', 'pg', 'pm', 'pms', 'ps'].forEach(i => $(i).addEventListener('input', upd)); upd();
+}
+
+/* Tiled brick locator */
+{
+  const W = 960, H = 540, E = 256, WF = 64, F = 128, C = Math.ceil(W / E), Rw = Math.ceil(H / E), T = C * Rw, NW = Math.ceil(F / WF);
+  const lens = Array.from({ length: T * NW }, (_, k) => 30000 + ((k * 7919) % 23) * 1700);
+  const svg = $('tsvg');
+  const upd = () => {
+    const x = Math.max(0, Math.min(W - 1, +$('tx').value | 0)), y = Math.max(0, Math.min(H - 1, +$('ty').value | 0)), t = +$('tt').value;
+    $('ttv').textContent = t;
+    const c = Math.floor(x / E), r = Math.floor(y / E), tile = r * C + c, w = Math.floor(t / WF), k = w * T + tile;
+    const tw = Math.min(E, W - c * E), th = Math.min(E, H - r * E), ws = w * WF, wl = Math.min(WF, F - ws);
+    const off = 40 + lens.slice(0, k).reduce((a, b) => a + b, 0);
+    let s = '';
+    for (let row = 0; row < Rw; row++) for (let col = 0; col < C; col++) {
+      const tl = row * C + col, sel = tl === tile;
+      s += `<rect x="${col * E}" y="${row * E}" width="${Math.min(E, W - col * E)}" height="${Math.min(E, H - row * E)}" fill="${sel ? 'color-mix(in srgb,var(--em) 40%,var(--bg))' : (row + col) % 2 ? 'var(--panel)' : 'var(--bg)'}" stroke="var(--rule)" stroke-width="2"/>`;
+      if (Math.min(E, H - row * E) > 40) s += `<text x="${col * E + 12}" y="${row * E + 32}">tile ${tl}</text>`;
+      else s += `<text x="${col * E + 12}" y="${row * E + 22}" style="font-size:16px">tile ${tl}</text>`;
+    }
+    s += `<circle cx="${x}" cy="${y}" r="9" fill="var(--pinkk)" stroke="#fff" stroke-width="3"/>`;
+    svg.innerHTML = s;
+    let st = `<span class="meta">hdr 40</span>`;
+    for (let i = 0; i < T * NW; i++) st += `<span class="${i === k ? 'hit' : ''}" title="brick ${i}">${i}</span>`;
+    st += `<span class="meta">TIDX</span><span class="meta">TEND</span>`;
+    $('tstrip').innerHTML = st;
+    $('tout2').textContent = `pixel (${x}, ${y}) at tick ${t}\ntile ${tile} = row ${r} × ${C} + column ${c}; extent ${tw}×${th}${tw < E || th < E ? ' (clipped at the picture edge)' : ''}\nwindow ${w} = ticks ${ws}–${ws + wl - 1}\nbrick k = ${w} × ${T} + ${tile} = ${k}, at byte offset ${fmt(off)} (example brick sizes)\ninside it: pixel (${x - c * E}, ${y - r * E}) at local tick ${t - ws}`;
+  };
+  svg.addEventListener('click', e => { const b = svg.getBoundingClientRect(); $('tx').value = Math.floor((e.clientX - b.left) * W / b.width); $('ty').value = Math.floor((e.clientY - b.top) * H / b.height); upd(); });
+  ['tx', 'ty', 'tt'].forEach(i => $(i).addEventListener('input', upd)); upd();
+}
+
+/* Audio: zigzag + Rice, mid-side */
+{
+  const rice = () => {
+    const r = Math.trunc(+$('rr').value || 0), k = Math.max(0, Math.min(31, Math.trunc(+$('rk').value || 0)));
+    const v = r >= 0 ? 2 * r : -2 * r - 1, q = Math.floor(v / 2 ** k), low = k ? (v % 2 ** k).toString(2).padStart(k, '0') : '';
+    const esc = q >= 31;
+    $('rout').textContent = `zigzag: ${r} → ${v}   (0→0, −1→1, 1→2, −2→3, …)\nquotient q = v >> k = ${q}\n` + (esc ? `q ≥ 31 → escape: 31 zeros, a 1, then v at full width` : `bits: ${'0'.repeat(q)}${q ? ' ' : ''}1${k ? ' ' + low : ''}   (${q} zero${q === 1 ? '' : 's'}, a one, then the low ${k} bit${k === 1 ? '' : 's'}) = ${q + 1 + k} bits`) + `\n(bits are written least significant first in the stream)`;
+  };
+  const ms = () => {
+    const L = Math.trunc(+$('sl').value || 0), R = Math.trunc(+$('sr').value || 0);
+    const D = L - R, M = R + Math.floor(D / 2), R2 = M - Math.floor(D / 2), L2 = R2 + D;
+    $('sout').textContent = `stored: D = L − R = ${D},  M = R + ⌊D/2⌋ = ${M}\ndecoder: R = M − ⌊D/2⌋ = ${R2},  L = R + D = ${L2}\n${L2 === L && R2 === R ? 'exactly the original samples ✓' : 'mismatch'}`;
+  };
+  ['rr', 'rk'].forEach(i => $(i).addEventListener('input', rice)); rice();
+  ['sl', 'sr'].forEach(i => $(i).addEventListener('input', ms)); ms();
+}
+
+fetch('https://api.github.com/repos/elci-group/vvf').then(r => r.ok ? r.json() : null).then(d => {
+  if (d && typeof d.stargazers_count === 'number') document.querySelectorAll('[data-stars]').forEach(e => e.textContent = fmt(d.stargazers_count));
+}).catch(() => {});
+}
+</script>
+</body>
+</html>

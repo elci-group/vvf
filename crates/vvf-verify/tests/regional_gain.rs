@@ -9,7 +9,7 @@ use vvf_compiler::{compile_scene, compile_scene_alternatives, SceneCompileOption
 use vvf_container::{encode_scene, inspect_scene, parse_scene, ContainerStats, EncodeOptions};
 use vvf_core::temporal::{OffsetCurve, Region};
 use vvf_core::{
-    Error, Gate, GateKind, GainCurve, GainGroup, GainRegion, Limits, Programme, RegionalGain,
+    Error, GainCurve, GainGroup, GainRegion, Gate, GateKind, Limits, Programme, RegionalGain,
     Scene, Video, MAX_GAIN_REGIONS,
 };
 use vvf_verify::synthetic;
@@ -56,7 +56,10 @@ fn sample_regional() -> RegionalGain {
                 width: 8,
                 height: 12,
             },
-            group: group(two_tick_gains(384), Some(vec![(0, [0, 0, 0]), (31, [3, 0, -3])])),
+            group: group(
+                two_tick_gains(384),
+                Some(vec![(0, [0, 0, 0]), (31, [3, 0, -3])]),
+            ),
         }],
     }
 }
@@ -307,7 +310,8 @@ fn v16_structural_mutations_with_repaired_crc_are_rejected() {
     assert!(parse_scene(&damaged, &Limits::default()).is_err());
 
     // Unknown offset-present flag in the default group.
-    let knot_bytes = 4 + 10 * u32::from_le_bytes(bytes[group_at..group_at + 4].try_into().unwrap()) as usize;
+    let knot_bytes =
+        4 + 10 * u32::from_le_bytes(bytes[group_at..group_at + 4].try_into().unwrap()) as usize;
     let mut damaged = bytes.clone();
     damaged[group_at + knot_bytes] = 2;
     repair_crc(&mut damaged);
@@ -328,10 +332,7 @@ fn v16_structural_mutations_with_repaired_crc_are_rejected() {
             ..Limits::default()
         },
     ] {
-        assert!(matches!(
-            parse_scene(&bytes, &limit),
-            Err(Error::Limit(_)),
-        ));
+        assert!(matches!(parse_scene(&bytes, &limit), Err(Error::Limit(_)),));
     }
 }
 
@@ -340,7 +341,9 @@ fn wrapped_base(bytes: &[u8], base: &[u8]) -> Vec<u8> {
     output.extend_from_slice(&bytes[..36]);
     output.extend_from_slice(&(base.len() as u32).to_le_bytes());
     output.extend_from_slice(base);
-    output.extend_from_slice(&bytes[36 + u32::from_le_bytes(bytes[32..36].try_into().unwrap()) as usize..]);
+    output.extend_from_slice(
+        &bytes[36 + u32::from_le_bytes(bytes[32..36].try_into().unwrap()) as usize..],
+    );
     repair_crc(&mut output);
     output
 }
@@ -382,7 +385,10 @@ fn v16_accepts_plain_and_wrapper_bases() {
     let bytes = encode_scene(&plain, &encode_options(), &Limits::default()).unwrap();
     let parsed = parse_scene(&bytes, &Limits::default()).unwrap();
     assert_eq!(parsed.regional_gain, plain.regional_gain);
-    assert_eq!(encode_scene(&parsed, &encode_options(), &Limits::default()).unwrap(), bytes);
+    assert_eq!(
+        encode_scene(&parsed, &encode_options(), &Limits::default()).unwrap(),
+        bytes
+    );
 }
 
 // ---------------------------------------------------------------------------
@@ -414,22 +420,32 @@ fn compiled_regional_scene_decodes_exact_on_seeks_and_regions() {
             let region = decoder
                 .decode_region(
                     tick,
-                    vvf_decoder::Rect { x, y: 0, width, height: 12 },
+                    vvf_decoder::Rect {
+                        x,
+                        y: 0,
+                        width,
+                        height: 12,
+                    },
                 )
                 .unwrap();
             let frame = &video.frames[tick as usize];
             for row in 0..12usize {
                 let at = row * width as usize;
                 let start = row * 16 + x as usize;
-                assert_eq!(&region[at..at + width as usize], &frame[start..start + width as usize]);
+                assert_eq!(
+                    &region[at..at + width as usize],
+                    &frame[start..start + width as usize]
+                );
             }
         }
     }
     // The unity first frame decodes identically with or without the model.
     let plain = compile_scene(&video, &compile_options(false), &Limits::default()).unwrap();
-    let plain_decoder =
-        vvf_decoder::Decoder::new_scene(plain, Limits::default()).unwrap();
-    assert_eq!(decoder.decode_frame(0).unwrap(), plain_decoder.decode_frame(0).unwrap());
+    let plain_decoder = vvf_decoder::Decoder::new_scene(plain, Limits::default()).unwrap();
+    assert_eq!(
+        decoder.decode_frame(0).unwrap(),
+        plain_decoder.decode_frame(0).unwrap()
+    );
 }
 
 // ---------------------------------------------------------------------------
@@ -463,7 +479,10 @@ fn joint_regional_admitted_on_exposure_offset() {
     let regional = joint.regional_gain.as_ref().expect("joint fit admitted");
     assert!(joint.gain.is_none());
     let carries_offset = regional.default.offset.is_some()
-        || regional.regions.iter().any(|entry| entry.group.offset.is_some());
+        || regional
+            .regions
+            .iter()
+            .any(|entry| entry.group.offset.is_some());
     assert!(carries_offset, "the joint fit must carry an offset curve");
     let baseline_bytes = encode_scene(&baseline, &encode_options(), &Limits::default()).unwrap();
     let joint_bytes = encode_scene(&joint, &encode_options(), &Limits::default()).unwrap();
@@ -504,7 +523,10 @@ fn exhausted_regional_work_returns_the_prior_scene_exactly() {
                 regional_gain: false,
                 ..options
             };
-            assert_eq!(scene, compile_scene(&video, &without, &Limits::default()).unwrap());
+            assert_eq!(
+                scene,
+                compile_scene(&video, &without, &Limits::default()).unwrap()
+            );
         }
     }
 }
@@ -524,12 +546,15 @@ fn field_only_alternative_is_retained_for_regional_scenes() {
     let options = compile_options(true);
     let alternatives = compile_scene_alternatives(&video, &options, &Limits::default()).unwrap();
     assert!(alternatives.primary.regional_gain.is_some());
-    let field_only = alternatives.field_only.expect("field-only fallback retained");
+    let field_only = alternatives
+        .field_only
+        .expect("field-only fallback retained");
     assert!(field_only.motion.is_empty());
     assert!(field_only.modulation.is_none());
     assert!(field_only.gain.is_none());
     assert!(field_only.regional_gain.is_none());
-    let primary_bytes = encode_scene(&alternatives.primary, &encode_options(), &Limits::default()).unwrap();
+    let primary_bytes =
+        encode_scene(&alternatives.primary, &encode_options(), &Limits::default()).unwrap();
     let field_only_bytes =
         encode_scene(&field_only, &encode_options(), &Limits::default()).unwrap();
     assert!(primary_bytes.len() < field_only_bytes.len());

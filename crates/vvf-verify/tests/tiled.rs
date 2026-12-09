@@ -340,10 +340,41 @@ impl<S: vvf_core::tiled::BrickSource> vvf_core::tiled::BrickSource for Loaded<S>
 /// the edges of windows.
 #[test]
 fn streamed_samples_bricks_equal_loaded_scenes() {
-    use vvf_container::coded::{encode_programme, encode_samples_with, KeyPolicy};
     let limits = Limits::default();
     let video = procedural(37, 29, 23);
     let plan = TilePlan::new(37, 29, 23, 16, 16, 10, &limits).unwrap();
+    let file = mixed_bricks(&video, plan, &limits);
+    let mut streamed = TiledDecoder::new(
+        TiledFile::open(Cursor::new(&file[..]), &limits).unwrap(),
+        limits,
+    )
+    .unwrap();
+    let mut loaded = TiledDecoder::new(
+        Loaded(TiledFile::open(Cursor::new(&file[..]), &limits).unwrap()),
+        limits,
+    )
+    .unwrap();
+    for (start, end) in [
+        (0, 23),
+        (0, 1),
+        (4, 9),
+        (9, 11),
+        (10, 20),
+        (22, 23),
+        (7, 21),
+    ] {
+        let a = streamed.decode_sequence(start, end).unwrap();
+        let b = loaded.decode_sequence(start, end).unwrap();
+        assert_eq!(a.frames, b.frames, "{start}..{end}");
+        assert_eq!(a.frames, video.frames[start as usize..end as usize]);
+    }
+}
+
+/// A tiled file whose bricks cycle through version 13 samples, keyed
+/// samples, a version 13 programme and the smallest compiled brick.
+fn mixed_bricks(video: &Video, plan: TilePlan, limits: &Limits) -> Vec<u8> {
+    use vvf_container::coded::{encode_programme, encode_samples_with, KeyPolicy};
+    let limits = *limits;
     let options = native_options(&SceneCompileOptions::default());
     let mut writer = TiledWriter::new(Vec::new(), plan, 1, 24, &limits).unwrap();
     let mut index = 0;
@@ -376,29 +407,141 @@ fn streamed_samples_bricks_equal_loaded_scenes() {
         writer.append_brick(&brick).unwrap();
         index += 1;
     }
-    let file = writer.finish().unwrap();
-    let mut streamed = TiledDecoder::new(
-        TiledFile::open(Cursor::new(&file[..]), &limits).unwrap(),
-        limits,
-    )
-    .unwrap();
+    writer.finish().unwrap()
+}
+
+/// Parallel brick decoding (the decoder's VVF-PAR-001): at every worker
+/// count the frames are the serial decoder's, over streamed and loaded
+/// bricks and ranges inside, across and at the edges of windows; a source
+/// that cannot fetch, or a budget that admits one brick, decodes serially;
+/// and a damaged brick gives the serial decoder's error.
+#[test]
+fn parallel_bricks_decode_as_serial_at_every_worker_count() {
+    let limits = Limits::default();
+    let video = procedural(37, 29, 23);
+    let plan = TilePlan::new(37, 29, 23, 16, 16, 10, &limits).unwrap();
+    let file = mixed_bricks(&video, plan, &limits);
+    let open = |limits: Limits, workers: usize| {
+        TiledDecoder::new(TiledFile::open(Cursor::new(&file[..]), &limits).unwrap(), limits)
+            .unwrap()
+            .with_workers(workers)
+    };
+    let ranges = [(0, 23), (0, 1), (4, 9), (9, 11), (10, 20), (22, 23), (7, 21)];
+    for workers in [1, 2, 3, 4, 8] {
+        let mut decoder = open(limits, workers);
+        for (start, end) in ranges {
+            let part = decoder.decode_sequence(start, end).unwrap();
+            assert_eq!(
+                part.frames,
+                video.frames[start as usize..end as usize],
+                "{workers} workers, {start}..{end}"
+            );
+        }
+        assert_eq!(decoder.serial_fallbacks(), 0, "{workers} workers");
+        let mut loaded = TiledDecoder::new(
+            Loaded(TiledFile::open(Cursor::new(&file[..]), &limits).unwrap()),
+            limits,
+        )
+        .unwrap()
+        .with_workers(workers);
+        assert_eq!(loaded.decode_sequence(0, 23).unwrap().frames, video.frames);
+    }
+    // Tight budgets: from too little for any brick, through one brick at a
+    // time, to a few at once. The outcome is the serial decoder's.
+    let output = 37 * 29 * 23 * 3;
+    let mut succeeded = 0;
+    for headroom in [20_000, 60_000, 100_000, 150_000, 250_000, 400_000] {
+        let tight = Limits {
+            max_output_bytes: output + headroom,
+            ..limits
+        };
+        let serial = open(tight, 1).decode_sequence(0, 23).map(|video| video.frames);
+        for workers in [2, 8] {
+            let parallel = open(tight, workers).decode_sequence(0, 23).map(|video| video.frames);
+            assert_eq!(parallel, serial, "headroom {headroom}, {workers} workers");
+        }
+        succeeded += usize::from(serial.is_ok());
+    }
+    assert!(succeeded >= 2, "budgets too tight to test");
+
+    // Damage one byte in each of several bricks, in turn: the error (or
+    // success, when the damage is benign) is the serial decoder's.
+    let source = TiledFile::open(Cursor::new(&file[..]), &limits).unwrap();
+    let index = source.index().clone();
+    let mut at = 40u64; // the tiled header
+    for brick in 0..plan.brick_count() {
+        let length = index.brick_bytes(brick);
+        if brick % 3 == 1 {
+            let mut damaged = file.clone();
+            let byte = (at + length / 2) as usize;
+            damaged[byte] ^= 0x5a;
+            let decode = |workers: usize| {
+                let mut decoder = TiledDecoder::new(
+                    TiledFile::open(Cursor::new(&damaged[..]), &limits).unwrap(),
+                    limits,
+                )
+                .unwrap()
+                .with_workers(workers);
+                let result = decoder.decode_sequence(0, 23).map(|video| video.frames);
+                (result, decoder.serial_fallbacks())
+            };
+            let (serial, _) = decode(1);
+            assert!(serial.is_err(), "brick {brick}: damage was benign");
+            for workers in [2, 4, 8] {
+                // The parallel attempt ran, failed and was redone serially.
+                assert_eq!(decode(workers), (serial.clone(), 1), "brick {brick}, {workers} workers");
+            }
+        }
+        at += length;
+    }
+}
+
+/// VVF-PDR prototype: progressive publication gives the serial decoder's
+/// frames, in tick order, at every worker count, lookahead and number of
+/// windows in flight, for any range; a source that cannot fetch bricks is
+/// refused.
+#[test]
+fn progressive_decode_publishes_the_serial_frames_in_order() {
+    let limits = Limits::default();
+    let video = procedural(37, 29, 23);
+    let plan = TilePlan::new(37, 29, 23, 16, 16, 10, &limits).unwrap();
+    let file = mixed_bricks(&video, plan, &limits);
+    let ranges = [(0, 23), (0, 1), (4, 9), (9, 11), (10, 20), (22, 23), (7, 21)];
+    let spill = std::env::temp_dir();
+    for (workers, spill) in [(1, None), (2, None), (3, Some(&spill)), (8, None), (8, Some(&spill))] {
+        for (lookahead, ahead) in [(1, 1), (2, 1), (5, 1), (1, 2), (2, 3), (3, 9)] {
+            let mut decoder = TiledDecoder::new(
+                TiledFile::open(Cursor::new(&file[..]), &limits).unwrap(),
+                limits,
+            )
+            .unwrap()
+            .with_workers(workers)
+            .with_progressive_spill(spill.cloned());
+            for (start, end) in ranges {
+                let mut ticks = Vec::new();
+                let mut frames = Vec::new();
+                decoder
+                    .decode_progressive(start, end, lookahead, ahead, &mut |tick, frame| {
+                        ticks.push(tick);
+                        frames.push(frame.to_vec());
+                        Ok(())
+                    })
+                    .unwrap();
+                assert_eq!(ticks, (start..end).collect::<Vec<_>>());
+                assert_eq!(
+                    frames,
+                    video.frames[start as usize..end as usize],
+                    "{workers} workers, spill {spill:?}, lookahead {lookahead}, ahead {ahead}, {start}..{end}"
+                );
+            }
+        }
+    }
     let mut loaded = TiledDecoder::new(
         Loaded(TiledFile::open(Cursor::new(&file[..]), &limits).unwrap()),
         limits,
     )
     .unwrap();
-    for (start, end) in [
-        (0, 23),
-        (0, 1),
-        (4, 9),
-        (9, 11),
-        (10, 20),
-        (22, 23),
-        (7, 21),
-    ] {
-        let a = streamed.decode_sequence(start, end).unwrap();
-        let b = loaded.decode_sequence(start, end).unwrap();
-        assert_eq!(a.frames, b.frames, "{start}..{end}");
-        assert_eq!(a.frames, video.frames[start as usize..end as usize]);
-    }
+    assert!(loaded
+        .decode_progressive(0, 23, 2, 2, &mut |_, _| Ok(()))
+        .is_err());
 }

@@ -1,0 +1,18 @@
+{
+  "listening_conducted":false,
+  "stoi":"unavailable",
+  "visqol":"unavailable",
+  "he_aac":"ffmpeg 6.1.1 has no HE-AAC encoder in this build",
+  "ffmpeg":"ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+  "rows":[
+  {"asset":"iphone","codec":"opus-64k","status":"ok","bytes":94054,"bitrate_bps":60302.904218,"snr_db":23.285034,"max_abs_error":1632,"segmental_snr_db":18.710149,"command":"ffmpeg -y -i WAV -c:a libopus -b:a 64k -application audio opus"},
+  {"asset":"iphone","codec":"aac-lc-64k","status":"ok","bytes":103541,"bitrate_bps":66385.512638,"snr_db":25.432429,"max_abs_error":1496,"segmental_snr_db":21.627281,"command":"ffmpeg -y -i WAV -c:a aac -b:a 64k m4a"},
+  {"asset":"iphone","codec":"flac","status":"ok","bytes":513817,"bitrate_bps":329434.764460,"snr_db":null,"max_abs_error":0,"segmental_snr_db":null,"command":"ffmpeg -y -i WAV -c:a flac flac"},
+  {"asset":"interview","codec":"opus-64k","status":"ok","bytes":494590,"bitrate_bps":65817.560423,"snr_db":18.170662,"max_abs_error":6727,"segmental_snr_db":18.600133,"command":"ffmpeg -y -i WAV -c:a libopus -b:a 64k -application audio opus"},
+  {"asset":"interview","codec":"aac-lc-64k","status":"ok","bytes":496340,"bitrate_bps":66050.441660,"snr_db":16.348568,"max_abs_error":13631,"segmental_snr_db":17.000968,"command":"ffmpeg -y -i WAV -c:a aac -b:a 64k m4a"},
+  {"asset":"interview","codec":"flac","status":"ok","bytes":3897098,"bitrate_bps":518606.286199,"snr_db":null,"max_abs_error":0,"segmental_snr_db":null,"command":"ffmpeg -y -i WAV -c:a flac flac"},
+  {"asset":"suno","codec":"opus-64k","status":"ok","bytes":1165381,"bitrate_bps":66027.252125,"snr_db":17.175747,"max_abs_error":8678,"segmental_snr_db":18.402621,"command":"ffmpeg -y -i WAV -c:a libopus -b:a 64k -application audio opus"},
+  {"asset":"suno","codec":"aac-lc-64k","status":"ok","bytes":1170308,"bitrate_bps":66306.402266,"snr_db":14.206694,"max_abs_error":17374,"segmental_snr_db":16.982226,"command":"ffmpeg -y -i WAV -c:a aac -b:a 64k m4a"},
+  {"asset":"suno","codec":"flac","status":"ok","bytes":13276382,"bitrate_bps":752202.946176,"snr_db":null,"max_abs_error":0,"segmental_snr_db":null,"command":"ffmpeg -y -i WAV -c:a flac flac"}
+  ]
+}

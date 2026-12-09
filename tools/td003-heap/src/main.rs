@@ -2,10 +2,11 @@
 //!
 //! The CLI source is compiled unchanged as a module; the process arguments are
 //! the `vvf` arguments. On exit it prints `heap_peak_bytes`, `heap_final_bytes`
-//! and `allocations` to stderr. With `TD003_HEAP_ASSERT=1` and a declared
-//! `--memory-budget`/`--memory-profile`, a successful command whose peak heap
-//! exceeds the budget plus `TD003_HEAP_TOLERANCE` bytes (default 1 MiB) exits 3:
-//! the I2 invariant (live heap <= ledger + tolerance) as a check.
+//! and `allocations` to stderr. With `TD003_HEAP_ASSERT=1`, a successful
+//! command whose peak heap exceeds its budget (declared, or the 1 GiB default;
+//! a dynamic budget's ceiling moves, so it is not checked) plus `TD003_HEAP_TOLERANCE` bytes
+//! (default 1 MiB) exits 3: the I2 invariant (live heap <= ledger + tolerance)
+//! as a check. Budgets below 512 MiB need `VVF_ALLOW_ANY_MEMORY_BUDGET=1`.
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering::Relaxed};
 
@@ -91,7 +92,10 @@ fn boundary(name: &'static str, ledger: usize) {
 /// The budget the command declares, parsed as the CLI parses it.
 fn declared_budget() -> Option<usize> {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    cli::declared_memory_budget(&args).ok().flatten()
+    match cli::memory_budget_setting(&args).ok()? {
+        cli::MemoryBudgetSetting::Fixed(bytes) => Some(bytes),
+        cli::MemoryBudgetSetting::Dynamic => None,
+    }
 }
 
 fn main() -> std::process::ExitCode {

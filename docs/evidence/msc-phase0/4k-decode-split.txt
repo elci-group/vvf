@@ -1,0 +1,6 @@
+file=/tmp/claude-1000/s/450856349412/scratchpad/reseg/4k-s64.vvf dims=3840x2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2
+probe_wall_s=170.999 (includes the extra no-cursor evaluation)
+mode,bricks,samples,bytes,gates_per_pixel_window,read_s,stream_s,parse_s,evaluate_s,evaluate_nocursor_s,ns_per_sample_decode,cursor_mismatched_bricks
+keyed-samples,51,197394432,10826761,0.00,0.041,48.789,0.000,0.000,0.000,247.4,0
+programme,179,713031680,38783889,3.85,0.128,0.000,35.988,22.373,26.284,82.0,0
+samples,40,151257088,7408254,0.00,0.030,35.042,0.000,0.000,0.000,231.9,0

@@ -148,10 +148,13 @@ impl Decoder {
 
     /// Reconstruct the half-open tick interval [start, end).
     pub fn decode_sequence(&self, start: u32, end: u32) -> Result<Video, Error> {
+        let _context = vvf_core::expenditure::current().map(|context| context.with_request(start, end).enter());
+        vvf_core::expenditure::measure(vvf_core::expenditure::Operation::Decode, None, || {
         #[cfg(feature = "mesut")]
         return mesut_backend::sequence(self, start, end);
         #[cfg(not(feature = "mesut"))]
         self.decode_sequence_serial(start, end)
+        })
     }
 
     #[cfg_attr(feature = "mesut", allow(dead_code))]

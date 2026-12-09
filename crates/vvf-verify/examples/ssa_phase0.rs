@@ -68,7 +68,10 @@ fn main() {
         total_gates as f64 / pixels as f64,
         total_ticks as f64 / total_gates as f64
     );
-    for (i, name) in ["constant", "linear", "piecewise", "raw"].iter().enumerate() {
+    for (i, name) in ["constant", "linear", "piecewise", "raw"]
+        .iter()
+        .enumerate()
+    {
         println!(
             "kind={name} gates={} pixel_ticks_share={:.4}",
             kinds[i],
@@ -113,7 +116,10 @@ fn main() {
             previous = frame;
         }
     });
-    println!("value_carry_share={:.4}", value_carry as f64 / carry_ticks as f64);
+    println!(
+        "value_carry_share={:.4}",
+        value_carry as f64 / carry_ticks as f64
+    );
 
     let lookup_s = best(reps, || {
         let mut acc = 0usize;
@@ -139,15 +145,21 @@ fn main() {
     let mut mismatches = 0usize;
     let cursor_s = best(reps, || {
         mismatches = 0;
-        let mut cursors: Vec<(usize, GateSampler<'_>)> =
-            field.pixels.iter().map(|g| (0, g[0].sampler().expect("sampler"))).collect();
+        let mut cursors: Vec<(usize, GateSampler<'_>)> = field
+            .pixels
+            .iter()
+            .map(|g| (0, g[0].sampler().expect("sampler")))
+            .collect();
         for tick in 0..n {
             for ((out, gates), cursor) in frame.iter_mut().zip(&field.pixels).zip(&mut cursors) {
                 if gates[cursor.0].end <= tick {
                     cursor.0 += 1;
                     cursor.1 = gates[cursor.0].sampler().expect("sampler");
                 }
-                *out = cursor.1.sample_offset(tick - gates[cursor.0].start).expect("sample");
+                *out = cursor
+                    .1
+                    .sample_offset(tick - gates[cursor.0].start)
+                    .expect("sample");
             }
             if plain && digest(&frame) != reference[tick as usize] {
                 mismatches += 1;
@@ -178,8 +190,11 @@ fn main() {
     let reuse_s = best(reps, || {
         mismatches = 0;
         skipped = 0;
-        let mut cursors: Vec<(usize, GateSampler<'_>)> =
-            field.pixels.iter().map(|g| (0, g[0].sampler().expect("sampler"))).collect();
+        let mut cursors: Vec<(usize, GateSampler<'_>)> = field
+            .pixels
+            .iter()
+            .map(|g| (0, g[0].sampler().expect("sampler")))
+            .collect();
         for tick in 0..n {
             for ((out, gates), cursor) in frame.iter_mut().zip(&field.pixels).zip(&mut cursors) {
                 let gate = &gates[cursor.0];
@@ -190,14 +205,20 @@ fn main() {
                     skipped += 1;
                     continue; // same constant gate as last frame: value already in place
                 }
-                *out = cursor.1.sample_offset(tick - gates[cursor.0].start).expect("sample");
+                *out = cursor
+                    .1
+                    .sample_offset(tick - gates[cursor.0].start)
+                    .expect("sample");
             }
             if plain && digest(&frame) != reference[tick as usize] {
                 mismatches += 1;
             }
         }
     });
-    println!("reuse_mismatched_frames={mismatches} reuse_skipped_share={:.4}", skipped as f64 / carry_ticks as f64);
+    println!(
+        "reuse_mismatched_frames={mismatches} reuse_skipped_share={:.4}",
+        skipped as f64 / carry_ticks as f64
+    );
 
     let ms = |s: f64| s * 1e3 / f64::from(n);
     println!("variant,seconds,ms_per_frame,ns_per_pixel");

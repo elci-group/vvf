@@ -38,9 +38,13 @@ struct Mode {
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
-    let path = args.get(1).expect("usage: ssa_phase1c FILE.vvf [W1,W2,...]");
+    let path = args
+        .get(1)
+        .expect("usage: ssa_phase1c FILE.vvf [W1,W2,...]");
     let windows: Vec<u32> = args.get(2).map_or(vec![0], |w| {
-        w.split(',').map(|n| n.parse().expect("window index")).collect()
+        w.split(',')
+            .map(|n| n.parse().expect("window index"))
+            .collect()
     });
     let limits = Limits {
         max_file_bytes: usize::MAX / 4,
@@ -78,7 +82,7 @@ fn main() {
             mode.bytes += bytes.len() as u64;
             mode.samples += u64::from(rect.width) * u64::from(rect.height) * u64::from(end - start);
             mode.read += read;
-            if matches!(name, "samples" | "keyed-samples") {
+            if matches!(name, "samples" | "keyed-samples" | "block-samples" | "keyed-block-samples") {
                 let mut sink = |_tick: u32, frame: &[Rgb]| {
                     std::hint::black_box(frame);
                     Ok(())
@@ -94,7 +98,12 @@ fn main() {
             let t = Instant::now();
             let scene = parse_brick(&bytes, file.index(), brick, &limits).expect("parse");
             mode.parse += t.elapsed().as_secs_f64();
-            mode.gates += scene.field.pixels.iter().map(|g| g.len() as u64).sum::<u64>();
+            mode.gates += scene
+                .field
+                .pixels
+                .iter()
+                .map(|g| g.len() as u64)
+                .sum::<u64>();
             let decoder = Decoder::new_scene(scene, limits).expect("decoder");
             let t = Instant::now();
             let with = decoder.decode_sequence(0, end - start).expect("decode");
@@ -118,7 +127,11 @@ fn main() {
             m.bricks,
             m.samples,
             m.bytes,
-            if m.samples == 0 { 0.0 } else { m.gates as f64 * f64::from(plan.window_frames) / m.samples as f64 },
+            if m.samples == 0 {
+                0.0
+            } else {
+                m.gates as f64 * f64::from(plan.window_frames) / m.samples as f64
+            },
             m.read,
             m.stream,
             m.parse,

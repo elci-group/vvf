@@ -1,5 +1,11 @@
 # VVF-AUD-001 implementation reconciliation
 
+Historical incremental record. Later sections supersede earlier implementation
+gaps (for example WAV ingestion is now implemented). The current completion
+contract and per-gate status are [VVF-AUD-002](../directives/VVF-AUD-002.md) and
+the [execution ledger](audio-completion.md). This document does not certify an
+enterprise release or substitute for original-lossless corpus qualification.
+
 ## Baseline
 
 Repository search found no PCM ingestion, audio bitstream, audio decode or audio

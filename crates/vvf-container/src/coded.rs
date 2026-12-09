@@ -31,6 +31,30 @@ const FRAMING_BYTES: usize = HEADER_BYTES + 1 + 8 + 4;
 const MODE_PROGRAMME: u8 = 0;
 const MODE_SAMPLES: u8 = 1;
 const MODE_KEYED: u8 = 2;
+/// Research modes (VVF-MSC-001 P1, `set_block_samples`): samples mode with
+/// one coded predictor choice per [`BLOCK_EDGE`]² block and frame and a
+/// per-pixel zero-residual flag, in one segment (3) or keyed (4, mode 2's
+/// layout). Not part of the version 13 format.
+const MODE_BLOCK: u8 = 3;
+const MODE_BLOCK_KEYED: u8 = 4;
+/// Block edge of the research block-samples modes.
+const BLOCK_EDGE: usize = 16;
+
+static BLOCK_SAMPLES: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Research switch (VVF-MSC-001 P1): while on, every samples encoder in the
+/// process codes the block-samples modes (3 and 4) instead of modes 1 and 2.
+/// Decoding reads either from the mode byte. Files with these modes are not
+/// version 13 files and are for measurement only.
+#[doc(hidden)]
+pub fn set_block_samples(on: bool) {
+    BLOCK_SAMPLES.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// Whether a samples mode keeps one segment (modes 1 and 3).
+fn single_segment(mode: u8) -> bool {
+    mode == MODE_SAMPLES || mode == MODE_BLOCK
+}
 /// Mode 2 index entry: first frame u32, segment length u64, segment CRC32.
 const INDEX_ENTRY_BYTES: usize = 16;
 /// Mode 2 index trailer: entry count u32, CRC32 of entries and count.
@@ -180,6 +204,17 @@ trait Coder {
     /// Whether this is the real encoder (for collecting training
     /// statistics, [`collect_residuals`]).
     const ENCODER: bool = false;
+
+    /// Bytes irrevocably written so far (the real encoder only; zero for
+    /// cost and decode passes, which never run under a quota).
+    fn committed(&self) -> usize {
+        0
+    }
+
+    /// Bytes held for carry resolution, already certain to be emitted.
+    fn pending(&self) -> usize {
+        0
+    }
 }
 
 /// Cost categories of programme mode, per gate kind tag (0 constant,
@@ -203,6 +238,107 @@ impl Coder for RangeEncoder {
     }
 
     const ENCODER: bool = true;
+
+    fn committed(&self) -> usize {
+        // Only appended to: carries resolve into the cached byte, which is
+        // not yet in `out`.
+        self.out.len()
+    }
+
+    fn pending(&self) -> usize {
+        // The cached byte and the run of 0xFF bytes behind it: their values
+        // wait on a carry, but every one of them is emitted at the next
+        // flush, and `finish` always flushes.
+        self.pending as usize
+    }
+}
+
+/// How a running candidate's footprint is held against its quota: the
+/// length of the most compact complete candidate, which it must strictly
+/// beat (ties keep the complete one).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FootprintRule {
+    /// The active footprint only: committed bytes plus mandatory framing.
+    /// This is a proof, so it never cancels a candidate that would have won.
+    Active,
+    /// The active footprint, or the projected one: committed bytes plus the
+    /// recent rate times the units left (frames for samples, pixel rows for
+    /// programmes). The recent rate is bytes per unit over the latest quarter
+    /// of the units coded (at least one; never the first unit), so it follows
+    /// the adaptive models as they settle. The projection is an estimate and
+    /// can cancel a candidate that would have won, which costs bytes but
+    /// never exactness.
+    Projected,
+    /// The proven minimum final size: committed bytes, the bytes the coder
+    /// holds for carry resolution (their count is fixed), and for samples
+    /// the least the remaining frames can cost. Every remaining pixel codes
+    /// 24 binary decisions, and no decision costs less than
+    /// [`MIN_DECISION_MICROBITS`], since adaptation keeps each probability in
+    /// 31..=32737 of 32768. A proof, like `Active`, but earlier.
+    Proven,
+}
+
+/// The least a coded binary decision can cost, in 1/1,000,000 bit, rounded
+/// down: -log2(32737 / 32768) = 1,364.8 microbits, less a margin for the
+/// coder's range truncation (at most 32737 / 2^24 of probability, about 3
+/// microbits).
+pub const MIN_DECISION_MICROBITS: u64 = 1_361;
+
+/// Binary decisions a samples-mode pixel codes per frame: an 8-level tree
+/// for each of three channels.
+const SAMPLES_DECISIONS_PER_PIXEL: u64 = 24;
+
+/// Proven least bytes `decisions` more coded decisions add: their least
+/// cost, less the 8 bits the coder's range can absorb before it must emit.
+fn min_bytes_for(decisions: u64) -> usize {
+    let bits = decisions.saturating_mul(MIN_DECISION_MICROBITS) / 1_000_000;
+    (bits.saturating_sub(8) / 8) as usize
+}
+
+/// A candidate's footprint quota.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Quota {
+    /// Length of the most compact complete candidate.
+    pub bytes: usize,
+    pub rule: FootprintRule,
+}
+
+/// The `Error::Limit` reason of a candidate its [`Quota`] cancelled.
+pub const QUOTA_EXCEEDED: &str = "footprint quota exceeded";
+
+impl Quota {
+    /// Whether a candidate may not continue. `history[i]` is its committed
+    /// bytes (framing included) after unit `i + 1` of `total`; `pending` is
+    /// the bytes the coder holds whose count is already fixed, and
+    /// `remaining_min` the proven least the units left will add.
+    fn exceeded(
+        &self,
+        history: &[usize],
+        total: usize,
+        pending: usize,
+        remaining_min: usize,
+    ) -> bool {
+        let done = history.len();
+        let Some(&active) = history.last() else {
+            return false;
+        };
+        if active >= self.bytes {
+            return true;
+        }
+        if self.rule == FootprintRule::Proven {
+            return active
+                .saturating_add(pending)
+                .saturating_add(remaining_min)
+                >= self.bytes;
+        }
+        if self.rule == FootprintRule::Active || done < 2 || done >= total {
+            return false;
+        }
+        let window = ((done - 1) / 4).max(1);
+        let recent = active.saturating_sub(history[done - 1 - window]) as u128;
+        let projected = active as u128 + recent * (total - done) as u128 / window as u128;
+        projected >= self.bytes as u128
+    }
 }
 
 impl Coder for RangeDecoder<'_> {
@@ -639,6 +775,33 @@ impl Colours {
         total
     }
 
+    /// Whether all three residuals of `value` against the corrected
+    /// prediction are zero (block-samples modes).
+    fn all_zero(&self, (set, (predicted, contexts)): (usize, Prediction), value: Rgb) -> bool {
+        let v = rct(value);
+        (0..3).all(|ch| {
+            let p = self.context(set, ch, contexts[ch], predicted[ch]).1;
+            (v[ch] - p).rem_euclid(256) == 0
+        })
+    }
+
+    /// A pixel whose three residuals are zero: its reconstruction from the
+    /// corrected prediction, after which each channel's bias learns a zero
+    /// residual, as [`Colours::code`] would (block-samples modes).
+    fn zero(&mut self, (set, (predicted, contexts)): (usize, Prediction)) -> Rgb {
+        let mut c = [0i32; 3];
+        for ch in 0..3 {
+            c[ch] = self.context(set, ch, contexts[ch], predicted[ch]).1;
+        }
+        for (ch, &context) in contexts.iter().enumerate() {
+            self.learn(set, ch, context, 0);
+        }
+        let g = c[0].rem_euclid(256);
+        let r = (g + c[1]).rem_euclid(256);
+        let b = (g + c[2]).rem_euclid(256);
+        [r as u8, g as u8, b as u8]
+    }
+
     /// Codes `value` given a context set and a prediction.
     fn code<C: Coder>(
         &mut self,
@@ -891,6 +1054,7 @@ fn code_programme(
         source,
         model,
         limits,
+        None,
     )
 }
 
@@ -1012,6 +1176,7 @@ pub fn structure_state(scene: &Scene, limits: &Limits) -> Result<Vec<u16>, Error
         Some(field),
         ProgrammeModel::V13,
         limits,
+        None,
     )?;
     let state = models.structure();
     debug_assert_eq!(state.len(), STRUCTURE_PRIOR_LEN);
@@ -1027,8 +1192,16 @@ fn code_programme_in(
     source: Option<&Programme>,
     model: ProgrammeModel,
     limits: &Limits,
+    quota: Option<Quota>,
 ) -> Result<Programme, Error> {
     let (width, pixels) = (header.width as usize, header.pixels());
+    let rows = header.height as usize;
+    let mut history = Vec::new();
+    if quota.is_some() {
+        history
+            .try_reserve_exact(rows)
+            .map_err(|_| Error::Limit("footprint history allocation"))?;
+    }
     let temporal_set = if model.temporal_contexts {
         TEMPORAL
     } else {
@@ -1318,6 +1491,14 @@ fn code_programme_in(
         // schedule, so growth slack would triple a parsed scene's residency.
         schedule.shrink_to_fit();
         decoded.push(schedule);
+        if let Some(quota) = quota {
+            if (index + 1) % width == 0 {
+                history.push(FRAMING_BYTES + coder.committed());
+                if quota.exceeded(&history, rows, coder.pending(), 0) {
+                    return Err(Error::Limit(QUOTA_EXCEEDED));
+                }
+            }
+        }
     }
     let programme = Programme {
         width: header.width,
@@ -1408,6 +1589,61 @@ fn predict_both(
     (spatial, temporal)
 }
 
+/// [`predict_sample`] for pixel (`x`, `y`) with the interior case first and
+/// no division or `Option` chains: the same prediction (VVF-MSC-001 P2).
+#[inline]
+fn predict_at(current: &[Rgb], previous: &[Rgb], width: usize, x: usize, y: usize) -> Prediction {
+    let index = y * width + x;
+    let pick = |a: [i32; 3], b: [i32; 3], c: [i32; 3], base: [i32; 3]| -> Prediction {
+        (
+            std::array::from_fn(|ch| base[ch] + med(a[ch], b[ch], c[ch])),
+            std::array::from_fn(|ch| activity(a[ch], b[ch], c[ch])),
+        )
+    };
+    if previous.is_empty() {
+        let n = |i: usize| rct(current[i]);
+        return if x > 0 && y > 0 {
+            pick(n(index - 1), n(index - width), n(index - width - 1), [0; 3])
+        } else if y > 0 {
+            let u = n(index - width);
+            pick(u, u, u, [0; 3])
+        } else if x > 0 {
+            let l = n(index - 1);
+            pick(l, l, l, [0; 3])
+        } else {
+            pick([0; 3], [0; 3], [0; 3], [0; 3])
+        };
+    }
+    let d = |i: usize| {
+        let (now, then) = (rct(current[i]), rct(previous[i]));
+        [now[0] - then[0], now[1] - then[1], now[2] - then[2]]
+    };
+    let base = rct(previous[index]);
+    if x > 0 && y > 0 {
+        pick(d(index - 1), d(index - width), d(index - width - 1), base)
+    } else if y > 0 {
+        let u = d(index - width);
+        pick(u, u, u, base)
+    } else if x > 0 {
+        let l = d(index - 1);
+        pick(l, l, l, base)
+    } else {
+        pick([0; 3], [0; 3], [0; 3], base)
+    }
+}
+
+/// Sum of absolute (folded) residuals of `prediction` for `value`, without
+/// bias correction: the block-samples encoder's choice heuristic.
+fn abs_residual((predicted, _): Prediction, value: Rgb) -> u32 {
+    let v = rct(value);
+    (0..3)
+        .map(|ch| {
+            let r = (v[ch] - predicted[ch]).rem_euclid(256) as u32;
+            r.min(256 - r)
+        })
+        .sum()
+}
+
 /// Samples-mode coding state, frame by frame, shared by encoding and
 /// decoding. A restart (a key frame) resets the models and codes the next
 /// frame without reference to the previous one.
@@ -1429,6 +1665,34 @@ struct Samples {
     /// selection errors, less their cost as coded. At a cut the current
     /// frame predicts badly either way, so the previous frame tells more.
     relearning: u64,
+    /// Research block-samples coding (modes 3 and 4) and its state.
+    block: bool,
+    blocks: BlockModels,
+}
+
+/// The block-samples models (VVF-MSC-001 P1): the block choice's
+/// probabilities, the zero flag's, and per block and pixel the last choice
+/// and flag. Reset at every key.
+#[derive(Clone, Default)]
+struct BlockModels {
+    choice: [u16; 4],
+    zero: Vec<u16>,
+    last: Vec<u8>,
+    zeros: Vec<u8>,
+    row: Vec<u8>,
+}
+
+impl BlockModels {
+    fn reset(&mut self, width: usize, pixels: usize) {
+        let blocks = width.div_ceil(BLOCK_EDGE) * (pixels / width.max(1)).div_ceil(BLOCK_EDGE);
+        self.choice = [PROBABILITY_ONE / 2; 4];
+        self.zero.clear();
+        self.zero.resize(256, PROBABILITY_ONE / 2);
+        self.last.clear();
+        self.last.resize(blocks, 1);
+        self.zeros.clear();
+        self.zeros.resize(pixels, 1);
+    }
 }
 
 /// Decay of the per-pixel selection code lengths: a memory of about 8
@@ -1446,6 +1710,8 @@ impl Samples {
             errors: Vec::new(),
             select: true,
             relearning: 0,
+            block: false,
+            blocks: BlockModels::default(),
         }
     }
 
@@ -1454,6 +1720,7 @@ impl Samples {
         self.previous.clear();
         self.errors.clear();
         self.relearning = 0;
+        self.blocks.zero.clear();
     }
 
     /// Codes one frame (`given` when encoding) and returns its
@@ -1472,6 +1739,9 @@ impl Samples {
             }
             std::mem::swap(&mut self.previous, &mut self.current);
             return Ok(&self.previous);
+        }
+        if self.block {
+            return self.code_blocks(coder, given);
         }
         for index in 0..self.pixels {
             let value = given.map_or([0; 3], |f| f[index]);
@@ -1506,6 +1776,76 @@ impl Samples {
         Ok(&self.previous)
     }
 
+    /// A predicted frame in the research block-samples modes: per
+    /// [`BLOCK_EDGE`]² block, one coded choice of predictor (the encoder
+    /// takes the one with the smaller sum of absolute residuals over the
+    /// block; context: the block's last choice and the left block's); per
+    /// pixel, a flag for "all three residuals are zero" (context: the green
+    /// activity bucket, the choice, and the left, upper and previous-frame
+    /// flags), then the colour trees only when it is clear. A zero pixel's
+    /// bias still learns. Only the chosen prediction is computed.
+    fn code_blocks(&mut self, coder: &mut impl Coder, given: Option<&[Rgb]>) -> Result<&[Rgb], Error> {
+        let width = self.width;
+        let height = self.pixels / width;
+        if self.blocks.zero.is_empty() {
+            self.blocks.reset(width, self.pixels);
+        }
+        let per_row = width.div_ceil(BLOCK_EDGE);
+        self.blocks.row.clear();
+        self.blocks.row.resize(per_row, 1);
+        let mut left_zero = 1usize;
+        for index in 0..self.pixels {
+            let (x, y) = (index % width, index / width);
+            if x == 0 {
+                left_zero = 1;
+            }
+            let bx = x / BLOCK_EDGE;
+            if y % BLOCK_EDGE == 0 && x % BLOCK_EDGE == 0 {
+                let want = given.is_some_and(|f| {
+                    let (mut st, mut ss) = (0u32, 0u32);
+                    for yy in y..(y + BLOCK_EDGE).min(height) {
+                        for xx in x..(x + BLOCK_EDGE).min(width) {
+                            let i = yy * width + xx;
+                            let (sp, tp) = predict_both(f, &self.previous, width, i);
+                            ss += abs_residual(sp, f[i]);
+                            st += abs_residual(tp, f[i]);
+                        }
+                    }
+                    st <= ss
+                });
+                let b = (y / BLOCK_EDGE) * per_row + bx;
+                let left = if bx > 0 { self.blocks.last[b - 1] } else { self.blocks.last[b] };
+                let ctx = usize::from(self.blocks.last[b]) * 2 + usize::from(left);
+                let temporal = coder.bit(&mut self.blocks.choice[ctx], want)?;
+                self.blocks.row[bx] = u8::from(temporal);
+                self.blocks.last[b] = u8::from(temporal);
+            }
+            let temporal = self.blocks.row[bx] == 1;
+            let chosen = if temporal {
+                (TEMPORAL, predict_at(&self.current, &self.previous, width, x, y))
+            } else {
+                (SPATIAL, predict_at(&self.current, &[], width, x, y))
+            };
+            let value = given.map_or([0; 3], |f| f[index]);
+            let up = if index >= width { self.blocks.zeros[index - width] } else { 1 };
+            let ctx = (((((chosen.1).1[0] & 15) * 2 + usize::from(temporal)) * 2 + left_zero) * 2
+                + usize::from(up))
+                * 2
+                + usize::from(self.blocks.zeros[index]);
+            let zero = given.is_some() && self.colours.all_zero(chosen, value);
+            let zero = coder.bit(&mut self.blocks.zero[ctx], zero)?;
+            left_zero = usize::from(zero);
+            self.blocks.zeros[index] = u8::from(zero);
+            self.current[index] = if zero {
+                self.colours.zero(chosen)
+            } else {
+                self.colours.code(coder, chosen, value)?
+            };
+        }
+        std::mem::swap(&mut self.previous, &mut self.current);
+        Ok(&self.previous)
+    }
+
     /// Whether `frame` should start a new segment. Estimated code lengths
     /// (1/256 bit, over about 64 evenly spaced rows) of the frame as a key
     /// (fresh models, no reference), as a predicted frame (current models,
@@ -1518,6 +1858,7 @@ impl Samples {
     /// Encoding is lossless, so the source's own samples serve as the
     /// neighbours.
     fn is_cut(&mut self, frame: &[Rgb]) -> Result<bool, Error> {
+        vvf_core::expenditure::measure(vvf_core::expenditure::Operation::CutSearch, Some(frame.len() as u64 * 3), || {
         let height = self.pixels / self.width;
         let step = (height / 64).max(1);
         let mut fresh = (CostCoder::default(), Colours::for_samples(2));
@@ -1561,6 +1902,7 @@ impl Samples {
         // A segment also costs its index entry and the coder's flush bytes.
         let overhead = ((INDEX_ENTRY_BYTES + 5) * 8 * 256) as u64;
         Ok(fresh + fresh.saturating_sub(trained) + relearn + overhead < predicted)
+        })
     }
 }
 
@@ -1700,6 +2042,28 @@ pub fn encode_programme_with(
     model: ProgrammeModel,
     limits: &Limits,
 ) -> Result<Vec<u8>, Error> {
+    programme_file(scene, model, limits, None)
+}
+
+/// [`encode_programme`] under a footprint [`Quota`]: the same file, or
+/// `Error::Limit(QUOTA_EXCEEDED)` once the quota's rule holds at a pixel-row
+/// boundary. Under [`FootprintRule::Active`] a cancelled programme could not
+/// have been strictly smaller than `quota.bytes`.
+pub fn encode_programme_within(
+    scene: &Scene,
+    quota: Quota,
+    limits: &Limits,
+) -> Result<Vec<u8>, Error> {
+    programme_file(scene, ProgrammeModel::V13, limits, Some(quota))
+}
+
+fn programme_file(
+    scene: &Scene,
+    model: ProgrammeModel,
+    limits: &Limits,
+    quota: Option<Quota>,
+) -> Result<Vec<u8>, Error> {
+    vvf_core::expenditure::measure_bytes(vvf_core::expenditure::Operation::ProgrammeCandidate, || {
     if !scene.is_field_only() {
         return Err(Error::Unsupported(
             "coded programmes hold field-only scenes",
@@ -1715,9 +2079,21 @@ pub fn encode_programme_with(
         frame_count: programme.frame_count,
     };
     header.check(limits)?;
+    if quota.is_some_and(|quota| FRAMING_BYTES >= quota.bytes) {
+        return Err(Error::Limit(QUOTA_EXCEEDED));
+    }
     let mut encoder = RangeEncoder::new();
-    code_programme(&mut encoder, &header, Some(programme), model, limits)?;
+    code_programme_in(
+        &mut encoder,
+        &mut ProgrammeModels::new(),
+        &header,
+        Some(programme),
+        model,
+        limits,
+        quota,
+    )?;
     Ok(header.write(MODE_PROGRAMME, &encoder.finish()))
+    })
 }
 
 /// What programme mode spends, by part, for one field-only scene: code
@@ -1838,6 +2214,7 @@ pub fn learning_cost(
         Some(before),
         ProgrammeModel::V13,
         limits,
+        None,
     )?;
     let mut warm = CostCoder::default();
     code_programme_in(
@@ -1847,6 +2224,7 @@ pub fn learning_cost(
         Some(after),
         ProgrammeModel::V13,
         limits,
+        None,
     )?;
     let mut fresh = CostCoder::default();
     code_programme(
@@ -1936,6 +2314,21 @@ impl SamplesEncoder {
         policy: KeyPolicy,
         limits: &Limits,
     ) -> Result<Self, Error> {
+        let block = BLOCK_SAMPLES.load(std::sync::atomic::Ordering::Relaxed);
+        Self::with_scheme(width, height, timebase_num, timebase_den, policy, block, limits)
+    }
+
+    /// [`SamplesEncoder::new`] with the coding scheme explicit: `block` for
+    /// the research block-samples modes.
+    fn with_scheme(
+        width: u32,
+        height: u32,
+        timebase_num: u32,
+        timebase_den: u32,
+        policy: KeyPolicy,
+        block: bool,
+        limits: &Limits,
+    ) -> Result<Self, Error> {
         if policy.max_interval == Some(0) {
             return Err(Error::Invalid("key interval"));
         }
@@ -1947,8 +2340,10 @@ impl SamplesEncoder {
             frame_count: 1,
         };
         header.check(limits)?;
+        let mut samples = Samples::new(width as usize, header.pixels());
+        samples.block = block;
         Ok(Self {
-            samples: Samples::new(width as usize, header.pixels()),
+            samples,
             header,
             policy,
             max_frames: limits.max_frames,
@@ -2018,9 +2413,14 @@ impl SamplesEncoder {
         }
         self.header.frame_count = self.frames;
         self.close_segment();
+        let (single, keyed) = if self.samples.block {
+            (MODE_BLOCK, MODE_BLOCK_KEYED)
+        } else {
+            (MODE_SAMPLES, MODE_KEYED)
+        };
         if self.keys == 1 {
-            // One segment is exactly a mode 1 payload.
-            return Ok(self.header.write(MODE_SAMPLES, &self.payload));
+            // One segment is exactly a mode 1 (or 3) payload.
+            return Ok(self.header.write(single, &self.payload));
         }
         let mut payload = self.payload;
         let index_start = payload.len();
@@ -2028,7 +2428,7 @@ impl SamplesEncoder {
         payload.extend_from_slice(&self.keys.to_le_bytes());
         let crc = crc32(&payload[index_start..]);
         payload.extend_from_slice(&crc.to_le_bytes());
-        Ok(self.header.write(MODE_KEYED, &payload))
+        Ok(self.header.write(keyed, &payload))
     }
 }
 
@@ -2044,6 +2444,7 @@ pub fn encode_samples_with(
     policy: KeyPolicy,
     limits: &Limits,
 ) -> Result<Vec<u8>, Error> {
+    vvf_core::expenditure::measure_bytes(vvf_core::expenditure::Operation::SamplesCandidate, || {
     video.validate(limits)?;
     let mut encoder = SamplesEncoder::new(
         video.width,
@@ -2057,6 +2458,122 @@ pub fn encode_samples_with(
         encoder.push(frame)?;
     }
     encoder.finish()
+    })
+}
+
+/// Result of an exact, storage-bounded samples contest.
+#[derive(Debug)]
+pub struct SamplesAttempt {
+    /// The conventional byte-identical file, only when strictly smaller than
+    /// the incumbent. `None` means the candidate provably cannot improve it.
+    pub bytes: Option<Vec<u8>>,
+    pub frames_encoded: usize,
+    /// Irrevocable serialized bytes plus mandatory framing, or the exact
+    /// final file size when construction completed. Not a predicted cost.
+    pub proven_min_bytes: usize,
+}
+
+/// Samples candidate with a strict incumbent-size bound. Equality retains the
+/// earlier incumbent. Checks occur at frame boundaries; correctness never
+/// depends on a predicted size or confidence. The ordinary encoder is unchanged.
+pub fn encode_samples_below(
+    video: &Video,
+    incumbent_bytes: usize,
+    limits: &Limits,
+) -> Result<SamplesAttempt, Error> {
+    encode_samples_below_with(video, KeyPolicy::CUTS, incumbent_bytes, limits)
+}
+
+/// The samples candidate under a footprint [`Quota`], checked at frame
+/// boundaries. `bytes` is `None` when the quota's rule held, or when the
+/// complete file is not strictly smaller than `quota.bytes`.
+pub fn encode_samples_within(
+    video: &Video,
+    quota: Quota,
+    limits: &Limits,
+) -> Result<SamplesAttempt, Error> {
+    samples_within(video, KeyPolicy::CUTS, quota, limits)
+}
+
+/// [`encode_samples_below`] with an explicit key policy.
+pub fn encode_samples_below_with(
+    video: &Video,
+    policy: KeyPolicy,
+    incumbent_bytes: usize,
+    limits: &Limits,
+) -> Result<SamplesAttempt, Error> {
+    let quota = Quota {
+        bytes: incumbent_bytes,
+        rule: FootprintRule::Active,
+    };
+    samples_within(video, policy, quota, limits)
+}
+
+fn samples_within(
+    video: &Video,
+    policy: KeyPolicy,
+    quota: Quota,
+    limits: &Limits,
+) -> Result<SamplesAttempt, Error> {
+    let incumbent_bytes = quota.bytes;
+    vvf_core::expenditure::measure(
+        vvf_core::expenditure::Operation::SamplesCandidate,
+        None,
+        || {
+            video.validate(limits)?;
+            if policy.max_interval == Some(0) {
+                return Err(Error::Invalid("key interval"));
+            }
+            if FRAMING_BYTES >= incumbent_bytes {
+                return Ok(SamplesAttempt {
+                    bytes: None,
+                    frames_encoded: 0,
+                    proven_min_bytes: FRAMING_BYTES,
+                });
+            }
+            let mut encoder = SamplesEncoder::new(
+                video.width, video.height, video.timebase_num, video.timebase_den,
+                policy, limits,
+            )?;
+            let mut history = Vec::new();
+            history
+                .try_reserve_exact(video.frames.len())
+                .map_err(|_| Error::Limit("footprint history allocation"))?;
+            for (frame_index, frame) in video.frames.iter().enumerate() {
+                encoder.push(frame)?;
+                // RangeEncoder only appends committed bytes. Pending carry
+                // bytes are deliberately excluded. Closed key segments remain
+                // in payload, and future keys/index/footer can only add bytes.
+                let lower = FRAMING_BYTES
+                    .saturating_add(encoder.payload.len())
+                    .saturating_add(encoder.coder.out.len());
+                history.push(lower);
+                let left = (video.frames.len() - frame_index - 1) as u64;
+                // At least one coded decision per pixel: the zero flag in the
+                // block-samples modes, 24 otherwise.
+                let per_pixel = if encoder.samples.block { 1 } else { SAMPLES_DECISIONS_PER_PIXEL };
+                let remaining_min = min_bytes_for(
+                    left.saturating_mul(u64::from(video.width) * u64::from(video.height))
+                        .saturating_mul(per_pixel),
+                );
+                let pending = encoder.coder.pending as usize;
+                if quota.exceeded(&history, video.frames.len(), pending, remaining_min) {
+                    return Ok(SamplesAttempt {
+                        bytes: None,
+                        frames_encoded: frame_index + 1,
+                        proven_min_bytes: lower + pending + remaining_min,
+                    });
+                }
+            }
+            let bytes = encoder.finish()?;
+            let size = bytes.len();
+            Ok(SamplesAttempt {
+                bytes: (size < incumbent_bytes).then_some(bytes),
+                frames_encoded: video.frames.len(),
+                proven_min_bytes: size,
+            })
+        },
+    )
 }
 
 /// [`encode_samples_with`] without per-pixel predictor selection: every
@@ -2140,6 +2657,8 @@ pub fn coded_mode(bytes: &[u8]) -> Option<&'static str> {
         Some(&MODE_PROGRAMME) => Some("programme"),
         Some(&MODE_SAMPLES) => Some("samples"),
         Some(&MODE_KEYED) => Some("keyed-samples"),
+        Some(&MODE_BLOCK) => Some("block-samples"),
+        Some(&MODE_BLOCK_KEYED) => Some("keyed-block-samples"),
         _ => None,
     }
 }
@@ -2178,7 +2697,7 @@ fn framing<'a>(bytes: &'a [u8], limits: &Limits) -> Result<(Header, u8, &'a [u8]
     }
     header.check(limits)?;
     let mode = bytes[HEADER_BYTES];
-    if mode > MODE_KEYED {
+    if mode > MODE_BLOCK_KEYED {
         return Err(Error::Invalid("coded mode"));
     }
     let length = u64_at(bytes, HEADER_BYTES + 1);
@@ -2218,7 +2737,7 @@ impl Segment<'_> {
 /// 2. Mode 2's index checksum and structure are verified; segment checksums
 /// are verified by whoever decodes a segment.
 fn segments<'a>(header: &Header, mode: u8, payload: &'a [u8]) -> Result<Vec<Segment<'a>>, Error> {
-    if mode == MODE_SAMPLES {
+    if single_segment(mode) {
         return Ok(vec![Segment {
             first: 0,
             end: header.frame_count,
@@ -2298,7 +2817,7 @@ pub fn decode_samples_range(
     limits: &Limits,
     emit: impl FnMut(u32, &[Rgb]) -> Result<(), Error>,
 ) -> Result<SeekStats, Error> {
-    decode_range(bytes, start, end, limits, false, emit)
+    vvf_core::expenditure::measure(vvf_core::expenditure::Operation::Decode, Some(bytes.len() as u64), || decode_range(bytes, start, end, limits, false, emit))
 }
 
 /// `decode_samples_range`; `file_checked` when the caller has verified the
@@ -2325,7 +2844,7 @@ fn decode_range(
     if frame_bytes > limits.max_output_bytes {
         return Err(Error::Limit("frame allocation"));
     }
-    if mode == MODE_SAMPLES && !file_checked {
+    if single_segment(mode) && !file_checked {
         check_file_crc(bytes)?;
     }
     let segments = segments(&header, mode, payload)?;
@@ -2336,6 +2855,7 @@ fn decode_range(
         decoded_bytes: 0,
     };
     let mut samples = Samples::new(header.width as usize, header.pixels());
+    samples.block = mode >= MODE_BLOCK;
     for segment in &segments[first..] {
         if segment.first >= end {
             break;
@@ -2462,12 +2982,52 @@ pub fn decode_primed_payload(
 
 /// Parses a version 13 file into a field-only scene.
 pub(crate) fn parse(bytes: &[u8], limits: &Limits) -> Result<(Scene, ContainerStats), Error> {
+    coded_scene(bytes, limits, false).map(|(scene, stats, _)| (scene, stats))
+}
+
+/// Stage times for one version-13 parse. Clock reads run only when this
+/// account is requested. The scene is the one [`parse`] returns.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct CodedAccount {
+    pub framing_ns: u64,
+    pub checksum_ns: u64,
+    pub expansion_ns: u64,
+    /// `Programme::validate` on a samples payload. Programme mode charges
+    /// its checks inside [`expansion_ns`].
+    pub field_validate_ns: u64,
+    pub mode: u8,
+}
+
+/// [`parse`] with mutually exclusive stage times. Measurement only.
+pub fn account_coded_parse(bytes: &[u8], limits: &Limits) -> Result<(Scene, CodedAccount), Error> {
+    coded_scene(bytes, limits, true).map(|(scene, _, account)| (scene, account))
+}
+
+fn coded_scene(
+    bytes: &[u8],
+    limits: &Limits,
+    account: bool,
+) -> Result<(Scene, ContainerStats, CodedAccount), Error> {
+    let mut spent = CodedAccount::default();
+    let clock = account.then(std::time::Instant::now);
     let (header, mode, payload) = framing(bytes, limits)?;
+    if let Some(clock) = clock {
+        spent.framing_ns = u64::try_from(clock.elapsed().as_nanos()).unwrap_or(u64::MAX);
+        spent.mode = mode;
+    }
+    let clock = account.then(std::time::Instant::now);
     check_file_crc(bytes)?;
+    if let Some(clock) = clock {
+        spent.checksum_ns = u64::try_from(clock.elapsed().as_nanos()).unwrap_or(u64::MAX);
+    }
     let field = if mode == MODE_PROGRAMME {
+        let clock = account.then(std::time::Instant::now);
         let mut decoder = RangeDecoder::new(payload)?;
         let field = code_programme(&mut decoder, &header, None, ProgrammeModel::V13, limits)?;
         decoder.finish()?;
+        if let Some(clock) = clock {
+            spent.expansion_ns = u64::try_from(clock.elapsed().as_nanos()).unwrap_or(u64::MAX);
+        }
         field
     } else {
         let pixels = header.pixels();
@@ -2480,6 +3040,7 @@ pub(crate) fn parse(bytes: &[u8], limits: &Limits) -> Result<(Scene, ContainerSt
         if samples_bytes > limits.max_output_bytes {
             return Err(Error::Limit("programme allocation"));
         }
+        let clock = account.then(std::time::Instant::now);
         let mut timelines: Vec<Vec<Rgb>> = Vec::new();
         timelines
             .try_reserve_exact(pixels)
@@ -2513,7 +3074,14 @@ pub(crate) fn parse(bytes: &[u8], limits: &Limits) -> Result<(Scene, ContainerSt
             frame_count: header.frame_count,
             pixels,
         };
+        if let Some(clock) = clock {
+            spent.expansion_ns = u64::try_from(clock.elapsed().as_nanos()).unwrap_or(u64::MAX);
+        }
+        let clock = account.then(std::time::Instant::now);
         programme.validate(limits)?;
+        if let Some(clock) = clock {
+            spent.field_validate_ns = u64::try_from(clock.elapsed().as_nanos()).unwrap_or(u64::MAX);
+        }
         programme
     };
     Ok((
@@ -2528,12 +3096,197 @@ pub(crate) fn parse(bytes: &[u8], limits: &Limits) -> Result<(Scene, ContainerSt
             wire_version: CODED_VERSION,
             ..ContainerStats::default()
         },
+        spent,
     ))
 }
+
+#[cfg(feature = "microprofile")]
+pub mod microprofile;
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn predict_at_equals_predict_sample() {
+        let mut state = 0x1234_5677_u32;
+        for (width, height) in [(1usize, 1usize), (1, 6), (7, 1), (9, 5)] {
+            let frame = |state: &mut u32| -> Vec<Rgb> {
+                (0..width * height)
+                    .map(|_| {
+                        *state = state.wrapping_mul(1_103_515_245).wrapping_add(12_345);
+                        let v = *state >> 8;
+                        [v as u8, (v >> 8) as u8, (v >> 16) as u8]
+                    })
+                    .collect()
+            };
+            let (current, previous) = (frame(&mut state), frame(&mut state));
+            for prev in [&previous[..], &[]] {
+                for index in 0..width * height {
+                    assert_eq!(
+                        predict_at(&current, prev, width, index % width, index / width),
+                        predict_sample(&current, prev, width, index)
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn block_samples_round_trip_and_seek_exactly() {
+        let limits = Limits::default();
+        let mut state = 0x9e37_79b9_u32;
+        let mut rng = |s: &mut u32| {
+            *s ^= *s << 13;
+            *s ^= *s >> 17;
+            *s ^= *s << 5;
+            *s
+        };
+        // 37×21: blocks that straddle both edges.
+        let (width, height, frames) = (37u32, 21u32, 12usize);
+        let pixels = (width * height) as usize;
+        for kind in 0..5 {
+            let video = Video {
+                width, height, timebase_num: 1, timebase_den: 24,
+                frames: (0..frames).map(|t| (0..pixels).map(|p| match kind {
+                    0 => [9, 9, 9],
+                    1 => [(t * 20) as u8, p as u8, 3],
+                    2 => [((p % 37) * 7) as u8, ((p / 37) * 11) as u8, t as u8],
+                    3 => [0, 1, 2].map(|_| rng(&mut state) as u8),
+                    _ => [if t < 6 { 0 } else { 255 }, (p % 5) as u8 * 50, 7],
+                }).collect()).collect(),
+            };
+            for policy in [KeyPolicy::CUTS, KeyPolicy { cuts: false, max_interval: Some(4) }] {
+                let mut encoder = SamplesEncoder::with_scheme(width, height, 1, 24, policy, true, &limits).unwrap();
+                for frame in &video.frames {
+                    encoder.push(frame).unwrap();
+                }
+                let bytes = encoder.finish().unwrap();
+                assert!(matches!(coded_mode(&bytes), Some("block-samples" | "keyed-block-samples")));
+                for start in 0..frames as u32 {
+                    let mut got = Vec::new();
+                    decode_samples_range(&bytes, start, frames as u32, &limits, |tick, frame| {
+                        got.push((tick, frame.to_vec()));
+                        Ok(())
+                    })
+                    .unwrap();
+                    let want: Vec<(u32, Vec<Rgb>)> = (start..frames as u32)
+                        .map(|t| (t, video.frames[t as usize].clone()))
+                        .collect();
+                    assert_eq!(got, want, "kind {kind} {policy:?} from {start}");
+                }
+                let (scene, _) = parse(&bytes, &limits).unwrap();
+                assert_eq!(scene.field.frame_count, frames as u32);
+            }
+        }
+    }
+
+    #[test]
+    fn samples_bound_preserves_exact_bytes_and_rejects_only_non_improvements() {
+        let limits = Limits::default();
+        for kind in 0..4 {
+            let video = Video {
+                width: 4, height: 4, timebase_num: 1, timebase_den: 30,
+                frames: (0..8).map(|t| (0..16).map(|pixel| match kind {
+                    0 => [42; 3],
+                    1 => [t * 16; 3],
+                    2 => [(t as u16 * 29 + pixel as u16 * 11) as u8, pixel as u8, t],
+                    _ => [if t < 4 { 0 } else { 255 }; 3],
+                }).collect()).collect(),
+            };
+            for policy in [KeyPolicy::CUTS, KeyPolicy { cuts: false, max_interval: Some(2) }] {
+                let reference = encode_samples_with(&video, policy, &limits).unwrap();
+                for bound in [0, FRAMING_BYTES, reference.len()-1, reference.len(), reference.len()+1, usize::MAX] {
+                    let result = encode_samples_below_with(&video, policy, bound, &limits).unwrap();
+                    if reference.len() < bound {
+                        assert_eq!(result.bytes.as_ref(), Some(&reference));
+                        assert_eq!(result.frames_encoded, video.frames.len());
+                    } else {
+                        assert!(result.bytes.is_none());
+                        assert!(result.proven_min_bytes >= bound);
+                        assert!(result.proven_min_bytes <= reference.len());
+                    }
+                }
+                let mut encoder = SamplesEncoder::new(4,4,1,30,policy,&limits).unwrap();
+                for frame in &video.frames {
+                    encoder.push(frame).unwrap();
+                    assert!(FRAMING_BYTES + encoder.payload.len() + encoder.coder.out.len() <= reference.len());
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn proven_minimum_never_exceeds_the_final_size() {
+        // Constant and slowly varying sources are where the bound is
+        // tightest: nearly every decision approaches the least cost.
+        let limits = Limits::default();
+        let mut state = 0x0b0e_5eed_u64;
+        for kind in 0..5u32 {
+            let (width, height, frames) = (16u32, 12u32, 48usize);
+            let pixels = (width * height) as usize;
+            let video = Video {
+                width,
+                height,
+                timebase_num: 1,
+                timebase_den: 24,
+                frames: (0..frames)
+                    .map(|t| {
+                        (0..pixels)
+                            .map(|pixel| match kind {
+                                0 => [7, 7, 7],
+                                1 => [(t / 8) as u8; 3],
+                                2 => [(pixel % 16) as u8 * 16, 0, 255],
+                                3 => [0, 1, 2].map(|_| rng(&mut state) as u8),
+                                _ => [if t % 12 == 0 { 255 } else { 0 }; 3],
+                            })
+                            .collect()
+                    })
+                    .collect(),
+            };
+            for policy in [KeyPolicy::CUTS, KeyPolicy { cuts: false, max_interval: Some(5) }] {
+                let reference = encode_samples_with(&video, policy, &limits).unwrap();
+                let mut encoder =
+                    SamplesEncoder::new(width, height, 1, 24, policy, &limits).unwrap();
+                for (index, frame) in video.frames.iter().enumerate() {
+                    encoder.push(frame).unwrap();
+                    let left = (frames - index - 1) as u64;
+                    let proven = FRAMING_BYTES
+                        + encoder.payload.len()
+                        + encoder.coder.out.len()
+                        + encoder.coder.pending as usize
+                        + min_bytes_for(left * pixels as u64 * SAMPLES_DECISIONS_PER_PIXEL);
+                    assert!(
+                        proven <= reference.len(),
+                        "kind {kind} frame {index}: proven {proven} > final {}",
+                        reference.len()
+                    );
+                }
+                // A proven cancellation is never of a strictly smaller file.
+                for bytes in [reference.len() - 1, reference.len(), reference.len() + 1] {
+                    let quota = Quota {
+                        bytes,
+                        rule: FootprintRule::Proven,
+                    };
+                    let attempt = encode_samples_within(&video, quota, &limits);
+                    let attempt = match policy.max_interval {
+                        None => attempt.unwrap(),
+                        Some(_) => samples_within(&video, policy, quota, &limits).unwrap(),
+                    };
+                    match attempt.bytes {
+                        Some(file) => assert_eq!(file, reference),
+                        None => assert!(reference.len() >= bytes, "kind {kind}"),
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn samples_bound_validates_inputs_even_when_the_bound_is_zero() {
+        let video = Video { width: 1, height: 1, timebase_num: 1, timebase_den: 30, frames: vec![vec![]] };
+        assert!(encode_samples_below(&video,0,&Limits::default()).is_err());
+    }
 
     fn rng(state: &mut u64) -> u32 {
         *state = state
@@ -2710,6 +3463,67 @@ mod tests {
             frame_count: frames,
             pixels,
         }
+    }
+
+    #[test]
+    fn active_quota_cancels_only_programmes_that_cannot_win() {
+        let limits = Limits::default();
+        let mut state = 0x5eed_f00d_u64;
+        for _ in 0..40 {
+            let scene = Scene {
+                field: correlated_programme(&mut state),
+                modulation: None,
+                gain: None,
+                regional_gain: None,
+                motion: Vec::new(),
+            };
+            let reference = encode_programme(&scene, &limits).unwrap();
+            let len = reference.len();
+            for bytes in [0, FRAMING_BYTES, len.saturating_sub(1), len, len + 1, usize::MAX] {
+                for rule in [FootprintRule::Active, FootprintRule::Projected] {
+                    let result = encode_programme_within(&scene, Quota { bytes, rule }, &limits);
+                    match result {
+                        // A complete file is the conventional one.
+                        Ok(file) => assert_eq!(file, reference),
+                        Err(Error::Limit(reason)) => {
+                            assert_eq!(reason, QUOTA_EXCEEDED);
+                            // A proof never cancels a strictly smaller file.
+                            if rule == FootprintRule::Active {
+                                assert!(len >= bytes, "len {len} quota {bytes}");
+                            }
+                        }
+                        Err(error) => panic!("{error:?}"),
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn projected_quota_holds_the_recent_rate() {
+        let quota = Quota {
+            bytes: 1000,
+            rule: FootprintRule::Projected,
+        };
+        // 100 bytes in unit one, 60 per unit for the next seven, then 20
+        // per unit: after 10 of 20 units 560 are committed. The window is
+        // (10 - 1) / 4 = 2 units, 40 bytes, so the projection is
+        // 560 + 20 * 10 = 760, where the mean rate from unit two would give
+        // 560 + 51.1 * 10 = 1071 and cancel.
+        let history = [100, 160, 220, 280, 340, 400, 460, 520, 540, 560];
+        assert!(!quota.exceeded(&history, 20, 0, 0));
+        // Recent units at 60 each project 580 + 60 * 10 = 1180.
+        let dear = [100, 160, 220, 280, 340, 400, 440, 460, 520, 580];
+        assert!(quota.exceeded(&dear, 20, 0, 0));
+        // One unit gives no rate; the active footprint alone decides.
+        assert!(!quota.exceeded(&[999], 20, 0, 0));
+        assert!(quota.exceeded(&[1000], 20, 0, 0));
+        assert!(!quota.exceeded(&[], 20, 0, 0));
+        let active = Quota {
+            rule: FootprintRule::Active,
+            ..quota
+        };
+        assert!(!active.exceeded(&dear, 20, 0, 0));
     }
 
     #[test]

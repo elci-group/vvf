@@ -8,10 +8,11 @@ use std::{fmt, mem::size_of};
 pub type Rgb = [u8; 3];
 
 pub mod cidm;
-/// SSP long-term-reference plan types (wave-2 increment).
-pub mod ssp;
+pub mod expenditure;
 /// Regional gain groups (wave-2 increment).
 pub mod regional_gain;
+/// SSP long-term-reference plan types (wave-2 increment).
+pub mod ssp;
 pub use regional_gain::{GainGroup, GainRegion, RegionalGain, MAX_GAIN_REGIONS};
 pub mod colour;
 pub mod hdls;
@@ -23,10 +24,13 @@ pub mod tiled;
 
 mod chroma;
 pub use chroma::{ChromaticLine, ChromaticRegion, ColourSpace, MAX_REGIONS};
-pub use colour::{check_supported, ColourContext, Depth, Matrix, Range, narrow_to_8bit, rgb8_to_ycbcr, widen_from_8bit, ycbcr_to_rgb8};
+pub use colour::{
+    check_supported, narrow_to_8bit, rgb8_to_ycbcr, widen_from_8bit, ycbcr_to_rgb8, ColourContext,
+    Depth, Matrix, Range,
+};
 
-mod zones;
 pub mod zone_tree;
+mod zones;
 pub use zones::*;
 
 mod monotonic;
@@ -1001,7 +1005,10 @@ mod tests {
 
     #[test]
     fn scene_knot_limit_aggregates_regional_groups() {
-        let field = programme(vec![vec![constant(0, 5, [1; 3])], vec![constant(0, 5, [1; 3])]]);
+        let field = programme(vec![
+            vec![constant(0, 5, [1; 3])],
+            vec![constant(0, 5, [1; 3])],
+        ]);
         let knot_pair = vec![(0, [256; 3]), (4, [256; 3])];
         let regional = regional_gain::RegionalGain {
             default: regional_gain::GainGroup {

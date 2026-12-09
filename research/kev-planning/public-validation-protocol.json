@@ -1,0 +1,152 @@
+{
+  "schema": "vvf.kev.corpus-protocol/v1",
+  "fixed_before_execution": true,
+  "repetitions": 3,
+  "rotation": "disabled; native coded sample coordinates",
+  "cases": [
+    {
+      "case_id": "sintel-5-top-left-8",
+      "source_programme": "sintel",
+      "source": "/tmp/vvf-kev-public/sintel.mp4",
+      "seconds": 5,
+      "x": 0,
+      "y": 0,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "validation"
+    },
+    {
+      "case_id": "sintel-5-top-left-32",
+      "source_programme": "sintel",
+      "source": "/tmp/vvf-kev-public/sintel.mp4",
+      "seconds": 5,
+      "x": 0,
+      "y": 0,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "validation"
+    },
+    {
+      "case_id": "sintel-5-centre-8",
+      "source_programme": "sintel",
+      "source": "/tmp/vvf-kev-public/sintel.mp4",
+      "seconds": 5,
+      "x": 363,
+      "y": 176,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "validation"
+    },
+    {
+      "case_id": "sintel-5-centre-32",
+      "source_programme": "sintel",
+      "source": "/tmp/vvf-kev-public/sintel.mp4",
+      "seconds": 5,
+      "x": 363,
+      "y": 176,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "validation"
+    },
+    {
+      "case_id": "sintel-5-bottom-right-8",
+      "source_programme": "sintel",
+      "source": "/tmp/vvf-kev-public/sintel.mp4",
+      "seconds": 5,
+      "x": 726,
+      "y": 352,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "validation"
+    },
+    {
+      "case_id": "sintel-5-bottom-right-32",
+      "source_programme": "sintel",
+      "source": "/tmp/vvf-kev-public/sintel.mp4",
+      "seconds": 5,
+      "x": 726,
+      "y": 352,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "validation"
+    },
+    {
+      "case_id": "sintel-30-top-left-8",
+      "source_programme": "sintel",
+      "source": "/tmp/vvf-kev-public/sintel.mp4",
+      "seconds": 30,
+      "x": 0,
+      "y": 0,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "validation"
+    },
+    {
+      "case_id": "sintel-30-top-left-32",
+      "source_programme": "sintel",
+      "source": "/tmp/vvf-kev-public/sintel.mp4",
+      "seconds": 30,
+      "x": 0,
+      "y": 0,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "validation"
+    },
+    {
+      "case_id": "sintel-30-centre-8",
+      "source_programme": "sintel",
+      "source": "/tmp/vvf-kev-public/sintel.mp4",
+      "seconds": 30,
+      "x": 363,
+      "y": 176,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "validation"
+    },
+    {
+      "case_id": "sintel-30-centre-32",
+      "source_programme": "sintel",
+      "source": "/tmp/vvf-kev-public/sintel.mp4",
+      "seconds": 30,
+      "x": 363,
+      "y": 176,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "validation"
+    },
+    {
+      "case_id": "sintel-30-bottom-right-8",
+      "source_programme": "sintel",
+      "source": "/tmp/vvf-kev-public/sintel.mp4",
+      "seconds": 30,
+      "x": 726,
+      "y": 352,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "validation"
+    },
+    {
+      "case_id": "sintel-30-bottom-right-32",
+      "source_programme": "sintel",
+      "source": "/tmp/vvf-kev-public/sintel.mp4",
+      "seconds": 30,
+      "x": 726,
+      "y": 352,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "validation"
+    }
+  ]
+}

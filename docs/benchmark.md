@@ -23,3 +23,17 @@ Each 16×12 RGB8 clip contains 32 frames at 24 ticks/second. FFV1 is configured 
 The VVF CLI also reports gate bytes (12/descriptor), mode-specific coefficient/payload bytes, total bytes, encode/decode time, last-tick seek time and RGB error metrics. Full file overhead is 36 bytes plus four bytes per pixel for schedule counts, independent of descriptor/payload bytes. The compiler objective presently minimises serialized candidate-gate byte costs under a hard channel error bound; it does not implement the complete multi-objective optimiser.
 
 Required later studies: pinned temporal AV1/HEVC/VVC settings and verified lossless/quality-matched configurations; multiple quality points and valid BD-rate curves; representative B01–B10 footage; SSIM/MS-SSIM and applicable VMAF; repeated latency/memory measurements; energy where available; A–E feature ablations. Shared dictionaries, motion and CCM have no savings measurements yet. Retain regressions and failed trials alongside successful runs.
+
+## Real-footage comparison script
+
+`tools/codec_compare.py` is the scripted form of the [VMT Phase 0](evidence/vmt-phase0.md) method. It cuts any ffmpeg-readable video to an RGB24 clip (converted before cropping or scaling), encodes it with VVF (lossless and each `--max-errors` point), FFV1, lossless x264 RGB, libaom AV1 (`-aom-params lossless=1` and a 4:4:4 crf ladder) and SVT-AV1 4:2:0, decodes every output and compares it with the source frame by frame, paired by index. It reports bytes, wall time, peak RSS, exactness, pooled and per-frame RGB PSNR, and the 4:4:4 AV1 size at each VVF PSNR (log-linear between bracketing crf points), in `report.json` and `results.tsv`.
+
+```sh
+python3 tools/codec_compare.py --vvf bin/vvf \
+    --source experiments/4k-x9gDMk7hcCU/source/youtube-4k-av1.mp4 \
+    --start 10 --frames 32 --crop 960x540 --output /tmp/vvf-compare-new
+```
+
+On that crop it reproduces the VMT source hash (`d1124226…`), VVF's sizes and the libaom crf sizes. Use `--scale 240x135 --frames 720` for the 30 s clip.
+
+The project website in `site/` (published by `.github/workflows/pages.yml`) presents these results, the methodology and the scripts.

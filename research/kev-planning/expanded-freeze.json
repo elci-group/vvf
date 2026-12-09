@@ -1,0 +1,11 @@
+{
+  "schema": "vvf.kev.model-freeze/v1",
+  "before_sintel_candidate_measurement": true,
+  "utc": "2026-12-08T12:52:24.068486+00:00",
+  "files": {
+    "expanded-heuristic-model.json": "9d5bb6759421cd2d920829631adab5105a90f3d60742d3caf0ee50a3732b81d2",
+    "expanded-development.jsonl": "71bf8a52abfe1ef4113eebf1c08ef5bd351a5188c652f7a02708187f22d504d6",
+    "public-validation-protocol.json": "b3a54217ea548b66f3c1fe14a90946177dc94cf208ceef2336b0aff772ce7367",
+    "public-sources.json": "a5bf021e56a57c426a15ca2b3c4a10e61871952b056e255569f079df28671a8d"
+  }
+}

@@ -2,7 +2,7 @@
 
 **Directive:** VVF-BB2 (supersedes [VVF-BB](VVF-BB.md)'s spatial proposal)
 **Classification:** Encoder optimisation (planner elimination), with proposed geometric records
-**Status:** BB2_STATUS
+**Status:** reconciled; Phase 0 probe built (`crates/vvf-verify/examples/bb2_probe.rs`, gate BB2-G03). **Its results were never recorded.** §3 and §4 stay open until the probe is re-run. The reconciliation below already shows that today's format cannot reuse motion-normalised plans.
 **Depends on:** [VVF-BB](VVF-BB.md) Phase 0 (temporal twins), [VVF-TAIL-001](VVF-TAIL-001.md), [VVF-SSP-001](VVF-SSP-001.md) (motion compensation measured).
 
 ## 1. Mandate as submitted
@@ -28,8 +28,8 @@
 
 ## 3. Evidence
 
-BB2_EVIDENCE
+Not recorded. The probe plans every tracked pixel on its raster timeline and its body-relative timeline, and reports static share, twin share and planner time for each. Run it as `cargo run --release -p vvf-verify --example bb2_probe -- SOURCE TILE WINDOW`, then record the result here.
 
 ## 4. Roadmap (revised by the evidence)
 
-BB2_ROADMAP
+Pending §3. Until a measurement says otherwise, the conclusion stands from §2: with raster schedules on disk, motion normalisation exposes no plan the planner can reuse. Any further BB2 work would need a motion-compensated record (BB2-V/R), which is a format change.

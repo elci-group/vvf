@@ -1,0 +1,24 @@
+{
+  "schema": "vvf.kev.dataset/v1",
+  "trained": false,
+  "qualified": false,
+  "files": {
+    "field-development.jsonl": {
+      "records": 24,
+      "sha256": "850f271087473c4bdaf4176b2f79d200c4e03a8200eec0d3f2ad25775f63bf73"
+    },
+    "field-validation.jsonl": {
+      "records": 12,
+      "sha256": "79b8d1aa9ca7c8203cce53d4e3a154d2acc055c91197f38f5a3a201f75766c1c"
+    }
+  },
+  "source_groups": {
+    "development": [
+      "interview",
+      "iphone"
+    ],
+    "validation": [
+      "music"
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+[package]
+name = "vvfa-convert"
+description = "Hosted lossless audio to .vvfa converter (HTTP service, standard library only)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "vvfa-convertd"
+path = "src/main.rs"
+
+[dependencies]
+vvf-container = { workspace = true }
+
+[lints]
+workspace = true

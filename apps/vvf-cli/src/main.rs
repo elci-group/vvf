@@ -39,6 +39,8 @@ mod hdls_source;
 mod spill;
 #[path = "tiled.rs"]
 mod tiled;
+#[path = "shadow.rs"]
+mod shadow;
 use vvf_verify::{
     quality, source_encode, source_read, synthetic, window_frames, QualityAccumulator, SourceStream,
 };
@@ -222,20 +224,56 @@ const VERIFY_WINDOW_BYTES: usize = 32 << 20;
 /// Capacity of the buffered reader in front of a source stream.
 const STREAM_BUFFER_BYTES: usize = 1 << 20;
 
+/// The encoder memory budget when none is declared.
+pub(crate) const DEFAULT_MEMORY_BUDGET: usize = 1 << 30;
+/// The smallest encoder memory budget `--memory-budget` accepts.
+pub(crate) const MIN_MEMORY_BUDGET: usize = 512 << 20;
+/// The largest encoder memory budget `--memory-budget` accepts.
+pub(crate) const MAX_MEMORY_BUDGET: usize = 8 << 30;
+
+/// Lifts the `MIN_MEMORY_BUDGET`..=`MAX_MEMORY_BUDGET` range of
+/// `--memory-budget` when set to `1`, for tests and research runs that
+/// exercise bounded behaviour on small clips. Not a user option.
+const ANY_MEMORY_BUDGET_ENV: &str = "VVF_ALLOW_ANY_MEMORY_BUDGET";
+
 /// Memory profiles (VVF-TD-003 §12): engineering targets for the encoder's
-/// declared budget, independent of the expert profiles.
-const MEMORY_PROFILES: [(&str, usize); 6] = [
-    ("micro", 128 << 20),
-    ("low", 256 << 20),
+/// declared budget, independent of the expert profiles. All lie within the
+/// accepted budget range.
+const MEMORY_PROFILES: [(&str, usize); 4] = [
     ("consumer", 512 << 20),
     ("balanced", 1 << 30),
     ("performance", 2 << 30),
     ("workstation", 4 << 30),
 ];
 
-/// The encoder memory budget declared by `--memory-budget N[KiB|MiB|GiB]` or
-/// `--memory-profile NAME`; `None` leaves the ledger unbounded.
-pub(crate) fn declared_memory_budget(args: &[String]) -> Result<Option<usize>, Error> {
+/// How the encoder's memory budget is set.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum MemoryBudgetSetting {
+    /// A fixed ceiling in bytes: declared, a profile's, or the default.
+    Fixed(usize),
+    /// `--memory-budget dynamic`: the ceiling follows the memory the system
+    /// has available, between `MIN_MEMORY_BUDGET` and `MAX_MEMORY_BUDGET`,
+    /// throughout the encode.
+    Dynamic,
+}
+
+impl MemoryBudgetSetting {
+    /// The budget plans are chosen from. A dynamic budget plans for its
+    /// floor, so the plan holds at any ceiling the encode may reach and does
+    /// not depend on the machine's state.
+    fn planning_bytes(self) -> usize {
+        match self {
+            Self::Fixed(bytes) => bytes,
+            Self::Dynamic => MIN_MEMORY_BUDGET,
+        }
+    }
+}
+
+/// The encoder memory budget set by `--memory-budget N[KiB|MiB|GiB]`,
+/// `--memory-budget dynamic` or `--memory-profile NAME`; without either it
+/// is `DEFAULT_MEMORY_BUDGET`. A size must lie between `MIN_MEMORY_BUDGET`
+/// and `MAX_MEMORY_BUDGET`.
+pub(crate) fn memory_budget_setting(args: &[String]) -> Result<MemoryBudgetSetting, Error> {
     let value = |flag: &str| {
         args.windows(2)
             .find(|pair| pair[0] == flag)
@@ -245,6 +283,7 @@ pub(crate) fn declared_memory_budget(args: &[String]) -> Result<Option<usize>, E
         (Some(_), Some(_)) => Err(Error::Invalid(
             "select --memory-budget or --memory-profile, not both",
         )),
+        (Some("dynamic"), None) => Ok(MemoryBudgetSetting::Dynamic),
         (Some(text), None) => {
             let (digits, unit) = match text.find(|c: char| !c.is_ascii_digit()) {
                 Some(split) => text.split_at(split),
@@ -257,26 +296,136 @@ pub(crate) fn declared_memory_budget(args: &[String]) -> Result<Option<usize>, E
                 "GiB" => 1 << 30,
                 _ => {
                     return Err(Error::Invalid(
-                        "--memory-budget unit must be KiB, MiB or GiB",
+                        "--memory-budget must be N[KiB|MiB|GiB] or dynamic",
                     ))
                 }
             };
-            digits
+            let bytes = digits
                 .parse::<usize>()
                 .ok()
                 .and_then(|count| count.checked_mul(scale))
                 .filter(|&bytes| bytes > 0)
-                .map(Some)
-                .ok_or(Error::Invalid("--memory-budget must be a positive size"))
+                .ok_or(Error::Invalid("--memory-budget must be a positive size"))?;
+            let unchecked = std::env::var(ANY_MEMORY_BUDGET_ENV).is_ok_and(|v| v == "1");
+            if !unchecked && !(MIN_MEMORY_BUDGET..=MAX_MEMORY_BUDGET).contains(&bytes) {
+                return Err(Error::Invalid(
+                    "--memory-budget must be between 512MiB and 8GiB",
+                ));
+            }
+            Ok(MemoryBudgetSetting::Fixed(bytes))
         }
         (None, Some(name)) => MEMORY_PROFILES
             .iter()
             .find(|(profile, _)| *profile == name)
-            .map(|&(_, bytes)| Some(bytes))
+            .map(|&(_, bytes)| MemoryBudgetSetting::Fixed(bytes))
             .ok_or(Error::Invalid(
-                "--memory-profile must be micro, low, consumer, balanced, performance or workstation",
+                "--memory-profile must be consumer, balanced, performance or workstation",
             )),
-        (None, None) => Ok(None),
+        (None, None) => Ok(MemoryBudgetSetting::Fixed(DEFAULT_MEMORY_BUDGET)),
+    }
+}
+
+/// Memory the system can give this process now: `MemAvailable`, capped by
+/// the cgroup's remaining allowance when one is set. `None` when neither
+/// can be read (not Linux).
+fn available_system_memory() -> Option<usize> {
+    let meminfo = std::fs::read_to_string("/proc/meminfo")
+        .ok()
+        .and_then(|text| {
+            text.lines()
+                .find_map(|line| line.strip_prefix("MemAvailable:"))
+                .and_then(|rest| rest.trim().strip_suffix("kB"))
+                .and_then(|kib| kib.trim().parse::<usize>().ok())
+                .map(|kib| kib.saturating_mul(1 << 10))
+        });
+    let read = |name: &str| {
+        std::fs::read_to_string(format!("/sys/fs/cgroup/{name}"))
+            .ok()
+            .and_then(|text| text.trim().parse::<usize>().ok())
+    };
+    // cgroup v2; `memory.max` reads `max` when unlimited, which parses as None.
+    let cgroup = read("memory.max")
+        .zip(read("memory.current"))
+        .map(|(max, current)| max.saturating_sub(current));
+    match (meminfo, cgroup) {
+        (Some(a), Some(b)) => Some(a.min(b)),
+        (a, b) => a.or(b),
+    }
+}
+
+/// The ceiling a dynamic budget takes when `reserved` bytes are held and
+/// the system has `free` bytes available: what is held plus half of what is
+/// free, the other half left for the system and for memory outside the
+/// ledger, within the accepted range.
+fn dynamic_limit(reserved: usize, free: usize) -> usize {
+    reserved
+        .saturating_add(free / 2)
+        .clamp(MIN_MEMORY_BUDGET, MAX_MEMORY_BUDGET)
+}
+
+/// How often a dynamic budget samples the system's available memory.
+const DYNAMIC_SAMPLE_INTERVAL: std::time::Duration = std::time::Duration::from_millis(250);
+
+/// The thread moving a dynamic budget's ceiling, and the lowest and highest
+/// ceilings it applied. Dropping it stops the thread.
+struct DynamicBudget {
+    stop: std::sync::Arc<std::sync::atomic::AtomicBool>,
+    range: std::sync::Arc<std::sync::Mutex<(usize, usize)>>,
+    thread: Option<std::thread::JoinHandle<()>>,
+}
+
+impl DynamicBudget {
+    /// Sets `budget`'s ceiling from the system's available memory now, and
+    /// keeps moving it with that memory until dropped. Without a reading the
+    /// ceiling stays at `DEFAULT_MEMORY_BUDGET`.
+    fn start(budget: vvf_execution::MemoryBudget) -> Self {
+        use std::sync::atomic::{AtomicBool, Ordering};
+        use std::sync::{Arc, Mutex};
+        let apply = |budget: &vvf_execution::MemoryBudget| {
+            let target = available_system_memory().map_or(DEFAULT_MEMORY_BUDGET, |free| {
+                dynamic_limit(budget.usage().0, free)
+            });
+            budget.set_limit(target)
+        };
+        let first = apply(&budget);
+        let range = Arc::new(Mutex::new((first, first)));
+        let stop = Arc::new(AtomicBool::new(false));
+        let thread = {
+            let (range, stop) = (Arc::clone(&range), Arc::clone(&stop));
+            std::thread::Builder::new()
+                .name("vvf-memory-budget".into())
+                .spawn(move || {
+                    while !stop.load(Ordering::Relaxed) {
+                        std::thread::park_timeout(DYNAMIC_SAMPLE_INTERVAL);
+                        if stop.load(Ordering::Relaxed) {
+                            break;
+                        }
+                        let limit = apply(&budget);
+                        let mut range = range.lock().unwrap_or_else(|e| e.into_inner());
+                        *range = (range.0.min(limit), range.1.max(limit));
+                    }
+                })
+                .ok()
+        };
+        Self {
+            stop,
+            range,
+            thread,
+        }
+    }
+
+    fn range(&self) -> (usize, usize) {
+        *self.range.lock().unwrap_or_else(|e| e.into_inner())
+    }
+}
+
+impl Drop for DynamicBudget {
+    fn drop(&mut self) {
+        self.stop.store(true, std::sync::atomic::Ordering::Relaxed);
+        if let Some(thread) = self.thread.take() {
+            thread.thread().unpark();
+            let _ = thread.join();
+        }
     }
 }
 
@@ -296,6 +445,8 @@ struct Ledger {
     limits: Limits,
     /// Whether stage boundaries are reported (not for child ledgers).
     observed: bool,
+    /// What moves the ceiling of a dynamic budget.
+    dynamic: Option<DynamicBudget>,
 }
 
 impl Ledger {
@@ -305,7 +456,18 @@ impl Ledger {
             declared,
             limits,
             observed: true,
+            dynamic: None,
         }
+    }
+
+    /// The ledger of an encode under `setting`. A dynamic ledger plans for
+    /// the budget's floor while its ceiling follows available memory.
+    fn for_setting(setting: MemoryBudgetSetting, limits: Limits) -> Self {
+        let mut ledger = Self::new(Some(setting.planning_bytes()), limits);
+        if setting == MemoryBudgetSetting::Dynamic {
+            ledger.dynamic = Some(DynamicBudget::start(ledger.budget.clone()));
+        }
+        ledger
     }
 
     /// A ledger of its own `bytes` for work that runs beside this ledger's
@@ -320,6 +482,7 @@ impl Ledger {
             declared: self.declared.map(|_| bytes),
             limits: self.limits,
             observed: false,
+            dynamic: None,
         };
         Ok((ledger, held))
     }
@@ -367,6 +530,10 @@ impl Ledger {
     }
 
     fn budget_label(&self) -> String {
+        if let Some(dynamic) = &self.dynamic {
+            let (low, high) = dynamic.range();
+            return format!("dynamic memory_limit_low={low} memory_limit_high={high}");
+        }
         self.declared
             .map_or_else(|| "unbounded".to_string(), |bytes| bytes.to_string())
     }
@@ -1327,6 +1494,10 @@ fn decode_paged(
 
 pub(crate) fn run() -> Result<(), Error> {
     let args: Vec<_> = env::args().skip(1).collect();
+    shadow::run(args, run_observed)
+}
+
+fn run_observed(args: Vec<String>) -> Result<(), Error> {
     if args
         .first()
         .is_some_and(|a| a == "audio-encode" || a == "audio-decode")
@@ -1343,6 +1514,7 @@ pub(crate) fn run() -> Result<(), Error> {
     }
     if args.is_empty() || args[0] == "--help" {
         println!("Audio: vvf audio-encode input.pcm -o output.vvfa --rate 48000 --channels 2 [--format i32|f32-bits] [--no-sse] [--no-trp] [--no-aadc] [--no-psdr] [--block-frames N] [--max-samples N] [--max-bytes N]");
+        println!("Shadow expenditure: encode/decode/verify ... --shadow-ledger new-report.jsonl [--shadow-events 1..65536] (advisory only; telemetry memory reported separately)");
         println!("Audio: vvf audio-decode input.vvfa -o output.pcm [--max-samples N] [--max-bytes N] (little-endian 32-bit samples)");
         println!(
             "Source HDLS candidate: vvf encode input.rgbv -o output.vvf --hdls-source [--no-hdls-scopes] [--no-hdls]"
@@ -1350,7 +1522,7 @@ pub(crate) fn run() -> Result<(), Error> {
         println!("File-backed v10 decoding: vvf decode input.vvf -o output.rgbv --hdls-cache-bytes N [--max-output-bytes N] [--max-work N]");
         println!("Optional exact field acceleration: vvf decode input.vvf -o output.rgbv --backend scalar|packed|gpu|auto (build with acceleration or gpu feature)");
         println!("CIDM experiment: vvf encode-cidm input.rgbv --geometry seed.vvf -o output.vvf [--max-error 0..255] [--max-work N] [--max-output-bytes N]");
-        println!("VVF 0.0.1 experimental Sprint002 + SS-1 + modulation + DCSS/nulls\nvvf generate static|gradient|flash|cut|noise|repeat|moving|overlap|two-objects|illumination|exceptions|correlated|exposure|colour-gain|columns|baseshift -o input.rgbv\nvvf encode input.rgbv|- -o output.vvf [--max-error 0..255] [--max-work N] [--max-output-bytes N] [--profile balanced|lossless|storage] [--animation] [--no-shared-functions] [--no-motion] [--no-subspacing] [--no-regions] [--no-curve-fitting] [--no-gain-curves] [--zones] [--no-property-video] [--no-temporal-breaks] [--no-hdls] [--no-hdls-scopes] [--no-entropy-coding] [--no-dcss] [--no-null-classing] [--max-break-diff-depth 0..2] [--memory-budget N[KiB|MiB|GiB] | --memory-profile micro|low|consumer|balanced|performance|workstation] [--key-interval N] [--zone-tree] [--tiled [--tile-edge N] [--window-frames N] [--span-frames N] [--spill-dir DIR] [--spill-quota BYTES] [--spill-memory BYTES] [--no-span-overlap] [--no-tail-order] [--tail-lookahead] [--no-late-help] [--no-plan-reuse] [--no-spill] [--workers 1..64] [--no-candidate-exclusion] [--piecewise]]\nvvf decode input.vvf -o reconstructed.rgbv [--cache-zones] [--window-frames N (tiled)] [--start N] [--end N]\nvvf inspect input.vvf|input.rgbv|- [--gates] [--functions] [--motion] [--max-work N] [--max-output-bytes N]\nvvf verify input.vvf [--conformance] [--source input.rgbv|- [--max-error 0..255]] [--max-work N] [--max-output-bytes N] [--window-frames N (tiled)]\nvvf benchmark input.rgbv [--profile balanced|lossless|storage] [--animation] [--cache-zones] [--max-error 0..255] [--max-work N] [--max-output-bytes N] [--no-shared-functions] [--no-motion] [--no-subspacing] [--no-regions] [--no-curve-fitting] [--no-gain-curves] [--zones] [--no-property-video] [--no-temporal-breaks] [--no-hdls] [--no-hdls-scopes] [--no-entropy-coding] [--no-dcss] [--no-null-classing] [--max-break-diff-depth 0..2] [--piecewise]\nConventional lossless comparison: python3 tools/benchmark.py --vvf PATH --output DIR");
+        println!("VVF 0.0.1 experimental Sprint002 + SS-1 + modulation + DCSS/nulls\nvvf generate static|gradient|flash|cut|noise|repeat|moving|overlap|two-objects|illumination|exceptions|correlated|exposure|colour-gain|columns|baseshift -o input.rgbv\nvvf encode input.rgbv|- -o output.vvf [--max-error 0..255] [--max-work N] [--max-output-bytes N] [--profile balanced|lossless|storage] [--animation] [--no-shared-functions] [--no-motion] [--no-subspacing] [--no-regions] [--no-curve-fitting] [--no-gain-curves] [--zones] [--no-property-video] [--no-temporal-breaks] [--no-hdls] [--no-hdls-scopes] [--no-entropy-coding] [--no-dcss] [--no-null-classing] [--max-break-diff-depth 0..2] [--memory-budget N[KiB|MiB|GiB] (512MiB..8GiB, default 1GiB) | --memory-budget dynamic | --memory-profile consumer|balanced|performance|workstation] [--key-interval N] [--zone-tree] [--tiled [--tile-edge N] [--window-frames N] [--span-frames N] [--spill-dir DIR] [--spill-quota BYTES] [--spill-memory BYTES] [--no-span-overlap] [--no-tail-order] [--tail-lookahead] [--no-late-help] [--no-plan-reuse] [--no-spill] [--workers 1..64] [--no-candidate-exclusion] [--winner-ranking | --no-winner-ranking] [--rank-log PATH] [--footprint-quota active|proven|projected] [--snapshot PATH [--snapshot-interleave]] [--piecewise] [--block-samples]]\nvvf decode input.vvf -o reconstructed.rgbv [--cache-zones] [--window-frames N (tiled)] [--workers 1..64 (tiled)] [--start N] [--end N]\nvvf inspect input.vvf|input.rgbv|- [--gates] [--functions] [--motion] [--max-work N] [--max-output-bytes N]\nvvf verify input.vvf [--conformance] [--source input.rgbv|- [--max-error 0..255]] [--max-work N] [--max-output-bytes N] [--window-frames N (tiled)] [--workers 1..64 (tiled)]\nvvf benchmark input.rgbv [--profile balanced|lossless|storage] [--animation] [--cache-zones] [--max-error 0..255] [--max-work N] [--max-output-bytes N] [--no-shared-functions] [--no-motion] [--no-subspacing] [--no-regions] [--no-curve-fitting] [--no-gain-curves] [--zones] [--no-property-video] [--no-temporal-breaks] [--no-hdls] [--no-hdls-scopes] [--no-entropy-coding] [--no-dcss] [--no-null-classing] [--max-break-diff-depth 0..2] [--piecewise]\nConventional lossless comparison: python3 tools/benchmark.py --vvf PATH --output DIR");
         return Ok(());
     }
     if args.len() < 2 {
@@ -1466,7 +1638,15 @@ pub(crate) fn run() -> Result<(), Error> {
                     ("--no-late-help", false),
                     ("--no-plan-reuse", false),
                     ("--no-candidate-exclusion", false),
+                    ("--winner-ranking", false),
+                    ("--no-winner-ranking", false),
+                    ("--rank-log", true),
+                    ("--footprint-quota", true),
+                    ("--snapshot", true),
+                    ("--snapshot-keep", false),
+                    ("--snapshot-interleave", false),
                     ("--piecewise", false),
+                    ("--block-samples", false),
                     ("--span-frames", true),
                     ("--workers", true),
                     ("--key-interval", true),
@@ -1474,6 +1654,11 @@ pub(crate) fn run() -> Result<(), Error> {
             )?;
             let limits = compile_limits(tail, &limits)?;
             requested_profile(tail)?;
+            // Research (VVF-MSC-001 P1): samples candidates use the
+            // block-samples modes. The output is not a version 13 file.
+            if tail.iter().any(|a| a == "--block-samples") {
+                vvf_container::coded::set_block_samples(true);
+            }
             let key_interval = positive_limit(
                 tail,
                 "--key-interval",
@@ -1505,7 +1690,7 @@ pub(crate) fn run() -> Result<(), Error> {
             // verification (VVF-TD-003 Phase 2). Each stage's allocation cap is
             // what the ledger has left, and what a stage leaves resident is
             // reserved before the next stage runs.
-            let ledger = Ledger::new(declared_memory_budget(tail)?, limits);
+            let ledger = Ledger::for_setting(memory_budget_setting(tail)?, limits);
             if tail.iter().any(|arg| arg == "--tiled") {
                 return tiled::encode(
                     SourceInput::new(&args[1]),
@@ -1605,7 +1790,10 @@ pub(crate) fn run() -> Result<(), Error> {
             // directly once parsed, and are kept.
             let bytes = match key_interval {
                 Some(interval)
-                    if matches!(coded_mode(&bytes), Some("samples" | "keyed-samples")) =>
+                    if matches!(
+                        coded_mode(&bytes),
+                        Some("samples" | "keyed-samples" | "block-samples" | "keyed-block-samples")
+                    ) =>
                 {
                     let _rekeyed =
                         ledger.reserve(bytes.capacity(), "memory budget: re-keyed output")?;
@@ -1701,11 +1889,13 @@ pub(crate) fn run() -> Result<(), Error> {
                     ("--start", true),
                     ("--end", true),
                     ("--backend", true),
+                    ("--workers", true),
                 ],
             )?;
             let limits = compile_limits(tail, &limits)?;
             let requested = frame_range(tail)?;
             let decode_window = tiled::decode_window(&args[1], tail)?;
+            let decode_workers = tiled::decode_workers(&args[1], tail)?;
             if requested != (None, None)
                 && (tail.iter().any(|a| a == "--hdls-cache-bytes")
                     || tiled::is_tiled_file(&args[1])?)
@@ -1735,10 +1925,13 @@ pub(crate) fn run() -> Result<(), Error> {
                         "--backend is not supported for tiled decode",
                     ));
                 }
-                return tiled::decode(&args[1], output(tail)?, decode_window, &limits);
+                return tiled::decode(&args[1], output(tail)?, decode_window, decode_workers, &limits);
             }
             let bytes = read(&args[1], &limits)?;
-            if matches!(coded_mode(&bytes), Some("samples" | "keyed-samples"))
+            if matches!(
+                coded_mode(&bytes),
+                Some("samples" | "keyed-samples" | "block-samples" | "keyed-block-samples")
+            )
                 && !tail.iter().any(|a| a == "--cache-zones")
             {
                 if option(tail, "--backend").is_some() {
@@ -1905,12 +2098,16 @@ pub(crate) fn run() -> Result<(), Error> {
                     ("--max-work", true),
                     ("--max-output-bytes", true),
                     ("--window-frames", true),
+                    ("--workers", true),
                 ],
             )?;
             let limits = compile_limits(tail, &limits)?;
             if is_source(&args[1])? {
                 if tail.iter().any(|a| a == "--window-frames") {
                     return Err(Error::Invalid("--window-frames applies to tiled files"));
+                }
+                if tail.iter().any(|a| a == "--workers") {
+                    return Err(Error::Invalid("--workers applies to tiled files"));
                 }
                 return report_source(SourceInput::new(&args[1]), &limits);
             }
@@ -1923,6 +2120,7 @@ pub(crate) fn run() -> Result<(), Error> {
                 return Err(Error::Invalid("--source and --max-error apply to verify"));
             }
             let decode_window = tiled::decode_window(&args[1], tail)?;
+            let decode_workers = tiled::decode_workers(&args[1], tail)?;
             if tiled::is_tiled_file(&args[1])? {
                 return tiled::inspect_or_verify(
                     &args[1],
@@ -1930,6 +2128,7 @@ pub(crate) fn run() -> Result<(), Error> {
                     source.map(SourceInput::new),
                     error_bound(tail)?,
                     decode_window,
+                    decode_workers,
                     &limits,
                 );
             }
@@ -2135,5 +2334,45 @@ fn main() -> ExitCode {
             }
             ExitCode::FAILURE
         }
+    }
+}
+
+#[cfg(test)]
+mod memory_budget_tests {
+    use super::*;
+
+    #[test]
+    fn a_dynamic_ceiling_is_held_bytes_plus_half_the_free_within_the_range() {
+        assert_eq!(dynamic_limit(0, 0), MIN_MEMORY_BUDGET);
+        assert_eq!(dynamic_limit(256 << 20, 2 << 30), (256 << 20) + (1 << 30));
+        assert_eq!(dynamic_limit(1 << 30, 64 << 30), MAX_MEMORY_BUDGET);
+        assert_eq!(dynamic_limit(usize::MAX, usize::MAX), MAX_MEMORY_BUDGET);
+    }
+
+    #[test]
+    fn a_dynamic_ledger_starts_in_range_and_its_sampler_stops_with_it() {
+        let ledger = Ledger::for_setting(MemoryBudgetSetting::Dynamic, Limits::default());
+        assert_eq!(ledger.declared(), Some(MIN_MEMORY_BUDGET));
+        let limit = ledger.budget.limit();
+        assert!((MIN_MEMORY_BUDGET..=MAX_MEMORY_BUDGET).contains(&limit));
+        let held = ledger.reserve(MIN_MEMORY_BUDGET, "test").unwrap();
+        assert!(ledger
+            .budget_label()
+            .starts_with("dynamic memory_limit_low="));
+        drop(held);
+        // Dropping the ledger joins the sampler thread.
+        drop(ledger);
+    }
+
+    #[test]
+    fn the_default_budget_is_one_gib() {
+        assert_eq!(
+            memory_budget_setting(&[]).unwrap(),
+            MemoryBudgetSetting::Fixed(DEFAULT_MEMORY_BUDGET)
+        );
+        let dynamic = ["--memory-budget".to_string(), "dynamic".to_string()];
+        let dynamic = memory_budget_setting(&dynamic).unwrap();
+        assert_eq!(dynamic, MemoryBudgetSetting::Dynamic);
+        assert_eq!(dynamic.planning_bytes(), MIN_MEMORY_BUDGET);
     }
 }

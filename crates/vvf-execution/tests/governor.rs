@@ -49,3 +49,21 @@ fn expensive_sections_reduce_admitted_concurrency() {
         0
     );
 }
+
+#[test]
+fn a_moved_ceiling_admits_growth_and_never_drops_below_reservations() {
+    let budget = MemoryBudget::new(1000);
+    let held = budget.reserve(600).unwrap();
+    assert!(budget.reserve(500).is_err());
+    assert_eq!(budget.set_limit(2000), 2000);
+    let more = budget.reserve(500).unwrap();
+    assert_eq!(budget.available(), 900);
+    // Shrinking below what is reserved stops at the reservations.
+    assert_eq!(budget.set_limit(100), 1100);
+    assert_eq!(budget.available(), 0);
+    assert!(budget.reserve(1).is_err());
+    drop(more);
+    assert_eq!(budget.available(), 500);
+    drop(held);
+    assert_eq!(budget.set_limit(100), 100);
+}

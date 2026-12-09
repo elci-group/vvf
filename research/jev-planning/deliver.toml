@@ -1,0 +1,19 @@
+[[file]]
+path = "crates/vvf-compiler/src/contest.rs"
+required = true
+[[file]]
+path = "research/jev-planning/JEV-PLAN-001-discovery.md"
+required = true
+[[command]]
+name = "observer invariants and resource rejection"
+cmd = ["cargo", "test", "-p", "vvf-compiler", "--lib", "contest::tests"]
+timeout_secs = 60
+[[command]]
+name = "byte identity and exact decode probe"
+cmd = ["cargo", "run", "--release", "-p", "vvf-verify", "--example", "jev_contest"]
+timeout_secs = 60
+
+[[command]]
+name = "shadow advice validation"
+cmd = ["cargo", "test", "-p", "vvf-compiler", "--lib", "advisor::tests"]
+timeout_secs = 60

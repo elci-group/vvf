@@ -1,0 +1,90 @@
+--- a/crates/vvf-container/src/coded.rs
++++ b/crates/vvf-container/src/coded.rs
+@@ -635,6 +635,35 @@
+     trace: bool,
+ }
+ 
++/// `ceil(2^20 / 2n)` for counts `n` in `1..BIAS_RESET`: with these,
++/// [`bias_correction`] divides by a multiply and a shift.
++const BIAS_RECIPROCALS: [u32; BIAS_RESET as usize] = {
++    let mut table = [0u32; BIAS_RESET as usize];
++    let mut n = 1;
++    while n < BIAS_RESET as usize {
++        let divisor = 2 * n as u32;
++        table[n] = ((1 << 20) + divisor - 1) / divisor;
++        n += 1;
++    }
++    table
++};
++
++/// The rounded mean `floor((2b + n) / 2n)` of a bias accumulator, without a
++/// hardware division. Learning keeps `n` in `1..BIAS_RESET` and
++/// `|b| <= BIAS_CLAMP * n`, so the numerator offset by `4 × 2n` lies in
++/// `1..=17n`, far inside the range where the reciprocal is exact
++/// (`bias_correction_matches_division` checks every value up to 1023).
++/// Anything else takes the division, so the result never depends on that
++/// bound.
++fn bias_correction(b: i32, n: i32) -> i32 {
++    let shifted = (2 * b + n).wrapping_add(8 * n);
++    if n > 0 && n < BIAS_RESET && (0..1024).contains(&shifted) {
++        ((shifted as u32 * BIAS_RECIPROCALS[n as usize]) >> 20) as i32 - 4
++    } else {
++        (2 * b + n).div_euclid(2 * n)
++    }
++}
++
+ /// Count at which bias accumulators halve, and the largest error one
+ /// sample contributes.
+ const BIAS_RESET: i32 = 32;
+@@ -726,7 +755,7 @@
+             b >>= 1;
+             n >>= 1;
+         }
+-        let c = (2 * b + n).div_euclid(2 * n);
++        let c = bias_correction(b, n);
+         self.bias[index] = [c, b, n];
+     }
+ 
+@@ -2905,6 +2934,42 @@
+     }
+ 
+     #[test]
++    fn bias_correction_matches_division() {
++        // Every count, and accumulators well past the reachable |b| <= 4n,
++        // so both the reciprocal and the fallback are compared.
++        for n in 1..BIAS_RESET {
++            for b in -2000..=2000 {
++                assert_eq!(
++                    bias_correction(b, n),
++                    (2 * b + n).div_euclid(2 * n),
++                    "b {b} n {n}"
++                );
++            }
++        }
++        for (b, n) in [(i32::MAX / 4, 7), (i32::MIN / 4, 7), (5, 1000), (-5, 1000)] {
++            assert_eq!(bias_correction(b, n), (2 * b + n).div_euclid(2 * n));
++        }
++    }
++
++    #[test]
++    fn bias_accumulators_stay_on_the_fast_path() {
++        // Random residuals, including outliers the clamp absorbs: after
++        // every update the state satisfies the bound the reciprocal needs.
++        let mut colours = Colours::with_bias(2, true);
++        let mut state = 0x0b1a_5eed_u64;
++        for step in 0..200_000u32 {
++            let residual = (rng(&mut state) % 256) as u32;
++            let context = (step as usize * 17) % (BIAS_CONTEXTS << 4);
++            colours.learn(step as usize % 2, step as usize % 3, context, residual);
++        }
++        for &[c, b, n] in &colours.bias {
++            assert!((0..BIAS_RESET).contains(&n));
++            assert!(b.abs() <= BIAS_CLAMP * n.max(1), "b {b} n {n}");
++            assert!(n == 0 || c == bias_correction(b, n));
++        }
++    }
++
++    #[test]
+     fn proven_minimum_never_exceeds_the_final_size() {
+         // Constant and slowly varying sources are where the bound is
+         // tightest: nearly every decision approaches the least cost.

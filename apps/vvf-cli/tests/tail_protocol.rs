@@ -10,6 +10,7 @@ type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
 fn vvf(args: &[&str]) -> Result<Output> {
     Ok(Command::new(env!("CARGO_BIN_EXE_vvf"))
+        .env("VVF_ALLOW_ANY_MEMORY_BUDGET", "1")
         .args(args)
         .stdin(Stdio::null())
         .output()?)
@@ -46,11 +47,25 @@ fn tail_protocol_never_changes_the_file() -> Result<()> {
             ("spans", vec!["--window-frames", "3", "--span-frames", "8"]),
             (
                 "budget",
-                vec!["--window-frames", "3", "--span-frames", "8", "--memory-budget", "48MiB"],
+                vec![
+                    "--window-frames",
+                    "3",
+                    "--span-frames",
+                    "8",
+                    "--memory-budget",
+                    "48MiB",
+                ],
             ),
             (
                 "disk",
-                vec!["--window-frames", "3", "--span-frames", "8", "--spill-memory", "0"],
+                vec![
+                    "--window-frames",
+                    "3",
+                    "--span-frames",
+                    "8",
+                    "--spill-memory",
+                    "0",
+                ],
             ),
         ] {
             let mut reference: Option<Vec<u8>> = None;
@@ -68,9 +83,19 @@ fn tail_protocol_never_changes_the_file() -> Result<()> {
                 ),
             ] {
                 for workers in ["1", "3", "8"] {
-                    let target = path(&dir, &format!("{name}.{tag}.{}.{workers}.vvf", ablated.replace(' ', "-")));
+                    let target = path(
+                        &dir,
+                        &format!("{name}.{tag}.{}.{workers}.vvf", ablated.replace(' ', "-")),
+                    );
                     let mut args = vec![
-                        "encode", &source, "-o", &target, "--tiled", "--tile-edge", "8", "--workers",
+                        "encode",
+                        &source,
+                        "-o",
+                        &target,
+                        "--tiled",
+                        "--tile-edge",
+                        "8",
+                        "--workers",
                         workers,
                     ];
                     args.extend(&plan);

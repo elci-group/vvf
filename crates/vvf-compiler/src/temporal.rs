@@ -1100,7 +1100,6 @@ fn simplified_base(
     })
 }
 
-
 /// Exhaustive check that every tick of `candidate` equals the reference
 /// decode. Only resource exhaustion is reported as an error; any other
 /// failure rejects the candidate.

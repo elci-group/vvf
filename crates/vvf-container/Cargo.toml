@@ -5,6 +5,11 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
+[features]
+default = []
+# Compressor microprofile (`coded::microprofile`), research only.
+microprofile = []
+
 [dependencies]
 vvf-core = { workspace = true }
 

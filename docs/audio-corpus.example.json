@@ -1,0 +1,24 @@
+{
+  "schema": "vvf.audio.corpus-manifest/v1",
+  "version": 1,
+  "configuration_frozen": false,
+  "configuration_id": "example-not-frozen-replace-with-reviewed-profile-id",
+  "notes": "Template only. Replace the placeholder source with a permitted local WAV and its measured whole-file SHA-256 and geometry. Release runs require every original-lossless entry to declare split as tuning or held_out, and require configuration_frozen=true with a reviewed configuration_id only after profile selection is complete. Smoke runs may leave configuration unfrozen. Synthetic and decoded-lossy entries do not count toward release corpus coverage.",
+  "sources": [
+    {
+      "id": "replace-with-stable-source-id",
+      "path": "source.wav",
+      "provenance": "Record the source title and where/how this exact file was obtained.",
+      "license": "Record the licence or explicit local-use permission; do not infer permission.",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "sample_format": "pcm_s16le",
+      "sample_rate": 48000,
+      "channels": 2,
+      "frames": 1,
+      "content_classes": ["music"],
+      "classification": "original_lossless",
+      "split": "held_out",
+      "origin": "Name the independent origin or collection, not this local path."
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "tier": 1,
+  "algorithm": "At most 256 adjacent-frame pixel comparisons; constant memory",
+  "records": [
+    {
+      "source_programme": "synthetic-static",
+      "run": 0,
+      "feature_ns": 3774,
+      "heuristic_top1": "Programme(0)"
+    },
+    {
+      "source_programme": "synthetic-fade",
+      "run": 0,
+      "feature_ns": 785,
+      "heuristic_top1": "Samples"
+    },
+    {
+      "source_programme": "synthetic-noise",
+      "run": 0,
+      "feature_ns": 413,
+      "heuristic_top1": "Samples"
+    },
+    {
+      "source_programme": "synthetic-static",
+      "run": 1,
+      "feature_ns": 3737,
+      "heuristic_top1": "Programme(0)"
+    },
+    {
+      "source_programme": "synthetic-fade",
+      "run": 1,
+      "feature_ns": 825,
+      "heuristic_top1": "Samples"
+    },
+    {
+      "source_programme": "synthetic-noise",
+      "run": 1,
+      "feature_ns": 514,
+      "heuristic_top1": "Samples"
+    },
+    {
+      "source_programme": "synthetic-static",
+      "run": 2,
+      "feature_ns": 1762,
+      "heuristic_top1": "Programme(0)"
+    },
+    {
+      "source_programme": "synthetic-fade",
+      "run": 2,
+      "feature_ns": 336,
+      "heuristic_top1": "Samples"
+    },
+    {
+      "source_programme": "synthetic-noise",
+      "run": 2,
+      "feature_ns": 349,
+      "heuristic_top1": "Samples"
+    },
+    {
+      "source_programme": "synthetic-static",
+      "run": 3,
+      "feature_ns": 3386,
+      "heuristic_top1": "Programme(0)"
+    },
+    {
+      "source_programme": "synthetic-fade",
+      "run": 3,
+      "feature_ns": 799,
+      "heuristic_top1": "Samples"
+    },
+    {
+      "source_programme": "synthetic-noise",
+      "run": 3,
+      "feature_ns": 526,
+      "heuristic_top1": "Samples"
+    },
+    {
+      "source_programme": "synthetic-static",
+      "run": 4,
+      "feature_ns": 1803,
+      "heuristic_top1": "Programme(0)"
+    },
+    {
+      "source_programme": "synthetic-fade",
+      "run": 4,
+      "feature_ns": 355,
+      "heuristic_top1": "Samples"
+    },
+    {
+      "source_programme": "synthetic-noise",
+      "run": 4,
+      "feature_ns": 483,
+      "heuristic_top1": "Samples"
+    }
+  ]
+}

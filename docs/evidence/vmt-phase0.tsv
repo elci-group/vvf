@@ -1,0 +1,34 @@
+source	codec	setting	bytes	encode_wall_s	rgb_psnr_avg_db	rgb_psnr_min_db	exact	note
+clip240	vvf	lossless	5214935	25.10	inf	inf	yes	1 thread; decode 2.12 s
+clip240	vvf	max-error 4	2244024	28.78	49.03	46.23	no	L-inf <= 4
+clip240	vvf	max-error 8	1701254	28.46	44.83	40.89	no	L-inf <= 8
+clip240	vvf	max-error 16	1224282	28.22	39.27	34.21	no	L-inf <= 16
+clip240	libaom gbrp	lossless=1 cpu-used 6	8904099	12.10	-	-	no	13 of 720 frames off by 1; padded to 240x136
+clip240	libaom gbrp	crf 30	943715	15.25	42.97	42.07	no	padded to 240x136
+clip240	libaom gbrp	crf 16	1812575	17.85	47.00	46.25	no	padded to 240x136
+clip240	libaom gbrp	crf 8	3231642	19.70	51.01	50.28	no	padded to 240x136
+clip240	libaom gbrp	crf 2	6739852	16.69	64.03	56.34	no	padded to 240x136
+clip240	svt-av1 420	p8 crf 35	179330	1.53	37.38	34.63	no	padded to 240x136
+clip240	svt-av1 420	p4 crf 35	169284	7.13	37.77	35.28	no	padded to 240x136
+clip240	svt-av1 420	p4 crf 15	407895	9.70	39.67	36.66	no	padded to 240x136
+clip240	svt-av1 420	p4 crf 3	1105695	12.88	40.38	37.15	no	padded to 240x136
+clip240	svt-av1 420	p4 crf 1	1175200	13.38	40.40	37.13	no	4:2:0 ceiling
+crop960	vvf	lossless	1089401	10.23	inf	inf	yes	1 thread; decode 1.11 s
+crop960	vvf	max-error 4	901601	8.89	51.85	48.18	no	L-inf <= 4
+crop960	vvf	max-error 8	876688	8.60	48.19	43.79	no	L-inf <= 8
+crop960	vvf	max-error 16	881301	8.42	43.01	38.44	no	L-inf <= 16
+crop960	libaom gbrp	lossless=1 cpu-used 6	2136466	8.52	inf	inf	yes
+crop960	libaom gbrp	crf 30	147445	5.53	50.07	48.72	no
+crop960	libaom gbrp	crf 16	325560	7.92	53.47	51.92	no
+crop960	libaom gbrp	crf 8	644994	11.41	56.84	55.05	no
+crop960	libaom gbrp	crf 2	1934917	14.34	66.38	64.28	no
+crop960	svt-av1 420	p8 crf 35	37582	0.68	43.43	41.49	no
+crop960	svt-av1 420	p4 crf 35	34193	2.18	43.61	41.77	no
+crop960	svt-av1 420	p4 crf 15	94438	2.78	45.10	44.01	no
+crop960	svt-av1 420	p4 crf 1	342249	3.84	45.85	45.55	no	4:2:0 ceiling
+4k30s	youtube av1	source packets t=[10,40)	9151350	-	ref	ref	ref	the decoded source IS the reference
+4k30s	vvf	tiled consumer, piecewise on	381332048	17137	inf	inf	yes	merge-measurement.md; pass 1 1359 s (415 MB exact spill); decode 2802 s
+4k30s	svt-av1 420	p8 crf 35 2160p	5183393	67.28	see md	see md	no	incl. source decode 3.84 s; dav1d decode 5.73 s
+4k30s	svt-av1 420	p8 crf 35 1080p	2183672	30.79	see md	see md	no	incl. decode+scale 4.71 s
+4k30s	svt-av1 420	p8 crf 35 720p	1353077	15.48	see md	see md	no	incl. decode+scale 4.56 s
+4k30s	svt-av1 420	p8 crf 35 480p	834895	10.94	see md	see md	no	incl. decode+scale 4.63 s

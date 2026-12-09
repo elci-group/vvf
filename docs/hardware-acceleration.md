@@ -13,7 +13,11 @@ target machine to collect measurements for that machine:
 cargo run --release -p vvf-accelerators --example benchmark
 cargo run --release -p vvf-accelerators --example benchmark -- --backend scalar --warmup 5 --iterations 25
 cargo run --release -p vvf-accelerators --example benchmark --features gpu -- --backend all
+cargo run --release -p vvf-accelerators --example benchmark --features gpu -- --backend all --samples 1048576
 ```
+
+`--samples N` (default 32,400, at most `MAX_BATCH_SAMPLES` = 1,048,576)
+sets the batch size.
 
 The optional GPU build requires the platform's wgpu compute support. GPU
 initialization happens before timing. If the feature is disabled or no adapter
@@ -91,3 +95,44 @@ These are single-run measurements on a shared host, not confidence intervals
 or a competitive codec benchmark. The interview encode ran alongside another
 CPU-heavy encode in the workspace. Full command, digest, adapter and timing
 evidence is in [acceleration-benchmark.json](evidence/acceleration-benchmark.json).
+
+## Larger batches (2026-12-08)
+
+[VVF-IGPU-001 Phase 0](evidence/igpu-phase0.md) re-ran the microbenchmark on
+the same Raptor Lake-U iGPU (Mesa Vulkan) at 32,400, 262,144 and 1,048,576
+samples. GPU throughput stayed at 24–25 M samples/s at every size, while
+scalar reached 154–165 M samples/s on one core, so the GPU path is 6.4× slower
+at the largest batch. Transfer and per-chunk round trips bound it, not
+dispatch latency. The same phase measured gate evaluation at 7.5% of decode
+on the 1440×1920 iPhone file (range decoding is 92%), which caps any
+accelerator for it at 1.08×. `auto` stays scalar. Raw rows:
+[igpu-phase0-benchmark.csv](evidence/igpu-phase0-benchmark.csv).
+
+## Block samples and device workers (2026-12-09)
+
+[VVF-MSC-001](directives/VVF-MSC-001.md) P1 moved most 4K decode time out of
+programme bricks:
+- **Brick mix:** 262 of 270 bricks of a 128-frame clip are in the research
+  block-samples modes, and only 8 remain programme bricks.
+- **Remaining GPU-shaped work:** gate evaluation, the only stage shaped like
+  GPU work, is 0.6 s of 37.4 s serial decode
+  ([msc-phase0.md](evidence/msc-phase0.md)).
+- **Why device workers do not help:** a block-samples brick decodes as one
+  dependency chain per pixel:
+  - a range-coded flag;
+  - a causal prediction from pixels just decoded;
+  - adaptive bias;
+  - colour-tree decisions.
+
+  None of it batches across GPU lanes, so the result above stands: device
+  workers would not accelerate decoding on this host. The iGPU also shares
+  the CPU's 15 W package limit.
+
+The parallelism the format offers is independent bricks:
+- 135 per 4K window at 256² tiles, which CPU workers already use;
+- more tiles, or interleaved streams within a brick, if a host has more cores.
+
+The encoder's block choice (sums of absolute residuals over 16×16 blocks
+under both predictors, from source frames) is data-parallel. Its share of
+encode time has not been measured, so a device kernel for it is not
+proposed.

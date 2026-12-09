@@ -1,0 +1,1559 @@
+{
+  "compression": {
+    "max_source_ratio": 0.9787407082256716,
+    "rows": [
+      {
+        "flac8_bytes": 12921644,
+        "id": "suno-triggered",
+        "ratio": 0.9787407082256716,
+        "vvf_bytes": 12646939
+      },
+      {
+        "flac8_bytes": 503429,
+        "id": "iphone-camera",
+        "ratio": 0.9703950308782371,
+        "vvf_bytes": 488525
+      }
+    ],
+    "weighted_vvf_flac8_ratio": 0.9784277523109185
+  },
+  "configuration": {
+    "command_templates": {
+      "ffmpeg_reference_decode": [
+        "/usr/bin/ffmpeg",
+        "-i",
+        "<flac>",
+        "-f",
+        "u8|s16le|s24le",
+        "-c:a",
+        "pcm_u8|pcm_s16le|pcm_s24le",
+        "<unique-output>"
+      ],
+      "ffmpeg_reference_encode": [
+        "/usr/bin/ffmpeg",
+        "-i",
+        "<validated-source-wav>",
+        "-map_metadata",
+        "-1",
+        "-c:a",
+        "flac",
+        "-compression_level",
+        "8|12",
+        "<unique-flac-output>"
+      ],
+      "rss_wrapper": [
+        "/usr/bin/time",
+        "-f",
+        "VVF_PEAK_RSS_KIB=%M",
+        "<command>"
+      ],
+      "vvf_decode": [
+        "/home/sal/vvf/bin/vvf-audio",
+        "decode",
+        "<encoded-vvfa>",
+        "-o",
+        "<unique-pcm-output>",
+        "--max-samples",
+        "<frames*channels>",
+        "--max-bytes",
+        "<audio-v1-geometry-bound>"
+      ],
+      "vvf_encode": [
+        "/home/sal/vvf/bin/vvf-audio",
+        "encode",
+        "<manifest-relative-source>",
+        "-o",
+        "<unique-output>",
+        "<profile-arguments>",
+        "--max-samples",
+        "<frames*channels>",
+        "--max-bytes",
+        "<audio-v1-geometry-bound>"
+      ],
+      "vvf_parallel_encode": [
+        "/home/sal/vvf/bin/vvf-audio",
+        "encode",
+        "<manifest-relative-source>",
+        "-o",
+        "<unique-output>",
+        "<profile-arguments>",
+        "--workers",
+        "1|2|4|configured"
+      ]
+    },
+    "compression_profile": "balanced",
+    "max_corpus_pcm_bytes": 1073741824,
+    "max_source_bytes": 268435456,
+    "profiles": {
+      "archival": [
+        "--profile",
+        "archival"
+      ],
+      "balanced": [
+        "--profile",
+        "balanced"
+      ]
+    },
+    "repeats": 3,
+    "runner_memory": {
+      "canonical_pcm_cap_bytes": 1073741824,
+      "canonical_pcm_retained_bytes": 79701216,
+      "codec_child_rss_is_measured_separately": true,
+      "max_one_source_wav_bytes": 268435456
+    },
+    "timeout_s": 3600,
+    "warmup": 1,
+    "workers": 4
+  },
+  "corpus_qualified": false,
+  "coverage": {
+    "duration_s": 153.67754166666666,
+    "gates": {
+      "all_originals_assigned_split": true,
+      "difficult_noisy_sources_ge_1": false,
+      "duration_ge_30_minutes": false,
+      "high_resolution_sources_ge_2": false,
+      "music_sources_ge_4": false,
+      "original_sources_ge_12": false,
+      "speech_sources_ge_3": false,
+      "surround_sources_ge_2": false,
+      "two_music_origins": false,
+      "two_speech_origins": false
+    },
+    "held_out_count": 2,
+    "high_resolution_count": 0,
+    "music_count": 1,
+    "music_origins": 1,
+    "noisy_count": 0,
+    "original_count": 2,
+    "passed": false,
+    "speech_count": 0,
+    "speech_origins": 0,
+    "surround_count": 0,
+    "tuning_original_count": 0,
+    "unassigned_original_count": 0
+  },
+  "created_utc": "2026-12-02T19:33:27Z",
+  "dirty": true,
+  "failures": [],
+  "gates": {
+    "compression_vs_flac8": true,
+    "desktop_stereo_speed": true,
+    "exactness_and_determinism": true,
+    "held_out_configuration": true,
+    "release_corpus_coverage": false,
+    "required_flac_references": true
+  },
+  "host": {
+    "cpu_model": "Intel(R) Core(TM) 5 120U",
+    "machine": "x86_64",
+    "processor": "x86_64",
+    "python": "3.12.3 (main, Mar 23 2026, 19:04:32) [GCC 13.3.0]",
+    "release": "6.18.7-76061807-generic",
+    "system": "Linux"
+  },
+  "limitations": [
+    "Smoke mode never qualifies release corpus.",
+    "FLAC-8/12 references are not applicable to float32-bit sources.",
+    "RSS is whole-process peak RSS from the local time executable.",
+    "The runner retains canonical PCM for the manifest, bounded by max_corpus_pcm_bytes; codec RSS is separate.",
+    "No media are downloaded; all inputs are local and manifest-digested."
+  ],
+  "manifest": {
+    "configuration_frozen": true,
+    "configuration_id": "AUD002-2c888d87ea1ee17c2fa9",
+    "declared_version": 1,
+    "path": "manifest.json",
+    "schema": "vvf.audio.corpus-manifest/v1"
+  },
+  "mode": "smoke",
+  "revision": "1797871d153fa03652f82397a79bf55f060a7ad3",
+  "schema": "vvf.audio.qualification/v1",
+  "scratch_storage": {
+    "bound_assumes_success_cleanup": true,
+    "failed_or_mismatching_intermediates_are_retained_for_review": true,
+    "normal_success_retained_bound_bytes": 2971238112,
+    "successful_artifacts": "first serial and selected worker stream per profile plus first FLAC-8/FLAC-12 streams"
+  },
+  "sources": [
+    {
+      "channels": 2,
+      "classification": "original_lossless",
+      "content_classes": [
+        "music"
+      ],
+      "duration_s": 141.2,
+      "flac_references": {
+        "flac-12": {
+          "runs": [
+            {
+              "decode_peak_rss_kib": 51400,
+              "decode_s": 0.22352121899984922,
+              "encode_peak_rss_kib": 55220,
+              "encode_s": 4.169373847000315,
+              "encoded_bytes": 12644456,
+              "exact": true,
+              "status": "pass",
+              "warmup": false
+            },
+            {
+              "decode_peak_rss_kib": 51168,
+              "decode_s": 0.12525625999933254,
+              "encode_peak_rss_kib": 55332,
+              "encode_s": 4.877062440999907,
+              "encoded_bytes": 12644456,
+              "exact": true,
+              "status": "pass",
+              "warmup": false
+            },
+            {
+              "decode_peak_rss_kib": 51120,
+              "decode_s": 0.11942656900009752,
+              "encode_peak_rss_kib": 55484,
+              "encode_s": 4.446041906000573,
+              "encoded_bytes": 12644456,
+              "exact": true,
+              "status": "pass",
+              "warmup": false
+            }
+          ],
+          "warmup": {
+            "decode_peak_rss_kib": 51036,
+            "decode_s": 0.1267505860005258,
+            "encode_peak_rss_kib": 55432,
+            "encode_s": 4.340290748999905,
+            "encoded_bytes": 12644456,
+            "exact": true,
+            "status": "pass",
+            "warmup": true
+          }
+        },
+        "flac-8": {
+          "runs": [
+            {
+              "decode_peak_rss_kib": 51036,
+              "decode_s": 0.15611191100015276,
+              "encode_peak_rss_kib": 55224,
+              "encode_s": 0.9381985240006543,
+              "encoded_bytes": 12921644,
+              "exact": true,
+              "status": "pass",
+              "warmup": false
+            },
+            {
+              "decode_peak_rss_kib": 51412,
+              "decode_s": 0.15719141799945646,
+              "encode_peak_rss_kib": 55396,
+              "encode_s": 0.838023651000185,
+              "encoded_bytes": 12921644,
+              "exact": true,
+              "status": "pass",
+              "warmup": false
+            },
+            {
+              "decode_peak_rss_kib": 51212,
+              "decode_s": 0.12089592900065327,
+              "encode_peak_rss_kib": 55068,
+              "encode_s": 0.8067353039996306,
+              "encoded_bytes": 12921644,
+              "exact": true,
+              "status": "pass",
+              "warmup": false
+            }
+          ],
+          "warmup": {
+            "decode_peak_rss_kib": 51212,
+            "decode_s": 0.19449391299986019,
+            "encode_peak_rss_kib": 55116,
+            "encode_s": 0.8506259809992116,
+            "encoded_bytes": 12921644,
+            "exact": true,
+            "status": "pass",
+            "warmup": true
+          }
+        }
+      },
+      "frames": 6777600,
+      "id": "suno-triggered",
+      "license": "User-supplied or previously user-authorised local evaluation; no redistribution rights asserted",
+      "origin": "suno-user-track",
+      "path": "suno.wav",
+      "profiles": {
+        "archival": {
+          "bits_per_sample": 7.439865439093484,
+          "decode_peak_rss_kib": [
+            2552,
+            2484,
+            2468
+          ],
+          "decode_s": [
+            0.4991012979999141,
+            0.43288467899947136,
+            0.4995970830004808
+          ],
+          "decode_s_max": 0.4995970830004808,
+          "decode_s_median": 0.4991012979999141,
+          "decode_s_min": 0.43288467899947136,
+          "decode_x_realtime": 282.90850087114836,
+          "encode_peak_rss_kib": [
+            3204,
+            2972,
+            3288
+          ],
+          "encode_s": [
+            34.716128525000386,
+            33.53458753199993,
+            33.37896196600013
+          ],
+          "encode_s_max": 34.716128525000386,
+          "encode_s_median": 33.53458753199993,
+          "encode_s_min": 33.37896196600013,
+          "encode_x_realtime": 4.210578104330693,
+          "encoded_bytes_median": 12606108,
+          "flac_references": {
+            "flac-12": {
+              "runs": [
+                {
+                  "decode_peak_rss_kib": 51400,
+                  "decode_s": 0.22352121899984922,
+                  "encode_peak_rss_kib": 55220,
+                  "encode_s": 4.169373847000315,
+                  "encoded_bytes": 12644456,
+                  "exact": true,
+                  "status": "pass",
+                  "warmup": false
+                },
+                {
+                  "decode_peak_rss_kib": 51168,
+                  "decode_s": 0.12525625999933254,
+                  "encode_peak_rss_kib": 55332,
+                  "encode_s": 4.877062440999907,
+                  "encoded_bytes": 12644456,
+                  "exact": true,
+                  "status": "pass",
+                  "warmup": false
+                },
+                {
+                  "decode_peak_rss_kib": 51120,
+                  "decode_s": 0.11942656900009752,
+                  "encode_peak_rss_kib": 55484,
+                  "encode_s": 4.446041906000573,
+                  "encoded_bytes": 12644456,
+                  "exact": true,
+                  "status": "pass",
+                  "warmup": false
+                }
+              ],
+              "warmup": {
+                "decode_peak_rss_kib": 51036,
+                "decode_s": 0.1267505860005258,
+                "encode_peak_rss_kib": 55432,
+                "encode_s": 4.340290748999905,
+                "encoded_bytes": 12644456,
+                "exact": true,
+                "status": "pass",
+                "warmup": true
+              }
+            },
+            "flac-8": {
+              "runs": [
+                {
+                  "decode_peak_rss_kib": 51036,
+                  "decode_s": 0.15611191100015276,
+                  "encode_peak_rss_kib": 55224,
+                  "encode_s": 0.9381985240006543,
+                  "encoded_bytes": 12921644,
+                  "exact": true,
+                  "status": "pass",
+                  "warmup": false
+                },
+                {
+                  "decode_peak_rss_kib": 51412,
+                  "decode_s": 0.15719141799945646,
+                  "encode_peak_rss_kib": 55396,
+                  "encode_s": 0.838023651000185,
+                  "encoded_bytes": 12921644,
+                  "exact": true,
+                  "status": "pass",
+                  "warmup": false
+                },
+                {
+                  "decode_peak_rss_kib": 51212,
+                  "decode_s": 0.12089592900065327,
+                  "encode_peak_rss_kib": 55068,
+                  "encode_s": 0.8067353039996306,
+                  "encoded_bytes": 12921644,
+                  "exact": true,
+                  "status": "pass",
+                  "warmup": false
+                }
+              ],
+              "warmup": {
+                "decode_peak_rss_kib": 51212,
+                "decode_s": 0.19449391299986019,
+                "encode_peak_rss_kib": 55116,
+                "encode_s": 0.8506259809992116,
+                "encoded_bytes": 12921644,
+                "exact": true,
+                "status": "pass",
+                "warmup": true
+              }
+            }
+          },
+          "profile_args": [
+            "--profile",
+            "archival"
+          ],
+          "serial_encoded_bytes": [
+            12606108,
+            12606108,
+            12606108
+          ],
+          "serial_exact": [
+            true,
+            true,
+            true
+          ],
+          "serial_parallel_bytes_match": true,
+          "serial_repeat_bytes_match": [
+            true,
+            true,
+            true
+          ],
+          "serial_sha256": [
+            "9621557fa9aadcddfdba0fd05ce3de86b109f9daf45bd9138a8b3cd4eed31494",
+            "9621557fa9aadcddfdba0fd05ce3de86b109f9daf45bd9138a8b3cd4eed31494",
+            "9621557fa9aadcddfdba0fd05ce3de86b109f9daf45bd9138a8b3cd4eed31494"
+          ],
+          "warmup_exact": true,
+          "warmups": 1,
+          "worker_runs": {
+            "1": {
+              "encode_s": 33.490637591999985,
+              "matches_serial": true,
+              "peak_rss_kib": 3596,
+              "serial_sha256": "9621557fa9aadcddfdba0fd05ce3de86b109f9daf45bd9138a8b3cd4eed31494",
+              "sha256": "9621557fa9aadcddfdba0fd05ce3de86b109f9daf45bd9138a8b3cd4eed31494"
+            },
+            "2": {
+              "encode_s": 19.98042322999936,
+              "matches_serial": true,
+              "peak_rss_kib": 4168,
+              "serial_sha256": "9621557fa9aadcddfdba0fd05ce3de86b109f9daf45bd9138a8b3cd4eed31494",
+              "sha256": "9621557fa9aadcddfdba0fd05ce3de86b109f9daf45bd9138a8b3cd4eed31494"
+            },
+            "4": {
+              "encode_s": 18.149819833999572,
+              "matches_serial": true,
+              "peak_rss_kib": 5236,
+              "serial_sha256": "9621557fa9aadcddfdba0fd05ce3de86b109f9daf45bd9138a8b3cd4eed31494",
+              "sha256": "9621557fa9aadcddfdba0fd05ce3de86b109f9daf45bd9138a8b3cd4eed31494"
+            }
+          }
+        },
+        "balanced": {
+          "bits_per_sample": 7.46396305476865,
+          "decode_peak_rss_kib": [
+            2476,
+            2460,
+            2436
+          ],
+          "decode_s": [
+            0.46003954200023145,
+            0.454270612000073,
+            0.4537609729995893
+          ],
+          "decode_s_max": 0.46003954200023145,
+          "decode_s_median": 0.454270612000073,
+          "decode_s_min": 0.4537609729995893,
+          "decode_x_realtime": 310.82794323480755,
+          "encode_peak_rss_kib": [
+            2668,
+            2692,
+            2648
+          ],
+          "encode_s": [
+            13.930179269999826,
+            13.298863785999856,
+            13.298418219000268
+          ],
+          "encode_s_max": 13.930179269999826,
+          "encode_s_median": 13.298863785999856,
+          "encode_s_min": 13.298418219000268,
+          "encode_x_realtime": 10.617448398008692,
+          "encoded_bytes_median": 12646939,
+          "flac_references": {
+            "flac-12": {
+              "runs": [
+                {
+                  "decode_peak_rss_kib": 51400,
+                  "decode_s": 0.22352121899984922,
+                  "encode_peak_rss_kib": 55220,
+                  "encode_s": 4.169373847000315,
+                  "encoded_bytes": 12644456,
+                  "exact": true,
+                  "status": "pass",
+                  "warmup": false
+                },
+                {
+                  "decode_peak_rss_kib": 51168,
+                  "decode_s": 0.12525625999933254,
+                  "encode_peak_rss_kib": 55332,
+                  "encode_s": 4.877062440999907,
+                  "encoded_bytes": 12644456,
+                  "exact": true,
+                  "status": "pass",
+                  "warmup": false
+                },
+                {
+                  "decode_peak_rss_kib": 51120,
+                  "decode_s": 0.11942656900009752,
+                  "encode_peak_rss_kib": 55484,
+                  "encode_s": 4.446041906000573,
+                  "encoded_bytes": 12644456,
+                  "exact": true,
+                  "status": "pass",
+                  "warmup": false
+                }
+              ],
+              "warmup": {
+                "decode_peak_rss_kib": 51036,
+                "decode_s": 0.1267505860005258,
+                "encode_peak_rss_kib": 55432,
+                "encode_s": 4.340290748999905,
+                "encoded_bytes": 12644456,
+                "exact": true,
+                "status": "pass",
+                "warmup": true
+              }
+            },
+            "flac-8": {
+              "runs": [
+                {
+                  "decode_peak_rss_kib": 51036,
+                  "decode_s": 0.15611191100015276,
+                  "encode_peak_rss_kib": 55224,
+                  "encode_s": 0.9381985240006543,
+                  "encoded_bytes": 12921644,
+                  "exact": true,
+                  "status": "pass",
+                  "warmup": false
+                },
+                {
+                  "decode_peak_rss_kib": 51412,
+                  "decode_s": 0.15719141799945646,
+                  "encode_peak_rss_kib": 55396,
+                  "encode_s": 0.838023651000185,
+                  "encoded_bytes": 12921644,
+                  "exact": true,
+                  "status": "pass",
+                  "warmup": false
+                },
+                {
+                  "decode_peak_rss_kib": 51212,
+                  "decode_s": 0.12089592900065327,
+                  "encode_peak_rss_kib": 55068,
+                  "encode_s": 0.8067353039996306,
+                  "encoded_bytes": 12921644,
+                  "exact": true,
+                  "status": "pass",
+                  "warmup": false
+                }
+              ],
+              "warmup": {
+                "decode_peak_rss_kib": 51212,
+                "decode_s": 0.19449391299986019,
+                "encode_peak_rss_kib": 55116,
+                "encode_s": 0.8506259809992116,
+                "encoded_bytes": 12921644,
+                "exact": true,
+                "status": "pass",
+                "warmup": true
+              }
+            }
+          },
+          "profile_args": [
+            "--profile",
+            "balanced"
+          ],
+          "serial_encoded_bytes": [
+            12646939,
+            12646939,
+            12646939
+          ],
+          "serial_exact": [
+            true,
+            true,
+            true
+          ],
+          "serial_parallel_bytes_match": true,
+          "serial_repeat_bytes_match": [
+            true,
+            true,
+            true
+          ],
+          "serial_sha256": [
+            "c02b3fd5c7a21c2b3a252e7aeaa45e2fe1fe39e8f0c03ae6b84a8b660f24bb97",
+            "c02b3fd5c7a21c2b3a252e7aeaa45e2fe1fe39e8f0c03ae6b84a8b660f24bb97",
+            "c02b3fd5c7a21c2b3a252e7aeaa45e2fe1fe39e8f0c03ae6b84a8b660f24bb97"
+          ],
+          "warmup_exact": true,
+          "warmups": 1,
+          "worker_runs": {
+            "1": {
+              "encode_s": 14.770961340000213,
+              "matches_serial": true,
+              "peak_rss_kib": 3392,
+              "serial_sha256": "c02b3fd5c7a21c2b3a252e7aeaa45e2fe1fe39e8f0c03ae6b84a8b660f24bb97",
+              "sha256": "c02b3fd5c7a21c2b3a252e7aeaa45e2fe1fe39e8f0c03ae6b84a8b660f24bb97"
+            },
+            "2": {
+              "encode_s": 8.032003283999984,
+              "matches_serial": true,
+              "peak_rss_kib": 3820,
+              "serial_sha256": "c02b3fd5c7a21c2b3a252e7aeaa45e2fe1fe39e8f0c03ae6b84a8b660f24bb97",
+              "sha256": "c02b3fd5c7a21c2b3a252e7aeaa45e2fe1fe39e8f0c03ae6b84a8b660f24bb97"
+            },
+            "4": {
+              "encode_s": 7.168097302000206,
+              "matches_serial": true,
+              "peak_rss_kib": 4556,
+              "serial_sha256": "c02b3fd5c7a21c2b3a252e7aeaa45e2fe1fe39e8f0c03ae6b84a8b660f24bb97",
+              "sha256": "c02b3fd5c7a21c2b3a252e7aeaa45e2fe1fe39e8f0c03ae6b84a8b660f24bb97"
+            }
+          }
+        }
+      },
+      "provenance": "User supplied Suno WAV, Triggered (Nice Arrangement). First supplied asset is PCM; upstream generation/encoding history is not independently verified. Local evaluation authorised; no redistribution.",
+      "resource_limits": {
+        "max_bytes": 476997504,
+        "max_samples": 13555200
+      },
+      "sample_format": "pcm_s16le",
+      "sample_rate": 48000,
+      "sha256": "31d27a47ccec7d1744b5a7a32de3337b97f9a56162b50d5f18041af406cfe3c4",
+      "split": "held_out"
+    },
+    {
+      "channels": 1,
+      "classification": "original_lossless",
+      "content_classes": [],
+      "duration_s": 12.477541666666667,
+      "flac_references": {
+        "flac-12": {
+          "runs": [
+            {
+              "decode_peak_rss_kib": 50572,
+              "decode_s": 0.038371837999875424,
+              "encode_peak_rss_kib": 55208,
+              "encode_s": 0.2348728659999324,
+              "encoded_bytes": 495163,
+              "exact": true,
+              "status": "pass",
+              "warmup": false
+            },
+            {
+              "decode_peak_rss_kib": 50076,
+              "decode_s": 0.05383673100004671,
+              "encode_peak_rss_kib": 55436,
+              "encode_s": 0.2732937970004059,
+              "encoded_bytes": 495163,
+              "exact": true,
+              "status": "pass",
+              "warmup": false
+            },
+            {
+              "decode_peak_rss_kib": 50620,
+              "decode_s": 0.04302172000006976,
+              "encode_peak_rss_kib": 55200,
+              "encode_s": 0.23890840600051888,
+              "encoded_bytes": 495163,
+              "exact": true,
+              "status": "pass",
+              "warmup": false
+            }
+          ],
+          "warmup": {
+            "decode_peak_rss_kib": 50620,
+            "decode_s": 0.06612374399992405,
+            "encode_peak_rss_kib": 55176,
+            "encode_s": 0.28002386200023466,
+            "encoded_bytes": 495163,
+            "exact": true,
+            "status": "pass",
+            "warmup": true
+          }
+        },
+        "flac-8": {
+          "runs": [
+            {
+              "decode_peak_rss_kib": 50580,
+              "decode_s": 0.04559114999938174,
+              "encode_peak_rss_kib": 55368,
+              "encode_s": 0.09522959799960518,
+              "encoded_bytes": 503429,
+              "exact": true,
+              "status": "pass",
+              "warmup": false
+            },
+            {
+              "decode_peak_rss_kib": 50712,
+              "decode_s": 0.03794704600022669,
+              "encode_peak_rss_kib": 55112,
+              "encode_s": 0.08866584800034616,
+              "encoded_bytes": 503429,
+              "exact": true,
+              "status": "pass",
+              "warmup": false
+            },
+            {
+              "decode_peak_rss_kib": 50468,
+              "decode_s": 0.04843397399963578,
+              "encode_peak_rss_kib": 54920,
+              "encode_s": 0.0818335809999553,
+              "encoded_bytes": 503429,
+              "exact": true,
+              "status": "pass",
+              "warmup": false
+            }
+          ],
+          "warmup": {
+            "decode_peak_rss_kib": 50552,
+            "decode_s": 0.04845277100048406,
+            "encode_peak_rss_kib": 54788,
+            "encode_s": 0.14619444900017697,
+            "encoded_bytes": 503429,
+            "exact": true,
+            "status": "pass",
+            "warmup": true
+          }
+        }
+      },
+      "frames": 598922,
+      "id": "iphone-camera",
+      "license": "User-supplied or previously user-authorised local evaluation; no redistribution rights asserted",
+      "origin": "user-iphone-camera",
+      "path": "iphone.wav",
+      "profiles": {
+        "archival": {
+          "bits_per_sample": 6.518244445854385,
+          "decode_peak_rss_kib": [
+            2472,
+            2320,
+            2444
+          ],
+          "decode_s": [
+            0.029802031999679457,
+            0.0355624430003445,
+            0.030746223999813083
+          ],
+          "decode_s_max": 0.0355624430003445,
+          "decode_s_median": 0.030746223999813083,
+          "decode_s_min": 0.029802031999679457,
+          "decode_x_realtime": 405.82354655135936,
+          "encode_peak_rss_kib": [
+            3116,
+            2672,
+            2912
+          ],
+          "encode_s": [
+            0.6199815529998887,
+            0.6317821829998138,
+            0.6079933920000258
+          ],
+          "encode_s_max": 0.6317821829998138,
+          "encode_s_median": 0.6199815529998887,
+          "encode_s_min": 0.6079933920000258,
+          "encode_x_realtime": 20.125666007789924,
+          "encoded_bytes_median": 487990,
+          "flac_references": {
+            "flac-12": {
+              "runs": [
+                {
+                  "decode_peak_rss_kib": 50572,
+                  "decode_s": 0.038371837999875424,
+                  "encode_peak_rss_kib": 55208,
+                  "encode_s": 0.2348728659999324,
+                  "encoded_bytes": 495163,
+                  "exact": true,
+                  "status": "pass",
+                  "warmup": false
+                },
+                {
+                  "decode_peak_rss_kib": 50076,
+                  "decode_s": 0.05383673100004671,
+                  "encode_peak_rss_kib": 55436,
+                  "encode_s": 0.2732937970004059,
+                  "encoded_bytes": 495163,
+                  "exact": true,
+                  "status": "pass",
+                  "warmup": false
+                },
+                {
+                  "decode_peak_rss_kib": 50620,
+                  "decode_s": 0.04302172000006976,
+                  "encode_peak_rss_kib": 55200,
+                  "encode_s": 0.23890840600051888,
+                  "encoded_bytes": 495163,
+                  "exact": true,
+                  "status": "pass",
+                  "warmup": false
+                }
+              ],
+              "warmup": {
+                "decode_peak_rss_kib": 50620,
+                "decode_s": 0.06612374399992405,
+                "encode_peak_rss_kib": 55176,
+                "encode_s": 0.28002386200023466,
+                "encoded_bytes": 495163,
+                "exact": true,
+                "status": "pass",
+                "warmup": true
+              }
+            },
+            "flac-8": {
+              "runs": [
+                {
+                  "decode_peak_rss_kib": 50580,
+                  "decode_s": 0.04559114999938174,
+                  "encode_peak_rss_kib": 55368,
+                  "encode_s": 0.09522959799960518,
+                  "encoded_bytes": 503429,
+                  "exact": true,
+                  "status": "pass",
+                  "warmup": false
+                },
+                {
+                  "decode_peak_rss_kib": 50712,
+                  "decode_s": 0.03794704600022669,
+                  "encode_peak_rss_kib": 55112,
+                  "encode_s": 0.08866584800034616,
+                  "encoded_bytes": 503429,
+                  "exact": true,
+                  "status": "pass",
+                  "warmup": false
+                },
+                {
+                  "decode_peak_rss_kib": 50468,
+                  "decode_s": 0.04843397399963578,
+                  "encode_peak_rss_kib": 54920,
+                  "encode_s": 0.0818335809999553,
+                  "encoded_bytes": 503429,
+                  "exact": true,
+                  "status": "pass",
+                  "warmup": false
+                }
+              ],
+              "warmup": {
+                "decode_peak_rss_kib": 50552,
+                "decode_s": 0.04845277100048406,
+                "encode_peak_rss_kib": 54788,
+                "encode_s": 0.14619444900017697,
+                "encoded_bytes": 503429,
+                "exact": true,
+                "status": "pass",
+                "warmup": true
+              }
+            }
+          },
+          "profile_args": [
+            "--profile",
+            "archival"
+          ],
+          "serial_encoded_bytes": [
+            487990,
+            487990,
+            487990
+          ],
+          "serial_exact": [
+            true,
+            true,
+            true
+          ],
+          "serial_parallel_bytes_match": true,
+          "serial_repeat_bytes_match": [
+            true,
+            true,
+            true
+          ],
+          "serial_sha256": [
+            "cc151afc5978218eb633feb0b9f105e1c5084f0eb841b61531c3d3307606797a",
+            "cc151afc5978218eb633feb0b9f105e1c5084f0eb841b61531c3d3307606797a",
+            "cc151afc5978218eb633feb0b9f105e1c5084f0eb841b61531c3d3307606797a"
+          ],
+          "warmup_exact": true,
+          "warmups": 1,
+          "worker_runs": {
+            "1": {
+              "encode_s": 0.6182301889994051,
+              "matches_serial": true,
+              "peak_rss_kib": 3328,
+              "serial_sha256": "cc151afc5978218eb633feb0b9f105e1c5084f0eb841b61531c3d3307606797a",
+              "sha256": "cc151afc5978218eb633feb0b9f105e1c5084f0eb841b61531c3d3307606797a"
+            },
+            "2": {
+              "encode_s": 0.4180326140003672,
+              "matches_serial": true,
+              "peak_rss_kib": 3492,
+              "serial_sha256": "cc151afc5978218eb633feb0b9f105e1c5084f0eb841b61531c3d3307606797a",
+              "sha256": "cc151afc5978218eb633feb0b9f105e1c5084f0eb841b61531c3d3307606797a"
+            },
+            "4": {
+              "encode_s": 0.4186341860004177,
+              "matches_serial": true,
+              "peak_rss_kib": 4608,
+              "serial_sha256": "cc151afc5978218eb633feb0b9f105e1c5084f0eb841b61531c3d3307606797a",
+              "sha256": "cc151afc5978218eb633feb0b9f105e1c5084f0eb841b61531c3d3307606797a"
+            }
+          }
+        },
+        "balanced": {
+          "bits_per_sample": 6.525390618477865,
+          "decode_peak_rss_kib": [
+            2352,
+            2476,
+            2364
+          ],
+          "decode_s": [
+            0.028544458000396844,
+            0.031495587999415875,
+            0.03173538999999437
+          ],
+          "decode_s_max": 0.03173538999999437,
+          "decode_s_median": 0.031495587999415875,
+          "decode_s_min": 0.028544458000396844,
+          "decode_x_realtime": 396.1679225324537,
+          "encode_peak_rss_kib": [
+            2720,
+            2672,
+            2660
+          ],
+          "encode_s": [
+            0.3152084379998996,
+            0.32607283600009396,
+            0.31121337300010055
+          ],
+          "encode_s_max": 0.32607283600009396,
+          "encode_s_median": 0.3152084379998996,
+          "encode_s_min": 0.31121337300010055,
+          "encode_x_realtime": 39.585049644739016,
+          "encoded_bytes_median": 488525,
+          "flac_references": {
+            "flac-12": {
+              "runs": [
+                {
+                  "decode_peak_rss_kib": 50572,
+                  "decode_s": 0.038371837999875424,
+                  "encode_peak_rss_kib": 55208,
+                  "encode_s": 0.2348728659999324,
+                  "encoded_bytes": 495163,
+                  "exact": true,
+                  "status": "pass",
+                  "warmup": false
+                },
+                {
+                  "decode_peak_rss_kib": 50076,
+                  "decode_s": 0.05383673100004671,
+                  "encode_peak_rss_kib": 55436,
+                  "encode_s": 0.2732937970004059,
+                  "encoded_bytes": 495163,
+                  "exact": true,
+                  "status": "pass",
+                  "warmup": false
+                },
+                {
+                  "decode_peak_rss_kib": 50620,
+                  "decode_s": 0.04302172000006976,
+                  "encode_peak_rss_kib": 55200,
+                  "encode_s": 0.23890840600051888,
+                  "encoded_bytes": 495163,
+                  "exact": true,
+                  "status": "pass",
+                  "warmup": false
+                }
+              ],
+              "warmup": {
+                "decode_peak_rss_kib": 50620,
+                "decode_s": 0.06612374399992405,
+                "encode_peak_rss_kib": 55176,
+                "encode_s": 0.28002386200023466,
+                "encoded_bytes": 495163,
+                "exact": true,
+                "status": "pass",
+                "warmup": true
+              }
+            },
+            "flac-8": {
+              "runs": [
+                {
+                  "decode_peak_rss_kib": 50580,
+                  "decode_s": 0.04559114999938174,
+                  "encode_peak_rss_kib": 55368,
+                  "encode_s": 0.09522959799960518,
+                  "encoded_bytes": 503429,
+                  "exact": true,
+                  "status": "pass",
+                  "warmup": false
+                },
+                {
+                  "decode_peak_rss_kib": 50712,
+                  "decode_s": 0.03794704600022669,
+                  "encode_peak_rss_kib": 55112,
+                  "encode_s": 0.08866584800034616,
+                  "encoded_bytes": 503429,
+                  "exact": true,
+                  "status": "pass",
+                  "warmup": false
+                },
+                {
+                  "decode_peak_rss_kib": 50468,
+                  "decode_s": 0.04843397399963578,
+                  "encode_peak_rss_kib": 54920,
+                  "encode_s": 0.0818335809999553,
+                  "encoded_bytes": 503429,
+                  "exact": true,
+                  "status": "pass",
+                  "warmup": false
+                }
+              ],
+              "warmup": {
+                "decode_peak_rss_kib": 50552,
+                "decode_s": 0.04845277100048406,
+                "encode_peak_rss_kib": 54788,
+                "encode_s": 0.14619444900017697,
+                "encoded_bytes": 503429,
+                "exact": true,
+                "status": "pass",
+                "warmup": true
+              }
+            }
+          },
+          "profile_args": [
+            "--profile",
+            "balanced"
+          ],
+          "serial_encoded_bytes": [
+            488525,
+            488525,
+            488525
+          ],
+          "serial_exact": [
+            true,
+            true,
+            true
+          ],
+          "serial_parallel_bytes_match": true,
+          "serial_repeat_bytes_match": [
+            true,
+            true,
+            true
+          ],
+          "serial_sha256": [
+            "2fcc6e858dea8ad5e32a8a87709bc337f5200366953d06e61bc40b71bc1a8d52",
+            "2fcc6e858dea8ad5e32a8a87709bc337f5200366953d06e61bc40b71bc1a8d52",
+            "2fcc6e858dea8ad5e32a8a87709bc337f5200366953d06e61bc40b71bc1a8d52"
+          ],
+          "warmup_exact": true,
+          "warmups": 1,
+          "worker_runs": {
+            "1": {
+              "encode_s": 0.38519371500024135,
+              "matches_serial": true,
+              "peak_rss_kib": 2964,
+              "serial_sha256": "2fcc6e858dea8ad5e32a8a87709bc337f5200366953d06e61bc40b71bc1a8d52",
+              "sha256": "2fcc6e858dea8ad5e32a8a87709bc337f5200366953d06e61bc40b71bc1a8d52"
+            },
+            "2": {
+              "encode_s": 0.21746665699993173,
+              "matches_serial": true,
+              "peak_rss_kib": 3348,
+              "serial_sha256": "2fcc6e858dea8ad5e32a8a87709bc337f5200366953d06e61bc40b71bc1a8d52",
+              "sha256": "2fcc6e858dea8ad5e32a8a87709bc337f5200366953d06e61bc40b71bc1a8d52"
+            },
+            "4": {
+              "encode_s": 0.1983145809999769,
+              "matches_serial": true,
+              "peak_rss_kib": 3644,
+              "serial_sha256": "2fcc6e858dea8ad5e32a8a87709bc337f5200366953d06e61bc40b71bc1a8d52",
+              "sha256": "2fcc6e858dea8ad5e32a8a87709bc337f5200366953d06e61bc40b71bc1a8d52"
+            }
+          }
+        }
+      },
+      "provenance": "User supplied raw_iphone_footage.MOV. ffprobe reports PCM s16le mono48k; extracted with ffmpeg pcm_s16le without resampling. Content class unverified; local evaluation authorised, no redistribution.",
+      "resource_limits": {
+        "max_bytes": 21196248,
+        "max_samples": 598922
+      },
+      "sample_format": "pcm_s16le",
+      "sample_rate": 48000,
+      "sha256": "cb682ce2cfc8324cedacf62de3c76d03af6e4878fcf316b50208c25d640bb0bc",
+      "split": "held_out"
+    },
+    {
+      "channels": 2,
+      "classification": "decoded_lossy",
+      "content_classes": [
+        "speech"
+      ],
+      "duration_s": 60.116479166666664,
+      "flac_references": {
+        "flac-12": {
+          "runs": [
+            {
+              "decode_peak_rss_kib": 50844,
+              "decode_s": 0.06685232099971472,
+              "encode_peak_rss_kib": 55276,
+              "encode_s": 1.496732429000076,
+              "encoded_bytes": 3810261,
+              "exact": true,
+              "status": "pass",
+              "warmup": false
+            },
+            {
+              "decode_peak_rss_kib": 51088,
+              "decode_s": 0.09968043600019882,
+              "encode_peak_rss_kib": 55400,
+              "encode_s": 1.6992282680002972,
+              "encoded_bytes": 3810261,
+              "exact": true,
+              "status": "pass",
+              "warmup": false
+            },
+            {
+              "decode_peak_rss_kib": 51144,
+              "decode_s": 0.0720461199998681,
+              "encode_peak_rss_kib": 55552,
+              "encode_s": 1.6311786420001226,
+              "encoded_bytes": 3810261,
+              "exact": true,
+              "status": "pass",
+              "warmup": false
+            }
+          ],
+          "warmup": {
+            "decode_peak_rss_kib": 51496,
+            "decode_s": 0.06777239800067036,
+            "encode_peak_rss_kib": 55268,
+            "encode_s": 1.6630519419995835,
+            "encoded_bytes": 3810261,
+            "exact": true,
+            "status": "pass",
+            "warmup": true
+          }
+        },
+        "flac-8": {
+          "runs": [
+            {
+              "decode_peak_rss_kib": 51152,
+              "decode_s": 0.08270894700035569,
+              "encode_peak_rss_kib": 55068,
+              "encode_s": 0.33142845899965323,
+              "encoded_bytes": 3853823,
+              "exact": true,
+              "status": "pass",
+              "warmup": false
+            },
+            {
+              "decode_peak_rss_kib": 50828,
+              "decode_s": 0.09644383999966522,
+              "encode_peak_rss_kib": 54928,
+              "encode_s": 0.3663883500003067,
+              "encoded_bytes": 3853823,
+              "exact": true,
+              "status": "pass",
+              "warmup": false
+            },
+            {
+              "decode_peak_rss_kib": 50952,
+              "decode_s": 0.08527563799998461,
+              "encode_peak_rss_kib": 55308,
+              "encode_s": 0.29599352900004305,
+              "encoded_bytes": 3853823,
+              "exact": true,
+              "status": "pass",
+              "warmup": false
+            }
+          ],
+          "warmup": {
+            "decode_peak_rss_kib": 50884,
+            "decode_s": 0.07867604399962147,
+            "encode_peak_rss_kib": 55068,
+            "encode_s": 0.44050882800002,
+            "encoded_bytes": 3853823,
+            "exact": true,
+            "status": "pass",
+            "warmup": true
+          }
+        }
+      },
+      "frames": 2885591,
+      "id": "opus-derived-interview",
+      "license": "User-supplied or previously user-authorised local evaluation; no redistribution rights asserted",
+      "origin": "youtube-08p30IpgaPw",
+      "path": "interview.wav",
+      "profiles": {
+        "archival": {
+          "bits_per_sample": 5.307346744566364,
+          "decode_peak_rss_kib": [
+            2440,
+            2588,
+            2564
+          ],
+          "decode_s": [
+            0.15051895800024795,
+            0.15575444200021593,
+            0.1722073430000819
+          ],
+          "decode_s_max": 0.1722073430000819,
+          "decode_s_median": 0.15575444200021593,
+          "decode_s_min": 0.15051895800024795,
+          "decode_x_realtime": 385.9695967231761,
+          "encode_peak_rss_kib": [
+            2876,
+            2916,
+            3000
+          ],
+          "encode_s": [
+            14.499072182999953,
+            14.227463473999705,
+            14.4619399839994
+          ],
+          "encode_s_max": 14.499072182999953,
+          "encode_s_median": 14.4619399839994,
+          "encode_s_min": 14.227463473999705,
+          "encode_x_realtime": 4.156875165654066,
+          "encoded_bytes_median": 3828708,
+          "flac_references": {
+            "flac-12": {
+              "runs": [
+                {
+                  "decode_peak_rss_kib": 50844,
+                  "decode_s": 0.06685232099971472,
+                  "encode_peak_rss_kib": 55276,
+                  "encode_s": 1.496732429000076,
+                  "encoded_bytes": 3810261,
+                  "exact": true,
+                  "status": "pass",
+                  "warmup": false
+                },
+                {
+                  "decode_peak_rss_kib": 51088,
+                  "decode_s": 0.09968043600019882,
+                  "encode_peak_rss_kib": 55400,
+                  "encode_s": 1.6992282680002972,
+                  "encoded_bytes": 3810261,
+                  "exact": true,
+                  "status": "pass",
+                  "warmup": false
+                },
+                {
+                  "decode_peak_rss_kib": 51144,
+                  "decode_s": 0.0720461199998681,
+                  "encode_peak_rss_kib": 55552,
+                  "encode_s": 1.6311786420001226,
+                  "encoded_bytes": 3810261,
+                  "exact": true,
+                  "status": "pass",
+                  "warmup": false
+                }
+              ],
+              "warmup": {
+                "decode_peak_rss_kib": 51496,
+                "decode_s": 0.06777239800067036,
+                "encode_peak_rss_kib": 55268,
+                "encode_s": 1.6630519419995835,
+                "encoded_bytes": 3810261,
+                "exact": true,
+                "status": "pass",
+                "warmup": true
+              }
+            },
+            "flac-8": {
+              "runs": [
+                {
+                  "decode_peak_rss_kib": 51152,
+                  "decode_s": 0.08270894700035569,
+                  "encode_peak_rss_kib": 55068,
+                  "encode_s": 0.33142845899965323,
+                  "encoded_bytes": 3853823,
+                  "exact": true,
+                  "status": "pass",
+                  "warmup": false
+                },
+                {
+                  "decode_peak_rss_kib": 50828,
+                  "decode_s": 0.09644383999966522,
+                  "encode_peak_rss_kib": 54928,
+                  "encode_s": 0.3663883500003067,
+                  "encoded_bytes": 3853823,
+                  "exact": true,
+                  "status": "pass",
+                  "warmup": false
+                },
+                {
+                  "decode_peak_rss_kib": 50952,
+                  "decode_s": 0.08527563799998461,
+                  "encode_peak_rss_kib": 55308,
+                  "encode_s": 0.29599352900004305,
+                  "encoded_bytes": 3853823,
+                  "exact": true,
+                  "status": "pass",
+                  "warmup": false
+                }
+              ],
+              "warmup": {
+                "decode_peak_rss_kib": 50884,
+                "decode_s": 0.07867604399962147,
+                "encode_peak_rss_kib": 55068,
+                "encode_s": 0.44050882800002,
+                "encoded_bytes": 3853823,
+                "exact": true,
+                "status": "pass",
+                "warmup": true
+              }
+            }
+          },
+          "profile_args": [
+            "--profile",
+            "archival"
+          ],
+          "serial_encoded_bytes": [
+            3828708,
+            3828708,
+            3828708
+          ],
+          "serial_exact": [
+            true,
+            true,
+            true
+          ],
+          "serial_parallel_bytes_match": true,
+          "serial_repeat_bytes_match": [
+            true,
+            true,
+            true
+          ],
+          "serial_sha256": [
+            "a51433ef782c067e8a4e54ad3bb8e84119a607a27e1a5343f43d8cb13a050f5f",
+            "a51433ef782c067e8a4e54ad3bb8e84119a607a27e1a5343f43d8cb13a050f5f",
+            "a51433ef782c067e8a4e54ad3bb8e84119a607a27e1a5343f43d8cb13a050f5f"
+          ],
+          "warmup_exact": true,
+          "warmups": 1,
+          "worker_runs": {
+            "1": {
+              "encode_s": 15.113043077999464,
+              "matches_serial": true,
+              "peak_rss_kib": 3592,
+              "serial_sha256": "a51433ef782c067e8a4e54ad3bb8e84119a607a27e1a5343f43d8cb13a050f5f",
+              "sha256": "a51433ef782c067e8a4e54ad3bb8e84119a607a27e1a5343f43d8cb13a050f5f"
+            },
+            "2": {
+              "encode_s": 9.148089651000191,
+              "matches_serial": true,
+              "peak_rss_kib": 3788,
+              "serial_sha256": "a51433ef782c067e8a4e54ad3bb8e84119a607a27e1a5343f43d8cb13a050f5f",
+              "sha256": "a51433ef782c067e8a4e54ad3bb8e84119a607a27e1a5343f43d8cb13a050f5f"
+            },
+            "4": {
+              "encode_s": 8.003689448999467,
+              "matches_serial": true,
+              "peak_rss_kib": 4904,
+              "serial_sha256": "a51433ef782c067e8a4e54ad3bb8e84119a607a27e1a5343f43d8cb13a050f5f",
+              "sha256": "a51433ef782c067e8a4e54ad3bb8e84119a607a27e1a5343f43d8cb13a050f5f"
+            }
+          }
+        },
+        "balanced": {
+          "bits_per_sample": 5.312174871629416,
+          "decode_peak_rss_kib": [
+            2564,
+            2512,
+            2536
+          ],
+          "decode_s": [
+            0.16887527700055216,
+            0.21990968199952476,
+            0.5387477510003009
+          ],
+          "decode_s_max": 0.5387477510003009,
+          "decode_s_median": 0.21990968199952476,
+          "decode_s_min": 0.16887527700055216,
+          "decode_x_realtime": 273.3689513806699,
+          "encode_peak_rss_kib": [
+            2768,
+            2576,
+            2804
+          ],
+          "encode_s": [
+            5.6296247509999375,
+            5.645157898999969,
+            6.445596448999822
+          ],
+          "encode_s_max": 6.445596448999822,
+          "encode_s_median": 5.645157898999969,
+          "encode_s_min": 5.6296247509999375,
+          "encode_x_realtime": 10.6492112784509,
+          "encoded_bytes_median": 3832191,
+          "flac_references": {
+            "flac-12": {
+              "runs": [
+                {
+                  "decode_peak_rss_kib": 50844,
+                  "decode_s": 0.06685232099971472,
+                  "encode_peak_rss_kib": 55276,
+                  "encode_s": 1.496732429000076,
+                  "encoded_bytes": 3810261,
+                  "exact": true,
+                  "status": "pass",
+                  "warmup": false
+                },
+                {
+                  "decode_peak_rss_kib": 51088,
+                  "decode_s": 0.09968043600019882,
+                  "encode_peak_rss_kib": 55400,
+                  "encode_s": 1.6992282680002972,
+                  "encoded_bytes": 3810261,
+                  "exact": true,
+                  "status": "pass",
+                  "warmup": false
+                },
+                {
+                  "decode_peak_rss_kib": 51144,
+                  "decode_s": 0.0720461199998681,
+                  "encode_peak_rss_kib": 55552,
+                  "encode_s": 1.6311786420001226,
+                  "encoded_bytes": 3810261,
+                  "exact": true,
+                  "status": "pass",
+                  "warmup": false
+                }
+              ],
+              "warmup": {
+                "decode_peak_rss_kib": 51496,
+                "decode_s": 0.06777239800067036,
+                "encode_peak_rss_kib": 55268,
+                "encode_s": 1.6630519419995835,
+                "encoded_bytes": 3810261,
+                "exact": true,
+                "status": "pass",
+                "warmup": true
+              }
+            },
+            "flac-8": {
+              "runs": [
+                {
+                  "decode_peak_rss_kib": 51152,
+                  "decode_s": 0.08270894700035569,
+                  "encode_peak_rss_kib": 55068,
+                  "encode_s": 0.33142845899965323,
+                  "encoded_bytes": 3853823,
+                  "exact": true,
+                  "status": "pass",
+                  "warmup": false
+                },
+                {
+                  "decode_peak_rss_kib": 50828,
+                  "decode_s": 0.09644383999966522,
+                  "encode_peak_rss_kib": 54928,
+                  "encode_s": 0.3663883500003067,
+                  "encoded_bytes": 3853823,
+                  "exact": true,
+                  "status": "pass",
+                  "warmup": false
+                },
+                {
+                  "decode_peak_rss_kib": 50952,
+                  "decode_s": 0.08527563799998461,
+                  "encode_peak_rss_kib": 55308,
+                  "encode_s": 0.29599352900004305,
+                  "encoded_bytes": 3853823,
+                  "exact": true,
+                  "status": "pass",
+                  "warmup": false
+                }
+              ],
+              "warmup": {
+                "decode_peak_rss_kib": 50884,
+                "decode_s": 0.07867604399962147,
+                "encode_peak_rss_kib": 55068,
+                "encode_s": 0.44050882800002,
+                "encoded_bytes": 3853823,
+                "exact": true,
+                "status": "pass",
+                "warmup": true
+              }
+            }
+          },
+          "profile_args": [
+            "--profile",
+            "balanced"
+          ],
+          "serial_encoded_bytes": [
+            3832191,
+            3832191,
+            3832191
+          ],
+          "serial_exact": [
+            true,
+            true,
+            true
+          ],
+          "serial_parallel_bytes_match": true,
+          "serial_repeat_bytes_match": [
+            true,
+            true,
+            true
+          ],
+          "serial_sha256": [
+            "cfde0f552569828e1d552dc7329d8ceb1f34eee123c12048f3da7a6b319953fd",
+            "cfde0f552569828e1d552dc7329d8ceb1f34eee123c12048f3da7a6b319953fd",
+            "cfde0f552569828e1d552dc7329d8ceb1f34eee123c12048f3da7a6b319953fd"
+          ],
+          "warmup_exact": true,
+          "warmups": 1,
+          "worker_runs": {
+            "1": {
+              "encode_s": 6.389403241999389,
+              "matches_serial": true,
+              "peak_rss_kib": 3364,
+              "serial_sha256": "cfde0f552569828e1d552dc7329d8ceb1f34eee123c12048f3da7a6b319953fd",
+              "sha256": "cfde0f552569828e1d552dc7329d8ceb1f34eee123c12048f3da7a6b319953fd"
+            },
+            "2": {
+              "encode_s": 3.258034182999836,
+              "matches_serial": true,
+              "peak_rss_kib": 3616,
+              "serial_sha256": "cfde0f552569828e1d552dc7329d8ceb1f34eee123c12048f3da7a6b319953fd",
+              "sha256": "cfde0f552569828e1d552dc7329d8ceb1f34eee123c12048f3da7a6b319953fd"
+            },
+            "4": {
+              "encode_s": 2.9725349530008316,
+              "matches_serial": true,
+              "peak_rss_kib": 4432,
+              "serial_sha256": "cfde0f552569828e1d552dc7329d8ceb1f34eee123c12048f3da7a6b319953fd",
+              "sha256": "cfde0f552569828e1d552dc7329d8ceb1f34eee123c12048f3da7a6b319953fd"
+            }
+          }
+        }
+      },
+      "provenance": "Existing user-supplied YouTube Opus decode; see experiments/audio-08p30IpgaPw/source/SOURCE.md. Local evaluation only; no redistribution.",
+      "resource_limits": {
+        "max_bytes": 203192304,
+        "max_samples": 5771182
+      },
+      "sample_format": "pcm_s16le",
+      "sample_rate": 48000,
+      "sha256": "4ae3b3c0c133101522a934972c79c7baaaeb41a2391e69935922102a3e744cab",
+      "split": "tuning"
+    }
+  ],
+  "status": "smoke_only_not_corpus_qualified",
+  "tools": {
+    "ffmpeg_sha256": "ed16af623947494a72e284b6eb8ff225f2da22b38b5d5069c2fd4b4ba3384e41",
+    "ffmpeg_version": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+    "vvf_audio_sha256": "3e82c6c6feb577aeade0c4f08e21d1215beea8c4d100d86c9a9bea374926587a",
+    "vvf_audio_version": "vvf-audio 0.0.1 experimental audio-v1"
+  }
+}

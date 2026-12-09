@@ -113,7 +113,8 @@ fn main() -> Result<(), Error> {
                     (static_px, sum_t, sum_x)
                 });
                 let n = (pixels * samples.frames.len() * 3) as f64;
-                let (alt, t_alt) = timed(|| compile_scene_alternatives(&samples, &options, &limits));
+                let (alt, t_alt) =
+                    timed(|| compile_scene_alternatives(&samples, &options, &limits));
                 let alt = alt?;
                 let stages_adopted = !alt.primary.is_field_only();
                 let (native, t_native) = timed(|| encode_scene(&alt.primary, &encode, &limits));

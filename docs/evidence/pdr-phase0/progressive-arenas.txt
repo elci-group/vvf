@@ -1,0 +1,11 @@
+== /tmp/claude-1000/s/450856349412/scratchpad/reseg/4k-s64.vvf 14:56:23 load=1.04
+  baseline          first=9.61 f16=10.23 total=27.38 buffer30=23.15 buffer_native=22.46 frames=128 rss_mib=1865 rc=0 sha=921f3bf2750765c8
+  retain            first=3.44 f16=5.61 total=26.80 buffer30=22.57 buffer_native=21.51 frames=128 rss_mib=1963 rc=0 sha=921f3bf2750765c8
+  retain arenas=2   first=5.63 f16=8.26 total=37.42 buffer30=33.18 buffer_native=32.13 frames=128 rss_mib=1985 rc=0 sha=921f3bf2750765c8
+  baseline arenas=2 first=14.92 f16=15.46 total=34.61 buffer30=30.37 buffer_native=29.74 frames=128 rss_mib=1797 rc=0 sha=921f3bf2750765c8
+== /tmp/claude-1000/s/450856349412/scratchpad/pdr/4k-30s-s64.vvf 14:58:29 load=6.48
+  baseline          first=12.21 f16=12.76 total=167.46 buffer30=143.51 buffer_native=137.64 frames=720 rss_mib=1874 rc=0 sha=60e02026d96e893e
+  retain            first=3.90 f16=6.07 total=152.60 buffer30=128.64 buffer_native=122.64 frames=720 rss_mib=2884 rc=0 sha=60e02026d96e893e
+  retain arenas=2   first=5.99 f16=8.77 total=219.38 buffer30=195.42 buffer_native=189.42 frames=720 rss_mib=3571 rc=0 sha=60e02026d96e893e
+  baseline arenas=2 first=14.66 f16=15.16 total=191.48 buffer30=167.51 buffer_native=161.53 frames=720 rss_mib=1821 rc=0 sha=60e02026d96e893e
+== done 15:10:40

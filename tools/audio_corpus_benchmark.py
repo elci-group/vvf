@@ -97,7 +97,11 @@ def main():
                 p.error("this harness compares 16-bit PCM WAV sources")
             channels, rate, frames = w.getnchannels(), w.getframerate(), w.getnframes()
             raw = w.readframes(frames)
-        widened = array.array("i", array.array("h", raw))
+        pcm16 = array.array("h")
+        pcm16.frombytes(raw)
+        if sys.byteorder != "little":
+            pcm16.byteswap()
+        widened = array.array("i", pcm16)
         if sys.byteorder != "little":
             widened.byteswap()
         widened = widened.tobytes()
@@ -114,21 +118,21 @@ def main():
                 continue
             stem = args.work / f"{source.stem}.{name}"
             if kind == "vvf":
-                encoded = stem.with_suffix(".vvfa")
+                encoded = Path(str(stem) + ".vvfa")
                 out, enc_s, enc_rss = timed([args.vvf_audio, "encode", source, "-o", encoded, *spec])
-                decoded = stem.with_suffix(".pcm")
+                decoded = Path(str(stem) + ".pcm")
                 _, dec_s, dec_rss = timed([args.vvf_audio, "decode", encoded, "-o", decoded])
                 exact = decoded.read_bytes() == widened
                 decoded.unlink()
             elif kind == "zstd":
-                encoded = stem.with_suffix(".zst")
+                encoded = Path(str(stem) + ".zst")
                 compressed, enc_s, enc_rss = timed(["zstd", "-q", "-19", "-c"], raw)
                 encoded.write_bytes(compressed)
                 recovered, dec_s, dec_rss = timed(["zstd", "-q", "-d", "-c", encoded])
                 exact = recovered == raw
             else:
                 flags, ext = spec
-                encoded = stem.with_suffix("." + ext)
+                encoded = Path(str(stem) + "." + ext)
                 _, enc_s, enc_rss = timed(["ffmpeg", "-v", "error", "-nostdin", "-i", source,
                                            "-map_metadata", "-1", *flags, encoded])
                 recovered, dec_s, dec_rss = timed(["ffmpeg", "-v", "error", "-nostdin", "-i", encoded,

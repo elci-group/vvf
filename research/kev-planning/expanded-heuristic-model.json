@@ -1,0 +1,51 @@
+{
+  "schema": "vvf.heuristic.storage-tree/v1",
+  "feature_schema": "vvf.kev/v3",
+  "depth": 2,
+  "tree": {
+    "feature": "constant_coverage",
+    "threshold": 0.36679744720458984,
+    "left": {
+      "feature": "raw_coverage",
+      "threshold": 0.7679634094238281,
+      "left": {
+        "candidate": "samples"
+      },
+      "right": {
+        "candidate": "replan"
+      }
+    },
+    "right": {
+      "feature": "linear_coverage",
+      "threshold": 0.035620689392089844,
+      "left": {
+        "candidate": "programme"
+      },
+      "right": {
+        "candidate": "samples"
+      }
+    }
+  },
+  "candidate_order": [
+    "programme",
+    "replan",
+    "samples"
+  ],
+  "features": [
+    "repeated_fraction",
+    "mean_absolute_delta",
+    "frames",
+    "constant_coverage",
+    "gate_density",
+    "linear_coverage",
+    "piecewise_coverage",
+    "raw_coverage"
+  ],
+  "training_sources": [
+    "big-buck-bunny",
+    "interview",
+    "iphone"
+  ],
+  "dataset_sha256": "71bf8a52abfe1ef4113eebf1c08ef5bd351a5188c652f7a02708187f22d504d6",
+  "qualified": false
+}

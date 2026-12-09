@@ -107,7 +107,14 @@ fn shifted(gates: &[Gate], by: [i16; 3]) -> Option<Vec<Gate>> {
         .collect()
 }
 
-const PERMUTATIONS: [[usize; 3]; 6] = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+const PERMUTATIONS: [[usize; 3]; 6] = [
+    [0, 1, 2],
+    [0, 2, 1],
+    [1, 0, 2],
+    [1, 2, 0],
+    [2, 0, 1],
+    [2, 1, 0],
+];
 
 fn permute(v: Rgb, by: [usize; 3]) -> Rgb {
     [v[by[0]], v[by[1]], v[by[2]]]
@@ -241,8 +248,10 @@ fn main() -> Result<(), Error> {
                         .collect()
                 };
                 let shapes: Vec<Vec<[i16; 3]>> = (0..n).map(shape).collect();
-                let is_static: Vec<bool> =
-                    shapes.iter().map(|s| s.iter().all(|d| *d == [0, 0, 0])).collect();
+                let is_static: Vec<bool> = shapes
+                    .iter()
+                    .map(|s| s.iter().all(|d| *d == [0, 0, 0]))
+                    .collect();
                 let static_px = is_static.iter().filter(|&&s| s).count();
                 let t_static: u128 = (0..n).filter(|&p| is_static[p]).map(|p| times[p]).sum();
 
@@ -305,7 +314,11 @@ fn main() -> Result<(), Error> {
                         for (c, &from) in q_by.iter().enumerate() {
                             inverse[from] = c;
                         }
-                        let by = [head_by[inverse[0]], head_by[inverse[1]], head_by[inverse[2]]];
+                        let by = [
+                            head_by[inverse[0]],
+                            head_by[inverse[1]],
+                            head_by[inverse[2]],
+                        ];
                         let moved = permute(samples.frames[0][head], by);
                         let target = samples.frames[0][q];
                         let offset = [
@@ -355,9 +368,10 @@ fn main() -> Result<(), Error> {
                     flag
                 };
                 let near = |p: usize, q: usize| {
-                    shapes[p].iter().zip(&shapes[q]).all(|(a, b)| {
-                        (0..3).all(|c| (a[c] - b[c]).abs() <= 1)
-                    })
+                    shapes[p]
+                        .iter()
+                        .zip(&shapes[q])
+                        .all(|(a, b)| (0..3).all(|c| (a[c] - b[c]).abs() <= 1))
                 };
                 let mut envelope_px = 0;
                 let mut t_envelope = 0u128;

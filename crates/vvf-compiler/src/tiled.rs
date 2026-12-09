@@ -83,6 +83,30 @@ fn encode_options(options: &SceneCompileOptions) -> EncodeOptions {
     }
 }
 
+/// Programme-path length and, when samples ran, the samples-file length.
+struct PathLens {
+    programme: usize,
+    samples: Option<usize>,
+    samples_time: std::time::Duration,
+}
+
+/// What one ranked brick compile measured, for the per-brick ranking log
+/// (`vvf encode --tiled --rank-log`). Reported only: nothing here
+/// influences a selection.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct BrickPaths {
+    /// The programme path's length (the smaller of native and the coded
+    /// programme over every search), when the planner ran.
+    pub programme_len: Option<usize>,
+    /// The samples candidate's length, when it was coded in full. `None`
+    /// also when the footprint quota cancelled it.
+    pub samples_len: Option<usize>,
+    /// Time spent coding samples candidates, over every search.
+    pub samples_time: std::time::Duration,
+    /// The motion-free alternative search ran too.
+    pub motion_alternative: bool,
+}
+
 /// The smallest exact file of `scene`: its native encoding, or a version 13
 /// entropy-coded one (VVF-TD-004), whichever is smaller (ties keep native).
 /// A lossless compile reconstructs `video` exactly, so its samples are used
@@ -92,6 +116,15 @@ fn encode_options(options: &SceneCompileOptions) -> EncodeOptions {
 /// derived from (it decodes to the same samples). The stages are adopted by
 /// native size, and version 13 codes only field-only programmes, so that
 /// scene's programme is also tried (coded-size stage selection).
+///
+/// `skip_samples` is the programme-only ranking path. The returned length is
+/// still the programme path (native, or a smaller programme), so a later
+/// window can be compared with the samples file from a window that ran both.
+///
+/// `outside` is the length of a file the caller keeps unless this one is
+/// strictly shorter; with the native length it caps the footprint quota
+/// ([`crate::coded::set_footprint_quota`]).
+#[allow(clippy::too_many_arguments)]
 fn smallest_encoding(
     scene: &Scene,
     field_only: Option<&Scene>,
@@ -99,10 +132,22 @@ fn smallest_encoding(
     options: &SceneCompileOptions,
     entropy_coding: bool,
     limits: &Limits,
-) -> Result<Vec<u8>, Error> {
-    let native = encode_scene(scene, &encode_options(options), limits)?;
+    skip_samples: bool,
+    outside: Option<usize>,
+) -> Result<(Vec<u8>, PathLens), Error> {
+    let mut search = vvf_core::expenditure::begin(vvf_core::expenditure::Operation::CandidateSearch, None);
+    let native = vvf_core::expenditure::measure(vvf_core::expenditure::Operation::NativeCandidate, None, || encode_scene(scene, &encode_options(options), limits))?;
+    let native_len = native.len();
     if !entropy_coding {
-        return Ok(native);
+        search.complete(true, Some(native_len as u64), Some(0));
+        return Ok((
+            native,
+            PathLens {
+                programme: native_len,
+                samples: None,
+                samples_time: std::time::Duration::ZERO,
+            },
+        ));
     }
     let remaining = Limits {
         max_output_bytes: limits.max_output_bytes.saturating_sub(native.capacity()),
@@ -112,17 +157,55 @@ fn smallest_encoding(
     // Bricks skip candidates that their length shows cannot pay
     // (VVF-MCRFLD-001 P1, `Exclusion::Geometry`).
     let exclusion = crate::coded::Exclusion::Geometry;
+    let outside = Some(outside.map_or(native_len, |outside| outside.min(native_len)));
     let coded = match field_only {
-        Some(alternative) => {
-            crate::coded::encode_coded_excluding(&[scene, alternative], exact, &remaining, exclusion)
-        }
-        None => crate::coded::encode_coded_excluding(&[scene], exact, &remaining, exclusion),
+        Some(alternative) => crate::coded::encode_coded_parts(
+            &[scene, alternative],
+            exact,
+            &remaining,
+            exclusion,
+            skip_samples,
+            outside,
+        ),
+        None => crate::coded::encode_coded_parts(
+            &[scene],
+            exact,
+            &remaining,
+            exclusion,
+            skip_samples,
+            outside,
+        ),
     };
-    match coded {
-        Ok(coded) if coded.len() < native.len() => Ok(coded),
-        Ok(_) | Err(Error::Limit(_)) => Ok(native),
+    let programme_of = |programme_len: Option<usize>| match programme_len {
+        Some(len) if len < native_len => len,
+        _ => native_len,
+    };
+    let result = match coded {
+        Ok(parts) => {
+            let lens = PathLens {
+                programme: programme_of(parts.programme_len),
+                samples: parts.samples_len,
+                samples_time: parts.samples_time,
+            };
+            if parts.bytes.len() < native_len {
+                Ok((parts.bytes, lens))
+            } else {
+                Ok((native, lens))
+            }
+        }
+        Err(Error::Limit(_)) => Ok((
+            native,
+            PathLens {
+                programme: native_len,
+                samples: None,
+                samples_time: std::time::Duration::ZERO,
+            },
+        )),
         Err(error) => Err(error),
-    }
+    };
+    let bytes = result.as_ref().ok().map(|(bytes, _)| bytes.len() as u64);
+    search.complete(result.is_ok(), bytes, bytes.map(|bytes| (native_len as u64).saturating_sub(bytes)));
+    result
 }
 
 /// Which alternatives a brick compile evaluates (VVF-TD-003 §9, Pass 3).
@@ -169,19 +252,69 @@ pub fn compile_brick_with(
     search: BrickSearch,
     entropy_coding: bool,
 ) -> Result<Vec<u8>, Error> {
-    let (scene, field_only) = compile_alternatives(video, options, entropy_coding, limits)?;
-    let adopted_motion = !scene.motion.is_empty();
-    let greedy = smallest_encoding(
-        &scene,
-        field_only.as_ref(),
+    compile_brick_ranked(
         video,
         options,
-        entropy_coding,
         limits,
-    )?;
-    drop((scene, field_only));
-    if search == BrickSearch::Greedy || !adopted_motion || options.max_break_diff_depth == 0 {
-        return Ok(greedy);
+        search,
+        entropy_coding,
+        crate::coded::RankPath::Both,
+    )
+    .map(|(bytes, _)| bytes)
+}
+
+/// `compile_brick_with` on one ranking path (VVF-MADP-001 P1).
+///
+/// `RankPath::Samples` codes `video` and does not plan. That is the samples
+/// candidate when `video` is the reconstruction, which a lossless compile's
+/// source is. `Programme` plans and codes the programme path and skips
+/// samples. `Both` is `compile_brick_with`, and returns the winner and
+/// whether its margin was strictly over 2% when both lengths were measured.
+/// The margin compares the programme path (the smaller of native and the
+/// coded programme) with the samples file. Ties keep the programme path.
+pub fn compile_brick_ranked(
+    video: &Video,
+    options: &SceneCompileOptions,
+    limits: &Limits,
+    search: BrickSearch,
+    entropy_coding: bool,
+    path: crate::coded::RankPath,
+) -> Result<(Vec<u8>, Option<crate::coded::WinnerMeasurement>), Error> {
+    compile_brick_ranked_paths(video, options, limits, search, entropy_coding, path)
+        .map(|(bytes, measured, _)| (bytes, measured))
+}
+
+/// `compile_brick_ranked`, also returning what each path measured
+/// ([`BrickPaths`]) for the ranking log. The brick and the measurement are
+/// the same as `compile_brick_ranked`'s.
+pub fn compile_brick_ranked_paths(
+    video: &Video,
+    options: &SceneCompileOptions,
+    limits: &Limits,
+    search: BrickSearch,
+    entropy_coding: bool,
+    path: crate::coded::RankPath,
+) -> Result<(Vec<u8>, Option<crate::coded::WinnerMeasurement>, BrickPaths), Error> {
+    if path == crate::coded::RankPath::Samples {
+        let started = std::time::Instant::now();
+        let bytes = crate::coded::encode_ranked_samples(video, limits)?;
+        let paths = BrickPaths {
+            programme_len: None,
+            samples_len: Some(bytes.len()),
+            samples_time: started.elapsed(),
+            motion_alternative: false,
+        };
+        return Ok((bytes, None, paths));
+    }
+    let skip_samples = path == crate::coded::RankPath::Programme;
+    let (greedy, greedy_lens) =
+        compile_one(video, options, limits, entropy_coding, skip_samples, None)?;
+    let try_motion = search == BrickSearch::MotionOrModulation
+        && greedy_lens.adopted_motion
+        && options.max_break_diff_depth > 0;
+    if !try_motion {
+        let paths = brick_paths(&greedy_lens.paths, None);
+        return Ok((greedy, measure(&greedy_lens.paths, None), paths));
     }
     let motion_free = SceneCompileOptions {
         motion_cache: false,
@@ -191,22 +324,114 @@ pub fn compile_brick_with(
         max_output_bytes: limits.max_output_bytes.saturating_sub(greedy.capacity()),
         ..*limits
     };
-    let alternative = compile_alternatives(video, &motion_free, entropy_coding, &remaining)
-        .and_then(|(scene, field_only)| {
-            smallest_encoding(
-                &scene,
-                field_only.as_ref(),
-                video,
-                &motion_free,
-                entropy_coding,
-                &remaining,
-            )
-        });
+    // The alternative replaces the greedy brick only when strictly shorter,
+    // so the greedy brick is complete and caps its footprint quota.
+    let alternative = compile_one(
+        video,
+        &motion_free,
+        &remaining,
+        entropy_coding,
+        skip_samples,
+        Some(greedy.len()),
+    );
     match alternative {
-        Ok(bytes) if bytes.len() < greedy.len() => Ok(bytes),
-        Ok(_) | Err(Error::Limit(_)) => Ok(greedy),
+        Ok((bytes, lens)) if bytes.len() < greedy.len() => Ok((
+            bytes,
+            measure(&greedy_lens.paths, Some(&lens.paths)),
+            brick_paths(&greedy_lens.paths, Some(&lens.paths)),
+        )),
+        Ok((_, lens)) => Ok((
+            greedy,
+            measure(&greedy_lens.paths, Some(&lens.paths)),
+            brick_paths(&greedy_lens.paths, Some(&lens.paths)),
+        )),
+        Err(Error::Limit(_)) => Ok((
+            greedy,
+            measure(&greedy_lens.paths, None),
+            brick_paths(&greedy_lens.paths, None),
+        )),
         Err(error) => Err(error),
     }
+}
+
+/// The [`BrickPaths`] of one or two searches, combined as [`measure`]
+/// combines them: the shorter programme, the first search's samples file.
+fn brick_paths(first: &PathLens, second: Option<&PathLens>) -> BrickPaths {
+    let mut programme = first.programme;
+    let mut samples = first.samples;
+    let mut samples_time = first.samples_time;
+    if let Some(second) = second {
+        programme = programme.min(second.programme);
+        if samples.is_none() {
+            samples = second.samples;
+        }
+        samples_time += second.samples_time;
+    }
+    BrickPaths {
+        programme_len: Some(programme),
+        samples_len: samples,
+        samples_time,
+        motion_alternative: second.is_some(),
+    }
+}
+
+struct SearchLens {
+    paths: PathLens,
+    /// The greedy scene adopted motion, so the motion-free alternative is tried.
+    adopted_motion: bool,
+}
+
+fn compile_one(
+    video: &Video,
+    options: &SceneCompileOptions,
+    limits: &Limits,
+    entropy_coding: bool,
+    skip_samples: bool,
+    outside: Option<usize>,
+) -> Result<(Vec<u8>, SearchLens), Error> {
+    let (scene, field_only) = compile_alternatives(video, options, entropy_coding, limits)?;
+    let adopted_motion = !scene.motion.is_empty();
+    let (bytes, paths) = smallest_encoding(
+        &scene,
+        field_only.as_ref(),
+        video,
+        options,
+        entropy_coding,
+        limits,
+        skip_samples,
+        outside,
+    )?;
+    Ok((
+        bytes,
+        SearchLens {
+            paths,
+            adopted_motion,
+        },
+    ))
+}
+
+/// Winner of the programme path against samples. The programme path across
+/// two searches is the smaller of the two; samples are the first search's
+/// file, which was coded under the wider limit.
+fn measure(first: &PathLens, second: Option<&PathLens>) -> Option<crate::coded::WinnerMeasurement> {
+    let mut programme = first.programme;
+    let mut samples = first.samples;
+    if let Some(second) = second {
+        programme = programme.min(second.programme);
+        if samples.is_none() {
+            samples = second.samples;
+        }
+    }
+    let samples = samples?;
+    let (winner, shorter, longer) = if samples < programme {
+        (crate::coded::RankedWinner::Samples, samples, programme)
+    } else {
+        (crate::coded::RankedWinner::Programme, programme, samples)
+    };
+    Some(crate::coded::WinnerMeasurement {
+        winner,
+        margin_exceeds: crate::coded::margin_exceeds_two_percent(shorter, longer),
+    })
 }
 
 /// The compiled scene and, with entropy coding, the field-only scene its
@@ -219,11 +444,13 @@ fn compile_alternatives(
     entropy_coding: bool,
     limits: &Limits,
 ) -> Result<(Scene, Option<Scene>), Error> {
+    vvf_core::expenditure::measure(vvf_core::expenditure::Operation::Plan, None, || {
     if !entropy_coding {
         return Ok((compile_scene(video, options, limits)?, None));
     }
     let alternatives = compile_scene_alternatives(video, options, limits)?;
     Ok((alternatives.primary, alternatives.field_only))
+    })
 }
 
 /// Decodes `bytes` and checks every sample against `video` within
@@ -234,6 +461,7 @@ pub fn verify_brick(
     max_error: u8,
     limits: &Limits,
 ) -> Result<u8, Error> {
+    vvf_core::expenditure::measure(vvf_core::expenditure::Operation::Verify, Some(bytes.len() as u64), || {
     let count = u32::try_from(video.frames.len()).map_err(|_| Error::Limit("frames"))?;
     let scene = parse_scene(bytes, limits)?;
     let field = &scene.field;
@@ -259,6 +487,7 @@ pub fn verify_brick(
         return Err(Error::Invalid("brick error bound violated"));
     }
     Ok(worst)
+    })
 }
 
 /// Reconstructs tile `tile`'s full timeline from a brick source, loading its
@@ -269,6 +498,7 @@ pub fn tile_timeline<S: BrickSource>(
     tile: usize,
     limits: &Limits,
 ) -> Result<Video, Error> {
+    vvf_core::expenditure::measure(vvf_core::expenditure::Operation::Timeline, None, || {
     let plan = source.plan();
     if tile >= plan.tile_count() {
         return Err(Error::Invalid("tile index"));
@@ -305,6 +535,7 @@ pub fn tile_timeline<S: BrickSource>(
         timebase_num,
         timebase_den,
         frames,
+    })
     })
 }
 

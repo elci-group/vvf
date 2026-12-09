@@ -67,7 +67,10 @@ fn main() -> Result<(), Error> {
     let video = source_read(&mut std::io::BufReader::new(file), &limits)?;
     let tile: u32 = args[1].parse().map_err(|_| Error::Invalid("tile"))?;
     let window: usize = args[2].parse().map_err(|_| Error::Invalid("window"))?;
-    let max_bricks: usize = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(usize::MAX);
+    let max_bricks: usize = args
+        .get(3)
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(usize::MAX);
     let stride: usize = args.get(4).and_then(|s| s.parse().ok()).unwrap_or(1);
     vvf_compiler::plan_reuse::set_enabled(false);
     vvf_compiler::helpers::set_late_join(false);
@@ -88,7 +91,9 @@ fn main() -> Result<(), Error> {
         max_knots: 2,
         ..limits
     };
-    println!("f0\tx0\ty0\tpixels\tt_brick_ms\tbrick_plans\tbrick_planner_ms\tt_plan_ms\twork_per_px");
+    println!(
+        "f0\tx0\ty0\tpixels\tt_brick_ms\tbrick_plans\tbrick_planner_ms\tt_plan_ms\twork_per_px"
+    );
     let mut index = 0usize;
     'all: for f0 in (0..video.frames.len()).step_by(window) {
         if f0 + window > video.frames.len() {
@@ -107,14 +112,23 @@ fn main() -> Result<(), Error> {
                 let n = (samples.width * samples.height) as u64;
                 planner_profile::take();
                 let started = Instant::now();
-                let bytes =
-                    compile_brick_with(&samples, &full, &limits, BrickSearch::MotionOrModulation, true)?;
+                let bytes = compile_brick_with(
+                    &samples,
+                    &full,
+                    &limits,
+                    BrickSearch::MotionOrModulation,
+                    true,
+                )?;
                 let t_brick = started.elapsed().as_nanos();
                 full_bytes += bytes.len() as u64;
                 let counts = planner_profile::take();
-                let get = |c: &[(&str, u64)], k: &str| c.iter().find(|(n, _)| *n == k).map_or(0, |(_, v)| *v);
+                let get = |c: &[(&str, u64)], k: &str| {
+                    c.iter().find(|(n, _)| *n == k).map_or(0, |(_, v)| *v)
+                };
                 let brick_plans = get(&counts, "plans");
-                let brick_planner = get(&counts, "ns_prep") + get(&counts, "ns_search") + get(&counts, "ns_rebuild");
+                let brick_planner = get(&counts, "ns_prep")
+                    + get(&counts, "ns_search")
+                    + get(&counts, "ns_rebuild");
                 add(&mut in_brick, counts);
 
                 let started = Instant::now();
@@ -125,7 +139,13 @@ fn main() -> Result<(), Error> {
                 add(&mut planner, counts);
                 // The same brick with piecewise gates impossible.
                 let started = Instant::now();
-                let bytes = compile_brick_with(&samples, &full, &no_piecewise, BrickSearch::MotionOrModulation, true)?;
+                let bytes = compile_brick_with(
+                    &samples,
+                    &full,
+                    &no_piecewise,
+                    BrickSearch::MotionOrModulation,
+                    true,
+                )?;
                 nopw_ns += started.elapsed().as_nanos();
                 nopw_bytes += bytes.len() as u64;
                 planner_profile::take();
@@ -147,7 +167,8 @@ fn main() -> Result<(), Error> {
     let ms = |ns: f64| ns / 1e6;
     eprintln!("bricks={bricks} pixels={pixels}");
     eprintln!("== full pass-2 brick (compile_brick_with) ==");
-    let planner_in_brick = g(&in_brick, "ns_prep") + g(&in_brick, "ns_search") + g(&in_brick, "ns_rebuild");
+    let planner_in_brick =
+        g(&in_brick, "ns_prep") + g(&in_brick, "ns_search") + g(&in_brick, "ns_rebuild");
     eprintln!(
         "brick_ms={:.0} pixel_plans={} plans_per_pixel={:.2} planner_ms={:.0} planner_share={:.1}%",
         ms(brick_ns as f64),

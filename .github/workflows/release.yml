@@ -1,0 +1,82 @@
+name: release
+
+# Push a tag such as v0.0.6 to build the CLI binaries and publish a GitHub
+# release. Asset names carry no version, so the website can link to
+# releases/latest/download/<name>.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to (re)build, e.g. v0.0.6"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            asset: vvf-x86_64-linux.tar.gz
+          - os: windows-latest
+            asset: vvf-x86_64-windows.zip
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo fetch --locked
+      - name: Test
+        run: cargo test --workspace --release --locked --offline
+      - name: Build
+        run: cargo build --release --locked --offline -p vvf-cli --bins
+      - name: Package (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          mkdir -p dist/vvf
+          cp target/release/vvf target/release/vvf-audio README.md LICENSE VERSION dist/vvf/
+          tar -C dist -czf "${{ matrix.asset }}" vvf
+          sha256sum "${{ matrix.asset }}" > "${{ matrix.asset }}.sha256"
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist/vvf | Out-Null
+          Copy-Item target/release/vvf.exe, target/release/vvf-audio.exe, README.md, LICENSE, VERSION dist/vvf/
+          Compress-Archive -Path dist/vvf -DestinationPath "${{ matrix.asset }}"
+          $hash = (Get-FileHash "${{ matrix.asset }}" -Algorithm SHA256).Hash.ToLower()
+          "$hash  ${{ matrix.asset }}" | Out-File -Encoding ascii "${{ matrix.asset }}.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: ${{ matrix.asset }}*
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create or update the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* --title "VVF $TAG" --notes "Experimental reference build of VVF $TAG. See README.md and the website for scope and measured results." --prerelease
+          fi

@@ -1,0 +1,2629 @@
+{
+  "schema": "vvf.kev.corpus-study/v1",
+  "qualification": false,
+  "methodology": "Fixed native 128x128 crop/span cases, 3 repeats, all candidates independently decoded and conventional winner byte-checked. Fixed candidate order; initial scene compilation excluded from candidate timing. Hypothetical heuristic pruning regret only: no encoding policy changed. Source splits are recorded in the protocol and per case; no production qualification. RSS is whole probe per fixture. Nominal timebase 1/30.",
+  "exact_errors": 0,
+  "byte_mismatches": 0,
+  "peak_rss_kib": 15532,
+  "summary": [
+    {
+      "source_programme": "music",
+      "cases": 12,
+      "winners": {
+        "programme": 6,
+        "replan": 6,
+        "samples": 0
+      },
+      "heuristic_accuracy": 0.5,
+      "cost_weighted_accuracy": 0.29433981960399747,
+      "heuristic_storage_regret_percent": 19.603934265529933,
+      "worst_case_regret_percent": 31.77526457771322,
+      "candidate_construction_ns": {
+        "median": 172308332.0,
+        "p95": 599145412,
+        "min": 51973040,
+        "max": 599145412
+      },
+      "feature_overhead_percent": {
+        "median": 1.1031088085444185,
+        "p95": 3.2033194675226113,
+        "min": 0.3006694277166503,
+        "max": 3.2033194675226113
+      }
+    }
+  ],
+  "records": [
+    {
+      "case_id": "music-0-top-left-8",
+      "source_programme": "music",
+      "source": "experiments/hdp-6HNFGLCaVFI/source/youtube-1080.mp4",
+      "seconds": 0,
+      "x": 0,
+      "y": 0,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "validation",
+      "fixture_sha256": "a6619f482fee91a315f76cdcd8705d39b6ce11077c435ccc696142e130c27762",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 8,
+        "sampled_pairs": 112,
+        "repeated_fraction": 1.0,
+        "mean_absolute_delta": 0.0,
+        "gate_density": 0.125,
+        "constant_coverage": 1.0,
+        "linear_coverage": 0.0,
+        "raw_coverage": 0.0,
+        "piecewise_coverage": 0.0
+      },
+      "feature_ns": 709284,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 145,
+              "planning_ns": 7999728,
+              "decode_ns": 5178523,
+              "exact": true,
+              "feature_ns": 23499,
+              "compile_ns": 11038554,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 131072,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 53293
+            },
+            {
+              "candidate": "replan",
+              "bytes": 145,
+              "planning_ns": 7165226,
+              "decode_ns": 4643777,
+              "exact": true,
+              "feature_ns": 23499,
+              "compile_ns": 11038554,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 131072,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 53293
+            },
+            {
+              "candidate": "samples",
+              "bytes": 656,
+              "planning_ns": 48805451,
+              "decode_ns": 22112367,
+              "exact": true,
+              "feature_ns": 23499,
+              "compile_ns": 11038554,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 131072,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 53293
+            }
+          ],
+          "peak_rss_kib": 6920
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 145,
+              "planning_ns": 6490755,
+              "decode_ns": 6621204,
+              "exact": true,
+              "feature_ns": 4298,
+              "compile_ns": 8009164,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 131072,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 42855
+            },
+            {
+              "candidate": "replan",
+              "bytes": 145,
+              "planning_ns": 7044513,
+              "decode_ns": 4484510,
+              "exact": true,
+              "feature_ns": 4298,
+              "compile_ns": 8009164,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 131072,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 42855
+            },
+            {
+              "candidate": "samples",
+              "bytes": 656,
+              "planning_ns": 38437772,
+              "decode_ns": 28065011,
+              "exact": true,
+              "feature_ns": 4298,
+              "compile_ns": 8009164,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 131072,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 42855
+            }
+          ],
+          "peak_rss_kib": 6988
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 145,
+              "planning_ns": 3233293,
+              "decode_ns": 3566583,
+              "exact": true,
+              "feature_ns": 3998,
+              "compile_ns": 5359983,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 131072,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 42065
+            },
+            {
+              "candidate": "replan",
+              "bytes": 145,
+              "planning_ns": 6966277,
+              "decode_ns": 3579036,
+              "exact": true,
+              "feature_ns": 3998,
+              "compile_ns": 5359983,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 131072,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 42065
+            },
+            {
+              "candidate": "samples",
+              "bytes": 656,
+              "planning_ns": 37993994,
+              "decode_ns": 21462389,
+              "exact": true,
+              "feature_ns": 3998,
+              "compile_ns": 5359983,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 131072,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 42065
+            }
+          ],
+          "peak_rss_kib": 7000
+        }
+      ],
+      "winner": "programme",
+      "heuristic": "programme",
+      "heuristic_storage_optimal": true,
+      "heuristic_regret_bytes": 0,
+      "reference_bytes": 145,
+      "heuristic_bytes": 145,
+      "candidate_construction_ns": 51973040
+    },
+    {
+      "case_id": "music-0-top-left-32",
+      "source_programme": "music",
+      "source": "experiments/hdp-6HNFGLCaVFI/source/youtube-1080.mp4",
+      "seconds": 0,
+      "x": 0,
+      "y": 0,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "validation",
+      "fixture_sha256": "106f0647ae10a6516b1ab2968038161e287ef40d1b22ca047531ed768e594ef1",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 32,
+        "sampled_pairs": 256,
+        "repeated_fraction": 1.0,
+        "mean_absolute_delta": 0.0,
+        "gate_density": 0.03125,
+        "constant_coverage": 1.0,
+        "linear_coverage": 0.0,
+        "raw_coverage": 0.0,
+        "piecewise_coverage": 0.0
+      },
+      "feature_ns": 2096447,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 145,
+              "planning_ns": 3871930,
+              "decode_ns": 5193424,
+              "exact": true,
+              "feature_ns": 8342,
+              "compile_ns": 25457104,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 524288,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 69850
+            },
+            {
+              "candidate": "replan",
+              "bytes": 145,
+              "planning_ns": 16884828,
+              "decode_ns": 5313463,
+              "exact": true,
+              "feature_ns": 8342,
+              "compile_ns": 25457104,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 524288,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 69850
+            },
+            {
+              "candidate": "samples",
+              "bytes": 2473,
+              "planning_ns": 179309986,
+              "decode_ns": 93201721,
+              "exact": true,
+              "feature_ns": 8342,
+              "compile_ns": 25457104,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 524288,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 69850
+            }
+          ],
+          "peak_rss_kib": 9884
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 145,
+              "planning_ns": 3281288,
+              "decode_ns": 5285399,
+              "exact": true,
+              "feature_ns": 5621,
+              "compile_ns": 16127392,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 524288,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 34201
+            },
+            {
+              "candidate": "replan",
+              "bytes": 145,
+              "planning_ns": 13495627,
+              "decode_ns": 4904379,
+              "exact": true,
+              "feature_ns": 5621,
+              "compile_ns": 16127392,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 524288,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 34201
+            },
+            {
+              "candidate": "samples",
+              "bytes": 2473,
+              "planning_ns": 183927663,
+              "decode_ns": 115796162,
+              "exact": true,
+              "feature_ns": 5621,
+              "compile_ns": 16127392,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 524288,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 34201
+            }
+          ],
+          "peak_rss_kib": 10136
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 145,
+              "planning_ns": 2406779,
+              "decode_ns": 4186558,
+              "exact": true,
+              "feature_ns": 5398,
+              "compile_ns": 12695862,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 524288,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 34436
+            },
+            {
+              "candidate": "replan",
+              "bytes": 145,
+              "planning_ns": 10110673,
+              "decode_ns": 3942305,
+              "exact": true,
+              "feature_ns": 5398,
+              "compile_ns": 12695862,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 524288,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 34436
+            },
+            {
+              "candidate": "samples",
+              "bytes": 2473,
+              "planning_ns": 205781765,
+              "decode_ns": 528007459,
+              "exact": true,
+              "feature_ns": 5398,
+              "compile_ns": 12695862,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 524288,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 34436
+            }
+          ],
+          "peak_rss_kib": 10024
+        }
+      ],
+      "winner": "programme",
+      "heuristic": "programme",
+      "heuristic_storage_optimal": true,
+      "heuristic_regret_bytes": 0,
+      "reference_bytes": 145,
+      "heuristic_bytes": 145,
+      "candidate_construction_ns": 200704578
+    },
+    {
+      "case_id": "music-0-centre-8",
+      "source_programme": "music",
+      "source": "experiments/hdp-6HNFGLCaVFI/source/youtube-1080.mp4",
+      "seconds": 0,
+      "x": 896,
+      "y": 476,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "validation",
+      "fixture_sha256": "3a5045a672eba8c6b7fa034f84363b767fb9fa01d8b50f4fcb7de439f772a235",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 8,
+        "sampled_pairs": 112,
+        "repeated_fraction": 1.0,
+        "mean_absolute_delta": 0.0,
+        "gate_density": 0.125,
+        "constant_coverage": 1.0,
+        "linear_coverage": 0.0,
+        "raw_coverage": 0.0,
+        "piecewise_coverage": 0.0
+      },
+      "feature_ns": 2015767,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 302,
+              "planning_ns": 6098080,
+              "decode_ns": 6422362,
+              "exact": true,
+              "feature_ns": 9005,
+              "compile_ns": 11651948,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 131072,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 81046
+            },
+            {
+              "candidate": "replan",
+              "bytes": 302,
+              "planning_ns": 8746808,
+              "decode_ns": 4053417,
+              "exact": true,
+              "feature_ns": 9005,
+              "compile_ns": 11651948,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 131072,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 81046
+            },
+            {
+              "candidate": "samples",
+              "bytes": 817,
+              "planning_ns": 46122332,
+              "decode_ns": 21449521,
+              "exact": true,
+              "feature_ns": 9005,
+              "compile_ns": 11651948,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 131072,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 81046
+            }
+          ],
+          "peak_rss_kib": 6820
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 302,
+              "planning_ns": 6270234,
+              "decode_ns": 5316658,
+              "exact": true,
+              "feature_ns": 4391,
+              "compile_ns": 7615679,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 131072,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 46534
+            },
+            {
+              "candidate": "replan",
+              "bytes": 302,
+              "planning_ns": 8880450,
+              "decode_ns": 4334291,
+              "exact": true,
+              "feature_ns": 4391,
+              "compile_ns": 7615679,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 131072,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 46534
+            },
+            {
+              "candidate": "samples",
+              "bytes": 817,
+              "planning_ns": 51334306,
+              "decode_ns": 22457284,
+              "exact": true,
+              "feature_ns": 4391,
+              "compile_ns": 7615679,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 131072,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 46534
+            }
+          ],
+          "peak_rss_kib": 7004
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 302,
+              "planning_ns": 5080978,
+              "decode_ns": 7335167,
+              "exact": true,
+              "feature_ns": 4803,
+              "compile_ns": 8006557,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 131072,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 62588
+            },
+            {
+              "candidate": "replan",
+              "bytes": 302,
+              "planning_ns": 10671716,
+              "decode_ns": 3484163,
+              "exact": true,
+              "feature_ns": 4803,
+              "compile_ns": 8006557,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 131072,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 62588
+            },
+            {
+              "candidate": "samples",
+              "bytes": 817,
+              "planning_ns": 47948912,
+              "decode_ns": 20010959,
+              "exact": true,
+              "feature_ns": 4803,
+              "compile_ns": 8006557,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 131072,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 62588
+            }
+          ],
+          "peak_rss_kib": 6876
+        }
+      ],
+      "winner": "programme",
+      "heuristic": "programme",
+      "heuristic_storage_optimal": true,
+      "heuristic_regret_bytes": 0,
+      "reference_bytes": 302,
+      "heuristic_bytes": 302,
+      "candidate_construction_ns": 62927442
+    },
+    {
+      "case_id": "music-0-centre-32",
+      "source_programme": "music",
+      "source": "experiments/hdp-6HNFGLCaVFI/source/youtube-1080.mp4",
+      "seconds": 0,
+      "x": 896,
+      "y": 476,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "validation",
+      "fixture_sha256": "57387248a8d2fd6e2ab1fff5eff6d05d0a8d37e581668c78ff813d0dbac9533b",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 32,
+        "sampled_pairs": 256,
+        "repeated_fraction": 1.0,
+        "mean_absolute_delta": 0.0,
+        "gate_density": 0.03134918212890625,
+        "constant_coverage": 1.0,
+        "linear_coverage": 0.0,
+        "raw_coverage": 0.0,
+        "piecewise_coverage": 0.0
+      },
+      "feature_ns": 4006372,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 321,
+              "planning_ns": 7474766,
+              "decode_ns": 5731568,
+              "exact": true,
+              "feature_ns": 12003,
+              "compile_ns": 21853764,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16436,
+                "constant": 524288,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 96688
+            },
+            {
+              "candidate": "replan",
+              "bytes": 321,
+              "planning_ns": 13177715,
+              "decode_ns": 5528009,
+              "exact": true,
+              "feature_ns": 12003,
+              "compile_ns": 21853764,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16436,
+                "constant": 524288,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 96688
+            },
+            {
+              "candidate": "samples",
+              "bytes": 2642,
+              "planning_ns": 187379999,
+              "decode_ns": 109775731,
+              "exact": true,
+              "feature_ns": 12003,
+              "compile_ns": 21853764,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16436,
+                "constant": 524288,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 96688
+            }
+          ],
+          "peak_rss_kib": 9896
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 321,
+              "planning_ns": 3380921,
+              "decode_ns": 6577609,
+              "exact": true,
+              "feature_ns": 5610,
+              "compile_ns": 13038970,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16436,
+                "constant": 524288,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 31848
+            },
+            {
+              "candidate": "replan",
+              "bytes": 321,
+              "planning_ns": 16161483,
+              "decode_ns": 5715990,
+              "exact": true,
+              "feature_ns": 5610,
+              "compile_ns": 13038970,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16436,
+                "constant": 524288,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 31848
+            },
+            {
+              "candidate": "samples",
+              "bytes": 2642,
+              "planning_ns": 198189707,
+              "decode_ns": 109742976,
+              "exact": true,
+              "feature_ns": 5610,
+              "compile_ns": 13038970,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16436,
+                "constant": 524288,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 31848
+            }
+          ],
+          "peak_rss_kib": 10028
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 321,
+              "planning_ns": 3355939,
+              "decode_ns": 5263252,
+              "exact": true,
+              "feature_ns": 4485,
+              "compile_ns": 10417810,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16436,
+                "constant": 524288,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 34402
+            },
+            {
+              "candidate": "replan",
+              "bytes": 321,
+              "planning_ns": 13352060,
+              "decode_ns": 4931008,
+              "exact": true,
+              "feature_ns": 4485,
+              "compile_ns": 10417810,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16436,
+                "constant": 524288,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 34402
+            },
+            {
+              "candidate": "samples",
+              "bytes": 2642,
+              "planning_ns": 176865024,
+              "decode_ns": 85525408,
+              "exact": true,
+              "feature_ns": 4485,
+              "compile_ns": 10417810,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16436,
+                "constant": 524288,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 34402
+            }
+          ],
+          "peak_rss_kib": 10300
+        }
+      ],
+      "winner": "programme",
+      "heuristic": "programme",
+      "heuristic_storage_optimal": true,
+      "heuristic_regret_bytes": 0,
+      "reference_bytes": 321,
+      "heuristic_bytes": 321,
+      "candidate_construction_ns": 204112980
+    },
+    {
+      "case_id": "music-0-bottom-right-8",
+      "source_programme": "music",
+      "source": "experiments/hdp-6HNFGLCaVFI/source/youtube-1080.mp4",
+      "seconds": 0,
+      "x": 1792,
+      "y": 952,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "validation",
+      "fixture_sha256": "a6619f482fee91a315f76cdcd8705d39b6ce11077c435ccc696142e130c27762",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 8,
+        "sampled_pairs": 112,
+        "repeated_fraction": 1.0,
+        "mean_absolute_delta": 0.0,
+        "gate_density": 0.125,
+        "constant_coverage": 1.0,
+        "linear_coverage": 0.0,
+        "raw_coverage": 0.0,
+        "piecewise_coverage": 0.0
+      },
+      "feature_ns": 1649376,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 145,
+              "planning_ns": 6650377,
+              "decode_ns": 3843436,
+              "exact": true,
+              "feature_ns": 9535,
+              "compile_ns": 11050809,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 131072,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 127662
+            },
+            {
+              "candidate": "replan",
+              "bytes": 145,
+              "planning_ns": 7243205,
+              "decode_ns": 3438476,
+              "exact": true,
+              "feature_ns": 9535,
+              "compile_ns": 11050809,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 131072,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 127662
+            },
+            {
+              "candidate": "samples",
+              "bytes": 656,
+              "planning_ns": 41789055,
+              "decode_ns": 20234411,
+              "exact": true,
+              "feature_ns": 9535,
+              "compile_ns": 11050809,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 131072,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 127662
+            }
+          ],
+          "peak_rss_kib": 6948
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 145,
+              "planning_ns": 3243664,
+              "decode_ns": 3550000,
+              "exact": true,
+              "feature_ns": 2061,
+              "compile_ns": 4004620,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 131072,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 53457
+            },
+            {
+              "candidate": "replan",
+              "bytes": 145,
+              "planning_ns": 7076558,
+              "decode_ns": 3469599,
+              "exact": true,
+              "feature_ns": 2061,
+              "compile_ns": 4004620,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 131072,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 53457
+            },
+            {
+              "candidate": "samples",
+              "bytes": 656,
+              "planning_ns": 44757978,
+              "decode_ns": 32181140,
+              "exact": true,
+              "feature_ns": 2061,
+              "compile_ns": 4004620,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 131072,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 53457
+            }
+          ],
+          "peak_rss_kib": 6940
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 145,
+              "planning_ns": 6139337,
+              "decode_ns": 8637954,
+              "exact": true,
+              "feature_ns": 4206,
+              "compile_ns": 9172613,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 131072,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 68394
+            },
+            {
+              "candidate": "replan",
+              "bytes": 145,
+              "planning_ns": 18888271,
+              "decode_ns": 7023956,
+              "exact": true,
+              "feature_ns": 4206,
+              "compile_ns": 9172613,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 131072,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 68394
+            },
+            {
+              "candidate": "samples",
+              "bytes": 656,
+              "planning_ns": 55730804,
+              "decode_ns": 21537300,
+              "exact": true,
+              "feature_ns": 4206,
+              "compile_ns": 9172613,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 131072,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 68394
+            }
+          ],
+          "peak_rss_kib": 7004
+        }
+      ],
+      "winner": "programme",
+      "heuristic": "programme",
+      "heuristic_storage_optimal": true,
+      "heuristic_regret_bytes": 0,
+      "reference_bytes": 145,
+      "heuristic_bytes": 145,
+      "candidate_construction_ns": 58140520
+    },
+    {
+      "case_id": "music-0-bottom-right-32",
+      "source_programme": "music",
+      "source": "experiments/hdp-6HNFGLCaVFI/source/youtube-1080.mp4",
+      "seconds": 0,
+      "x": 1792,
+      "y": 952,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "validation",
+      "fixture_sha256": "106f0647ae10a6516b1ab2968038161e287ef40d1b22ca047531ed768e594ef1",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 32,
+        "sampled_pairs": 256,
+        "repeated_fraction": 1.0,
+        "mean_absolute_delta": 0.0,
+        "gate_density": 0.03125,
+        "constant_coverage": 1.0,
+        "linear_coverage": 0.0,
+        "raw_coverage": 0.0,
+        "piecewise_coverage": 0.0
+      },
+      "feature_ns": 2414914,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 145,
+              "planning_ns": 3267897,
+              "decode_ns": 5172445,
+              "exact": true,
+              "feature_ns": 7360,
+              "compile_ns": 13980516,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 524288,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 55499
+            },
+            {
+              "candidate": "replan",
+              "bytes": 145,
+              "planning_ns": 12721707,
+              "decode_ns": 4739886,
+              "exact": true,
+              "feature_ns": 7360,
+              "compile_ns": 13980516,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 524288,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 55499
+            },
+            {
+              "candidate": "samples",
+              "bytes": 2473,
+              "planning_ns": 222043851,
+              "decode_ns": 83896815,
+              "exact": true,
+              "feature_ns": 7360,
+              "compile_ns": 13980516,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 524288,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 55499
+            }
+          ],
+          "peak_rss_kib": 10032
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 145,
+              "planning_ns": 3141265,
+              "decode_ns": 5148372,
+              "exact": true,
+              "feature_ns": 6393,
+              "compile_ns": 11919052,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 524288,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 31228
+            },
+            {
+              "candidate": "replan",
+              "bytes": 145,
+              "planning_ns": 20916684,
+              "decode_ns": 7648260,
+              "exact": true,
+              "feature_ns": 6393,
+              "compile_ns": 11919052,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 524288,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 31228
+            },
+            {
+              "candidate": "samples",
+              "bytes": 2473,
+              "planning_ns": 202654442,
+              "decode_ns": 97407095,
+              "exact": true,
+              "feature_ns": 6393,
+              "compile_ns": 11919052,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 524288,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 31228
+            }
+          ],
+          "peak_rss_kib": 10072
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 145,
+              "planning_ns": 3212603,
+              "decode_ns": 5134785,
+              "exact": true,
+              "feature_ns": 5436,
+              "compile_ns": 10829326,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 524288,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 31593
+            },
+            {
+              "candidate": "replan",
+              "bytes": 145,
+              "planning_ns": 13215680,
+              "decode_ns": 5865245,
+              "exact": true,
+              "feature_ns": 5436,
+              "compile_ns": 10829326,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 524288,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 31593
+            },
+            {
+              "candidate": "samples",
+              "bytes": 2473,
+              "planning_ns": 173701001,
+              "decode_ns": 81072541,
+              "exact": true,
+              "feature_ns": 5436,
+              "compile_ns": 10829326,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 524288,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 31593
+            }
+          ],
+          "peak_rss_kib": 10356
+        }
+      ],
+      "winner": "programme",
+      "heuristic": "programme",
+      "heuristic_storage_optimal": true,
+      "heuristic_regret_bytes": 0,
+      "reference_bytes": 145,
+      "heuristic_bytes": 145,
+      "candidate_construction_ns": 219082725
+    },
+    {
+      "case_id": "music-120-top-left-8",
+      "source_programme": "music",
+      "source": "experiments/hdp-6HNFGLCaVFI/source/youtube-1080.mp4",
+      "seconds": 120,
+      "x": 0,
+      "y": 0,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "validation",
+      "fixture_sha256": "7b64808b894175c63aa585a849baaf10f97bf4dbf34841b9e1e30396a151a071",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 8,
+        "sampled_pairs": 112,
+        "repeated_fraction": 0.044642857142857144,
+        "mean_absolute_delta": 0.03335667600373483,
+        "gate_density": 0.1656341552734375,
+        "constant_coverage": 0.147491455078125,
+        "linear_coverage": 0.07862091064453125,
+        "raw_coverage": 0.7738876342773438,
+        "piecewise_coverage": 0.0
+      },
+      "feature_ns": 1335791,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 9924,
+              "planning_ns": 29694754,
+              "decode_ns": 13834912,
+              "exact": true,
+              "feature_ns": 5651,
+              "compile_ns": 14751665,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 21710,
+                "constant": 19332,
+                "linear": 10305,
+                "raw": 101435,
+                "piecewise": 0
+              },
+              "field_feature_ns": 138646
+            },
+            {
+              "candidate": "replan",
+              "bytes": 9571,
+              "planning_ns": 35802179,
+              "decode_ns": 14202804,
+              "exact": true,
+              "feature_ns": 5651,
+              "compile_ns": 14751665,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 21710,
+                "constant": 19332,
+                "linear": 10305,
+                "raw": 101435,
+                "piecewise": 0
+              },
+              "field_feature_ns": 138646
+            },
+            {
+              "candidate": "samples",
+              "bytes": 11621,
+              "planning_ns": 40507776,
+              "decode_ns": 26023998,
+              "exact": true,
+              "feature_ns": 5651,
+              "compile_ns": 14751665,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 21710,
+                "constant": 19332,
+                "linear": 10305,
+                "raw": 101435,
+                "piecewise": 0
+              },
+              "field_feature_ns": 138646
+            }
+          ],
+          "peak_rss_kib": 11512
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 9924,
+              "planning_ns": 45322102,
+              "decode_ns": 20130248,
+              "exact": true,
+              "feature_ns": 3868,
+              "compile_ns": 9583488,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 21710,
+                "constant": 19332,
+                "linear": 10305,
+                "raw": 101435,
+                "piecewise": 0
+              },
+              "field_feature_ns": 142403
+            },
+            {
+              "candidate": "replan",
+              "bytes": 9571,
+              "planning_ns": 36211424,
+              "decode_ns": 14303222,
+              "exact": true,
+              "feature_ns": 3868,
+              "compile_ns": 9583488,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 21710,
+                "constant": 19332,
+                "linear": 10305,
+                "raw": 101435,
+                "piecewise": 0
+              },
+              "field_feature_ns": 142403
+            },
+            {
+              "candidate": "samples",
+              "bytes": 11621,
+              "planning_ns": 39815257,
+              "decode_ns": 21980405,
+              "exact": true,
+              "feature_ns": 3868,
+              "compile_ns": 9583488,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 21710,
+                "constant": 19332,
+                "linear": 10305,
+                "raw": 101435,
+                "piecewise": 0
+              },
+              "field_feature_ns": 142403
+            }
+          ],
+          "peak_rss_kib": 11324
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 9924,
+              "planning_ns": 26112083,
+              "decode_ns": 13752004,
+              "exact": true,
+              "feature_ns": 4369,
+              "compile_ns": 9459124,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 21710,
+                "constant": 19332,
+                "linear": 10305,
+                "raw": 101435,
+                "piecewise": 0
+              },
+              "field_feature_ns": 63130
+            },
+            {
+              "candidate": "replan",
+              "bytes": 9571,
+              "planning_ns": 41200009,
+              "decode_ns": 14121125,
+              "exact": true,
+              "feature_ns": 4369,
+              "compile_ns": 9459124,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 21710,
+                "constant": 19332,
+                "linear": 10305,
+                "raw": 101435,
+                "piecewise": 0
+              },
+              "field_feature_ns": 63130
+            },
+            {
+              "candidate": "samples",
+              "bytes": 11621,
+              "planning_ns": 40149710,
+              "decode_ns": 21753418,
+              "exact": true,
+              "feature_ns": 4369,
+              "compile_ns": 9459124,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 21710,
+                "constant": 19332,
+                "linear": 10305,
+                "raw": 101435,
+                "piecewise": 0
+              },
+              "field_feature_ns": 63130
+            }
+          ],
+          "peak_rss_kib": 11416
+        }
+      ],
+      "winner": "replan",
+      "heuristic": "samples",
+      "heuristic_storage_optimal": false,
+      "heuristic_regret_bytes": 2050,
+      "reference_bytes": 9571,
+      "heuristic_bytes": 11621,
+      "candidate_construction_ns": 106055888
+    },
+    {
+      "case_id": "music-120-top-left-32",
+      "source_programme": "music",
+      "source": "experiments/hdp-6HNFGLCaVFI/source/youtube-1080.mp4",
+      "seconds": 120,
+      "x": 0,
+      "y": 0,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "validation",
+      "fixture_sha256": "4ad187104ea85a68e84bfb89426ac44e441d422cf073ff1c7a91a4d66004663d",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 32,
+        "sampled_pairs": 256,
+        "repeated_fraction": 0.21484375,
+        "mean_absolute_delta": 0.01735089869281046,
+        "gate_density": 0.03854942321777344,
+        "constant_coverage": 0.027965545654296875,
+        "linear_coverage": 0.010080337524414062,
+        "raw_coverage": 0.9619541168212891,
+        "piecewise_coverage": 0.0
+      },
+      "feature_ns": 1480432,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 61443,
+              "planning_ns": 142694177,
+              "decode_ns": 60272625,
+              "exact": true,
+              "feature_ns": 9231,
+              "compile_ns": 42728582,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 20211,
+                "constant": 14662,
+                "linear": 5285,
+                "raw": 504341,
+                "piecewise": 0
+              },
+              "field_feature_ns": 105593
+            },
+            {
+              "candidate": "replan",
+              "bytes": 61350,
+              "planning_ns": 153488283,
+              "decode_ns": 54972713,
+              "exact": true,
+              "feature_ns": 9231,
+              "compile_ns": 42728582,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 20211,
+                "constant": 14662,
+                "linear": 5285,
+                "raw": 504341,
+                "piecewise": 0
+              },
+              "field_feature_ns": 105593
+            },
+            {
+              "candidate": "samples",
+              "bytes": 70446,
+              "planning_ns": 186857253,
+              "decode_ns": 91983658,
+              "exact": true,
+              "feature_ns": 9231,
+              "compile_ns": 42728582,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 20211,
+                "constant": 14662,
+                "linear": 5285,
+                "raw": 504341,
+                "piecewise": 0
+              },
+              "field_feature_ns": 105593
+            }
+          ],
+          "peak_rss_kib": 13680
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 61443,
+              "planning_ns": 123604975,
+              "decode_ns": 63653529,
+              "exact": true,
+              "feature_ns": 5460,
+              "compile_ns": 48084111,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 20211,
+                "constant": 14662,
+                "linear": 5285,
+                "raw": 504341,
+                "piecewise": 0
+              },
+              "field_feature_ns": 76411
+            },
+            {
+              "candidate": "replan",
+              "bytes": 61350,
+              "planning_ns": 153124126,
+              "decode_ns": 52099865,
+              "exact": true,
+              "feature_ns": 5460,
+              "compile_ns": 48084111,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 20211,
+                "constant": 14662,
+                "linear": 5285,
+                "raw": 504341,
+                "piecewise": 0
+              },
+              "field_feature_ns": 76411
+            },
+            {
+              "candidate": "samples",
+              "bytes": 70446,
+              "planning_ns": 196196167,
+              "decode_ns": 109933322,
+              "exact": true,
+              "feature_ns": 5460,
+              "compile_ns": 48084111,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 20211,
+                "constant": 14662,
+                "linear": 5285,
+                "raw": 504341,
+                "piecewise": 0
+              },
+              "field_feature_ns": 76411
+            }
+          ],
+          "peak_rss_kib": 13916
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 61443,
+              "planning_ns": 152456016,
+              "decode_ns": 88921201,
+              "exact": true,
+              "feature_ns": 6047,
+              "compile_ns": 54769758,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 20211,
+                "constant": 14662,
+                "linear": 5285,
+                "raw": 504341,
+                "piecewise": 0
+              },
+              "field_feature_ns": 88321
+            },
+            {
+              "candidate": "replan",
+              "bytes": 61350,
+              "planning_ns": 222308506,
+              "decode_ns": 60989909,
+              "exact": true,
+              "feature_ns": 6047,
+              "compile_ns": 54769758,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 20211,
+                "constant": 14662,
+                "linear": 5285,
+                "raw": 504341,
+                "piecewise": 0
+              },
+              "field_feature_ns": 88321
+            },
+            {
+              "candidate": "samples",
+              "bytes": 70446,
+              "planning_ns": 203817956,
+              "decode_ns": 147079258,
+              "exact": true,
+              "feature_ns": 6047,
+              "compile_ns": 54769758,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 20211,
+                "constant": 14662,
+                "linear": 5285,
+                "raw": 504341,
+                "piecewise": 0
+              },
+              "field_feature_ns": 88321
+            }
+          ],
+          "peak_rss_kib": 13740
+        }
+      ],
+      "winner": "replan",
+      "heuristic": "samples",
+      "heuristic_storage_optimal": false,
+      "heuristic_regret_bytes": 9096,
+      "reference_bytes": 61350,
+      "heuristic_bytes": 70446,
+      "candidate_construction_ns": 492378627
+    },
+    {
+      "case_id": "music-120-centre-8",
+      "source_programme": "music",
+      "source": "experiments/hdp-6HNFGLCaVFI/source/youtube-1080.mp4",
+      "seconds": 120,
+      "x": 896,
+      "y": 476,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "validation",
+      "fixture_sha256": "cdf4790765771af4ce5df30392e66f4220560f215b6c2c9705379de539616054",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 8,
+        "sampled_pairs": 112,
+        "repeated_fraction": 0.15178571428571427,
+        "mean_absolute_delta": 0.006209150326797385,
+        "gate_density": 0.1309661865234375,
+        "constant_coverage": 0.01070404052734375,
+        "linear_coverage": 0.0160675048828125,
+        "raw_coverage": 0.9732284545898438,
+        "piecewise_coverage": 0.0
+      },
+      "feature_ns": 1291179,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 20110,
+              "planning_ns": 35653662,
+              "decode_ns": 27169777,
+              "exact": true,
+              "feature_ns": 4930,
+              "compile_ns": 19398539,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17166,
+                "constant": 1403,
+                "linear": 2106,
+                "raw": 127563,
+                "piecewise": 0
+              },
+              "field_feature_ns": 104627
+            },
+            {
+              "candidate": "replan",
+              "bytes": 19276,
+              "planning_ns": 57302097,
+              "decode_ns": 17903218,
+              "exact": true,
+              "feature_ns": 4930,
+              "compile_ns": 19398539,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17166,
+                "constant": 1403,
+                "linear": 2106,
+                "raw": 127563,
+                "piecewise": 0
+              },
+              "field_feature_ns": 104627
+            },
+            {
+              "candidate": "samples",
+              "bytes": 25401,
+              "planning_ns": 52083849,
+              "decode_ns": 27539252,
+              "exact": true,
+              "feature_ns": 4930,
+              "compile_ns": 19398539,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17166,
+                "constant": 1403,
+                "linear": 2106,
+                "raw": 127563,
+                "piecewise": 0
+              },
+              "field_feature_ns": 104627
+            }
+          ],
+          "peak_rss_kib": 9976
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 20110,
+              "planning_ns": 38069293,
+              "decode_ns": 19463816,
+              "exact": true,
+              "feature_ns": 4767,
+              "compile_ns": 15989238,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17166,
+                "constant": 1403,
+                "linear": 2106,
+                "raw": 127563,
+                "piecewise": 0
+              },
+              "field_feature_ns": 87397
+            },
+            {
+              "candidate": "replan",
+              "bytes": 19276,
+              "planning_ns": 64271152,
+              "decode_ns": 20414986,
+              "exact": true,
+              "feature_ns": 4767,
+              "compile_ns": 15989238,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17166,
+                "constant": 1403,
+                "linear": 2106,
+                "raw": 127563,
+                "piecewise": 0
+              },
+              "field_feature_ns": 87397
+            },
+            {
+              "candidate": "samples",
+              "bytes": 25401,
+              "planning_ns": 43613188,
+              "decode_ns": 21594537,
+              "exact": true,
+              "feature_ns": 4767,
+              "compile_ns": 15989238,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17166,
+                "constant": 1403,
+                "linear": 2106,
+                "raw": 127563,
+                "piecewise": 0
+              },
+              "field_feature_ns": 87397
+            }
+          ],
+          "peak_rss_kib": 9800
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 20110,
+              "planning_ns": 50445424,
+              "decode_ns": 18479936,
+              "exact": true,
+              "feature_ns": 12228,
+              "compile_ns": 16302908,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17166,
+                "constant": 1403,
+                "linear": 2106,
+                "raw": 127563,
+                "piecewise": 0
+              },
+              "field_feature_ns": 101821
+            },
+            {
+              "candidate": "replan",
+              "bytes": 19276,
+              "planning_ns": 49911600,
+              "decode_ns": 17829067,
+              "exact": true,
+              "feature_ns": 12228,
+              "compile_ns": 16302908,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17166,
+                "constant": 1403,
+                "linear": 2106,
+                "raw": 127563,
+                "piecewise": 0
+              },
+              "field_feature_ns": 101821
+            },
+            {
+              "candidate": "samples",
+              "bytes": 25401,
+              "planning_ns": 48540696,
+              "decode_ns": 28278354,
+              "exact": true,
+              "feature_ns": 12228,
+              "compile_ns": 16302908,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17166,
+                "constant": 1403,
+                "linear": 2106,
+                "raw": 127563,
+                "piecewise": 0
+              },
+              "field_feature_ns": 101821
+            }
+          ],
+          "peak_rss_kib": 9908
+        }
+      ],
+      "winner": "replan",
+      "heuristic": "samples",
+      "heuristic_storage_optimal": false,
+      "heuristic_regret_bytes": 6125,
+      "reference_bytes": 19276,
+      "heuristic_bytes": 25401,
+      "candidate_construction_ns": 143912086
+    },
+    {
+      "case_id": "music-120-centre-32",
+      "source_programme": "music",
+      "source": "experiments/hdp-6HNFGLCaVFI/source/youtube-1080.mp4",
+      "seconds": 120,
+      "x": 896,
+      "y": 476,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "validation",
+      "fixture_sha256": "711bc9d9461cab55ba8d254371126512ba6647fe22cd58c6a37547661931e0dd",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 32,
+        "sampled_pairs": 256,
+        "repeated_fraction": 0.1328125,
+        "mean_absolute_delta": 0.006801470588235294,
+        "gate_density": 0.03341865539550781,
+        "constant_coverage": 0.005985260009765625,
+        "linear_coverage": 0.0045070648193359375,
+        "raw_coverage": 0.9895076751708984,
+        "piecewise_coverage": 0.0
+      },
+      "feature_ns": 2518842,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 75156,
+              "planning_ns": 178553775,
+              "decode_ns": 90745435,
+              "exact": true,
+              "feature_ns": 9843,
+              "compile_ns": 78411640,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17521,
+                "constant": 3138,
+                "linear": 2363,
+                "raw": 518787,
+                "piecewise": 0
+              },
+              "field_feature_ns": 111973
+            },
+            {
+              "candidate": "replan",
+              "bytes": 74025,
+              "planning_ns": 157870182,
+              "decode_ns": 54804013,
+              "exact": true,
+              "feature_ns": 9843,
+              "compile_ns": 78411640,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17521,
+                "constant": 3138,
+                "linear": 2363,
+                "raw": 518787,
+                "piecewise": 0
+              },
+              "field_feature_ns": 111973
+            },
+            {
+              "candidate": "samples",
+              "bytes": 86132,
+              "planning_ns": 194594967,
+              "decode_ns": 103233942,
+              "exact": true,
+              "feature_ns": 9843,
+              "compile_ns": 78411640,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17521,
+                "constant": 3138,
+                "linear": 2363,
+                "raw": 518787,
+                "piecewise": 0
+              },
+              "field_feature_ns": 111973
+            }
+          ],
+          "peak_rss_kib": 13468
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 75156,
+              "planning_ns": 142937905,
+              "decode_ns": 65719025,
+              "exact": true,
+              "feature_ns": 10058,
+              "compile_ns": 64571528,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17521,
+                "constant": 3138,
+                "linear": 2363,
+                "raw": 518787,
+                "piecewise": 0
+              },
+              "field_feature_ns": 88707
+            },
+            {
+              "candidate": "replan",
+              "bytes": 74025,
+              "planning_ns": 184732693,
+              "decode_ns": 64111573,
+              "exact": true,
+              "feature_ns": 10058,
+              "compile_ns": 64571528,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17521,
+                "constant": 3138,
+                "linear": 2363,
+                "raw": 518787,
+                "piecewise": 0
+              },
+              "field_feature_ns": 88707
+            },
+            {
+              "candidate": "samples",
+              "bytes": 86132,
+              "planning_ns": 235858944,
+              "decode_ns": 165388073,
+              "exact": true,
+              "feature_ns": 10058,
+              "compile_ns": 64571528,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17521,
+                "constant": 3138,
+                "linear": 2363,
+                "raw": 518787,
+                "piecewise": 0
+              },
+              "field_feature_ns": 88707
+            }
+          ],
+          "peak_rss_kib": 13564
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 75156,
+              "planning_ns": 178602582,
+              "decode_ns": 86724789,
+              "exact": true,
+              "feature_ns": 5787,
+              "compile_ns": 61197730,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17521,
+                "constant": 3138,
+                "linear": 2363,
+                "raw": 518787,
+                "piecewise": 0
+              },
+              "field_feature_ns": 104737
+            },
+            {
+              "candidate": "replan",
+              "bytes": 74025,
+              "planning_ns": 193854131,
+              "decode_ns": 64467237,
+              "exact": true,
+              "feature_ns": 5787,
+              "compile_ns": 61197730,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17521,
+                "constant": 3138,
+                "linear": 2363,
+                "raw": 518787,
+                "piecewise": 0
+              },
+              "field_feature_ns": 104737
+            },
+            {
+              "candidate": "samples",
+              "bytes": 86132,
+              "planning_ns": 248613756,
+              "decode_ns": 121452540,
+              "exact": true,
+              "feature_ns": 5787,
+              "compile_ns": 61197730,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17521,
+                "constant": 3138,
+                "linear": 2363,
+                "raw": 518787,
+                "piecewise": 0
+              },
+              "field_feature_ns": 104737
+            }
+          ],
+          "peak_rss_kib": 13472
+        }
+      ],
+      "winner": "replan",
+      "heuristic": "samples",
+      "heuristic_storage_optimal": false,
+      "heuristic_regret_bytes": 12107,
+      "reference_bytes": 74025,
+      "heuristic_bytes": 86132,
+      "candidate_construction_ns": 599145412
+    },
+    {
+      "case_id": "music-120-bottom-right-8",
+      "source_programme": "music",
+      "source": "experiments/hdp-6HNFGLCaVFI/source/youtube-1080.mp4",
+      "seconds": 120,
+      "x": 1792,
+      "y": 952,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "validation",
+      "fixture_sha256": "c34d106c6251a7af16e43c4d7e931ef2d43cb0e3e14791151460b3f5c7d008e4",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 8,
+        "sampled_pairs": 112,
+        "repeated_fraction": 0.35714285714285715,
+        "mean_absolute_delta": 0.003979925303454715,
+        "gate_density": 0.2334747314453125,
+        "constant_coverage": 0.5786361694335938,
+        "linear_coverage": 0.080230712890625,
+        "raw_coverage": 0.34113311767578125,
+        "piecewise_coverage": 0.0
+      },
+      "feature_ns": 1108244,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 10985,
+              "planning_ns": 26901682,
+              "decode_ns": 15228237,
+              "exact": true,
+              "feature_ns": 4657,
+              "compile_ns": 13670499,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 30602,
+                "constant": 75843,
+                "linear": 10516,
+                "raw": 44713,
+                "piecewise": 0
+              },
+              "field_feature_ns": 254350
+            },
+            {
+              "candidate": "replan",
+              "bytes": 8166,
+              "planning_ns": 44626693,
+              "decode_ns": 16751913,
+              "exact": true,
+              "feature_ns": 4657,
+              "compile_ns": 13670499,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 30602,
+                "constant": 75843,
+                "linear": 10516,
+                "raw": 44713,
+                "piecewise": 0
+              },
+              "field_feature_ns": 254350
+            },
+            {
+              "candidate": "samples",
+              "bytes": 10691,
+              "planning_ns": 50396999,
+              "decode_ns": 28246724,
+              "exact": true,
+              "feature_ns": 4657,
+              "compile_ns": 13670499,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 30602,
+                "constant": 75843,
+                "linear": 10516,
+                "raw": 44713,
+                "piecewise": 0
+              },
+              "field_feature_ns": 254350
+            }
+          ],
+          "peak_rss_kib": 11360
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 10985,
+              "planning_ns": 17608345,
+              "decode_ns": 14069467,
+              "exact": true,
+              "feature_ns": 4141,
+              "compile_ns": 7931251,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 30602,
+                "constant": 75843,
+                "linear": 10516,
+                "raw": 44713,
+                "piecewise": 0
+              },
+              "field_feature_ns": 109716
+            },
+            {
+              "candidate": "replan",
+              "bytes": 8166,
+              "planning_ns": 33210751,
+              "decode_ns": 13322375,
+              "exact": true,
+              "feature_ns": 4141,
+              "compile_ns": 7931251,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 30602,
+                "constant": 75843,
+                "linear": 10516,
+                "raw": 44713,
+                "piecewise": 0
+              },
+              "field_feature_ns": 109716
+            },
+            {
+              "candidate": "samples",
+              "bytes": 10691,
+              "planning_ns": 49524980,
+              "decode_ns": 27900842,
+              "exact": true,
+              "feature_ns": 4141,
+              "compile_ns": 7931251,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 30602,
+                "constant": 75843,
+                "linear": 10516,
+                "raw": 44713,
+                "piecewise": 0
+              },
+              "field_feature_ns": 109716
+            }
+          ],
+          "peak_rss_kib": 11096
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 10985,
+              "planning_ns": 17654733,
+              "decode_ns": 12011471,
+              "exact": true,
+              "feature_ns": 2671,
+              "compile_ns": 6769163,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 30602,
+                "constant": 75843,
+                "linear": 10516,
+                "raw": 44713,
+                "piecewise": 0
+              },
+              "field_feature_ns": 120940
+            },
+            {
+              "candidate": "replan",
+              "bytes": 8166,
+              "planning_ns": 32579529,
+              "decode_ns": 12849487,
+              "exact": true,
+              "feature_ns": 2671,
+              "compile_ns": 6769163,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 30602,
+                "constant": 75843,
+                "linear": 10516,
+                "raw": 44713,
+                "piecewise": 0
+              },
+              "field_feature_ns": 120940
+            },
+            {
+              "candidate": "samples",
+              "bytes": 10691,
+              "planning_ns": 47225287,
+              "decode_ns": 32153715,
+              "exact": true,
+              "feature_ns": 2671,
+              "compile_ns": 6769163,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 30602,
+                "constant": 75843,
+                "linear": 10516,
+                "raw": 44713,
+                "piecewise": 0
+              },
+              "field_feature_ns": 120940
+            }
+          ],
+          "peak_rss_kib": 11316
+        }
+      ],
+      "winner": "replan",
+      "heuristic": "samples",
+      "heuristic_storage_optimal": false,
+      "heuristic_regret_bytes": 2525,
+      "reference_bytes": 8166,
+      "heuristic_bytes": 10691,
+      "candidate_construction_ns": 100390464
+    },
+    {
+      "case_id": "music-120-bottom-right-32",
+      "source_programme": "music",
+      "source": "experiments/hdp-6HNFGLCaVFI/source/youtube-1080.mp4",
+      "seconds": 120,
+      "x": 1792,
+      "y": 952,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "validation",
+      "fixture_sha256": "dc4ba961ad278f16b69fd4dbbc7465ebd0e63207c2f3cfaa25a7ee280602d7a2",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 32,
+        "sampled_pairs": 256,
+        "repeated_fraction": 0.3515625,
+        "mean_absolute_delta": 0.0038347630718954247,
+        "gate_density": 0.08657646179199219,
+        "constant_coverage": 0.2588481903076172,
+        "linear_coverage": 0.04952239990234375,
+        "raw_coverage": 0.6916294097900391,
+        "piecewise_coverage": 0.0
+      },
+      "feature_ns": 2460975,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 44622,
+              "planning_ns": 111283387,
+              "decode_ns": 75380552,
+              "exact": true,
+              "feature_ns": 7201,
+              "compile_ns": 52250163,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 45391,
+                "constant": 135711,
+                "linear": 25964,
+                "raw": 362613,
+                "piecewise": 0
+              },
+              "field_feature_ns": 218887
+            },
+            {
+              "candidate": "replan",
+              "bytes": 38596,
+              "planning_ns": 171481949,
+              "decode_ns": 48686400,
+              "exact": true,
+              "feature_ns": 7201,
+              "compile_ns": 52250163,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 45391,
+                "constant": 135711,
+                "linear": 25964,
+                "raw": 362613,
+                "piecewise": 0
+              },
+              "field_feature_ns": 218887
+            },
+            {
+              "candidate": "samples",
+              "bytes": 48290,
+              "planning_ns": 185264721,
+              "decode_ns": 118019535,
+              "exact": true,
+              "feature_ns": 7201,
+              "compile_ns": 52250163,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 45391,
+                "constant": 135711,
+                "linear": 25964,
+                "raw": 362613,
+                "piecewise": 0
+              },
+              "field_feature_ns": 218887
+            }
+          ],
+          "peak_rss_kib": 15424
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 44622,
+              "planning_ns": 100881913,
+              "decode_ns": 52161694,
+              "exact": true,
+              "feature_ns": 6570,
+              "compile_ns": 44783571,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 45391,
+                "constant": 135711,
+                "linear": 25964,
+                "raw": 362613,
+                "piecewise": 0
+              },
+              "field_feature_ns": 199049
+            },
+            {
+              "candidate": "replan",
+              "bytes": 38596,
+              "planning_ns": 151177734,
+              "decode_ns": 52287649,
+              "exact": true,
+              "feature_ns": 6570,
+              "compile_ns": 44783571,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 45391,
+                "constant": 135711,
+                "linear": 25964,
+                "raw": 362613,
+                "piecewise": 0
+              },
+              "field_feature_ns": 199049
+            },
+            {
+              "candidate": "samples",
+              "bytes": 48290,
+              "planning_ns": 189229822,
+              "decode_ns": 93054859,
+              "exact": true,
+              "feature_ns": 6570,
+              "compile_ns": 44783571,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 45391,
+                "constant": 135711,
+                "linear": 25964,
+                "raw": 362613,
+                "piecewise": 0
+              },
+              "field_feature_ns": 199049
+            }
+          ],
+          "peak_rss_kib": 15532
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 44622,
+              "planning_ns": 129085521,
+              "decode_ns": 60862798,
+              "exact": true,
+              "feature_ns": 5285,
+              "compile_ns": 56091522,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 45391,
+                "constant": 135711,
+                "linear": 25964,
+                "raw": 362613,
+                "piecewise": 0
+              },
+              "field_feature_ns": 189472
+            },
+            {
+              "candidate": "replan",
+              "bytes": 38596,
+              "planning_ns": 176744454,
+              "decode_ns": 80028328,
+              "exact": true,
+              "feature_ns": 5285,
+              "compile_ns": 56091522,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 45391,
+                "constant": 135711,
+                "linear": 25964,
+                "raw": 362613,
+                "piecewise": 0
+              },
+              "field_feature_ns": 189472
+            },
+            {
+              "candidate": "samples",
+              "bytes": 48290,
+              "planning_ns": 185966020,
+              "decode_ns": 89083838,
+              "exact": true,
+              "feature_ns": 5285,
+              "compile_ns": 56091522,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 45391,
+                "constant": 135711,
+                "linear": 25964,
+                "raw": 362613,
+                "piecewise": 0
+              },
+              "field_feature_ns": 189472
+            }
+          ],
+          "peak_rss_kib": 15244
+        }
+      ],
+      "winner": "replan",
+      "heuristic": "samples",
+      "heuristic_storage_optimal": false,
+      "heuristic_regret_bytes": 9694,
+      "reference_bytes": 38596,
+      "heuristic_bytes": 48290,
+      "candidate_construction_ns": 468731356
+    }
+  ]
+}

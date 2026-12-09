@@ -3,7 +3,8 @@
 use std::{
     fs::{File, OpenOptions},
     io::{BufReader, BufWriter, Read, Write},
-    path::Path,
+    path::{Path, PathBuf},
+    sync::atomic::{AtomicU64, Ordering},
 };
 use vvf_container::audio::{
     lane::{AudioLane, LaneError, LaneOptions},
@@ -27,20 +28,101 @@ fn lane_error(e: LaneError) -> Error {
         LaneError::WorkerPanicked => "audio decode worker panicked",
     })
 }
-// Delete only outputs this invocation created if a later stage fails.
-struct Output<'a> {
-    path: &'a str,
+// Stage beside the destination, then atomically link into place without clobbering.
+pub(super) struct Output {
+    final_path: PathBuf,
+    staging_path: PathBuf,
+    sync_file: File,
     committed: bool,
 }
-impl Drop for Output<'_> {
+static STAGING_ID: AtomicU64 = AtomicU64::new(0);
+impl Output {
+    pub(super) fn create(path: &str) -> Result<(Self, File), Error> {
+        let final_path = PathBuf::from(path);
+        match std::fs::symlink_metadata(&final_path) {
+            Ok(_) => {
+                return Err(io(std::io::Error::new(
+                    std::io::ErrorKind::AlreadyExists,
+                    "audio output already exists",
+                )));
+            }
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+            Err(error) => return Err(io(error)),
+        }
+        let parent = final_path
+            .parent()
+            .filter(|p| !p.as_os_str().is_empty())
+            .unwrap_or(Path::new("."));
+        if final_path.file_name().is_none() {
+            return Err(Error::Invalid("invalid audio output path"));
+        }
+        let mut last_error = None;
+        for _ in 0..64 {
+            let id = STAGING_ID.fetch_add(1, Ordering::Relaxed);
+            let staging_name = format!(".vvf-audio-{}-{id}.stage", std::process::id());
+            let staging_path = parent.join(staging_name);
+            match OpenOptions::new()
+                .write(true)
+                .read(true)
+                .create_new(true)
+                .open(&staging_path)
+            {
+                Ok(file) => {
+                    let sync_file = match file.try_clone() {
+                        Ok(file) => file,
+                        Err(error) => {
+                            drop(file);
+                            let _ = std::fs::remove_file(&staging_path);
+                            return Err(io(error));
+                        }
+                    };
+                    return Ok((
+                        Self {
+                            final_path,
+                            staging_path,
+                            sync_file,
+                            committed: false,
+                        },
+                        file,
+                    ));
+                }
+                Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {
+                    last_error = Some(error);
+                }
+                Err(error) => return Err(io(error)),
+            }
+        }
+        Err(io(last_error.unwrap_or_else(|| {
+            std::io::Error::new(
+                std::io::ErrorKind::AlreadyExists,
+                "audio staging name collision",
+            )
+        })))
+    }
+
+    pub(super) fn commit(&mut self) -> Result<(), Error> {
+        self.sync_file.sync_all().map_err(io)?;
+        // hard_link is an atomic create-if-absent operation on the same filesystem.
+        // If the platform/filesystem cannot provide it, publication fails closed.
+        std::fs::hard_link(&self.staging_path, &self.final_path).map_err(io)?;
+        self.committed = true;
+        let _ = std::fs::remove_file(&self.staging_path);
+        Ok(())
+    }
+}
+impl Drop for Output {
     fn drop(&mut self) {
         if !self.committed {
-            let _ = std::fs::remove_file(self.path);
+            let _ = std::fs::remove_file(&self.staging_path);
         }
     }
 }
 pub fn run(args: &[String]) -> Result<(), Error> {
-    let encode = args[0] == "audio-encode";
+    let encode = match args.first().map(String::as_str) {
+        Some("audio-encode") => true,
+        Some("audio-decode") => false,
+        _ => return Err(Error::Invalid("missing or unknown audio command")),
+    };
     let input = args.get(1).ok_or(Error::Invalid("missing audio input"))?;
     let mut output = None;
     let mut rate = None;
@@ -193,6 +275,7 @@ pub fn run(args: &[String]) -> Result<(), Error> {
             "--profile" if encode => {
                 options = match value.as_str() {
                     "default" => Options::default(),
+                    "balanced" => Options::balanced(),
                     "archival" => Options::archival(),
                     _ => return Err(Error::Invalid("unknown audio profile")),
                 }
@@ -209,16 +292,8 @@ pub fn run(args: &[String]) -> Result<(), Error> {
     let output = output.ok_or(Error::Invalid("missing audio output"))?;
     let source = File::open(input).map_err(io)?;
     let length = source.metadata().map_err(io)?.len();
-    // create_new protects both existing output and an input/output path collision.
-    let target = OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .open(Path::new(output))
-        .map_err(io)?;
-    let mut guard = Output {
-        path: output,
-        committed: false,
-    };
+    // Stage beside the final path; the final name remains absent until full validation.
+    let (mut guard, target) = Output::create(output)?;
     if encode {
         let mut source = BufReader::new(source);
         let (header, mut source): (Header, Box<dyn Read>) = if let Some(wav) =
@@ -331,7 +406,16 @@ pub fn run(args: &[String]) -> Result<(), Error> {
         }
         target.flush().map_err(io)?;
         let stats = lane.shutdown(wait).map_err(lane_error)?;
-        println!("audio_frames={} channels={} rate={} exact_format={:?} decode_blocks={} peak_decode_queue={} decode_reserved_bytes={}",header.frames,header.channels,header.rate,header.format,stats.decoded_blocks,stats.peak_queued_blocks,stats.reserved_bytes);
+        println!(
+            "audio_frames={} channels={} rate={} exact_format={:?} decode_blocks={} peak_decode_queue={} decode_reserved_bytes={}",
+            header.frames,
+            header.channels,
+            header.rate,
+            header.format,
+            stats.decoded_blocks,
+            stats.peak_queued_blocks,
+            stats.reserved_bytes
+        );
     } else {
         let mut decoder = Decoder::new(BufReader::new(source), limits).map_err(codec)?;
         let header = decoder.header();
@@ -347,7 +431,7 @@ pub fn run(args: &[String]) -> Result<(), Error> {
             header.frames, header.channels, header.rate, header.format
         );
     }
-    guard.committed = true;
+    guard.commit()?;
     Ok(())
 }
 
@@ -356,7 +440,9 @@ pub fn run(args: &[String]) -> Result<(), Error> {
 /// Only the data chunk's samples are encoded; other WAV chunks are not retained.
 mod wav {
     use super::{io, Error, Format};
-    use std::io::{BufRead, Read};
+    use std::io::{Read, Seek, SeekFrom};
+    const PCM_GUID: [u8; 16] = [1, 0, 0, 0, 0, 0, 16, 0, 128, 0, 0, 170, 0, 56, 155, 113];
+    const FLOAT_GUID: [u8; 16] = [3, 0, 0, 0, 0, 0, 16, 0, 128, 0, 0, 170, 0, 56, 155, 113];
     #[derive(Clone, Copy, Debug)]
     pub struct Wav {
         pub rate: u32,
@@ -373,77 +459,171 @@ mod wav {
     fn le(b: &[u8]) -> u64 {
         b.iter().rev().fold(0, |v, &x| (v << 8) | u64::from(x))
     }
-    fn take(input: &mut impl Read, n: usize) -> Result<Vec<u8>, Error> {
-        let mut b = vec![0; n];
+    fn read_header(input: &mut impl Read, b: &mut [u8]) -> Result<(), Error> {
         input
-            .read_exact(&mut b)
+            .read_exact(b)
             .map_err(|_| Error::Invalid("truncated WAV header"))?;
-        Ok(b)
+        Ok(())
     }
-    /// Returns None (consuming nothing) when the input is not RIFF/WAVE.
-    pub fn probe(input: &mut impl BufRead, length: u64) -> Result<Option<Wav>, Error> {
-        let head = input.fill_buf().map_err(io)?;
-        if head.len() < 12 || &head[..4] != b"RIFF" || &head[8..12] != b"WAVE" {
+    fn skip(input: &mut impl Read, mut bytes: u64) -> Result<(), Error> {
+        let mut scratch = [0u8; 8192];
+        while bytes > 0 {
+            let count = bytes.min(scratch.len() as u64) as usize;
+            input
+                .read_exact(&mut scratch[..count])
+                .map_err(|_| Error::Invalid("truncated WAV chunk"))?;
+            bytes -= count as u64;
+        }
+        Ok(())
+    }
+    fn parse_format(body: &[u8; 40], size: u32) -> Result<(u32, u16, Format, usize), Error> {
+        let original_tag = le(&body[0..2]) as u16;
+        let channels = le(&body[2..4]) as u16;
+        let rate = le(&body[4..8]) as u32;
+        let byte_rate = le(&body[8..12]) as u32;
+        let align = le(&body[12..14]) as u16;
+        let bits = le(&body[14..16]) as u16;
+        let tag = if original_tag == 0xfffe {
+            if size != 40 || le(&body[16..18]) != 22 {
+                return Err(Error::Invalid("invalid WAV extensible size"));
+            }
+            if le(&body[18..20]) as u16 != bits {
+                return Err(Error::Invalid("reduced WAV valid bits are unsupported"));
+            }
+            let channel_mask = le(&body[20..24]);
+            if channel_mask != 0 && channel_mask.count_ones() != u32::from(channels) {
+                return Err(Error::Invalid("invalid WAV channel mask"));
+            }
+            if body[24..40] == PCM_GUID {
+                1
+            } else if body[24..40] == FLOAT_GUID {
+                3
+            } else {
+                return Err(Error::Invalid("unsupported WAV extensible subtype"));
+            }
+        } else {
+            if !matches!(size, 16 | 18) || (size == 18 && le(&body[16..18]) != 0) {
+                return Err(Error::Invalid("unsupported WAV format extension"));
+            }
+            original_tag
+        };
+        let format = match (tag, bits) {
+            (1, 8 | 16 | 24 | 32) => Format::I32,
+            (3, 32) => Format::F32Bits,
+            _ => return Err(Error::Invalid("unsupported WAV sample format")),
+        };
+        if channels == 0 || channels > 32 || rate == 0 {
+            return Err(Error::Invalid("invalid WAV channels or sample rate"));
+        }
+        let bytes = usize::from(bits / 8);
+        let expected_align = bytes
+            .checked_mul(usize::from(channels))
+            .ok_or(Error::Invalid("invalid WAV geometry"))?;
+        let expected_rate = u64::from(rate) * expected_align as u64;
+        if bits % 8 != 0
+            || expected_align == 0
+            || usize::from(align) != expected_align
+            || expected_rate > u64::from(u32::MAX)
+            || u64::from(byte_rate) != expected_rate
+        {
+            return Err(Error::Invalid("invalid WAV geometry"));
+        }
+        Ok((rate, channels, format, bytes))
+    }
+    /// Returns None (consuming nothing) for non-RIFF input. A recognized RIFF
+    /// file is parsed to its declared end before the data payload is exposed.
+    pub fn probe(input: &mut (impl Read + Seek), length: u64) -> Result<Option<Wav>, Error> {
+        let start = input.stream_position().map_err(io)?;
+        let mut magic = [0u8; 4];
+        match input.read_exact(&mut magic) {
+            Ok(()) => {}
+            Err(error) if error.kind() == std::io::ErrorKind::UnexpectedEof => {
+                input.seek(SeekFrom::Start(start)).map_err(io)?;
+                return Ok(None);
+            }
+            Err(error) => return Err(io(error)),
+        }
+        if magic == *b"RF64" || magic == *b"BW64" || magic == *b"RIFX" {
+            return Err(Error::Invalid("unsupported WAV container"));
+        }
+        if &magic != b"RIFF" {
+            input.seek(SeekFrom::Start(start)).map_err(io)?;
             return Ok(None);
         }
-        input.consume(12);
-        let mut at = 12u64;
-        let mut fmt: Option<(u16, u16, u32, u16, u16)> = None;
-        loop {
-            let chunk = take(input, 8)?;
-            let size = le(&chunk[4..8]);
-            at += 8;
-            if &chunk[..4] == b"data" {
-                let (tag, channels, rate, align, bits) =
-                    fmt.ok_or(Error::Invalid("WAV data before fmt chunk"))?;
-                let bytes = usize::from(bits / 8);
-                let format = match (tag, bits) {
-                    (1, 8 | 16 | 24 | 32) => Format::I32,
-                    (3, 32) => Format::F32Bits,
-                    _ => return Err(Error::Invalid("unsupported WAV sample format")),
-                };
-                if channels == 0
-                    || bits % 8 != 0
-                    || usize::from(align) != bytes * usize::from(channels)
-                    || size > length - at
-                    || size % u64::from(align) != 0
-                {
-                    return Err(Error::Invalid("invalid WAV geometry"));
-                }
-                return Ok(Some(Wav {
-                    rate,
-                    channels,
-                    format,
-                    bytes,
-                    data: size,
-                }));
-            }
-            let padded = size + (size & 1);
-            if padded > length.saturating_sub(at) || padded > 1 << 24 {
-                return Err(Error::Invalid("invalid WAV chunk"));
-            }
-            let body = take(input, padded as usize)?;
-            at += padded;
-            if &chunk[..4] == b"fmt " {
-                if size < 16 {
-                    return Err(Error::Invalid("invalid WAV fmt chunk"));
-                }
-                let mut tag = le(&body[0..2]) as u16;
-                if tag == 0xfffe {
-                    if size < 40 {
-                        return Err(Error::Invalid("invalid WAV fmt chunk"));
-                    }
-                    tag = le(&body[24..26]) as u16;
-                }
-                fmt = Some((
-                    tag,
-                    le(&body[2..4]) as u16,
-                    le(&body[4..8]) as u32,
-                    le(&body[12..14]) as u16,
-                    le(&body[14..16]) as u16,
-                ));
-            }
+        let mut rest = [0u8; 8];
+        read_header(input, &mut rest)?;
+        if &rest[4..8] != b"WAVE" {
+            return Err(Error::Invalid("invalid RIFF/WAVE signature"));
         }
+        let riff_size = le(&rest[0..4]);
+        let riff_end = riff_size
+            .checked_add(8)
+            .ok_or(Error::Invalid("invalid RIFF extent"))?;
+        if riff_size < 4 || riff_end != length {
+            return Err(Error::Invalid("invalid RIFF extent"));
+        }
+        let mut at = 12u64;
+        let mut fmt = None;
+        let mut data = None;
+        while at < riff_end {
+            if riff_end - at < 8 {
+                return Err(Error::Invalid("truncated WAV chunk header"));
+            }
+            let mut chunk = [0u8; 8];
+            read_header(input, &mut chunk)?;
+            let size = le(&chunk[4..8]);
+            at = at
+                .checked_add(8)
+                .ok_or(Error::Invalid("RIFF offset overflow"))?;
+            let padded = size
+                .checked_add(size & 1)
+                .ok_or(Error::Invalid("invalid WAV chunk"))?;
+            if padded > riff_end - at {
+                return Err(Error::Invalid("invalid WAV chunk extent"));
+            }
+            if &chunk[..4] == b"fmt " {
+                if fmt.is_some() {
+                    return Err(Error::Invalid("duplicate WAV fmt chunk"));
+                }
+                if !(16..=40).contains(&size) {
+                    return Err(Error::Invalid("unsupported WAV fmt size"));
+                }
+                let mut body = [0u8; 40];
+                read_header(input, &mut body[..size as usize])?;
+                fmt = Some(parse_format(&body, size as u32)?);
+                if padded > size {
+                    skip(input, 1)?;
+                }
+            } else if &chunk[..4] == b"data" {
+                if data.is_some() {
+                    return Err(Error::Invalid("duplicate WAV data chunk"));
+                }
+                if fmt.is_none() {
+                    return Err(Error::Invalid("WAV data before fmt chunk"));
+                }
+                data = Some((at, size));
+                input.seek(SeekFrom::Current(padded as i64)).map_err(io)?;
+            } else {
+                skip(input, padded)?;
+            }
+            at = at
+                .checked_add(padded)
+                .ok_or(Error::Invalid("RIFF offset overflow"))?;
+        }
+        let (rate, channels, format, bytes) = fmt.ok_or(Error::Invalid("missing WAV fmt chunk"))?;
+        let (data_offset, data_size) = data.ok_or(Error::Invalid("missing WAV data chunk"))?;
+        let align = bytes * usize::from(channels);
+        if data_size % align as u64 != 0 {
+            return Err(Error::Invalid("invalid WAV data alignment"));
+        }
+        input.seek(SeekFrom::Start(data_offset)).map_err(io)?;
+        Ok(Some(Wav {
+            rate,
+            channels,
+            format,
+            bytes,
+            data: data_size,
+        }))
     }
     /// Converts the data chunk into interleaved little-endian 32-bit samples.
     pub struct Samples<R> {

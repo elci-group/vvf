@@ -352,16 +352,42 @@ pub fn parse_brick(
     brick: usize,
     limits: &Limits,
 ) -> Result<Scene, Error> {
+    parse_brick_in(bytes, Geometry::of(index), brick, limits)
+}
+
+/// What checking a brick needs of its file's index: the plan and timebase.
+/// Copied into a fetched brick's job, so the job needs no index.
+#[derive(Clone, Copy)]
+struct Geometry {
+    plan: TilePlan,
+    timebase: (u32, u32),
+}
+
+impl Geometry {
+    fn of(index: &TiledIndex) -> Self {
+        Self {
+            plan: index.plan,
+            timebase: (index.timebase_num, index.timebase_den),
+        }
+    }
+}
+
+fn parse_brick_in(
+    bytes: &[u8],
+    geometry: Geometry,
+    brick: usize,
+    limits: &Limits,
+) -> Result<Scene, Error> {
     if is_tiled(bytes) {
         return Err(Error::Invalid("nested tiled brick"));
     }
     let scene = crate::parse_scene(bytes, limits)?;
-    let (tile, window) = index.plan.brick(brick);
-    let rect = index.plan.tile(tile);
-    let (start, end) = index.plan.window(window);
+    let (tile, window) = geometry.plan.brick(brick);
+    let rect = geometry.plan.tile(tile);
+    let (start, end) = geometry.plan.window(window);
     let field = &scene.field;
     if (field.width, field.height, field.frame_count) != (rect.width, rect.height, end - start)
-        || (field.timebase_num, field.timebase_den) != (index.timebase_num, index.timebase_den)
+        || (field.timebase_num, field.timebase_den) != geometry.timebase
     {
         return Err(Error::Invalid("tiled brick geometry"));
     }
@@ -421,15 +447,12 @@ impl<R: Read + Seek> vvf_core::tiled::BrickSource for TiledFile<R> {
             Ok(bytes) => bytes,
             Err(error) => return Some(Err(error)),
         };
-        if !matches!(
-            crate::coded::coded_mode(&bytes),
-            Some("samples" | "keyed-samples")
-        ) {
+        if !streams(&bytes) {
             return None;
         }
         Some(stream_samples_brick(
             &bytes,
-            &self.index,
+            Geometry::of(&self.index),
             brick,
             from,
             to,
@@ -437,6 +460,43 @@ impl<R: Read + Seek> vvf_core::tiled::BrickSource for TiledFile<R> {
             emit,
         ))
     }
+
+    fn brick_cost(&self, brick: usize) -> Option<u64> {
+        self.index.lengths.get(brick).copied()
+    }
+
+    /// Reads the brick's bytes; the job streams a version 13 samples brick
+    /// as [`Self::stream_brick`] does and parses any other as
+    /// [`Self::load_brick`] does.
+    fn fetch_brick(
+        &mut self,
+        brick: usize,
+        limits: &Limits,
+    ) -> Option<Result<vvf_core::tiled::BrickJob, Error>> {
+        let bytes = match read_brick(&mut self.reader, &self.index, brick, limits) {
+            Ok(bytes) => bytes,
+            Err(error) => return Some(Err(error)),
+        };
+        let geometry = Geometry::of(&self.index);
+        Some(Ok(Box::new(move |from, to, limits, emit| {
+            if streams(&bytes) {
+                stream_samples_brick(&bytes, geometry, brick, from, to, limits, emit)
+                    .map(|()| vvf_core::tiled::Expanded::Streamed)
+            } else {
+                parse_brick_in(&bytes, geometry, brick, limits)
+                    .map(|scene| vvf_core::tiled::Expanded::Scene(Box::new(scene)))
+            }
+        })))
+    }
+}
+
+/// Whether a brick is version 13 samples (or the research block-samples
+/// modes), which decode frame by frame.
+fn streams(bytes: &[u8]) -> bool {
+    matches!(
+        crate::coded::coded_mode(bytes),
+        Some("samples" | "keyed-samples" | "block-samples" | "keyed-block-samples")
+    )
 }
 
 /// [`TiledFile::stream_brick`] for a samples brick: the header must match the
@@ -444,16 +504,16 @@ impl<R: Read + Seek> vvf_core::tiled::BrickSource for TiledFile<R> {
 /// emitted frame the tile's pixel count.
 fn stream_samples_brick(
     bytes: &[u8],
-    index: &TiledIndex,
+    geometry: Geometry,
     brick: usize,
     from: u32,
     to: u32,
     limits: &Limits,
     emit: &mut vvf_core::tiled::FrameSink<'_>,
 ) -> Result<(), Error> {
-    let (tile, window) = index.plan.brick(brick);
-    let rect = index.plan.tile(tile);
-    let (start, end) = index.plan.window(window);
+    let (tile, window) = geometry.plan.brick(brick);
+    let rect = geometry.plan.tile(tile);
+    let (start, end) = geometry.plan.window(window);
     // Header: magic, u16 version, u16 flags, then u32 width, height,
     // timebase numerator, denominator and frame count.
     let field = |at: usize| {
@@ -465,8 +525,8 @@ fn stream_samples_brick(
     let expected = (
         Some(rect.width),
         Some(rect.height),
-        Some(index.timebase_num),
-        Some(index.timebase_den),
+        Some(geometry.timebase.0),
+        Some(geometry.timebase.1),
         Some(end - start),
     );
     if header != expected {

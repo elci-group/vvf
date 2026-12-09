@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VVFA converter</title>
+<meta name="description" content="Convert lossless audio (WAV, FLAC, AIFF, ALAC, WavPack) to VVF's exact .vvfa format. Every file is decoded back and checked sample by sample before download.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0b0b,#eef6f1);--soft:light-dark(#4b524e,#a9bcb2);--rule:light-dark(#0b0b0b,#2c4a3c);--em:#00a86b;--emk:light-dark(#007a4d,#3fd69a);--pink:light-dark(#ffd6e0,#3a1b25);--pinkk:light-dark(#8a1238,#ffb3c6);--panel:light-dark(#f4f7f5,#0b2219)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+a{color:var(--emk);text-underline-offset:3px}
+h1,h2{font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4.6vw,46px)}
+h2{font-size:22px;margin-bottom:8px}
+p{margin:0 0 10px;max-width:68ch}
+code{font:14px ui-monospace,Menlo,Consolas,monospace}
+.wrap{max-width:1040px;margin:0 auto;padding:0 max(5vw,16px)}
+header{border-bottom:2px solid var(--rule)}
+header .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:12px}
+.logo{font-weight:800;font-size:20px;color:var(--ink);text-decoration:none;margin-right:auto}
+.logo b{background:var(--em);color:#fff;padding:0 6px;margin-right:6px}
+.intro{padding-block:28px 18px}
+.intro p{font-size:18px;margin-top:12px}
+.drop{display:grid;place-items:center;text-align:center;gap:10px;min-height:240px;padding:28px;background:var(--pink);border:2px dashed var(--rule);border-radius:6px;cursor:pointer;transition:background .15s}
+.drop.over{background:color-mix(in srgb,var(--em) 25%,var(--pink))}
+.drop:focus-visible{outline:3px solid var(--em);outline-offset:3px}
+.drop strong{font-size:24px;font-weight:800;letter-spacing:-.01em}
+.drop span{color:var(--soft);font-size:15px}
+.wave{width:min(420px,100%);height:56px}
+.opts{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.opts label{flex:1 1 13em;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid var(--rule);border-radius:6px;background:var(--panel);cursor:pointer}
+.opts input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--em)}
+.opts b{display:block}
+.opts small{color:var(--soft);font-size:14px}
+.jobs{list-style:none;padding:0;margin:0 0 24px}
+.jobs li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:14px 0;border-top:1px solid color-mix(in srgb,var(--rule) 35%,transparent)}
+.jobs .name{font-weight:600;overflow-wrap:anywhere}
+.jobs .meta{grid-column:1/-1;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
+.bar{grid-column:1/-1;height:6px;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.bar i{display:block;height:100%;width:0;background:var(--em);transition:width .2s}
+.ok{color:var(--emk);font-weight:700}
+.err{color:var(--pinkk);font-weight:700}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:2px solid var(--em);background:var(--em);color:#fff;font:600 15px system-ui,sans-serif;text-decoration:none;border-radius:4px;white-space:nowrap}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:16px 32px;padding-block:22px;border-top:2px solid var(--rule)}
+.notes p{font-size:15px}
+.bat{background:var(--panel);border:1px solid var(--rule);border-left:6px solid var(--em);padding:16px 18px;margin:0 0 28px;border-radius:4px}
+footer{background:var(--em);color:#fff;padding:18px 0;font-size:15px}
+footer a{color:#fff}
+@media(prefers-reduced-motion:reduce){.drop,.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="/"><b>VVF</b>Audio converter</a>
+  <a href="https://github.com/elci-group/vvf">Source on GitHub</a>
+</div></header>
+<main class="wrap">
+  <section class="intro">
+    <h1>Lossless audio in, exact .vvfa out</h1>
+    <p>Drop WAV, FLAC, AIFF, ALAC, WavPack, TTA, APE or TAK files. Each is decoded, encoded with VVF's experimental audio codec, then decoded again and compared sample by sample before you can download it.</p>
+  </section>
+
+  <div id="drop" class="drop" role="button" tabindex="0" aria-describedby="limits" data-max="{{MAX_UPLOAD}}">
+    <svg class="wave" viewBox="0 0 420 56" aria-hidden="true"><path id="wavepath" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+    <strong>Drop audio files here</strong>
+    <span id="limits">or choose files · up to {{MAX_UPLOAD_MIB}} MiB and {{MAX_MINUTES}} minutes each</span>
+    <input id="file" type="file" multiple accept=".wav,.flac,.aif,.aiff,.aifc,.m4a,.alac,.wv,.tta,.ape,.tak,audio/wav,audio/flac,audio/aiff" hidden>
+  </div>
+
+  <fieldset class="opts" id="profile" data-default="{{PROFILE}}" style="border:0;padding:0">
+    <legend class="sr" style="position:absolute;left:-9999px">Compression profile</legend>
+    <label><input type="radio" name="profile" value="balanced"><span><b>Balanced</b><small>Rice and LPC coding, fast. Recommended.</small></span></label>
+    <label><input type="radio" name="profile" value="archival"><span><b>Archival</b><small>Every search on, smallest files, about 4× real time.</small></span></label>
+    <label><input type="radio" name="profile" value="default"><span><b>Basic</b><small>Simple predictors only, fastest and largest.</small></span></label>
+  </fieldset>
+
+  <ul class="jobs" id="jobs" aria-live="polite"></ul>
+
+  {{BRAVE}}
+
+  <section class="notes">
+    <div><h2>What is kept</h2><p>Every sample of the first audio stream, its rate and channel count, bit for bit. Integer samples are stored as exact 32-bit values and floats as their bit patterns. Tags, cover art and chapters are not kept.</p></div>
+    <div><h2>What is refused</h2><p>Lossy formats (MP3, AAC, Opus, Vorbis), A-law and µ-law, and 64-bit samples. Re-encoding a lossy file would only preserve its decoded output, so the service says no rather than pretend.</p></div>
+    <div><h2>Your files</h2><p>Uploads and results live in a private work directory for the length of one request and are deleted when it ends. Decode a .vvfa with <code>vvf-audio decode file.vvfa -o file.pcm</code>.</p></div>
+  </section>
+</main>
+<footer><div class="wrap">VVF is MIT licensed and experimental. <a href="https://github.com/elci-group/vvf">Repository</a> · <a href="https://github.com/elci-group/vvf/blob/main/docs/audio.md">Audio format notes</a></div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

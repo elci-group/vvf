@@ -247,14 +247,14 @@ Memory profiles are **independent** of the existing expert profiles (`--profile 
 
 | Memory profile | Encoder budget (target) |
 | --- | --- |
-| micro | 128 MiB |
-| low | 256 MiB |
 | consumer | 512 MiB |
 | balanced | 1 GiB |
 | performance | 2 GiB |
 | workstation | 4 GiB+ |
 
 These are engineering targets, not demonstrated capabilities.
+
+*Amended 2026-12-08:* the encoder budget defaults to 1 GiB, and `--memory-budget` accepts 512 MiB to 8 GiB, so the former `micro` (128 MiB) and `low` (256 MiB) profiles are withdrawn. `--memory-budget dynamic` moves the ledger's ceiling with available system memory within that range during the encode, while the plan is chosen for the 512 MiB floor. Tests and research runs that need smaller budgets set `VVF_ALLOW_ANY_MEMORY_BUDGET=1`; it is not a user option. Evidence below recorded with `micro`, `low` or no budget predates this amendment.
 
 ```
 vvf encode input.rgbv -o output.vvf \

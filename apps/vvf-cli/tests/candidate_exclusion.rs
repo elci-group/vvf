@@ -55,6 +55,10 @@ fn tiled_encode_reports_candidates_and_accepts_the_ablation() -> Result<()> {
             .find(|line| line.starts_with("candidates "))
             .ok_or("candidates line")?;
         assert!(line.contains("replan_skipped=0"), "{line}");
+        assert!(
+            line.contains("ranked=0 skipped_planner=0 skipped_samples=0"),
+            "{line}"
+        );
         assert!(!line.contains("programme=0/"), "{line}");
         files.push(std::fs::read(&target)?);
     }

@@ -1,0 +1,60 @@
+{
+  "fidelity":"inspection of approximate open-loop conditions; closed-loop rows are measurements",
+  "listening_conducted":false,
+  "hashes":[
+  {"asset":"iphone","profile":"balanced","sha256":"2fcc6e858dea8ad5e32a8a87709bc337f5200366953d06e61bc40b71bc1a8d52","path":"artifacts/audio-aud002/measurements/iphone-camera/balanced/serial-r1.vvfa"},
+  {"asset":"iphone","profile":"archival","sha256":"cc151afc5978218eb633feb0b9f105e1c5084f0eb841b61531c3d3307606797a","path":"artifacts/audio-aud002/measurements/iphone-camera/archival/serial-r1.vvfa"},
+  {"asset":"interview","profile":"balanced","sha256":"cfde0f552569828e1d552dc7329d8ceb1f34eee123c12048f3da7a6b319953fd","path":"artifacts/audio-aud002/measurements/opus-derived-interview/balanced/serial-r1.vvfa"},
+  {"asset":"interview","profile":"archival","sha256":"a51433ef782c067e8a4e54ad3bb8e84119a607a27e1a5343f43d8cb13a050f5f","path":"artifacts/audio-aud002/measurements/opus-derived-interview/archival/serial-r1.vvfa"},
+  {"asset":"suno","profile":"balanced","sha256":"c02b3fd5c7a21c2b3a252e7aeaa45e2fe1fe39e8f0c03ae6b84a8b660f24bb97","path":"artifacts/audio-aud002/measurements/suno-triggered/balanced/serial-r1.vvfa"},
+  {"asset":"suno","profile":"archival","sha256":"9621557fa9aadcddfdba0fd05ce3de86b109f9daf45bd9138a8b3cd4eed31494","path":"artifacts/audio-aud002/measurements/suno-triggered/archival/serial-r1.vvfa"}
+  ]
+,
+  "assets":[
+  {"asset":"iphone","profile":"balanced","wav_matches":true,"decode_us":17581,"lpc_index_us":1046,"lpc_spans":147,"lpc_samples":598922,"max_abs_coefficient":16122,"max_reflection":0.999999,"conditions":[
+    {"name":"cold_open","samples":598922,"max_abs_error":20501,"overflow_samples":0,"snr_db":0.000000,"growth_ratio":1.046437,"time_to_abs_32768_ms":null,"time_to_abs_1000000_ms":null,"corrections_retained":0.000000,"mismatched_samples":0,"classes":["stable"]}, 
+    {"name":"warm_withhold","samples":598922,"max_abs_error":299996951,"overflow_samples":0,"snr_db":-66.942850,"growth_ratio":8713604.670175,"time_to_abs_32768_ms":2316.041667,"time_to_abs_1000000_ms":2344.458333,"corrections_retained":0.000000,"mismatched_samples":0,"classes":["unstable_dynamics"]}, 
+    {"name":"state_mismatch_shift4","samples":598922,"max_abs_error":509771885,"overflow_samples":0,"snr_db":-69.296018,"growth_ratio":66593918.488282,"time_to_abs_32768_ms":2335.479167,"time_to_abs_1000000_ms":2362.520833,"corrections_retained":1.000000,"mismatched_samples":598596,"classes":["state_mismatch"]}, 
+    {"name":"closed_loop_shift4","samples":598922,"max_abs_error":15,"overflow_samples":0,"snr_db":48.437599,"growth_ratio":1.000236,"time_to_abs_32768_ms":null,"time_to_abs_1000000_ms":null,"corrections_retained":1.000000,"mismatched_samples":0,"classes":["quantisation_error"]}
+  ]
+},
+  {"asset":"iphone","profile":"archival","wav_matches":true,"decode_us":17359,"lpc_index_us":1046,"lpc_spans":157,"lpc_samples":598922,"max_abs_coefficient":16122,"max_reflection":0.999999,"conditions":[
+    {"name":"cold_open","samples":598922,"max_abs_error":20501,"overflow_samples":0,"snr_db":0.000000,"growth_ratio":1.002251,"time_to_abs_32768_ms":null,"time_to_abs_1000000_ms":null,"corrections_retained":0.000000,"mismatched_samples":0,"classes":["stable"]}, 
+    {"name":"warm_withhold","samples":598922,"max_abs_error":738571751,"overflow_samples":0,"snr_db":-70.844018,"growth_ratio":19791367.701575,"time_to_abs_32768_ms":2270.354167,"time_to_abs_1000000_ms":2282.312500,"corrections_retained":0.000000,"mismatched_samples":0,"classes":["unstable_dynamics"]}, 
+    {"name":"state_mismatch_shift4","samples":598922,"max_abs_error":509771885,"overflow_samples":0,"snr_db":-70.308342,"growth_ratio":76322001.874370,"time_to_abs_32768_ms":2273.166667,"time_to_abs_1000000_ms":2284.354167,"corrections_retained":1.000000,"mismatched_samples":598574,"classes":["state_mismatch"]}, 
+    {"name":"closed_loop_shift4","samples":598922,"max_abs_error":15,"overflow_samples":0,"snr_db":48.438797,"growth_ratio":0.998315,"time_to_abs_32768_ms":null,"time_to_abs_1000000_ms":null,"corrections_retained":1.000000,"mismatched_samples":0,"classes":["quantisation_error"]}
+  ]
+},
+  {"asset":"iphone","profile":"default","stored":false,"encode_us":15216,"decode_us":5715,"lpc_spans":0,"lpc_samples":0,"conditions":[]},
+  {"asset":"interview","profile":"balanced","wav_matches":true,"decode_us":152241,"lpc_index_us":8279,"lpc_spans":1366,"lpc_samples":5590958,"max_abs_coefficient":16377,"max_reflection":0.999999,"conditions":[
+    {"name":"cold_open","samples":5590958,"max_abs_error":38197,"overflow_samples":0,"snr_db":0.000000,"growth_ratio":0.996777,"time_to_abs_32768_ms":14966.020833,"time_to_abs_1000000_ms":null,"corrections_retained":0.000000,"mismatched_samples":0,"classes":["stable"]}, 
+    {"name":"warm_withhold","samples":5590958,"max_abs_error":71700570195686593,"overflow_samples":9352,"snr_db":-218.172627,"growth_ratio":242158037889832.968750,"time_to_abs_32768_ms":956.583333,"time_to_abs_1000000_ms":995.916667,"corrections_retained":0.000000,"mismatched_samples":0,"classes":["numerical_overflow"]}, 
+    {"name":"state_mismatch_shift4","samples":5590958,"max_abs_error":72039995730944662,"overflow_samples":10357,"snr_db":-218.305629,"growth_ratio":3232492219571.796875,"time_to_abs_32768_ms":87.791667,"time_to_abs_1000000_ms":978.645833,"corrections_retained":1.000000,"mismatched_samples":5584338,"classes":["numerical_overflow","state_mismatch"]}, 
+    {"name":"closed_loop_shift4","samples":5590958,"max_abs_error":15,"overflow_samples":0,"snr_db":54.290151,"growth_ratio":1.002780,"time_to_abs_32768_ms":null,"time_to_abs_1000000_ms":null,"corrections_retained":1.000000,"mismatched_samples":0,"classes":["quantisation_error"]}
+  ]
+},
+  {"asset":"interview","profile":"archival","wav_matches":true,"decode_us":131798,"lpc_index_us":8288,"lpc_spans":1436,"lpc_samples":5588910,"max_abs_coefficient":16377,"max_reflection":0.999999,"conditions":[
+    {"name":"cold_open","samples":5588910,"max_abs_error":38197,"overflow_samples":0,"snr_db":0.000000,"growth_ratio":0.967798,"time_to_abs_32768_ms":14966.020833,"time_to_abs_1000000_ms":null,"corrections_retained":0.000000,"mismatched_samples":0,"classes":["stable"]}, 
+    {"name":"warm_withhold","samples":5588910,"max_abs_error":71700570195686593,"overflow_samples":9352,"snr_db":-218.171523,"growth_ratio":242158000795417.937500,"time_to_abs_32768_ms":956.583333,"time_to_abs_1000000_ms":995.916667,"corrections_retained":0.000000,"mismatched_samples":0,"classes":["numerical_overflow"]}, 
+    {"name":"state_mismatch_shift4","samples":5588910,"max_abs_error":72039995730944662,"overflow_samples":10357,"snr_db":-218.304520,"growth_ratio":3232482423335.235352,"time_to_abs_32768_ms":87.791667,"time_to_abs_1000000_ms":978.645833,"corrections_retained":1.000000,"mismatched_samples":5584758,"classes":["numerical_overflow","state_mismatch"]}, 
+    {"name":"closed_loop_shift4","samples":5588910,"max_abs_error":15,"overflow_samples":0,"snr_db":54.291012,"growth_ratio":1.001872,"time_to_abs_32768_ms":null,"time_to_abs_1000000_ms":null,"corrections_retained":1.000000,"mismatched_samples":0,"classes":["quantisation_error"]}
+  ]
+},
+  {"asset":"interview","profile":"default","stored":false,"encode_us":1144389,"decode_us":60040,"lpc_spans":0,"lpc_samples":0,"conditions":[]},
+  {"asset":"suno","profile":"balanced","wav_matches":true,"decode_us":402687,"lpc_index_us":30313,"lpc_spans":3300,"lpc_samples":13514240,"max_abs_coefficient":16363,"max_reflection":0.999999,"conditions":[
+    {"name":"cold_open","samples":13514240,"max_abs_error":25285,"overflow_samples":0,"snr_db":0.000000,"growth_ratio":0.997053,"time_to_abs_32768_ms":null,"time_to_abs_1000000_ms":null,"corrections_retained":0.000000,"mismatched_samples":0,"classes":["stable"]}, 
+    {"name":"warm_withhold","samples":13514240,"max_abs_error":252516524659,"overflow_samples":0,"snr_db":-103.969904,"growth_ratio":38737683764.823685,"time_to_abs_32768_ms":1410.666667,"time_to_abs_1000000_ms":16422.104167,"corrections_retained":0.000000,"mismatched_samples":0,"classes":["unstable_dynamics"]}, 
+    {"name":"state_mismatch_shift4","samples":13514240,"max_abs_error":103543641406,"overflow_samples":0,"snr_db":-98.129537,"growth_ratio":193776704.842589,"time_to_abs_32768_ms":1286.916667,"time_to_abs_1000000_ms":1447.604167,"corrections_retained":1.000000,"mismatched_samples":13509977,"classes":["state_mismatch"]}, 
+    {"name":"closed_loop_shift4","samples":13514240,"max_abs_error":15,"overflow_samples":0,"snr_db":53.386412,"growth_ratio":0.999702,"time_to_abs_32768_ms":null,"time_to_abs_1000000_ms":null,"corrections_retained":1.000000,"mismatched_samples":0,"classes":["quantisation_error"]}
+  ]
+},
+  {"asset":"suno","profile":"archival","wav_matches":true,"decode_us":409303,"lpc_index_us":27355,"lpc_spans":3840,"lpc_samples":13513216,"max_abs_coefficient":16363,"max_reflection":0.999999,"conditions":[
+    {"name":"cold_open","samples":13513216,"max_abs_error":25285,"overflow_samples":0,"snr_db":0.000000,"growth_ratio":0.976690,"time_to_abs_32768_ms":null,"time_to_abs_1000000_ms":null,"corrections_retained":0.000000,"mismatched_samples":0,"classes":["stable"]}, 
+    {"name":"warm_withhold","samples":13513216,"max_abs_error":252516524659,"overflow_samples":0,"snr_db":-103.970246,"growth_ratio":38422024072.732780,"time_to_abs_32768_ms":1215.895833,"time_to_abs_1000000_ms":16422.104167,"corrections_retained":0.000000,"mismatched_samples":0,"classes":["unstable_dynamics"]}, 
+    {"name":"state_mismatch_shift4","samples":13513216,"max_abs_error":103543641406,"overflow_samples":0,"snr_db":-98.129878,"growth_ratio":193661143.270242,"time_to_abs_32768_ms":560.895833,"time_to_abs_1000000_ms":1447.604167,"corrections_retained":1.000000,"mismatched_samples":13508521,"classes":["state_mismatch"]}, 
+    {"name":"closed_loop_shift4","samples":13513216,"max_abs_error":15,"overflow_samples":0,"snr_db":53.386756,"growth_ratio":0.999883,"time_to_abs_32768_ms":null,"time_to_abs_1000000_ms":null,"corrections_retained":1.000000,"mismatched_samples":0,"classes":["quantisation_error"]}
+  ]
+},
+  {"asset":"suno","profile":"default","stored":false,"encode_us":2751157,"decode_us":144415,"lpc_spans":0,"lpc_samples":0,"conditions":[]}
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "schema": "vvf.heuristic.storage-tree/v1",
+  "feature_schema": "vvf.kev/v3",
+  "depth": 0,
+  "tree": {
+    "candidate": "programme"
+  },
+  "candidate_order": [
+    "programme",
+    "replan",
+    "samples"
+  ],
+  "features": [
+    "repeated_fraction",
+    "mean_absolute_delta",
+    "frames",
+    "constant_coverage",
+    "gate_density",
+    "linear_coverage",
+    "piecewise_coverage",
+    "raw_coverage"
+  ],
+  "training_sources": [
+    "interview",
+    "iphone"
+  ],
+  "dataset_sha256": "850f271087473c4bdaf4176b2f79d200c4e03a8200eec0d3f2ad25775f63bf73",
+  "qualified": false
+}

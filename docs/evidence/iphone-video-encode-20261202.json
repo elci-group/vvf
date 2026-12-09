@@ -1,0 +1,349 @@
+{
+  "schema": "vvf.iphone.stage-timing/v1",
+  "status": "passed",
+  "stages": [
+    {
+      "stage": "metadata",
+      "wall_seconds": 0.046469354000009844,
+      "command": [
+        "ffprobe",
+        "-v",
+        "error",
+        "-show_streams",
+        "-show_format",
+        "-of",
+        "json",
+        "/home/sal/vvf/test-assets/raw_iphone_footage.MOV"
+      ],
+      "exit_code": 0,
+      "stdout": "metadata.stdout.log",
+      "process": {
+        "wall_seconds": 0.03,
+        "user_cpu_seconds": 0.02,
+        "system_cpu_seconds": 0.01,
+        "peak_rss_kib": 59388
+      }
+    },
+    {
+      "stage": "frame_timestamps",
+      "wall_seconds": 5.807210197999893,
+      "command": [
+        "ffprobe",
+        "-v",
+        "error",
+        "-select_streams",
+        "v:0",
+        "-show_frames",
+        "-show_entries",
+        "frame=best_effort_timestamp_time,pkt_duration_time",
+        "-of",
+        "json",
+        "/home/sal/vvf/test-assets/raw_iphone_footage.MOV"
+      ],
+      "exit_code": 0,
+      "stdout": "frame_timestamps.stdout.log",
+      "process": {
+        "wall_seconds": 5.8,
+        "user_cpu_seconds": 5.74,
+        "system_cpu_seconds": 0.04,
+        "peak_rss_kib": 96872
+      }
+    },
+    {
+      "stage": "source_reference",
+      "wall_seconds": 4.744918716000029,
+      "command": [
+        "ffmpeg",
+        "-v",
+        "error",
+        "-nostdin",
+        "-threads",
+        "2",
+        "-filter_threads",
+        "2",
+        "-i",
+        "/home/sal/vvf/test-assets/raw_iphone_footage.MOV",
+        "-map",
+        "0:v:0",
+        "-an",
+        "-sn",
+        "-dn",
+        "-pix_fmt",
+        "rgb24",
+        "-fps_mode",
+        "passthrough",
+        "-threads",
+        "1",
+        "-f",
+        "rawvideo",
+        "pipe:1"
+      ],
+      "exit_code": 0,
+      "stdout": "source_reference.stdout.log",
+      "process": {
+        "wall_seconds": 4.73,
+        "user_cpu_seconds": 9.15,
+        "system_cpu_seconds": 1.57,
+        "peak_rss_kib": 166604
+      }
+    },
+    {
+      "stage": "video_encode_ffmpeg",
+      "wall_seconds": 397.34482080700013,
+      "command": [
+        "ffmpeg",
+        "-v",
+        "error",
+        "-nostdin",
+        "-threads",
+        "2",
+        "-filter_threads",
+        "2",
+        "-i",
+        "/home/sal/vvf/test-assets/raw_iphone_footage.MOV",
+        "-map",
+        "0:v:0",
+        "-an",
+        "-sn",
+        "-dn",
+        "-pix_fmt",
+        "rgb24",
+        "-fps_mode",
+        "passthrough",
+        "-threads",
+        "1",
+        "-f",
+        "rawvideo",
+        "pipe:1"
+      ],
+      "exit_code": 0,
+      "stdout": "video_encode_ffmpeg.stdout.log",
+      "process": {
+        "wall_seconds": 397.33,
+        "user_cpu_seconds": 10.19,
+        "system_cpu_seconds": 0.82,
+        "peak_rss_kib": 215416
+      }
+    },
+    {
+      "stage": "video_encode",
+      "wall_seconds": 453.1199324250001,
+      "command": [
+        "/home/sal/vvf/bin/vvf",
+        "encode",
+        "-",
+        "-o",
+        "/home/sal/vvf/artifacts/iphone-video-encode-20261202/iphone.vvf",
+        "--tiled",
+        "--memory-profile",
+        "consumer",
+        "--workers",
+        "8",
+        "--tile-edge",
+        "256",
+        "--window-frames",
+        "8",
+        "--span-frames",
+        "64",
+        "--spill-memory",
+        "0",
+        "--spill-quota",
+        "800000000",
+        "--no-span-overlap",
+        "--max-work",
+        "100000000000",
+        "--max-output-bytes",
+        "4294967296"
+      ],
+      "exit_code": 0,
+      "stdout": "video_encode.stdout.log",
+      "process": {
+        "wall_seconds": 453.11,
+        "user_cpu_seconds": 3310.26,
+        "system_cpu_seconds": 4.79,
+        "peak_rss_kib": 725664
+      }
+    },
+    {
+      "stage": "video_independent_verification_ffmpeg",
+      "wall_seconds": 715.7996271550003,
+      "command": [
+        "ffmpeg",
+        "-v",
+        "error",
+        "-nostdin",
+        "-threads",
+        "2",
+        "-filter_threads",
+        "2",
+        "-i",
+        "/home/sal/vvf/test-assets/raw_iphone_footage.MOV",
+        "-map",
+        "0:v:0",
+        "-an",
+        "-sn",
+        "-dn",
+        "-pix_fmt",
+        "rgb24",
+        "-fps_mode",
+        "passthrough",
+        "-threads",
+        "1",
+        "-f",
+        "rawvideo",
+        "pipe:1"
+      ],
+      "exit_code": 0,
+      "stdout": "video_independent_verification_ffmpeg.stdout.log",
+      "process": {
+        "wall_seconds": 715.78,
+        "user_cpu_seconds": 9.66,
+        "system_cpu_seconds": 0.93,
+        "peak_rss_kib": 223436
+      }
+    },
+    {
+      "stage": "video_independent_verification",
+      "wall_seconds": 715.8604344759999,
+      "command": [
+        "/home/sal/vvf/bin/vvf",
+        "verify",
+        "/home/sal/vvf/artifacts/iphone-video-encode-20261202/iphone.vvf",
+        "--source",
+        "-",
+        "--window-frames",
+        "16",
+        "--max-error",
+        "0",
+        "--max-work",
+        "100000000000",
+        "--max-output-bytes",
+        "2147483648"
+      ],
+      "exit_code": 0,
+      "stdout": "video_independent_verification.stdout.log",
+      "process": {
+        "wall_seconds": 715.85,
+        "user_cpu_seconds": 708.33,
+        "system_cpu_seconds": 1.27,
+        "peak_rss_kib": 183108
+      }
+    },
+    {
+      "stage": "audio_extraction",
+      "wall_seconds": 0.13432254900044427,
+      "command": [
+        "ffmpeg",
+        "-v",
+        "error",
+        "-nostdin",
+        "-i",
+        "/home/sal/vvf/test-assets/raw_iphone_footage.MOV",
+        "-map",
+        "0:a:0",
+        "-vn",
+        "-c:a",
+        "pcm_s16le",
+        "-map_metadata",
+        "-1",
+        "/home/sal/vvf/artifacts/iphone-video-encode-20261202/iphone.wav"
+      ],
+      "exit_code": 0,
+      "stdout": "audio_extraction.stdout.log",
+      "process": {
+        "wall_seconds": 0.12,
+        "user_cpu_seconds": 0.05,
+        "system_cpu_seconds": 0.05,
+        "peak_rss_kib": 56308
+      }
+    },
+    {
+      "stage": "audio_encode",
+      "wall_seconds": 0.45163499599993884,
+      "command": [
+        "/home/sal/vvf/bin/vvf-audio",
+        "encode",
+        "/home/sal/vvf/artifacts/iphone-video-encode-20261202/iphone.wav",
+        "-o",
+        "/home/sal/vvf/artifacts/iphone-video-encode-20261202/iphone.vvfa",
+        "--profile",
+        "balanced"
+      ],
+      "exit_code": 0,
+      "stdout": "audio_encode.stdout.log",
+      "process": {
+        "wall_seconds": 0.44,
+        "user_cpu_seconds": 0.41,
+        "system_cpu_seconds": 0.01,
+        "peak_rss_kib": 2668
+      }
+    },
+    {
+      "stage": "audio_verification_decode",
+      "wall_seconds": 0.05197355400014203,
+      "command": [
+        "/home/sal/vvf/bin/vvf-audio",
+        "decode",
+        "/home/sal/vvf/artifacts/iphone-video-encode-20261202/iphone.vvfa",
+        "-o",
+        "/home/sal/vvf/artifacts/iphone-video-encode-20261202/iphone.decoded.pcm"
+      ],
+      "exit_code": 0,
+      "stdout": "audio_verification_decode.stdout.log",
+      "process": {
+        "wall_seconds": 0.04,
+        "user_cpu_seconds": 0.03,
+        "system_cpu_seconds": 0.0,
+        "peak_rss_kib": 2540
+      }
+    }
+  ],
+  "source": "test-assets/raw_iphone_footage.MOV",
+  "source_sha256": "b7fd5fb9b989732d2fe6ad04b27ed3b1954cda481d7e45a67797f75d06e0a75d",
+  "host": {
+    "system": "Linux-6.18.7-76061807-generic-x86_64-with-glibc2.39",
+    "cpu": "x86_64",
+    "loadavg_at_start": [
+      0.93994140625,
+      0.8837890625,
+      0.59912109375
+    ]
+  },
+  "started_utc": "2026-12-02T20:32:34Z",
+  "notes": [
+    "Video is exact relative to FFmpeg-decoded, display-rotated RGB24 samples, not original HEVC packets.",
+    "No resizing. Average source rate is represented by uniform VVF ticks; original frame timestamps remain in metadata sidecar.",
+    "Streaming FFmpeg wall time includes encoder backpressure and overlaps pass 1; do not add it to encoder wall time.",
+    "Pass 1 and pass 2 have span overlap disabled so their accumulated wall times can be compared directly.",
+    "Video and audio are separate native files; no unified AV container is implemented.",
+    "One run on a shared host; timings include process startup and file I/O."
+  ],
+  "video": {
+    "width": 1440,
+    "height": 1920,
+    "frames": 374,
+    "timebase_num": 7487,
+    "timebase_den": 224400,
+    "raw_rgb_bytes": 3102105600,
+    "source_rotation_degrees": -90,
+    "encoder_sha256": "edb0b3cb344ed78bfffc226bc99b43d24e7bc90c84cf0ec4ca99bae563c18e8b",
+    "source_rgbv_sha256": "629445d7c1e131496063ba30e0fe3ccdca86dbc8e8108d658f16a9cb1d26b5ba",
+    "encoded_bytes": 345824656,
+    "encoded_sha256": "27cf14588762c34efd7966d4e940e8b86b4150c7e5929d9a0cd48c98ddf4168e",
+    "independent_max_error": 0,
+    "decoded_rgbv_sha256": "629445d7c1e131496063ba30e0fe3ccdca86dbc8e8108d658f16a9cb1d26b5ba"
+  },
+  "encoder_stages_seconds": {
+    "pass1_exact_spill": 141.878,
+    "pass2_refinement": 309.944,
+    "sealed_file_readback": 1.101
+  },
+  "audio": {
+    "frames": 598922,
+    "rate": 48000,
+    "channels": 1,
+    "encoded_bytes": 488525,
+    "exact": true
+  },
+  "total_workflow_wall_seconds": 1180.682726112
+}

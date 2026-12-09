@@ -1,0 +1,35 @@
+{
+  "schema": "vvf.kev.source-provenance/v1",
+  "sources": [
+    {
+      "source_programme": "big-buck-bunny",
+      "source": "/tmp/vvf-kev-public/bbb.ogg",
+      "url": "https://download.blender.org/peach/trailer/trailer_400p.ogg",
+      "width": 720,
+      "height": 400,
+      "times": [
+        5,
+        20
+      ],
+      "split": "development",
+      "sha256": "dcbe6f2ea404a52d4b2f6fc91f274874e69be1671a1097eb3dc19f28f7c6e40f",
+      "size_bytes": 4360399
+    },
+    {
+      "source_programme": "sintel",
+      "source": "/tmp/vvf-kev-public/sintel.mp4",
+      "url": "https://download.blender.org/apricot/trailer/sintel_trailer-480p.mp4",
+      "width": 854,
+      "height": 480,
+      "times": [
+        5,
+        30
+      ],
+      "split": "validation",
+      "sha256": "b670602fa00934ca27c4351bb0efe7ea7a07fae57284e44226025eeed7c51254",
+      "size_bytes": 4372373
+    }
+  ],
+  "fresh_validation": "sintel",
+  "notes": "Native samples of compressed public trailer downloads. Each production is one source programme, not a qualification corpus."
+}

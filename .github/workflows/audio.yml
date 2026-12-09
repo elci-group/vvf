@@ -1,0 +1,155 @@
+name: audio quality gates
+
+permissions:
+  contents: read
+
+on:
+  push:
+    paths:
+      - .github/workflows/audio.yml
+      - apps/vvf-cli/src/audio.rs
+      - apps/vvf-cli/src/audio_main.rs
+      - apps/vvf-cli/tests/audio.rs
+      - apps/vvf-cli/tests/audio_process.rs
+      - apps/vvf-cli/tests/audio_unit.inc
+      - apps/vvf-cli/Cargo.toml
+      - crates/vvf-container/src/audio.rs
+      - crates/vvf-container/src/audio/**
+      - crates/vvf-container/Cargo.toml
+      - crates/vvf-container/tests/audio*.rs
+      - crates/vvf-container/examples/audio*.rs
+      - tools/audio_qualify.py
+      - tools/test_audio_qualify.py
+      - tools/audio_corpus_benchmark.py
+      - Cargo.lock
+      - Cargo.toml
+  pull_request:
+    paths:
+      - .github/workflows/audio.yml
+      - apps/vvf-cli/src/audio.rs
+      - apps/vvf-cli/src/audio_main.rs
+      - apps/vvf-cli/tests/audio.rs
+      - apps/vvf-cli/tests/audio_process.rs
+      - apps/vvf-cli/tests/audio_unit.inc
+      - apps/vvf-cli/Cargo.toml
+      - crates/vvf-container/src/audio.rs
+      - crates/vvf-container/src/audio/**
+      - crates/vvf-container/Cargo.toml
+      - crates/vvf-container/tests/audio*.rs
+      - crates/vvf-container/examples/audio*.rs
+      - tools/audio_qualify.py
+      - tools/test_audio_qualify.py
+      - tools/audio_corpus_benchmark.py
+      - Cargo.lock
+      - Cargo.toml
+  schedule:
+    - cron: "17 3 * * 0"
+  workflow_dispatch:
+    inputs:
+      fuzz_iterations:
+        description: "Bounded deterministic audio mutation iterations (1..1000000)"
+        required: false
+        default: "100000"
+        type: string
+
+jobs:
+  audio:
+    name: audio checks (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Bootstrap locked Rust dependencies online
+        run: cargo fetch --locked
+      - name: Install and assert Linux reference tools
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg time
+          command -v ffmpeg
+          test -x /usr/bin/time
+      - name: Document Windows reference-test boundary
+        if: runner.os == 'Windows'
+        run: Write-Output "The FFmpeg FLAC reference integration test is POSIX-only and skips on Windows; Windows still runs all PCM, CLI, codec, profile, and process tests."
+      - name: Scoped audio formatting
+        run: >-
+          rustfmt --edition 2021 --check
+          apps/vvf-cli/src/audio.rs
+          apps/vvf-cli/src/audio_main.rs
+          apps/vvf-cli/tests/audio.rs
+          apps/vvf-cli/tests/audio_process.rs
+          apps/vvf-cli/tests/audio_unit.inc
+          crates/vvf-container/src/audio.rs
+          crates/vvf-container/src/audio/adaptive.rs
+          crates/vvf-container/src/audio/clock.rs
+          crates/vvf-container/src/audio/lane.rs
+          crates/vvf-container/src/audio/lpc.rs
+          crates/vvf-container/src/audio/parallel.rs
+          crates/vvf-container/src/audio/rice.rs
+          crates/vvf-container/src/audio/seek.rs
+          crates/vvf-container/src/audio/stream.rs
+          crates/vvf-container/tests/audio.rs
+          crates/vvf-container/tests/audio_conformance.rs
+          crates/vvf-container/tests/audio_lane.rs
+          crates/vvf-container/tests/audio_lpc.rs
+          crates/vvf-container/tests/audio_parallel.rs
+          crates/vvf-container/tests/audio_profiles.rs
+          crates/vvf-container/tests/audio_residual.rs
+          crates/vvf-container/examples/audio_baseline.rs
+          crates/vvf-container/examples/audio_fuzz.rs
+          crates/vvf-container/examples/audio_lane_probe.rs
+          crates/vvf-container/examples/audio_parallel_probe.rs
+          crates/vvf-container/examples/audio_residual_probe.rs
+      - name: Scoped audio Clippy
+        shell: bash
+        run: |
+          cargo clippy -p vvf-container --lib --example audio_fuzz --test audio --test audio_conformance --test audio_lane --test audio_lpc --test audio_parallel --test audio_profiles --test audio_residual --no-deps --locked --offline -- -D warnings
+          cargo clippy -p vvf-cli --bin vvf-audio --no-deps --locked --offline -- -D warnings
+          cargo clippy -p vvf-cli --test audio --test audio_process --no-deps --locked --offline -- -D warnings
+      - name: Python qualification runner tests
+        run: python tools/test_audio_qualify.py
+      - name: Audio debug tests
+        shell: bash
+        run: |
+          cargo test -p vvf-container --lib audio --locked --offline
+          cargo test -p vvf-container --test audio --test audio_conformance --test audio_lane --test audio_lpc --test audio_parallel --test audio_profiles --test audio_residual --locked --offline
+          cargo test -p vvf-cli --bin vvf-audio --locked --offline
+          cargo test -p vvf-cli --test audio --locked --offline
+          cargo test -p vvf-cli --test audio_process --locked --offline
+      - name: Audio release tests
+        shell: bash
+        run: |
+          cargo test -p vvf-container --lib audio --release --locked --offline
+          cargo test -p vvf-container --test audio --test audio_conformance --test audio_lane --test audio_lpc --test audio_parallel --test audio_profiles --test audio_residual --release --locked --offline
+          cargo test -p vvf-cli --bin vvf-audio --release --locked --offline
+          cargo test -p vvf-cli --test audio --release --locked --offline
+          cargo test -p vvf-cli --test audio_process --release --locked --offline
+      - name: Bounded decoder mutation smoke
+        if: matrix.os == 'ubuntu-24.04' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        env:
+          AUDIO_FUZZ_ITERATIONS: ${{ github.event.inputs.fuzz_iterations || '100000' }}
+        run: |
+          case "$AUDIO_FUZZ_ITERATIONS" in
+            ''|*[!0-9]*) echo "fuzz_iterations must be an integer" >&2; exit 2 ;;
+          esac
+          if (( ${#AUDIO_FUZZ_ITERATIONS} > 7 )); then
+            echo "fuzz_iterations must be in 1..1000000" >&2
+            exit 2
+          fi
+          iterations=$((10#$AUDIO_FUZZ_ITERATIONS))
+          if (( iterations < 1 || iterations > 1000000 )); then
+            echo "fuzz_iterations must be in 1..1000000" >&2
+            exit 2
+          fi
+          cargo run -p vvf-container --example audio_fuzz --release --locked --offline -- --iterations "$iterations"

@@ -1,0 +1,15 @@
+codec	setting	bytes	percent_of_raw	encode_wall_s	exact	rgb_psnr_pooled_db	rgb_psnr_frame_mean_db	rgb_psnr_min_db	note
+vvf	lossless	1089401	2.189	10.683	yes	inf	inf	inf	default path, 1 thread
+vvf	max-error 4	901601	1.812	9.93	no	51.85	52.19	48.18	default path, 1 thread
+vvf	max-error 8	876688	1.762	9.881	no	48.18	48.95	43.79	default path, 1 thread
+vvf	max-error 16	881301	1.771	9.157	no	43.01	44.36	38.44	default path, 1 thread
+ffv1	level3 coder1 context1 g1	2239413	4.500	0.793	yes	inf	inf	inf	
+x264rgb	qp0 veryslow	2254091	4.529	2.553	yes	inf	inf	inf	
+libaom gbrp	lossless=1 cpu-used 6	2136466	4.293	9.508	yes	inf	inf	inf	
+libaom gbrp	crf 30 cpu-used 6	147445	0.296	6.695	no	50.07	50.21	48.72	
+libaom gbrp	crf 16 cpu-used 6	325560	0.654	11.468	no	53.47	53.71	51.92	
+libaom gbrp	crf 8 cpu-used 6	644994	1.296	28.765	no	56.83	57.14	55.05	
+libaom gbrp	crf 2 cpu-used 6	1934917	3.888	68.252	no	66.65	66.52	64.28	
+svt-av1 420	p4 crf 35	34193	0.069	5.307	no	43.61	43.70	41.77	
+svt-av1 420	p4 crf 15	94438	0.190	4.719	no	45.11	45.13	44.01	
+svt-av1 420	p4 crf 1	342249	0.688	5.737	no	45.85	45.85	45.55	

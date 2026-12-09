@@ -1757,6 +1757,7 @@ name = "vvf-decoder"
 version = "0.0.1"
 dependencies = [
  "vvf-accelerators",
+ "vvf-container",
  "vvf-core",
  "vvf-execution",
 ]
@@ -1794,6 +1795,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "vvf-tdqb"
+version = "0.0.1"
+dependencies = [
+ "vvf-compiler",
+ "vvf-container",
+ "vvf-core",
+ "vvf-decoder",
+ "vvf-verify",
+]
+
+[[package]]
 name = "vvf-verify"
 version = "0.0.1"
 dependencies = [
@@ -1802,6 +1814,13 @@ dependencies = [
  "vvf-core",
  "vvf-decoder",
  "vvf-execution",
+]
+
+[[package]]
+name = "vvfa-convert"
+version = "0.0.1"
+dependencies = [
+ "vvf-container",
 ]
 
 [[package]]

@@ -1,0 +1,37 @@
+{
+  "schema": "vvf.pass-study-summary/v1",
+  "runs": 48,
+  "all_outputs_identical": true,
+  "native64_profile": {
+    "wall_seconds": 85.48587504300122,
+    "pass1_seconds": 27.744,
+    "pass2_seconds": 57.418,
+    "user_cpu_seconds": 634.8987219999999,
+    "system_cpu_seconds": 1.674145000000001
+  },
+  "first_pass_worker_elapsed_seconds": 192.357149521,
+  "refinement_worker_elapsed_seconds": 443.44669321000003,
+  "single_pass": {
+    "dataset": "native64",
+    "variant": "single_pass_2gib",
+    "repeat": 0,
+    "exit_code": 0,
+    "wall_seconds": 103.46650311400117,
+    "workers": 8,
+    "memory_budget": "2GiB",
+    "window_frames": 64,
+    "process": {
+      "wall_seconds": 103.42,
+      "user_cpu_seconds": 407.47,
+      "system_cpu_seconds": 1.73,
+      "peak_rss_kib": 1157636
+    },
+    "compile_seconds": 48.974,
+    "verification_seconds": 54.419,
+    "bytes": 68393392,
+    "sha256": "5b24ce4b07913ee571ce63fec55a804ffea3b01169f719e42bf3f800667eac58",
+    "same_bytes_as_baseline": true
+  },
+  "artifact_root": "/home/sal/vvf/artifacts/pass-study-20261204",
+  "scope": "Study prototypes only; no production optimization or budget controller installed."
+}

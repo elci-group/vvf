@@ -1,0 +1,5246 @@
+{
+  "schema": "vvf.kev.corpus-study/v1",
+  "qualification": false,
+  "methodology": "Fixed native 128x128 crop/span cases, 3 repeats, all candidates independently decoded and conventional winner byte-checked. Fixed candidate order; initial scene compilation excluded from candidate timing. Hypothetical heuristic pruning regret only: no encoding policy changed. Source splits are recorded in the protocol and per case; no production qualification. RSS is whole probe per fixture. Nominal timebase 1/30.",
+  "exact_errors": 0,
+  "byte_mismatches": 0,
+  "peak_rss_kib": 16400,
+  "summary": [
+    {
+      "source_programme": "interview",
+      "cases": 12,
+      "winners": {
+        "programme": 8,
+        "replan": 1,
+        "samples": 3
+      },
+      "heuristic_accuracy": 0.6666666666666666,
+      "cost_weighted_accuracy": 0.5283363197192021,
+      "heuristic_storage_regret_percent": 14.212251863828259,
+      "worst_case_regret_percent": 26.282815626199955,
+      "candidate_construction_ns": {
+        "median": 171157568.5,
+        "p95": 442100172,
+        "min": 61084443,
+        "max": 442100172
+      },
+      "feature_overhead_percent": {
+        "median": 0.8938783308841203,
+        "p95": 2.48896519729774,
+        "min": 0.4803893358054209,
+        "max": 2.48896519729774
+      }
+    },
+    {
+      "source_programme": "iphone",
+      "cases": 12,
+      "winners": {
+        "programme": 2,
+        "replan": 10,
+        "samples": 0
+      },
+      "heuristic_accuracy": 0.0,
+      "cost_weighted_accuracy": 0.0,
+      "heuristic_storage_regret_percent": 5.622185331113998,
+      "worst_case_regret_percent": 19.616498036630457,
+      "candidate_construction_ns": {
+        "median": 348123729.5,
+        "p95": 606045601,
+        "min": 130896158,
+        "max": 606045601
+      },
+      "feature_overhead_percent": {
+        "median": 0.6633613685178584,
+        "p95": 1.008481337251532,
+        "min": 0.17857580557151928,
+        "max": 1.008481337251532
+      }
+    }
+  ],
+  "records": [
+    {
+      "case_id": "iphone-0-top-left-8",
+      "source_programme": "iphone",
+      "source": "test-assets/raw_iphone_footage.MOV",
+      "seconds": 0,
+      "x": 0,
+      "y": 0,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "development",
+      "fixture_sha256": "e7b6912aa956af979c36ad404a2ae57eaa9b234d21bbc4e2395ea534dbcedd1a",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 8,
+        "sampled_pairs": 112,
+        "repeated_fraction": 0.07142857142857142,
+        "mean_absolute_delta": 0.00792483660130719,
+        "gate_density": 0.12776947021484375,
+        "constant_coverage": 0.00399017333984375,
+        "linear_coverage": 0.0098876953125,
+        "raw_coverage": 0.9861221313476562,
+        "piecewise_coverage": 0.0
+      },
+      "feature_ns": 1165306,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 40313,
+              "planning_ns": 45589714,
+              "decode_ns": 18832624,
+              "exact": true,
+              "feature_ns": 6384,
+              "compile_ns": 21995065,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16747,
+                "constant": 523,
+                "linear": 1296,
+                "raw": 129253,
+                "piecewise": 0
+              },
+              "field_feature_ns": 59553
+            },
+            {
+              "candidate": "replan",
+              "bytes": 39888,
+              "planning_ns": 47250066,
+              "decode_ns": 19269406,
+              "exact": true,
+              "feature_ns": 6384,
+              "compile_ns": 21995065,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16747,
+                "constant": 523,
+                "linear": 1296,
+                "raw": 129253,
+                "piecewise": 0
+              },
+              "field_feature_ns": 59553
+            },
+            {
+              "candidate": "samples",
+              "bytes": 41622,
+              "planning_ns": 46658541,
+              "decode_ns": 26759759,
+              "exact": true,
+              "feature_ns": 6384,
+              "compile_ns": 21995065,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16747,
+                "constant": 523,
+                "linear": 1296,
+                "raw": 129253,
+                "piecewise": 0
+              },
+              "field_feature_ns": 59553
+            }
+          ],
+          "peak_rss_kib": 8336
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 40313,
+              "planning_ns": 45050303,
+              "decode_ns": 18814773,
+              "exact": true,
+              "feature_ns": 4206,
+              "compile_ns": 17535575,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16747,
+                "constant": 523,
+                "linear": 1296,
+                "raw": 129253,
+                "piecewise": 0
+              },
+              "field_feature_ns": 44204
+            },
+            {
+              "candidate": "replan",
+              "bytes": 39888,
+              "planning_ns": 52646667,
+              "decode_ns": 20551487,
+              "exact": true,
+              "feature_ns": 4206,
+              "compile_ns": 17535575,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16747,
+                "constant": 523,
+                "linear": 1296,
+                "raw": 129253,
+                "piecewise": 0
+              },
+              "field_feature_ns": 44204
+            },
+            {
+              "candidate": "samples",
+              "bytes": 41622,
+              "planning_ns": 47623884,
+              "decode_ns": 42641083,
+              "exact": true,
+              "feature_ns": 4206,
+              "compile_ns": 17535575,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16747,
+                "constant": 523,
+                "linear": 1296,
+                "raw": 129253,
+                "piecewise": 0
+              },
+              "field_feature_ns": 44204
+            }
+          ],
+          "peak_rss_kib": 8552
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 40313,
+              "planning_ns": 50046663,
+              "decode_ns": 19568111,
+              "exact": true,
+              "feature_ns": 5200,
+              "compile_ns": 14165815,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16747,
+                "constant": 523,
+                "linear": 1296,
+                "raw": 129253,
+                "piecewise": 0
+              },
+              "field_feature_ns": 50702
+            },
+            {
+              "candidate": "replan",
+              "bytes": 39888,
+              "planning_ns": 46182950,
+              "decode_ns": 19221041,
+              "exact": true,
+              "feature_ns": 5200,
+              "compile_ns": 14165815,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16747,
+                "constant": 523,
+                "linear": 1296,
+                "raw": 129253,
+                "piecewise": 0
+              },
+              "field_feature_ns": 50702
+            },
+            {
+              "candidate": "samples",
+              "bytes": 41622,
+              "planning_ns": 50043670,
+              "decode_ns": 32377913,
+              "exact": true,
+              "feature_ns": 5200,
+              "compile_ns": 14165815,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16747,
+                "constant": 523,
+                "linear": 1296,
+                "raw": 129253,
+                "piecewise": 0
+              },
+              "field_feature_ns": 50702
+            }
+          ],
+          "peak_rss_kib": 8480
+        }
+      ],
+      "winner": "replan",
+      "heuristic": "samples",
+      "heuristic_storage_optimal": false,
+      "heuristic_regret_bytes": 1734,
+      "reference_bytes": 39888,
+      "heuristic_bytes": 41622,
+      "candidate_construction_ns": 140463664
+    },
+    {
+      "case_id": "iphone-0-top-left-32",
+      "source_programme": "iphone",
+      "source": "test-assets/raw_iphone_footage.MOV",
+      "seconds": 0,
+      "x": 0,
+      "y": 0,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "development",
+      "fixture_sha256": "ce18a4594c3cb732db66b550a745c97cfe3642a0db70e3380fb8dc0af60ee5e7",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 32,
+        "sampled_pairs": 256,
+        "repeated_fraction": 0.05859375,
+        "mean_absolute_delta": 0.00873672385620915,
+        "gate_density": 0.031726837158203125,
+        "constant_coverage": 0.000457763671875,
+        "linear_coverage": 0.001949310302734375,
+        "raw_coverage": 0.9975929260253906,
+        "piecewise_coverage": 0.0
+      },
+      "feature_ns": 3912673,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 172143,
+              "planning_ns": 139210490,
+              "decode_ns": 66289305,
+              "exact": true,
+              "feature_ns": 15417,
+              "compile_ns": 51594627,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16634,
+                "constant": 240,
+                "linear": 1022,
+                "raw": 523026,
+                "piecewise": 0
+              },
+              "field_feature_ns": 75880
+            },
+            {
+              "candidate": "replan",
+              "bytes": 171906,
+              "planning_ns": 174117530,
+              "decode_ns": 65352050,
+              "exact": true,
+              "feature_ns": 15417,
+              "compile_ns": 51594627,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16634,
+                "constant": 240,
+                "linear": 1022,
+                "raw": 523026,
+                "piecewise": 0
+              },
+              "field_feature_ns": 75880
+            },
+            {
+              "candidate": "samples",
+              "bytes": 180073,
+              "planning_ns": 227218810,
+              "decode_ns": 118973917,
+              "exact": true,
+              "feature_ns": 15417,
+              "compile_ns": 51594627,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16634,
+                "constant": 240,
+                "linear": 1022,
+                "raw": 523026,
+                "piecewise": 0
+              },
+              "field_feature_ns": 75880
+            }
+          ],
+          "peak_rss_kib": 13832
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 172143,
+              "planning_ns": 164764751,
+              "decode_ns": 78868614,
+              "exact": true,
+              "feature_ns": 6349,
+              "compile_ns": 47919864,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16634,
+                "constant": 240,
+                "linear": 1022,
+                "raw": 523026,
+                "piecewise": 0
+              },
+              "field_feature_ns": 101506
+            },
+            {
+              "candidate": "replan",
+              "bytes": 171906,
+              "planning_ns": 193518856,
+              "decode_ns": 70200034,
+              "exact": true,
+              "feature_ns": 6349,
+              "compile_ns": 47919864,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16634,
+                "constant": 240,
+                "linear": 1022,
+                "raw": 523026,
+                "piecewise": 0
+              },
+              "field_feature_ns": 101506
+            },
+            {
+              "candidate": "samples",
+              "bytes": 180073,
+              "planning_ns": 234688078,
+              "decode_ns": 121508666,
+              "exact": true,
+              "feature_ns": 6349,
+              "compile_ns": 47919864,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16634,
+                "constant": 240,
+                "linear": 1022,
+                "raw": 523026,
+                "piecewise": 0
+              },
+              "field_feature_ns": 101506
+            }
+          ],
+          "peak_rss_kib": 13848
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 172143,
+              "planning_ns": 170356743,
+              "decode_ns": 78542789,
+              "exact": true,
+              "feature_ns": 6253,
+              "compile_ns": 40012378,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16634,
+                "constant": 240,
+                "linear": 1022,
+                "raw": 523026,
+                "piecewise": 0
+              },
+              "field_feature_ns": 69480
+            },
+            {
+              "candidate": "replan",
+              "bytes": 171906,
+              "planning_ns": 192607624,
+              "decode_ns": 71611620,
+              "exact": true,
+              "feature_ns": 6253,
+              "compile_ns": 40012378,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16634,
+                "constant": 240,
+                "linear": 1022,
+                "raw": 523026,
+                "piecewise": 0
+              },
+              "field_feature_ns": 69480
+            },
+            {
+              "candidate": "samples",
+              "bytes": 180073,
+              "planning_ns": 239900220,
+              "decode_ns": 130751108,
+              "exact": true,
+              "feature_ns": 6253,
+              "compile_ns": 40012378,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16634,
+                "constant": 240,
+                "linear": 1022,
+                "raw": 523026,
+                "piecewise": 0
+              },
+              "field_feature_ns": 69480
+            }
+          ],
+          "peak_rss_kib": 13532
+        }
+      ],
+      "winner": "replan",
+      "heuristic": "samples",
+      "heuristic_storage_optimal": false,
+      "heuristic_regret_bytes": 8167,
+      "reference_bytes": 171906,
+      "heuristic_bytes": 180073,
+      "candidate_construction_ns": 592060453
+    },
+    {
+      "case_id": "iphone-0-centre-8",
+      "source_programme": "iphone",
+      "source": "test-assets/raw_iphone_footage.MOV",
+      "seconds": 0,
+      "x": 896,
+      "y": 656,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "development",
+      "fixture_sha256": "696544a5a56391f3b607c431e970ef32545d7eec734f64cca34ad0339b7d791c",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 8,
+        "sampled_pairs": 112,
+        "repeated_fraction": 0.05357142857142857,
+        "mean_absolute_delta": 0.06165966386554622,
+        "gate_density": 0.13367462158203125,
+        "constant_coverage": 0.0260009765625,
+        "linear_coverage": 0.0116119384765625,
+        "raw_coverage": 0.9623870849609375,
+        "piecewise_coverage": 0.0
+      },
+      "feature_ns": 947431,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 49651,
+              "planning_ns": 54802417,
+              "decode_ns": 19348010,
+              "exact": true,
+              "feature_ns": 7951,
+              "compile_ns": 14950920,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17521,
+                "constant": 3408,
+                "linear": 1522,
+                "raw": 126142,
+                "piecewise": 0
+              },
+              "field_feature_ns": 57895
+            },
+            {
+              "candidate": "replan",
+              "bytes": 48784,
+              "planning_ns": 48921231,
+              "decode_ns": 20585937,
+              "exact": true,
+              "feature_ns": 7951,
+              "compile_ns": 14950920,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17521,
+                "constant": 3408,
+                "linear": 1522,
+                "raw": 126142,
+                "piecewise": 0
+              },
+              "field_feature_ns": 57895
+            },
+            {
+              "candidate": "samples",
+              "bytes": 52656,
+              "planning_ns": 51593684,
+              "decode_ns": 27856416,
+              "exact": true,
+              "feature_ns": 7951,
+              "compile_ns": 14950920,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17521,
+                "constant": 3408,
+                "linear": 1522,
+                "raw": 126142,
+                "piecewise": 0
+              },
+              "field_feature_ns": 57895
+            }
+          ],
+          "peak_rss_kib": 9092
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 49651,
+              "planning_ns": 37075277,
+              "decode_ns": 31662219,
+              "exact": true,
+              "feature_ns": 4759,
+              "compile_ns": 16794953,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17521,
+                "constant": 3408,
+                "linear": 1522,
+                "raw": 126142,
+                "piecewise": 0
+              },
+              "field_feature_ns": 55809
+            },
+            {
+              "candidate": "replan",
+              "bytes": 48784,
+              "planning_ns": 61578641,
+              "decode_ns": 20594569,
+              "exact": true,
+              "feature_ns": 4759,
+              "compile_ns": 16794953,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17521,
+                "constant": 3408,
+                "linear": 1522,
+                "raw": 126142,
+                "piecewise": 0
+              },
+              "field_feature_ns": 55809
+            },
+            {
+              "candidate": "samples",
+              "bytes": 52656,
+              "planning_ns": 48794754,
+              "decode_ns": 33752999,
+              "exact": true,
+              "feature_ns": 4759,
+              "compile_ns": 16794953,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17521,
+                "constant": 3408,
+                "linear": 1522,
+                "raw": 126142,
+                "piecewise": 0
+              },
+              "field_feature_ns": 55809
+            }
+          ],
+          "peak_rss_kib": 9088
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 49651,
+              "planning_ns": 44569608,
+              "decode_ns": 19598207,
+              "exact": true,
+              "feature_ns": 4696,
+              "compile_ns": 17961099,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17521,
+                "constant": 3408,
+                "linear": 1522,
+                "raw": 126142,
+                "piecewise": 0
+              },
+              "field_feature_ns": 56079
+            },
+            {
+              "candidate": "replan",
+              "bytes": 48784,
+              "planning_ns": 47135881,
+              "decode_ns": 18133594,
+              "exact": true,
+              "feature_ns": 4696,
+              "compile_ns": 17961099,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17521,
+                "constant": 3408,
+                "linear": 1522,
+                "raw": 126142,
+                "piecewise": 0
+              },
+              "field_feature_ns": 56079
+            },
+            {
+              "candidate": "samples",
+              "bytes": 52656,
+              "planning_ns": 48243622,
+              "decode_ns": 28421386,
+              "exact": true,
+              "feature_ns": 4696,
+              "compile_ns": 17961099,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17521,
+                "constant": 3408,
+                "linear": 1522,
+                "raw": 126142,
+                "piecewise": 0
+              },
+              "field_feature_ns": 56079
+            }
+          ],
+          "peak_rss_kib": 8944
+        }
+      ],
+      "winner": "replan",
+      "heuristic": "samples",
+      "heuristic_storage_optimal": false,
+      "heuristic_regret_bytes": 3872,
+      "reference_bytes": 48784,
+      "heuristic_bytes": 52656,
+      "candidate_construction_ns": 142285593
+    },
+    {
+      "case_id": "iphone-0-centre-32",
+      "source_programme": "iphone",
+      "source": "test-assets/raw_iphone_footage.MOV",
+      "seconds": 0,
+      "x": 896,
+      "y": 656,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "development",
+      "fixture_sha256": "2dbb2ee48a9f2370197bb70ae7be1dbf4d9d1cdb55e6cce0dd7c0018b23f5de8",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 32,
+        "sampled_pairs": 256,
+        "repeated_fraction": 0.0390625,
+        "mean_absolute_delta": 0.07804330065359477,
+        "gate_density": 0.0338134765625,
+        "constant_coverage": 0.01044464111328125,
+        "linear_coverage": 0.0028228759765625,
+        "raw_coverage": 0.9867324829101562,
+        "piecewise_coverage": 0.0
+      },
+      "feature_ns": 1627390,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 223892,
+              "planning_ns": 161301470,
+              "decode_ns": 71974609,
+              "exact": true,
+              "feature_ns": 11892,
+              "compile_ns": 45489018,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17728,
+                "constant": 5476,
+                "linear": 1480,
+                "raw": 517332,
+                "piecewise": 0
+              },
+              "field_feature_ns": 74015
+            },
+            {
+              "candidate": "replan",
+              "bytes": 222965,
+              "planning_ns": 181472987,
+              "decode_ns": 67067218,
+              "exact": true,
+              "feature_ns": 11892,
+              "compile_ns": 45489018,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17728,
+                "constant": 5476,
+                "linear": 1480,
+                "raw": 517332,
+                "piecewise": 0
+              },
+              "field_feature_ns": 74015
+            },
+            {
+              "candidate": "samples",
+              "bytes": 232704,
+              "planning_ns": 225907259,
+              "decode_ns": 119784659,
+              "exact": true,
+              "feature_ns": 11892,
+              "compile_ns": 45489018,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17728,
+                "constant": 5476,
+                "linear": 1480,
+                "raw": 517332,
+                "piecewise": 0
+              },
+              "field_feature_ns": 74015
+            }
+          ],
+          "peak_rss_kib": 14008
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 223892,
+              "planning_ns": 153433127,
+              "decode_ns": 72636887,
+              "exact": true,
+              "feature_ns": 8248,
+              "compile_ns": 41914343,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17728,
+                "constant": 5476,
+                "linear": 1480,
+                "raw": 517332,
+                "piecewise": 0
+              },
+              "field_feature_ns": 73644
+            },
+            {
+              "candidate": "replan",
+              "bytes": 222965,
+              "planning_ns": 193718293,
+              "decode_ns": 67847039,
+              "exact": true,
+              "feature_ns": 8248,
+              "compile_ns": 41914343,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17728,
+                "constant": 5476,
+                "linear": 1480,
+                "raw": 517332,
+                "piecewise": 0
+              },
+              "field_feature_ns": 73644
+            },
+            {
+              "candidate": "samples",
+              "bytes": 232704,
+              "planning_ns": 244185747,
+              "decode_ns": 123227676,
+              "exact": true,
+              "feature_ns": 8248,
+              "compile_ns": 41914343,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17728,
+                "constant": 5476,
+                "linear": 1480,
+                "raw": 517332,
+                "piecewise": 0
+              },
+              "field_feature_ns": 73644
+            }
+          ],
+          "peak_rss_kib": 13944
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 223892,
+              "planning_ns": 164630958,
+              "decode_ns": 83883800,
+              "exact": true,
+              "feature_ns": 6635,
+              "compile_ns": 44925153,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17728,
+                "constant": 5476,
+                "linear": 1480,
+                "raw": 517332,
+                "piecewise": 0
+              },
+              "field_feature_ns": 80919
+            },
+            {
+              "candidate": "replan",
+              "bytes": 222965,
+              "planning_ns": 211810258,
+              "decode_ns": 68091946,
+              "exact": true,
+              "feature_ns": 6635,
+              "compile_ns": 44925153,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17728,
+                "constant": 5476,
+                "linear": 1480,
+                "raw": 517332,
+                "piecewise": 0
+              },
+              "field_feature_ns": 80919
+            },
+            {
+              "candidate": "samples",
+              "bytes": 232704,
+              "planning_ns": 225847432,
+              "decode_ns": 119788269,
+              "exact": true,
+              "feature_ns": 6635,
+              "compile_ns": 44925153,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17728,
+                "constant": 5476,
+                "linear": 1480,
+                "raw": 517332,
+                "piecewise": 0
+              },
+              "field_feature_ns": 80919
+            }
+          ],
+          "peak_rss_kib": 13780
+        }
+      ],
+      "winner": "replan",
+      "heuristic": "samples",
+      "heuristic_storage_optimal": false,
+      "heuristic_regret_bytes": 9739,
+      "reference_bytes": 222965,
+      "heuristic_bytes": 232704,
+      "candidate_construction_ns": 580927022
+    },
+    {
+      "case_id": "iphone-0-bottom-right-8",
+      "source_programme": "iphone",
+      "source": "test-assets/raw_iphone_footage.MOV",
+      "seconds": 0,
+      "x": 1792,
+      "y": 1312,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "development",
+      "fixture_sha256": "d470c885b5d14f9a24a8744a304ef2e6a635561d81c2416def08985fcc19a08e",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 8,
+        "sampled_pairs": 112,
+        "repeated_fraction": 0.4642857142857143,
+        "mean_absolute_delta": 0.002719421101774043,
+        "gate_density": 0.1500701904296875,
+        "constant_coverage": 0.07532501220703125,
+        "linear_coverage": 0.0513153076171875,
+        "raw_coverage": 0.8733596801757812,
+        "piecewise_coverage": 0.0
+      },
+      "feature_ns": 1321234,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 39450,
+              "planning_ns": 35013945,
+              "decode_ns": 19151626,
+              "exact": true,
+              "feature_ns": 6763,
+              "compile_ns": 14798878,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 19670,
+                "constant": 9873,
+                "linear": 6726,
+                "raw": 114473,
+                "piecewise": 0
+              },
+              "field_feature_ns": 71519
+            },
+            {
+              "candidate": "replan",
+              "bytes": 37526,
+              "planning_ns": 45894687,
+              "decode_ns": 18161629,
+              "exact": true,
+              "feature_ns": 6763,
+              "compile_ns": 14798878,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 19670,
+                "constant": 9873,
+                "linear": 6726,
+                "raw": 114473,
+                "piecewise": 0
+              },
+              "field_feature_ns": 71519
+            },
+            {
+              "candidate": "samples",
+              "bytes": 40589,
+              "planning_ns": 57255023,
+              "decode_ns": 27254874,
+              "exact": true,
+              "feature_ns": 6763,
+              "compile_ns": 14798878,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 19670,
+                "constant": 9873,
+                "linear": 6726,
+                "raw": 114473,
+                "piecewise": 0
+              },
+              "field_feature_ns": 71519
+            }
+          ],
+          "peak_rss_kib": 9632
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 39450,
+              "planning_ns": 39091986,
+              "decode_ns": 22740494,
+              "exact": true,
+              "feature_ns": 4351,
+              "compile_ns": 12641686,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 19670,
+                "constant": 9873,
+                "linear": 6726,
+                "raw": 114473,
+                "piecewise": 0
+              },
+              "field_feature_ns": 81623
+            },
+            {
+              "candidate": "replan",
+              "bytes": 37526,
+              "planning_ns": 45261563,
+              "decode_ns": 17969197,
+              "exact": true,
+              "feature_ns": 4351,
+              "compile_ns": 12641686,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 19670,
+                "constant": 9873,
+                "linear": 6726,
+                "raw": 114473,
+                "piecewise": 0
+              },
+              "field_feature_ns": 81623
+            },
+            {
+              "candidate": "samples",
+              "bytes": 40589,
+              "planning_ns": 46674583,
+              "decode_ns": 26768201,
+              "exact": true,
+              "feature_ns": 4351,
+              "compile_ns": 12641686,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 19670,
+                "constant": 9873,
+                "linear": 6726,
+                "raw": 114473,
+                "piecewise": 0
+              },
+              "field_feature_ns": 81623
+            }
+          ],
+          "peak_rss_kib": 9408
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 39450,
+              "planning_ns": 38442971,
+              "decode_ns": 19414811,
+              "exact": true,
+              "feature_ns": 4760,
+              "compile_ns": 15465566,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 19670,
+                "constant": 9873,
+                "linear": 6726,
+                "raw": 114473,
+                "piecewise": 0
+              },
+              "field_feature_ns": 80346
+            },
+            {
+              "candidate": "replan",
+              "bytes": 37526,
+              "planning_ns": 52836473,
+              "decode_ns": 18219037,
+              "exact": true,
+              "feature_ns": 4760,
+              "compile_ns": 15465566,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 19670,
+                "constant": 9873,
+                "linear": 6726,
+                "raw": 114473,
+                "piecewise": 0
+              },
+              "field_feature_ns": 80346
+            },
+            {
+              "candidate": "samples",
+              "bytes": 40589,
+              "planning_ns": 46383525,
+              "decode_ns": 27110665,
+              "exact": true,
+              "feature_ns": 4760,
+              "compile_ns": 15465566,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 19670,
+                "constant": 9873,
+                "linear": 6726,
+                "raw": 114473,
+                "piecewise": 0
+              },
+              "field_feature_ns": 80346
+            }
+          ],
+          "peak_rss_kib": 9708
+        }
+      ],
+      "winner": "replan",
+      "heuristic": "samples",
+      "heuristic_storage_optimal": false,
+      "heuristic_regret_bytes": 3063,
+      "reference_bytes": 37526,
+      "heuristic_bytes": 40589,
+      "candidate_construction_ns": 131012241
+    },
+    {
+      "case_id": "iphone-0-bottom-right-32",
+      "source_programme": "iphone",
+      "source": "test-assets/raw_iphone_footage.MOV",
+      "seconds": 0,
+      "x": 1792,
+      "y": 1312,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "development",
+      "fixture_sha256": "895f023de0bc52d6bcf643349ac61524a68d249334a2903df676f6747d28631b",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 32,
+        "sampled_pairs": 256,
+        "repeated_fraction": 0.4609375,
+        "mean_absolute_delta": 0.0025122549019607845,
+        "gate_density": 0.03670692443847656,
+        "constant_coverage": 0.018331527709960938,
+        "linear_coverage": 0.009634017944335938,
+        "raw_coverage": 0.9720344543457031,
+        "piecewise_coverage": 0.0
+      },
+      "feature_ns": 976764,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 169576,
+              "planning_ns": 144632129,
+              "decode_ns": 79523061,
+              "exact": true,
+              "feature_ns": 6469,
+              "compile_ns": 62871353,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 19245,
+                "constant": 9611,
+                "linear": 5051,
+                "raw": 509626,
+                "piecewise": 0
+              },
+              "field_feature_ns": 90204
+            },
+            {
+              "candidate": "replan",
+              "bytes": 167714,
+              "planning_ns": 179682916,
+              "decode_ns": 64745414,
+              "exact": true,
+              "feature_ns": 6469,
+              "compile_ns": 62871353,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 19245,
+                "constant": 9611,
+                "linear": 5051,
+                "raw": 509626,
+                "piecewise": 0
+              },
+              "field_feature_ns": 90204
+            },
+            {
+              "candidate": "samples",
+              "bytes": 177479,
+              "planning_ns": 213948402,
+              "decode_ns": 122691099,
+              "exact": true,
+              "feature_ns": 6469,
+              "compile_ns": 62871353,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 19245,
+                "constant": 9611,
+                "linear": 5051,
+                "raw": 509626,
+                "piecewise": 0
+              },
+              "field_feature_ns": 90204
+            }
+          ],
+          "peak_rss_kib": 13952
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 169576,
+              "planning_ns": 155061060,
+              "decode_ns": 69758011,
+              "exact": true,
+              "feature_ns": 7306,
+              "compile_ns": 53012530,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 19245,
+                "constant": 9611,
+                "linear": 5051,
+                "raw": 509626,
+                "piecewise": 0
+              },
+              "field_feature_ns": 181166
+            },
+            {
+              "candidate": "replan",
+              "bytes": 167714,
+              "planning_ns": 177272416,
+              "decode_ns": 64510688,
+              "exact": true,
+              "feature_ns": 7306,
+              "compile_ns": 53012530,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 19245,
+                "constant": 9611,
+                "linear": 5051,
+                "raw": 509626,
+                "piecewise": 0
+              },
+              "field_feature_ns": 181166
+            },
+            {
+              "candidate": "samples",
+              "bytes": 177479,
+              "planning_ns": 214640957,
+              "decode_ns": 112762216,
+              "exact": true,
+              "feature_ns": 7306,
+              "compile_ns": 53012530,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 19245,
+                "constant": 9611,
+                "linear": 5051,
+                "raw": 509626,
+                "piecewise": 0
+              },
+              "field_feature_ns": 181166
+            }
+          ],
+          "peak_rss_kib": 13744
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 169576,
+              "planning_ns": 162383328,
+              "decode_ns": 66737314,
+              "exact": true,
+              "feature_ns": 4596,
+              "compile_ns": 43443356,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 19245,
+                "constant": 9611,
+                "linear": 5051,
+                "raw": 509626,
+                "piecewise": 0
+              },
+              "field_feature_ns": 101851
+            },
+            {
+              "candidate": "replan",
+              "bytes": 167714,
+              "planning_ns": 176647217,
+              "decode_ns": 64075555,
+              "exact": true,
+              "feature_ns": 4596,
+              "compile_ns": 43443356,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 19245,
+                "constant": 9611,
+                "linear": 5051,
+                "raw": 509626,
+                "piecewise": 0
+              },
+              "field_feature_ns": 101851
+            },
+            {
+              "candidate": "samples",
+              "bytes": 177479,
+              "planning_ns": 214738282,
+              "decode_ns": 112502879,
+              "exact": true,
+              "feature_ns": 4596,
+              "compile_ns": 43443356,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 19245,
+                "constant": 9611,
+                "linear": 5051,
+                "raw": 509626,
+                "piecewise": 0
+              },
+              "field_feature_ns": 101851
+            }
+          ],
+          "peak_rss_kib": 14028
+        }
+      ],
+      "winner": "replan",
+      "heuristic": "samples",
+      "heuristic_storage_optimal": false,
+      "heuristic_regret_bytes": 9765,
+      "reference_bytes": 167714,
+      "heuristic_bytes": 177479,
+      "candidate_construction_ns": 546974433
+    },
+    {
+      "case_id": "iphone-6-top-left-8",
+      "source_programme": "iphone",
+      "source": "test-assets/raw_iphone_footage.MOV",
+      "seconds": 6,
+      "x": 0,
+      "y": 0,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "development",
+      "fixture_sha256": "ec3b6babb42963d7b87afd7494f0a64a4c2e839f395f71a46e3c5a838f440f70",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 8,
+        "sampled_pairs": 112,
+        "repeated_fraction": 0.017857142857142856,
+        "mean_absolute_delta": 0.044374416433239965,
+        "gate_density": 0.125,
+        "constant_coverage": 0.0,
+        "linear_coverage": 0.0,
+        "raw_coverage": 1.0,
+        "piecewise_coverage": 0.0
+      },
+      "feature_ns": 418586,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 34889,
+              "planning_ns": 38726953,
+              "decode_ns": 17364153,
+              "exact": true,
+              "feature_ns": 4603,
+              "compile_ns": 16316582,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16384,
+                "constant": 0,
+                "linear": 0,
+                "raw": 131072,
+                "piecewise": 0
+              },
+              "field_feature_ns": 51893
+            },
+            {
+              "candidate": "replan",
+              "bytes": 34889,
+              "planning_ns": 53269388,
+              "decode_ns": 17214893,
+              "exact": true,
+              "feature_ns": 4603,
+              "compile_ns": 16316582,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16384,
+                "constant": 0,
+                "linear": 0,
+                "raw": 131072,
+                "piecewise": 0
+              },
+              "field_feature_ns": 51893
+            },
+            {
+              "candidate": "samples",
+              "bytes": 41733,
+              "planning_ns": 53936705,
+              "decode_ns": 29628786,
+              "exact": true,
+              "feature_ns": 4603,
+              "compile_ns": 16316582,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16384,
+                "constant": 0,
+                "linear": 0,
+                "raw": 131072,
+                "piecewise": 0
+              },
+              "field_feature_ns": 51893
+            }
+          ],
+          "peak_rss_kib": 8608
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 34889,
+              "planning_ns": 36860015,
+              "decode_ns": 24398739,
+              "exact": true,
+              "feature_ns": 4788,
+              "compile_ns": 19838194,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16384,
+                "constant": 0,
+                "linear": 0,
+                "raw": 131072,
+                "piecewise": 0
+              },
+              "field_feature_ns": 54289
+            },
+            {
+              "candidate": "replan",
+              "bytes": 34889,
+              "planning_ns": 47012367,
+              "decode_ns": 17200534,
+              "exact": true,
+              "feature_ns": 4788,
+              "compile_ns": 19838194,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16384,
+                "constant": 0,
+                "linear": 0,
+                "raw": 131072,
+                "piecewise": 0
+              },
+              "field_feature_ns": 54289
+            },
+            {
+              "candidate": "samples",
+              "bytes": 41733,
+              "planning_ns": 45156838,
+              "decode_ns": 26109863,
+              "exact": true,
+              "feature_ns": 4788,
+              "compile_ns": 19838194,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16384,
+                "constant": 0,
+                "linear": 0,
+                "raw": 131072,
+                "piecewise": 0
+              },
+              "field_feature_ns": 54289
+            }
+          ],
+          "peak_rss_kib": 8748
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 34889,
+              "planning_ns": 46914335,
+              "decode_ns": 16514775,
+              "exact": true,
+              "feature_ns": 4488,
+              "compile_ns": 25167019,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16384,
+                "constant": 0,
+                "linear": 0,
+                "raw": 131072,
+                "piecewise": 0
+              },
+              "field_feature_ns": 94066
+            },
+            {
+              "candidate": "replan",
+              "bytes": 34889,
+              "planning_ns": 44525565,
+              "decode_ns": 17230510,
+              "exact": true,
+              "feature_ns": 4488,
+              "compile_ns": 25167019,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16384,
+                "constant": 0,
+                "linear": 0,
+                "raw": 131072,
+                "piecewise": 0
+              },
+              "field_feature_ns": 94066
+            },
+            {
+              "candidate": "samples",
+              "bytes": 41733,
+              "planning_ns": 45040847,
+              "decode_ns": 25705638,
+              "exact": true,
+              "feature_ns": 4488,
+              "compile_ns": 25167019,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16384,
+                "constant": 0,
+                "linear": 0,
+                "raw": 131072,
+                "piecewise": 0
+              },
+              "field_feature_ns": 94066
+            }
+          ],
+          "peak_rss_kib": 8204
+        }
+      ],
+      "winner": "programme",
+      "heuristic": "samples",
+      "heuristic_storage_optimal": false,
+      "heuristic_regret_bytes": 6844,
+      "reference_bytes": 34889,
+      "heuristic_bytes": 41733,
+      "candidate_construction_ns": 130896158
+    },
+    {
+      "case_id": "iphone-6-top-left-32",
+      "source_programme": "iphone",
+      "source": "test-assets/raw_iphone_footage.MOV",
+      "seconds": 6,
+      "x": 0,
+      "y": 0,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "development",
+      "fixture_sha256": "e069460fb11574420ec253dd09b11081d961dc9397a24dea39f187e75dc4c1b5",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 32,
+        "sampled_pairs": 256,
+        "repeated_fraction": 0.04296875,
+        "mean_absolute_delta": 0.08068321078431373,
+        "gate_density": 0.03125,
+        "constant_coverage": 0.0,
+        "linear_coverage": 0.0,
+        "raw_coverage": 1.0,
+        "piecewise_coverage": 0.0
+      },
+      "feature_ns": 4250875,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 150802,
+              "planning_ns": 151129078,
+              "decode_ns": 62777962,
+              "exact": true,
+              "feature_ns": 12471,
+              "compile_ns": 47665176,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16384,
+                "constant": 0,
+                "linear": 0,
+                "raw": 524288,
+                "piecewise": 0
+              },
+              "field_feature_ns": 68544
+            },
+            {
+              "candidate": "replan",
+              "bytes": 150802,
+              "planning_ns": 185623998,
+              "decode_ns": 69815855,
+              "exact": true,
+              "feature_ns": 12471,
+              "compile_ns": 47665176,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16384,
+                "constant": 0,
+                "linear": 0,
+                "raw": 524288,
+                "piecewise": 0
+              },
+              "field_feature_ns": 68544
+            },
+            {
+              "candidate": "samples",
+              "bytes": 156381,
+              "planning_ns": 240080785,
+              "decode_ns": 110290906,
+              "exact": true,
+              "feature_ns": 12471,
+              "compile_ns": 47665176,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16384,
+                "constant": 0,
+                "linear": 0,
+                "raw": 524288,
+                "piecewise": 0
+              },
+              "field_feature_ns": 68544
+            }
+          ],
+          "peak_rss_kib": 13272
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 150802,
+              "planning_ns": 141946173,
+              "decode_ns": 62050579,
+              "exact": true,
+              "feature_ns": 5991,
+              "compile_ns": 58610704,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16384,
+                "constant": 0,
+                "linear": 0,
+                "raw": 524288,
+                "piecewise": 0
+              },
+              "field_feature_ns": 76997
+            },
+            {
+              "candidate": "replan",
+              "bytes": 150802,
+              "planning_ns": 184138961,
+              "decode_ns": 62514681,
+              "exact": true,
+              "feature_ns": 5991,
+              "compile_ns": 58610704,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16384,
+                "constant": 0,
+                "linear": 0,
+                "raw": 524288,
+                "piecewise": 0
+              },
+              "field_feature_ns": 76997
+            },
+            {
+              "candidate": "samples",
+              "bytes": 156381,
+              "planning_ns": 218071591,
+              "decode_ns": 109445175,
+              "exact": true,
+              "feature_ns": 5991,
+              "compile_ns": 58610704,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16384,
+                "constant": 0,
+                "linear": 0,
+                "raw": 524288,
+                "piecewise": 0
+              },
+              "field_feature_ns": 76997
+            }
+          ],
+          "peak_rss_kib": 13640
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 150802,
+              "planning_ns": 145372635,
+              "decode_ns": 62101987,
+              "exact": true,
+              "feature_ns": 5201,
+              "compile_ns": 41276218,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16384,
+                "constant": 0,
+                "linear": 0,
+                "raw": 524288,
+                "piecewise": 0
+              },
+              "field_feature_ns": 69439
+            },
+            {
+              "candidate": "replan",
+              "bytes": 150802,
+              "planning_ns": 178896823,
+              "decode_ns": 62689171,
+              "exact": true,
+              "feature_ns": 5201,
+              "compile_ns": 41276218,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16384,
+                "constant": 0,
+                "linear": 0,
+                "raw": 524288,
+                "piecewise": 0
+              },
+              "field_feature_ns": 69439
+            },
+            {
+              "candidate": "samples",
+              "bytes": 156381,
+              "planning_ns": 212259261,
+              "decode_ns": 109518992,
+              "exact": true,
+              "feature_ns": 5201,
+              "compile_ns": 41276218,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16384,
+                "constant": 0,
+                "linear": 0,
+                "raw": 524288,
+                "piecewise": 0
+              },
+              "field_feature_ns": 69439
+            }
+          ],
+          "peak_rss_kib": 13748
+        }
+      ],
+      "winner": "programme",
+      "heuristic": "samples",
+      "heuristic_storage_optimal": false,
+      "heuristic_regret_bytes": 5579,
+      "reference_bytes": 150802,
+      "heuristic_bytes": 156381,
+      "candidate_construction_ns": 547583187
+    },
+    {
+      "case_id": "iphone-6-centre-8",
+      "source_programme": "iphone",
+      "source": "test-assets/raw_iphone_footage.MOV",
+      "seconds": 6,
+      "x": 896,
+      "y": 656,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "development",
+      "fixture_sha256": "69d78766648b894201cb365b50acabe862d8fd9d9db1e79b042b5c4b29fe1202",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 8,
+        "sampled_pairs": 112,
+        "repeated_fraction": 0.008928571428571428,
+        "mean_absolute_delta": 0.21457749766573295,
+        "gate_density": 0.12520599365234375,
+        "constant_coverage": 0.000732421875,
+        "linear_coverage": 0.00011444091796875,
+        "raw_coverage": 0.9991531372070312,
+        "piecewise_coverage": 0.0
+      },
+      "feature_ns": 1147844,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 57620,
+              "planning_ns": 39992193,
+              "decode_ns": 19201148,
+              "exact": true,
+              "feature_ns": 5170,
+              "compile_ns": 17958750,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16411,
+                "constant": 96,
+                "linear": 15,
+                "raw": 130961,
+                "piecewise": 0
+              },
+              "field_feature_ns": 52274
+            },
+            {
+              "candidate": "replan",
+              "bytes": 57580,
+              "planning_ns": 57760340,
+              "decode_ns": 20435008,
+              "exact": true,
+              "feature_ns": 5170,
+              "compile_ns": 17958750,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16411,
+                "constant": 96,
+                "linear": 15,
+                "raw": 130961,
+                "piecewise": 0
+              },
+              "field_feature_ns": 52274
+            },
+            {
+              "candidate": "samples",
+              "bytes": 64955,
+              "planning_ns": 51520493,
+              "decode_ns": 30021310,
+              "exact": true,
+              "feature_ns": 5170,
+              "compile_ns": 17958750,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16411,
+                "constant": 96,
+                "linear": 15,
+                "raw": 130961,
+                "piecewise": 0
+              },
+              "field_feature_ns": 52274
+            }
+          ],
+          "peak_rss_kib": 8692
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 57620,
+              "planning_ns": 40222570,
+              "decode_ns": 20091749,
+              "exact": true,
+              "feature_ns": 4151,
+              "compile_ns": 12932324,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16411,
+                "constant": 96,
+                "linear": 15,
+                "raw": 130961,
+                "piecewise": 0
+              },
+              "field_feature_ns": 48484
+            },
+            {
+              "candidate": "replan",
+              "bytes": 57580,
+              "planning_ns": 49837852,
+              "decode_ns": 18956250,
+              "exact": true,
+              "feature_ns": 4151,
+              "compile_ns": 12932324,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16411,
+                "constant": 96,
+                "linear": 15,
+                "raw": 130961,
+                "piecewise": 0
+              },
+              "field_feature_ns": 48484
+            },
+            {
+              "candidate": "samples",
+              "bytes": 64955,
+              "planning_ns": 51086783,
+              "decode_ns": 30451015,
+              "exact": true,
+              "feature_ns": 4151,
+              "compile_ns": 12932324,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16411,
+                "constant": 96,
+                "linear": 15,
+                "raw": 130961,
+                "piecewise": 0
+              },
+              "field_feature_ns": 48484
+            }
+          ],
+          "peak_rss_kib": 8600
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 57620,
+              "planning_ns": 39967018,
+              "decode_ns": 18695207,
+              "exact": true,
+              "feature_ns": 4747,
+              "compile_ns": 13840930,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16411,
+                "constant": 96,
+                "linear": 15,
+                "raw": 130961,
+                "piecewise": 0
+              },
+              "field_feature_ns": 49353
+            },
+            {
+              "candidate": "replan",
+              "bytes": 57580,
+              "planning_ns": 59974511,
+              "decode_ns": 20353912,
+              "exact": true,
+              "feature_ns": 4747,
+              "compile_ns": 13840930,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16411,
+                "constant": 96,
+                "linear": 15,
+                "raw": 130961,
+                "piecewise": 0
+              },
+              "field_feature_ns": 49353
+            },
+            {
+              "candidate": "samples",
+              "bytes": 64955,
+              "planning_ns": 52567585,
+              "decode_ns": 36402934,
+              "exact": true,
+              "feature_ns": 4747,
+              "compile_ns": 13840930,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16411,
+                "constant": 96,
+                "linear": 15,
+                "raw": 130961,
+                "piecewise": 0
+              },
+              "field_feature_ns": 49353
+            }
+          ],
+          "peak_rss_kib": 8764
+        }
+      ],
+      "winner": "replan",
+      "heuristic": "samples",
+      "heuristic_storage_optimal": false,
+      "heuristic_regret_bytes": 7375,
+      "reference_bytes": 57580,
+      "heuristic_bytes": 64955,
+      "candidate_construction_ns": 149273026
+    },
+    {
+      "case_id": "iphone-6-centre-32",
+      "source_programme": "iphone",
+      "source": "test-assets/raw_iphone_footage.MOV",
+      "seconds": 6,
+      "x": 896,
+      "y": 656,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "development",
+      "fixture_sha256": "31751a836d0ac0b113805ee03e12df5728b972f5e31cfd6e9f97ffc6fd882394",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 32,
+        "sampled_pairs": 256,
+        "repeated_fraction": 0.0078125,
+        "mean_absolute_delta": 0.23443627450980392,
+        "gate_density": 0.03126335144042969,
+        "constant_coverage": 5.340576171875e-05,
+        "linear_coverage": 0.0,
+        "raw_coverage": 0.9999465942382812,
+        "piecewise_coverage": 0.0
+      },
+      "feature_ns": 3491680,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 237700,
+              "planning_ns": 177274001,
+              "decode_ns": 73093275,
+              "exact": true,
+              "feature_ns": 7881,
+              "compile_ns": 38966937,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16391,
+                "constant": 28,
+                "linear": 0,
+                "raw": 524260,
+                "piecewise": 0
+              },
+              "field_feature_ns": 72775
+            },
+            {
+              "candidate": "replan",
+              "bytes": 237690,
+              "planning_ns": 192228326,
+              "decode_ns": 68277304,
+              "exact": true,
+              "feature_ns": 7881,
+              "compile_ns": 38966937,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16391,
+                "constant": 28,
+                "linear": 0,
+                "raw": 524260,
+                "piecewise": 0
+              },
+              "field_feature_ns": 72775
+            },
+            {
+              "candidate": "samples",
+              "bytes": 246973,
+              "planning_ns": 238336638,
+              "decode_ns": 122878640,
+              "exact": true,
+              "feature_ns": 7881,
+              "compile_ns": 38966937,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16391,
+                "constant": 28,
+                "linear": 0,
+                "raw": 524260,
+                "piecewise": 0
+              },
+              "field_feature_ns": 72775
+            }
+          ],
+          "peak_rss_kib": 14040
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 237700,
+              "planning_ns": 158496281,
+              "decode_ns": 69212817,
+              "exact": true,
+              "feature_ns": 8149,
+              "compile_ns": 41067549,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16391,
+                "constant": 28,
+                "linear": 0,
+                "raw": 524260,
+                "piecewise": 0
+              },
+              "field_feature_ns": 69362
+            },
+            {
+              "candidate": "replan",
+              "bytes": 237690,
+              "planning_ns": 206866006,
+              "decode_ns": 76160775,
+              "exact": true,
+              "feature_ns": 8149,
+              "compile_ns": 41067549,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16391,
+                "constant": 28,
+                "linear": 0,
+                "raw": 524260,
+                "piecewise": 0
+              },
+              "field_feature_ns": 69362
+            },
+            {
+              "candidate": "samples",
+              "bytes": 246973,
+              "planning_ns": 232208263,
+              "decode_ns": 120899290,
+              "exact": true,
+              "feature_ns": 8149,
+              "compile_ns": 41067549,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16391,
+                "constant": 28,
+                "linear": 0,
+                "raw": 524260,
+                "piecewise": 0
+              },
+              "field_feature_ns": 69362
+            }
+          ],
+          "peak_rss_kib": 14068
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 237700,
+              "planning_ns": 193927849,
+              "decode_ns": 72389630,
+              "exact": true,
+              "feature_ns": 7512,
+              "compile_ns": 47194108,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16391,
+                "constant": 28,
+                "linear": 0,
+                "raw": 524260,
+                "piecewise": 0
+              },
+              "field_feature_ns": 77167
+            },
+            {
+              "candidate": "replan",
+              "bytes": 237690,
+              "planning_ns": 196563337,
+              "decode_ns": 68827009,
+              "exact": true,
+              "feature_ns": 7512,
+              "compile_ns": 47194108,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16391,
+                "constant": 28,
+                "linear": 0,
+                "raw": 524260,
+                "piecewise": 0
+              },
+              "field_feature_ns": 77167
+            },
+            {
+              "candidate": "samples",
+              "bytes": 246973,
+              "planning_ns": 229983026,
+              "decode_ns": 123124967,
+              "exact": true,
+              "feature_ns": 7512,
+              "compile_ns": 47194108,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16391,
+                "constant": 28,
+                "linear": 0,
+                "raw": 524260,
+                "piecewise": 0
+              },
+              "field_feature_ns": 77167
+            }
+          ],
+          "peak_rss_kib": 13608
+        }
+      ],
+      "winner": "replan",
+      "heuristic": "samples",
+      "heuristic_storage_optimal": false,
+      "heuristic_regret_bytes": 9283,
+      "reference_bytes": 237690,
+      "heuristic_bytes": 246973,
+      "candidate_construction_ns": 606045601
+    },
+    {
+      "case_id": "iphone-6-bottom-right-8",
+      "source_programme": "iphone",
+      "source": "test-assets/raw_iphone_footage.MOV",
+      "seconds": 6,
+      "x": 1792,
+      "y": 1312,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "development",
+      "fixture_sha256": "b29a1bb454ef603cb4cab377b3bb61df6f06196b2c3a2a6d37d6a874b1c0682a",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 8,
+        "sampled_pairs": 112,
+        "repeated_fraction": 0.026785714285714284,
+        "mean_absolute_delta": 0.03319327731092437,
+        "gate_density": 0.13251495361328125,
+        "constant_coverage": 0.022613525390625,
+        "linear_coverage": 0.01155853271484375,
+        "raw_coverage": 0.9658279418945312,
+        "piecewise_coverage": 0.0
+      },
+      "feature_ns": 1167865,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 33958,
+              "planning_ns": 38306205,
+              "decode_ns": 26562195,
+              "exact": true,
+              "feature_ns": 4491,
+              "compile_ns": 23917748,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17369,
+                "constant": 2964,
+                "linear": 1515,
+                "raw": 126593,
+                "piecewise": 0
+              },
+              "field_feature_ns": 60539
+            },
+            {
+              "candidate": "replan",
+              "bytes": 32946,
+              "planning_ns": 49313558,
+              "decode_ns": 21561871,
+              "exact": true,
+              "feature_ns": 4491,
+              "compile_ns": 23917748,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17369,
+                "constant": 2964,
+                "linear": 1515,
+                "raw": 126593,
+                "piecewise": 0
+              },
+              "field_feature_ns": 60539
+            },
+            {
+              "candidate": "samples",
+              "bytes": 36495,
+              "planning_ns": 51867368,
+              "decode_ns": 26100558,
+              "exact": true,
+              "feature_ns": 4491,
+              "compile_ns": 23917748,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17369,
+                "constant": 2964,
+                "linear": 1515,
+                "raw": 126593,
+                "piecewise": 0
+              },
+              "field_feature_ns": 60539
+            }
+          ],
+          "peak_rss_kib": 8628
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 33958,
+              "planning_ns": 42806843,
+              "decode_ns": 18270983,
+              "exact": true,
+              "feature_ns": 4098,
+              "compile_ns": 17004494,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17369,
+                "constant": 2964,
+                "linear": 1515,
+                "raw": 126593,
+                "piecewise": 0
+              },
+              "field_feature_ns": 113035
+            },
+            {
+              "candidate": "replan",
+              "bytes": 32946,
+              "planning_ns": 55971485,
+              "decode_ns": 31513617,
+              "exact": true,
+              "feature_ns": 4098,
+              "compile_ns": 17004494,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17369,
+                "constant": 2964,
+                "linear": 1515,
+                "raw": 126593,
+                "piecewise": 0
+              },
+              "field_feature_ns": 113035
+            },
+            {
+              "candidate": "samples",
+              "bytes": 36495,
+              "planning_ns": 78538659,
+              "decode_ns": 26176691,
+              "exact": true,
+              "feature_ns": 4098,
+              "compile_ns": 17004494,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17369,
+                "constant": 2964,
+                "linear": 1515,
+                "raw": 126593,
+                "piecewise": 0
+              },
+              "field_feature_ns": 113035
+            }
+          ],
+          "peak_rss_kib": 8728
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 33958,
+              "planning_ns": 36615233,
+              "decode_ns": 16789870,
+              "exact": true,
+              "feature_ns": 4204,
+              "compile_ns": 19270589,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17369,
+                "constant": 2964,
+                "linear": 1515,
+                "raw": 126593,
+                "piecewise": 0
+              },
+              "field_feature_ns": 97548
+            },
+            {
+              "candidate": "replan",
+              "bytes": 32946,
+              "planning_ns": 43368348,
+              "decode_ns": 16719735,
+              "exact": true,
+              "feature_ns": 4204,
+              "compile_ns": 19270589,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17369,
+                "constant": 2964,
+                "linear": 1515,
+                "raw": 126593,
+                "piecewise": 0
+              },
+              "field_feature_ns": 97548
+            },
+            {
+              "candidate": "samples",
+              "bytes": 36495,
+              "planning_ns": 44524765,
+              "decode_ns": 25374895,
+              "exact": true,
+              "feature_ns": 4204,
+              "compile_ns": 19270589,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 17369,
+                "constant": 2964,
+                "linear": 1515,
+                "raw": 126593,
+                "piecewise": 0
+              },
+              "field_feature_ns": 97548
+            }
+          ],
+          "peak_rss_kib": 8760
+        }
+      ],
+      "winner": "replan",
+      "heuristic": "samples",
+      "heuristic_storage_optimal": false,
+      "heuristic_regret_bytes": 3549,
+      "reference_bytes": 32946,
+      "heuristic_bytes": 36495,
+      "candidate_construction_ns": 139487131
+    },
+    {
+      "case_id": "iphone-6-bottom-right-32",
+      "source_programme": "iphone",
+      "source": "test-assets/raw_iphone_footage.MOV",
+      "seconds": 6,
+      "x": 1792,
+      "y": 1312,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "development",
+      "fixture_sha256": "ac83df445d6d6c4a5171b04dcf82c11cda3a06f2b1a4a2d83b2cdfe200d974a6",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 32,
+        "sampled_pairs": 256,
+        "repeated_fraction": 0.03515625,
+        "mean_absolute_delta": 0.038291462418300656,
+        "gate_density": 0.03151702880859375,
+        "constant_coverage": 0.00075531005859375,
+        "linear_coverage": 0.0005168914794921875,
+        "raw_coverage": 0.9987277984619141,
+        "piecewise_coverage": 0.0
+      },
+      "feature_ns": 1147853,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 160673,
+              "planning_ns": 155674659,
+              "decode_ns": 74706839,
+              "exact": true,
+              "feature_ns": 12282,
+              "compile_ns": 53696288,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16524,
+                "constant": 396,
+                "linear": 271,
+                "raw": 523621,
+                "piecewise": 0
+              },
+              "field_feature_ns": 73576
+            },
+            {
+              "candidate": "replan",
+              "bytes": 160481,
+              "planning_ns": 196906597,
+              "decode_ns": 69095156,
+              "exact": true,
+              "feature_ns": 12282,
+              "compile_ns": 53696288,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16524,
+                "constant": 396,
+                "linear": 271,
+                "raw": 523621,
+                "piecewise": 0
+              },
+              "field_feature_ns": 73576
+            },
+            {
+              "candidate": "samples",
+              "bytes": 168151,
+              "planning_ns": 230304301,
+              "decode_ns": 118654192,
+              "exact": true,
+              "feature_ns": 12282,
+              "compile_ns": 53696288,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16524,
+                "constant": 396,
+                "linear": 271,
+                "raw": 523621,
+                "piecewise": 0
+              },
+              "field_feature_ns": 73576
+            }
+          ],
+          "peak_rss_kib": 13516
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 160673,
+              "planning_ns": 133734949,
+              "decode_ns": 75513590,
+              "exact": true,
+              "feature_ns": 6482,
+              "compile_ns": 38509196,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16524,
+                "constant": 396,
+                "linear": 271,
+                "raw": 523621,
+                "piecewise": 0
+              },
+              "field_feature_ns": 67661
+            },
+            {
+              "candidate": "replan",
+              "bytes": 160481,
+              "planning_ns": 230060603,
+              "decode_ns": 72754435,
+              "exact": true,
+              "feature_ns": 6482,
+              "compile_ns": 38509196,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16524,
+                "constant": 396,
+                "linear": 271,
+                "raw": 523621,
+                "piecewise": 0
+              },
+              "field_feature_ns": 67661
+            },
+            {
+              "candidate": "samples",
+              "bytes": 168151,
+              "planning_ns": 264905980,
+              "decode_ns": 145104026,
+              "exact": true,
+              "feature_ns": 6482,
+              "compile_ns": 38509196,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16524,
+                "constant": 396,
+                "linear": 271,
+                "raw": 523621,
+                "piecewise": 0
+              },
+              "field_feature_ns": 67661
+            }
+          ],
+          "peak_rss_kib": 13904
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 160673,
+              "planning_ns": 153735586,
+              "decode_ns": 62146534,
+              "exact": true,
+              "feature_ns": 6083,
+              "compile_ns": 52771969,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16524,
+                "constant": 396,
+                "linear": 271,
+                "raw": 523621,
+                "piecewise": 0
+              },
+              "field_feature_ns": 82043
+            },
+            {
+              "candidate": "replan",
+              "bytes": 160481,
+              "planning_ns": 169838214,
+              "decode_ns": 68036381,
+              "exact": true,
+              "feature_ns": 6083,
+              "compile_ns": 52771969,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16524,
+                "constant": 396,
+                "linear": 271,
+                "raw": 523621,
+                "piecewise": 0
+              },
+              "field_feature_ns": 82043
+            },
+            {
+              "candidate": "samples",
+              "bytes": 168151,
+              "planning_ns": 227528806,
+              "decode_ns": 108335398,
+              "exact": true,
+              "feature_ns": 6083,
+              "compile_ns": 52771969,
+              "heuristic": "Samples",
+              "field_features": {
+                "gates": 16524,
+                "constant": 396,
+                "linear": 271,
+                "raw": 523621,
+                "piecewise": 0
+              },
+              "field_feature_ns": 82043
+            }
+          ],
+          "peak_rss_kib": 13688
+        }
+      ],
+      "winner": "replan",
+      "heuristic": "samples",
+      "heuristic_storage_optimal": false,
+      "heuristic_regret_bytes": 7670,
+      "reference_bytes": 160481,
+      "heuristic_bytes": 168151,
+      "candidate_construction_ns": 580946484
+    },
+    {
+      "case_id": "interview-10-top-left-8",
+      "source_programme": "interview",
+      "source": "experiments/4k-x9gDMk7hcCU/source/youtube-4k-av1.mp4",
+      "seconds": 10,
+      "x": 0,
+      "y": 0,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "development",
+      "fixture_sha256": "5dfe98871535d22df56f420338d04ea8b071c30ba919d1dbe132cd0aecec1677",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 8,
+        "sampled_pairs": 112,
+        "repeated_fraction": 0.8928571428571429,
+        "mean_absolute_delta": 0.00037348272642390287,
+        "gate_density": 0.1723785400390625,
+        "constant_coverage": 0.9667282104492188,
+        "linear_coverage": 0.0099639892578125,
+        "raw_coverage": 0.02330780029296875,
+        "piecewise_coverage": 0.0
+      },
+      "feature_ns": 1685337,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 3546,
+              "planning_ns": 8582806,
+              "decode_ns": 6646322,
+              "exact": true,
+              "feature_ns": 5427,
+              "compile_ns": 7055388,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 22594,
+                "constant": 126711,
+                "linear": 1306,
+                "raw": 3055,
+                "piecewise": 0
+              },
+              "field_feature_ns": 62074
+            },
+            {
+              "candidate": "replan",
+              "bytes": 4072,
+              "planning_ns": 22620503,
+              "decode_ns": 9482908,
+              "exact": true,
+              "feature_ns": 5427,
+              "compile_ns": 7055388,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 22594,
+                "constant": 126711,
+                "linear": 1306,
+                "raw": 3055,
+                "piecewise": 0
+              },
+              "field_feature_ns": 62074
+            },
+            {
+              "candidate": "samples",
+              "bytes": 4107,
+              "planning_ns": 45672032,
+              "decode_ns": 29085383,
+              "exact": true,
+              "feature_ns": 5427,
+              "compile_ns": 7055388,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 22594,
+                "constant": 126711,
+                "linear": 1306,
+                "raw": 3055,
+                "piecewise": 0
+              },
+              "field_feature_ns": 62074
+            }
+          ],
+          "peak_rss_kib": 8532
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 3546,
+              "planning_ns": 8114414,
+              "decode_ns": 11254589,
+              "exact": true,
+              "feature_ns": 7481,
+              "compile_ns": 4840069,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 22594,
+                "constant": 126711,
+                "linear": 1306,
+                "raw": 3055,
+                "piecewise": 0
+              },
+              "field_feature_ns": 51918
+            },
+            {
+              "candidate": "replan",
+              "bytes": 4072,
+              "planning_ns": 20481037,
+              "decode_ns": 7277378,
+              "exact": true,
+              "feature_ns": 7481,
+              "compile_ns": 4840069,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 22594,
+                "constant": 126711,
+                "linear": 1306,
+                "raw": 3055,
+                "piecewise": 0
+              },
+              "field_feature_ns": 51918
+            },
+            {
+              "candidate": "samples",
+              "bytes": 4107,
+              "planning_ns": 39116906,
+              "decode_ns": 33113066,
+              "exact": true,
+              "feature_ns": 7481,
+              "compile_ns": 4840069,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 22594,
+                "constant": 126711,
+                "linear": 1306,
+                "raw": 3055,
+                "piecewise": 0
+              },
+              "field_feature_ns": 51918
+            }
+          ],
+          "peak_rss_kib": 8740
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 3546,
+              "planning_ns": 6220199,
+              "decode_ns": 7968694,
+              "exact": true,
+              "feature_ns": 3873,
+              "compile_ns": 7718016,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 22594,
+                "constant": 126711,
+                "linear": 1306,
+                "raw": 3055,
+                "piecewise": 0
+              },
+              "field_feature_ns": 118466
+            },
+            {
+              "candidate": "replan",
+              "bytes": 4072,
+              "planning_ns": 15853762,
+              "decode_ns": 7286900,
+              "exact": true,
+              "feature_ns": 3873,
+              "compile_ns": 7718016,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 22594,
+                "constant": 126711,
+                "linear": 1306,
+                "raw": 3055,
+                "piecewise": 0
+              },
+              "field_feature_ns": 118466
+            },
+            {
+              "candidate": "samples",
+              "bytes": 4107,
+              "planning_ns": 38298136,
+              "decode_ns": 20773881,
+              "exact": true,
+              "feature_ns": 3873,
+              "compile_ns": 7718016,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 22594,
+                "constant": 126711,
+                "linear": 1306,
+                "raw": 3055,
+                "piecewise": 0
+              },
+              "field_feature_ns": 118466
+            }
+          ],
+          "peak_rss_kib": 8720
+        }
+      ],
+      "winner": "programme",
+      "heuristic": "programme",
+      "heuristic_storage_optimal": true,
+      "heuristic_regret_bytes": 0,
+      "reference_bytes": 3546,
+      "heuristic_bytes": 3546,
+      "candidate_construction_ns": 67712357
+    },
+    {
+      "case_id": "interview-10-top-left-32",
+      "source_programme": "interview",
+      "source": "experiments/4k-x9gDMk7hcCU/source/youtube-4k-av1.mp4",
+      "seconds": 10,
+      "x": 0,
+      "y": 0,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "development",
+      "fixture_sha256": "6e17adc4a74d21b613bc34fe6f05d5a3c32e9e9b3ec3ec36d038cda64deed53a",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 32,
+        "sampled_pairs": 256,
+        "repeated_fraction": 0.9453125,
+        "mean_absolute_delta": 0.0001940359477124183,
+        "gate_density": 0.08150482177734375,
+        "constant_coverage": 0.9746017456054688,
+        "linear_coverage": 0.015268325805664062,
+        "raw_coverage": 0.010129928588867188,
+        "piecewise_coverage": 0.0
+      },
+      "feature_ns": 2478336,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 15433,
+              "planning_ns": 12466470,
+              "decode_ns": 19058993,
+              "exact": true,
+              "feature_ns": 10294,
+              "compile_ns": 29507983,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 42732,
+                "constant": 510972,
+                "linear": 8005,
+                "raw": 5311,
+                "piecewise": 0
+              },
+              "field_feature_ns": 120303
+            },
+            {
+              "candidate": "replan",
+              "bytes": 17932,
+              "planning_ns": 72971705,
+              "decode_ns": 30882043,
+              "exact": true,
+              "feature_ns": 10294,
+              "compile_ns": 29507983,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 42732,
+                "constant": 510972,
+                "linear": 8005,
+                "raw": 5311,
+                "piecewise": 0
+              },
+              "field_feature_ns": 120303
+            },
+            {
+              "candidate": "samples",
+              "bytes": 17892,
+              "planning_ns": 175035609,
+              "decode_ns": 82834310,
+              "exact": true,
+              "feature_ns": 10294,
+              "compile_ns": 29507983,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 42732,
+                "constant": 510972,
+                "linear": 8005,
+                "raw": 5311,
+                "piecewise": 0
+              },
+              "field_feature_ns": 120303
+            }
+          ],
+          "peak_rss_kib": 13624
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 15433,
+              "planning_ns": 12390518,
+              "decode_ns": 15957261,
+              "exact": true,
+              "feature_ns": 7090,
+              "compile_ns": 25978970,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 42732,
+                "constant": 510972,
+                "linear": 8005,
+                "raw": 5311,
+                "piecewise": 0
+              },
+              "field_feature_ns": 228218
+            },
+            {
+              "candidate": "replan",
+              "bytes": 17932,
+              "planning_ns": 77804512,
+              "decode_ns": 38520499,
+              "exact": true,
+              "feature_ns": 7090,
+              "compile_ns": 25978970,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 42732,
+                "constant": 510972,
+                "linear": 8005,
+                "raw": 5311,
+                "piecewise": 0
+              },
+              "field_feature_ns": 228218
+            },
+            {
+              "candidate": "samples",
+              "bytes": 17892,
+              "planning_ns": 206879047,
+              "decode_ns": 104708255,
+              "exact": true,
+              "feature_ns": 7090,
+              "compile_ns": 25978970,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 42732,
+                "constant": 510972,
+                "linear": 8005,
+                "raw": 5311,
+                "piecewise": 0
+              },
+              "field_feature_ns": 228218
+            }
+          ],
+          "peak_rss_kib": 13524
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 15433,
+              "planning_ns": 11530821,
+              "decode_ns": 16398621,
+              "exact": true,
+              "feature_ns": 4086,
+              "compile_ns": 19596034,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 42732,
+                "constant": 510972,
+                "linear": 8005,
+                "raw": 5311,
+                "piecewise": 0
+              },
+              "field_feature_ns": 141112
+            },
+            {
+              "candidate": "replan",
+              "bytes": 17932,
+              "planning_ns": 65478508,
+              "decode_ns": 28219154,
+              "exact": true,
+              "feature_ns": 4086,
+              "compile_ns": 19596034,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 42732,
+                "constant": 510972,
+                "linear": 8005,
+                "raw": 5311,
+                "piecewise": 0
+              },
+              "field_feature_ns": 141112
+            },
+            {
+              "candidate": "samples",
+              "bytes": 17892,
+              "planning_ns": 165103441,
+              "decode_ns": 81930534,
+              "exact": true,
+              "feature_ns": 4086,
+              "compile_ns": 19596034,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 42732,
+                "constant": 510972,
+                "linear": 8005,
+                "raw": 5311,
+                "piecewise": 0
+              },
+              "field_feature_ns": 141112
+            }
+          ],
+          "peak_rss_kib": 13828
+        }
+      ],
+      "winner": "programme",
+      "heuristic": "programme",
+      "heuristic_storage_optimal": true,
+      "heuristic_regret_bytes": 0,
+      "reference_bytes": 15433,
+      "heuristic_bytes": 15433,
+      "candidate_construction_ns": 260397832
+    },
+    {
+      "case_id": "interview-10-centre-8",
+      "source_programme": "interview",
+      "source": "experiments/4k-x9gDMk7hcCU/source/youtube-4k-av1.mp4",
+      "seconds": 10,
+      "x": 1856,
+      "y": 1016,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "development",
+      "fixture_sha256": "8a38ab6972d020bb600a33be9e6b9068a2bf46a2c28b277fe9d7ff8109bfdad4",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 8,
+        "sampled_pairs": 112,
+        "repeated_fraction": 1.0,
+        "mean_absolute_delta": 0.0,
+        "gate_density": 0.1278533935546875,
+        "constant_coverage": 0.999359130859375,
+        "linear_coverage": 3.0517578125e-05,
+        "raw_coverage": 0.0006103515625,
+        "piecewise_coverage": 0.0
+      },
+      "feature_ns": 1496102,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 365,
+              "planning_ns": 6626257,
+              "decode_ns": 7300858,
+              "exact": true,
+              "feature_ns": 6990,
+              "compile_ns": 13142722,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16758,
+                "constant": 130988,
+                "linear": 4,
+                "raw": 80,
+                "piecewise": 0
+              },
+              "field_feature_ns": 67647
+            },
+            {
+              "candidate": "replan",
+              "bytes": 399,
+              "planning_ns": 8637786,
+              "decode_ns": 3715121,
+              "exact": true,
+              "feature_ns": 6990,
+              "compile_ns": 13142722,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16758,
+                "constant": 130988,
+                "linear": 4,
+                "raw": 80,
+                "piecewise": 0
+              },
+              "field_feature_ns": 67647
+            },
+            {
+              "candidate": "samples",
+              "bytes": 866,
+              "planning_ns": 38352484,
+              "decode_ns": 20160026,
+              "exact": true,
+              "feature_ns": 6990,
+              "compile_ns": 13142722,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16758,
+                "constant": 130988,
+                "linear": 4,
+                "raw": 80,
+                "piecewise": 0
+              },
+              "field_feature_ns": 67647
+            }
+          ],
+          "peak_rss_kib": 7156
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 365,
+              "planning_ns": 3357958,
+              "decode_ns": 3479754,
+              "exact": true,
+              "feature_ns": 2520,
+              "compile_ns": 3869717,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16758,
+                "constant": 130988,
+                "linear": 4,
+                "raw": 80,
+                "piecewise": 0
+              },
+              "field_feature_ns": 36847
+            },
+            {
+              "candidate": "replan",
+              "bytes": 399,
+              "planning_ns": 8645835,
+              "decode_ns": 6862141,
+              "exact": true,
+              "feature_ns": 2520,
+              "compile_ns": 3869717,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16758,
+                "constant": 130988,
+                "linear": 4,
+                "raw": 80,
+                "piecewise": 0
+              },
+              "field_feature_ns": 36847
+            },
+            {
+              "candidate": "samples",
+              "bytes": 866,
+              "planning_ns": 57817133,
+              "decode_ns": 20455656,
+              "exact": true,
+              "feature_ns": 2520,
+              "compile_ns": 3869717,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16758,
+                "constant": 130988,
+                "linear": 4,
+                "raw": 80,
+                "piecewise": 0
+              },
+              "field_feature_ns": 36847
+            }
+          ],
+          "peak_rss_kib": 7096
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 365,
+              "planning_ns": 6497284,
+              "decode_ns": 6821117,
+              "exact": true,
+              "feature_ns": 3930,
+              "compile_ns": 7910395,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16758,
+                "constant": 130988,
+                "linear": 4,
+                "raw": 80,
+                "piecewise": 0
+              },
+              "field_feature_ns": 51237
+            },
+            {
+              "candidate": "replan",
+              "bytes": 399,
+              "planning_ns": 9826931,
+              "decode_ns": 4117159,
+              "exact": true,
+              "feature_ns": 3930,
+              "compile_ns": 7910395,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16758,
+                "constant": 130988,
+                "linear": 4,
+                "raw": 80,
+                "piecewise": 0
+              },
+              "field_feature_ns": 51237
+            },
+            {
+              "candidate": "samples",
+              "bytes": 866,
+              "planning_ns": 45941324,
+              "decode_ns": 24104832,
+              "exact": true,
+              "feature_ns": 3930,
+              "compile_ns": 7910395,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16758,
+                "constant": 130988,
+                "linear": 4,
+                "raw": 80,
+                "piecewise": 0
+              },
+              "field_feature_ns": 51237
+            }
+          ],
+          "peak_rss_kib": 7364
+        }
+      ],
+      "winner": "programme",
+      "heuristic": "programme",
+      "heuristic_storage_optimal": true,
+      "heuristic_regret_bytes": 0,
+      "reference_bytes": 365,
+      "heuristic_bytes": 365,
+      "candidate_construction_ns": 61084443
+    },
+    {
+      "case_id": "interview-10-centre-32",
+      "source_programme": "interview",
+      "source": "experiments/4k-x9gDMk7hcCU/source/youtube-4k-av1.mp4",
+      "seconds": 10,
+      "x": 1856,
+      "y": 1016,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "development",
+      "fixture_sha256": "973bde9678a6d44880ef057dbcb9687e07bdb2fecdb128d4efb7f495323ef7c1",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 32,
+        "sampled_pairs": 256,
+        "repeated_fraction": 1.0,
+        "mean_absolute_delta": 0.0,
+        "gate_density": 0.03812408447265625,
+        "constant_coverage": 0.9953327178955078,
+        "linear_coverage": 0.004207611083984375,
+        "raw_coverage": 0.0004596710205078125,
+        "piecewise_coverage": 0.0
+      },
+      "feature_ns": 2031912,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 1045,
+              "planning_ns": 5958877,
+              "decode_ns": 8407837,
+              "exact": true,
+              "feature_ns": 10627,
+              "compile_ns": 22143938,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 19988,
+                "constant": 521841,
+                "linear": 2206,
+                "raw": 241,
+                "piecewise": 0
+              },
+              "field_feature_ns": 48681
+            },
+            {
+              "candidate": "replan",
+              "bytes": 1044,
+              "planning_ns": 20244010,
+              "decode_ns": 7889139,
+              "exact": true,
+              "feature_ns": 10627,
+              "compile_ns": 22143938,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 19988,
+                "constant": 521841,
+                "linear": 2206,
+                "raw": 241,
+                "piecewise": 0
+              },
+              "field_feature_ns": 48681
+            },
+            {
+              "candidate": "samples",
+              "bytes": 3163,
+              "planning_ns": 171754030,
+              "decode_ns": 82240402,
+              "exact": true,
+              "feature_ns": 10627,
+              "compile_ns": 22143938,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 19988,
+                "constant": 521841,
+                "linear": 2206,
+                "raw": 241,
+                "piecewise": 0
+              },
+              "field_feature_ns": 48681
+            }
+          ],
+          "peak_rss_kib": 10692
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 1045,
+              "planning_ns": 6748884,
+              "decode_ns": 8766157,
+              "exact": true,
+              "feature_ns": 4695,
+              "compile_ns": 13802979,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 19988,
+                "constant": 521841,
+                "linear": 2206,
+                "raw": 241,
+                "piecewise": 0
+              },
+              "field_feature_ns": 80755
+            },
+            {
+              "candidate": "replan",
+              "bytes": 1044,
+              "planning_ns": 22051715,
+              "decode_ns": 7254452,
+              "exact": true,
+              "feature_ns": 4695,
+              "compile_ns": 13802979,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 19988,
+                "constant": 521841,
+                "linear": 2206,
+                "raw": 241,
+                "piecewise": 0
+              },
+              "field_feature_ns": 80755
+            },
+            {
+              "candidate": "samples",
+              "bytes": 3163,
+              "planning_ns": 216846810,
+              "decode_ns": 114599496,
+              "exact": true,
+              "feature_ns": 4695,
+              "compile_ns": 13802979,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 19988,
+                "constant": 521841,
+                "linear": 2206,
+                "raw": 241,
+                "piecewise": 0
+              },
+              "field_feature_ns": 80755
+            }
+          ],
+          "peak_rss_kib": 10540
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 1045,
+              "planning_ns": 5155588,
+              "decode_ns": 9350468,
+              "exact": true,
+              "feature_ns": 6578,
+              "compile_ns": 16966650,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 19988,
+                "constant": 521841,
+                "linear": 2206,
+                "raw": 241,
+                "piecewise": 0
+              },
+              "field_feature_ns": 46246
+            },
+            {
+              "candidate": "replan",
+              "bytes": 1044,
+              "planning_ns": 18022277,
+              "decode_ns": 9747860,
+              "exact": true,
+              "feature_ns": 6578,
+              "compile_ns": 16966650,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 19988,
+                "constant": 521841,
+                "linear": 2206,
+                "raw": 241,
+                "piecewise": 0
+              },
+              "field_feature_ns": 46246
+            },
+            {
+              "candidate": "samples",
+              "bytes": 3163,
+              "planning_ns": 233080969,
+              "decode_ns": 83471980,
+              "exact": true,
+              "feature_ns": 6578,
+              "compile_ns": 16966650,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 19988,
+                "constant": 521841,
+                "linear": 2206,
+                "raw": 241,
+                "piecewise": 0
+              },
+              "field_feature_ns": 46246
+            }
+          ],
+          "peak_rss_kib": 10324
+        }
+      ],
+      "winner": "replan",
+      "heuristic": "programme",
+      "heuristic_storage_optimal": false,
+      "heuristic_regret_bytes": 1,
+      "reference_bytes": 1044,
+      "heuristic_bytes": 1045,
+      "candidate_construction_ns": 243049697
+    },
+    {
+      "case_id": "interview-10-bottom-right-8",
+      "source_programme": "interview",
+      "source": "experiments/4k-x9gDMk7hcCU/source/youtube-4k-av1.mp4",
+      "seconds": 10,
+      "x": 3712,
+      "y": 2032,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "development",
+      "fixture_sha256": "5fe8872af4fc38b34955f9366b58dc655b276aa187b8bb9250ba32c233d1b86f",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 8,
+        "sampled_pairs": 112,
+        "repeated_fraction": 0.8303571428571429,
+        "mean_absolute_delta": 0.0007703081232492997,
+        "gate_density": 0.25666046142578125,
+        "constant_coverage": 0.8995742797851562,
+        "linear_coverage": 0.07259368896484375,
+        "raw_coverage": 0.02783203125,
+        "piecewise_coverage": 0.0
+      },
+      "feature_ns": 1883849,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 11395,
+              "planning_ns": 10941217,
+              "decode_ns": 13308940,
+              "exact": true,
+              "feature_ns": 7162,
+              "compile_ns": 12686369,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 33641,
+                "constant": 117909,
+                "linear": 9515,
+                "raw": 3648,
+                "piecewise": 0
+              },
+              "field_feature_ns": 123200
+            },
+            {
+              "candidate": "replan",
+              "bytes": 12470,
+              "planning_ns": 45540885,
+              "decode_ns": 22196187,
+              "exact": true,
+              "feature_ns": 7162,
+              "compile_ns": 12686369,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 33641,
+                "constant": 117909,
+                "linear": 9515,
+                "raw": 3648,
+                "piecewise": 0
+              },
+              "field_feature_ns": 123200
+            },
+            {
+              "candidate": "samples",
+              "bytes": 10050,
+              "planning_ns": 64573622,
+              "decode_ns": 22654149,
+              "exact": true,
+              "feature_ns": 7162,
+              "compile_ns": 12686369,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 33641,
+                "constant": 117909,
+                "linear": 9515,
+                "raw": 3648,
+                "piecewise": 0
+              },
+              "field_feature_ns": 123200
+            }
+          ],
+          "peak_rss_kib": 11216
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 11395,
+              "planning_ns": 12556257,
+              "decode_ns": 9311513,
+              "exact": true,
+              "feature_ns": 4113,
+              "compile_ns": 6039573,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 33641,
+                "constant": 117909,
+                "linear": 9515,
+                "raw": 3648,
+                "piecewise": 0
+              },
+              "field_feature_ns": 151563
+            },
+            {
+              "candidate": "replan",
+              "bytes": 12470,
+              "planning_ns": 33565553,
+              "decode_ns": 15000331,
+              "exact": true,
+              "feature_ns": 4113,
+              "compile_ns": 6039573,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 33641,
+                "constant": 117909,
+                "linear": 9515,
+                "raw": 3648,
+                "piecewise": 0
+              },
+              "field_feature_ns": 151563
+            },
+            {
+              "candidate": "samples",
+              "bytes": 10050,
+              "planning_ns": 53143630,
+              "decode_ns": 22166795,
+              "exact": true,
+              "feature_ns": 4113,
+              "compile_ns": 6039573,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 33641,
+                "constant": 117909,
+                "linear": 9515,
+                "raw": 3648,
+                "piecewise": 0
+              },
+              "field_feature_ns": 151563
+            }
+          ],
+          "peak_rss_kib": 11356
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 11395,
+              "planning_ns": 14968172,
+              "decode_ns": 10235635,
+              "exact": true,
+              "feature_ns": 4444,
+              "compile_ns": 9441014,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 33641,
+                "constant": 117909,
+                "linear": 9515,
+                "raw": 3648,
+                "piecewise": 0
+              },
+              "field_feature_ns": 185364
+            },
+            {
+              "candidate": "replan",
+              "bytes": 12470,
+              "planning_ns": 32524409,
+              "decode_ns": 15315017,
+              "exact": true,
+              "feature_ns": 4444,
+              "compile_ns": 9441014,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 33641,
+                "constant": 117909,
+                "linear": 9515,
+                "raw": 3648,
+                "piecewise": 0
+              },
+              "field_feature_ns": 185364
+            },
+            {
+              "candidate": "samples",
+              "bytes": 10050,
+              "planning_ns": 40341850,
+              "decode_ns": 22628698,
+              "exact": true,
+              "feature_ns": 4444,
+              "compile_ns": 9441014,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 33641,
+                "constant": 117909,
+                "linear": 9515,
+                "raw": 3648,
+                "piecewise": 0
+              },
+              "field_feature_ns": 185364
+            }
+          ],
+          "peak_rss_kib": 11388
+        }
+      ],
+      "winner": "samples",
+      "heuristic": "programme",
+      "heuristic_storage_optimal": false,
+      "heuristic_regret_bytes": 1345,
+      "reference_bytes": 10050,
+      "heuristic_bytes": 11395,
+      "candidate_construction_ns": 99265440
+    },
+    {
+      "case_id": "interview-10-bottom-right-32",
+      "source_programme": "interview",
+      "source": "experiments/4k-x9gDMk7hcCU/source/youtube-4k-av1.mp4",
+      "seconds": 10,
+      "x": 3712,
+      "y": 2032,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "development",
+      "fixture_sha256": "a53dde735aa8d3baa0d3bb9b1202be18f521c2866a8760a0ed56f373663efe84",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 32,
+        "sampled_pairs": 256,
+        "repeated_fraction": 0.921875,
+        "mean_absolute_delta": 0.0003676470588235294,
+        "gate_density": 0.13933944702148438,
+        "constant_coverage": 0.9105472564697266,
+        "linear_coverage": 0.05816078186035156,
+        "raw_coverage": 0.031291961669921875,
+        "piecewise_coverage": 0.0
+      },
+      "feature_ns": 2216395,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 34353,
+              "planning_ns": 22944526,
+              "decode_ns": 25750945,
+              "exact": true,
+              "feature_ns": 9429,
+              "compile_ns": 37995562,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 73054,
+                "constant": 477389,
+                "linear": 30493,
+                "raw": 16406,
+                "piecewise": 0
+              },
+              "field_feature_ns": 218802
+            },
+            {
+              "candidate": "replan",
+              "bytes": 37301,
+              "planning_ns": 130044735,
+              "decode_ns": 49649494,
+              "exact": true,
+              "feature_ns": 9429,
+              "compile_ns": 37995562,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 73054,
+                "constant": 477389,
+                "linear": 30493,
+                "raw": 16406,
+                "piecewise": 0
+              },
+              "field_feature_ns": 218802
+            },
+            {
+              "candidate": "samples",
+              "bytes": 29717,
+              "planning_ns": 183874765,
+              "decode_ns": 92520641,
+              "exact": true,
+              "feature_ns": 9429,
+              "compile_ns": 37995562,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 73054,
+                "constant": 477389,
+                "linear": 30493,
+                "raw": 16406,
+                "piecewise": 0
+              },
+              "field_feature_ns": 218802
+            }
+          ],
+          "peak_rss_kib": 16400
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 34353,
+              "planning_ns": 41054854,
+              "decode_ns": 40509607,
+              "exact": true,
+              "feature_ns": 3746,
+              "compile_ns": 41137271,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 73054,
+                "constant": 477389,
+                "linear": 30493,
+                "raw": 16406,
+                "piecewise": 0
+              },
+              "field_feature_ns": 228381
+            },
+            {
+              "candidate": "replan",
+              "bytes": 37301,
+              "planning_ns": 132305107,
+              "decode_ns": 56737918,
+              "exact": true,
+              "feature_ns": 3746,
+              "compile_ns": 41137271,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 73054,
+                "constant": 477389,
+                "linear": 30493,
+                "raw": 16406,
+                "piecewise": 0
+              },
+              "field_feature_ns": 228381
+            },
+            {
+              "candidate": "samples",
+              "bytes": 29717,
+              "planning_ns": 211264177,
+              "decode_ns": 122023175,
+              "exact": true,
+              "feature_ns": 3746,
+              "compile_ns": 41137271,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 73054,
+                "constant": 477389,
+                "linear": 30493,
+                "raw": 16406,
+                "piecewise": 0
+              },
+              "field_feature_ns": 228381
+            }
+          ],
+          "peak_rss_kib": 16376
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 34353,
+              "planning_ns": 23423931,
+              "decode_ns": 25449555,
+              "exact": true,
+              "feature_ns": 5652,
+              "compile_ns": 51721612,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 73054,
+                "constant": 477389,
+                "linear": 30493,
+                "raw": 16406,
+                "piecewise": 0
+              },
+              "field_feature_ns": 196243
+            },
+            {
+              "candidate": "replan",
+              "bytes": 37301,
+              "planning_ns": 130512826,
+              "decode_ns": 49757622,
+              "exact": true,
+              "feature_ns": 5652,
+              "compile_ns": 51721612,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 73054,
+                "constant": 477389,
+                "linear": 30493,
+                "raw": 16406,
+                "piecewise": 0
+              },
+              "field_feature_ns": 196243
+            },
+            {
+              "candidate": "samples",
+              "bytes": 29717,
+              "planning_ns": 182370298,
+              "decode_ns": 98062291,
+              "exact": true,
+              "feature_ns": 5652,
+              "compile_ns": 51721612,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 73054,
+                "constant": 477389,
+                "linear": 30493,
+                "raw": 16406,
+                "piecewise": 0
+              },
+              "field_feature_ns": 196243
+            }
+          ],
+          "peak_rss_kib": 16336
+        }
+      ],
+      "winner": "samples",
+      "heuristic": "programme",
+      "heuristic_storage_optimal": false,
+      "heuristic_regret_bytes": 4636,
+      "reference_bytes": 29717,
+      "heuristic_bytes": 34353,
+      "candidate_construction_ns": 337811522
+    },
+    {
+      "case_id": "interview-520-top-left-8",
+      "source_programme": "interview",
+      "source": "experiments/4k-x9gDMk7hcCU/source/youtube-4k-av1.mp4",
+      "seconds": 520,
+      "x": 0,
+      "y": 0,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "development",
+      "fixture_sha256": "163c52aa00a43a310cb6e08ca3fe4dba798984f3096f0cb5be9c35749817e859",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 8,
+        "sampled_pairs": 112,
+        "repeated_fraction": 1.0,
+        "mean_absolute_delta": 0.0,
+        "gate_density": 0.125,
+        "constant_coverage": 1.0,
+        "linear_coverage": 0.0,
+        "raw_coverage": 0.0,
+        "piecewise_coverage": 0.0
+      },
+      "feature_ns": 1097249,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 298,
+              "planning_ns": 4078471,
+              "decode_ns": 3577305,
+              "exact": true,
+              "feature_ns": 2473,
+              "compile_ns": 3954099,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 131072,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 42070
+            },
+            {
+              "candidate": "replan",
+              "bytes": 298,
+              "planning_ns": 8354093,
+              "decode_ns": 3514851,
+              "exact": true,
+              "feature_ns": 2473,
+              "compile_ns": 3954099,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 131072,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 42070
+            },
+            {
+              "candidate": "samples",
+              "bytes": 831,
+              "planning_ns": 42963643,
+              "decode_ns": 21431288,
+              "exact": true,
+              "feature_ns": 2473,
+              "compile_ns": 3954099,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 131072,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 42070
+            }
+          ],
+          "peak_rss_kib": 7100
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 298,
+              "planning_ns": 7622656,
+              "decode_ns": 9364594,
+              "exact": true,
+              "feature_ns": 4779,
+              "compile_ns": 8734566,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 131072,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 51719
+            },
+            {
+              "candidate": "replan",
+              "bytes": 298,
+              "planning_ns": 14379266,
+              "decode_ns": 4413437,
+              "exact": true,
+              "feature_ns": 4779,
+              "compile_ns": 8734566,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 131072,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 51719
+            },
+            {
+              "candidate": "samples",
+              "bytes": 831,
+              "planning_ns": 60591325,
+              "decode_ns": 36026324,
+              "exact": true,
+              "feature_ns": 4779,
+              "compile_ns": 8734566,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 131072,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 51719
+            }
+          ],
+          "peak_rss_kib": 7084
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 298,
+              "planning_ns": 3356610,
+              "decode_ns": 3666720,
+              "exact": true,
+              "feature_ns": 4493,
+              "compile_ns": 6276483,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 131072,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 33439
+            },
+            {
+              "candidate": "replan",
+              "bytes": 298,
+              "planning_ns": 10858820,
+              "decode_ns": 7285131,
+              "exact": true,
+              "feature_ns": 4493,
+              "compile_ns": 6276483,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 131072,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 33439
+            },
+            {
+              "candidate": "samples",
+              "bytes": 831,
+              "planning_ns": 51903698,
+              "decode_ns": 22040369,
+              "exact": true,
+              "feature_ns": 4493,
+              "compile_ns": 6276483,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16384,
+                "constant": 131072,
+                "linear": 0,
+                "raw": 0,
+                "piecewise": 0
+              },
+              "field_feature_ns": 33439
+            }
+          ],
+          "peak_rss_kib": 6960
+        }
+      ],
+      "winner": "programme",
+      "heuristic": "programme",
+      "heuristic_storage_optimal": true,
+      "heuristic_regret_bytes": 0,
+      "reference_bytes": 298,
+      "heuristic_bytes": 298,
+      "candidate_construction_ns": 66840989
+    },
+    {
+      "case_id": "interview-520-top-left-32",
+      "source_programme": "interview",
+      "source": "experiments/4k-x9gDMk7hcCU/source/youtube-4k-av1.mp4",
+      "seconds": 520,
+      "x": 0,
+      "y": 0,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "development",
+      "fixture_sha256": "6428503577b4c974455987919faa7c71f63d7e7df566dd385983ad10b72e55f1",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 32,
+        "sampled_pairs": 256,
+        "repeated_fraction": 0.9375,
+        "mean_absolute_delta": 0.0032935049019607843,
+        "gate_density": 0.07991790771484375,
+        "constant_coverage": 0.9943675994873047,
+        "linear_coverage": 0.004344940185546875,
+        "raw_coverage": 0.0012874603271484375,
+        "piecewise_coverage": 0.0
+      },
+      "feature_ns": 1939363,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 6707,
+              "planning_ns": 11327396,
+              "decode_ns": 16197021,
+              "exact": true,
+              "feature_ns": 8697,
+              "compile_ns": 23983786,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 41900,
+                "constant": 521335,
+                "linear": 2278,
+                "raw": 675,
+                "piecewise": 0
+              },
+              "field_feature_ns": 184020
+            },
+            {
+              "candidate": "replan",
+              "bytes": 11295,
+              "planning_ns": 81346303,
+              "decode_ns": 55118132,
+              "exact": true,
+              "feature_ns": 8697,
+              "compile_ns": 23983786,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 41900,
+                "constant": 521335,
+                "linear": 2278,
+                "raw": 675,
+                "piecewise": 0
+              },
+              "field_feature_ns": 184020
+            },
+            {
+              "candidate": "samples",
+              "bytes": 8325,
+              "planning_ns": 194452810,
+              "decode_ns": 81659316,
+              "exact": true,
+              "feature_ns": 8697,
+              "compile_ns": 23983786,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 41900,
+                "constant": 521335,
+                "linear": 2278,
+                "raw": 675,
+                "piecewise": 0
+              },
+              "field_feature_ns": 184020
+            }
+          ],
+          "peak_rss_kib": 15268
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 6707,
+              "planning_ns": 15196977,
+              "decode_ns": 28161814,
+              "exact": true,
+              "feature_ns": 6173,
+              "compile_ns": 14052966,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 41900,
+                "constant": 521335,
+                "linear": 2278,
+                "raw": 675,
+                "piecewise": 0
+              },
+              "field_feature_ns": 129547
+            },
+            {
+              "candidate": "replan",
+              "bytes": 11295,
+              "planning_ns": 123461233,
+              "decode_ns": 30666622,
+              "exact": true,
+              "feature_ns": 6173,
+              "compile_ns": 14052966,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 41900,
+                "constant": 521335,
+                "linear": 2278,
+                "raw": 675,
+                "piecewise": 0
+              },
+              "field_feature_ns": 129547
+            },
+            {
+              "candidate": "samples",
+              "bytes": 8325,
+              "planning_ns": 166012138,
+              "decode_ns": 83359750,
+              "exact": true,
+              "feature_ns": 6173,
+              "compile_ns": 14052966,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 41900,
+                "constant": 521335,
+                "linear": 2278,
+                "raw": 675,
+                "piecewise": 0
+              },
+              "field_feature_ns": 129547
+            }
+          ],
+          "peak_rss_kib": 15408
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 6707,
+              "planning_ns": 13106360,
+              "decode_ns": 26227168,
+              "exact": true,
+              "feature_ns": 4440,
+              "compile_ns": 12717575,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 41900,
+                "constant": 521335,
+                "linear": 2278,
+                "raw": 675,
+                "piecewise": 0
+              },
+              "field_feature_ns": 115662
+            },
+            {
+              "candidate": "replan",
+              "bytes": 11295,
+              "planning_ns": 121392343,
+              "decode_ns": 34047142,
+              "exact": true,
+              "feature_ns": 4440,
+              "compile_ns": 12717575,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 41900,
+                "constant": 521335,
+                "linear": 2278,
+                "raw": 675,
+                "piecewise": 0
+              },
+              "field_feature_ns": 115662
+            },
+            {
+              "candidate": "samples",
+              "bytes": 8325,
+              "planning_ns": 262461050,
+              "decode_ns": 89502330,
+              "exact": true,
+              "feature_ns": 4440,
+              "compile_ns": 12717575,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 41900,
+                "constant": 521335,
+                "linear": 2278,
+                "raw": 675,
+                "piecewise": 0
+              },
+              "field_feature_ns": 115662
+            }
+          ],
+          "peak_rss_kib": 15308
+        }
+      ],
+      "winner": "programme",
+      "heuristic": "programme",
+      "heuristic_storage_optimal": true,
+      "heuristic_regret_bytes": 0,
+      "reference_bytes": 6707,
+      "heuristic_bytes": 6707,
+      "candidate_construction_ns": 328951513
+    },
+    {
+      "case_id": "interview-520-centre-8",
+      "source_programme": "interview",
+      "source": "experiments/4k-x9gDMk7hcCU/source/youtube-4k-av1.mp4",
+      "seconds": 520,
+      "x": 1856,
+      "y": 1016,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "development",
+      "fixture_sha256": "e4356374544348e9d275dcf3072384646ddb6a97efa1fd1130db216b2676469a",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 8,
+        "sampled_pairs": 112,
+        "repeated_fraction": 1.0,
+        "mean_absolute_delta": 0.0,
+        "gate_density": 0.1296844482421875,
+        "constant_coverage": 0.9983062744140625,
+        "linear_coverage": 0.00145721435546875,
+        "raw_coverage": 0.00023651123046875,
+        "piecewise_coverage": 0.0
+      },
+      "feature_ns": 471332,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 3799,
+              "planning_ns": 4482268,
+              "decode_ns": 5394612,
+              "exact": true,
+              "feature_ns": 2869,
+              "compile_ns": 4247093,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16998,
+                "constant": 130850,
+                "linear": 191,
+                "raw": 31,
+                "piecewise": 0
+              },
+              "field_feature_ns": 40074
+            },
+            {
+              "candidate": "replan",
+              "bytes": 3803,
+              "planning_ns": 16811443,
+              "decode_ns": 4761089,
+              "exact": true,
+              "feature_ns": 2869,
+              "compile_ns": 4247093,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16998,
+                "constant": 130850,
+                "linear": 191,
+                "raw": 31,
+                "piecewise": 0
+              },
+              "field_feature_ns": 40074
+            },
+            {
+              "candidate": "samples",
+              "bytes": 4422,
+              "planning_ns": 53941805,
+              "decode_ns": 24963182,
+              "exact": true,
+              "feature_ns": 2869,
+              "compile_ns": 4247093,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16998,
+                "constant": 130850,
+                "linear": 191,
+                "raw": 31,
+                "piecewise": 0
+              },
+              "field_feature_ns": 40074
+            }
+          ],
+          "peak_rss_kib": 6920
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 3799,
+              "planning_ns": 6192501,
+              "decode_ns": 6452729,
+              "exact": true,
+              "feature_ns": 4457,
+              "compile_ns": 4456670,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16998,
+                "constant": 130850,
+                "linear": 191,
+                "raw": 31,
+                "piecewise": 0
+              },
+              "field_feature_ns": 49673
+            },
+            {
+              "candidate": "replan",
+              "bytes": 3803,
+              "planning_ns": 8906444,
+              "decode_ns": 4511776,
+              "exact": true,
+              "feature_ns": 4457,
+              "compile_ns": 4456670,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16998,
+                "constant": 130850,
+                "linear": 191,
+                "raw": 31,
+                "piecewise": 0
+              },
+              "field_feature_ns": 49673
+            },
+            {
+              "candidate": "samples",
+              "bytes": 4422,
+              "planning_ns": 54404250,
+              "decode_ns": 29284657,
+              "exact": true,
+              "feature_ns": 4457,
+              "compile_ns": 4456670,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16998,
+                "constant": 130850,
+                "linear": 191,
+                "raw": 31,
+                "piecewise": 0
+              },
+              "field_feature_ns": 49673
+            }
+          ],
+          "peak_rss_kib": 7192
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 3799,
+              "planning_ns": 4733124,
+              "decode_ns": 6410866,
+              "exact": true,
+              "feature_ns": 2987,
+              "compile_ns": 4576221,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16998,
+                "constant": 130850,
+                "linear": 191,
+                "raw": 31,
+                "piecewise": 0
+              },
+              "field_feature_ns": 61291
+            },
+            {
+              "candidate": "replan",
+              "bytes": 3803,
+              "planning_ns": 9307919,
+              "decode_ns": 5073330,
+              "exact": true,
+              "feature_ns": 2987,
+              "compile_ns": 4576221,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16998,
+                "constant": 130850,
+                "linear": 191,
+                "raw": 31,
+                "piecewise": 0
+              },
+              "field_feature_ns": 61291
+            },
+            {
+              "candidate": "samples",
+              "bytes": 4422,
+              "planning_ns": 45654433,
+              "decode_ns": 26888495,
+              "exact": true,
+              "feature_ns": 2987,
+              "compile_ns": 4576221,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 16998,
+                "constant": 130850,
+                "linear": 191,
+                "raw": 31,
+                "piecewise": 0
+              },
+              "field_feature_ns": 61291
+            }
+          ],
+          "peak_rss_kib": 7016
+        }
+      ],
+      "winner": "programme",
+      "heuristic": "programme",
+      "heuristic_storage_optimal": true,
+      "heuristic_regret_bytes": 0,
+      "reference_bytes": 3799,
+      "heuristic_bytes": 3799,
+      "candidate_construction_ns": 67982848
+    },
+    {
+      "case_id": "interview-520-centre-32",
+      "source_programme": "interview",
+      "source": "experiments/4k-x9gDMk7hcCU/source/youtube-4k-av1.mp4",
+      "seconds": 520,
+      "x": 1856,
+      "y": 1016,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "development",
+      "fixture_sha256": "a9390eca5e79c1fc1c88d17629369609a93b9f3c77ef7dcc7e7f8213a6321e51",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 32,
+        "sampled_pairs": 256,
+        "repeated_fraction": 0.91796875,
+        "mean_absolute_delta": 0.014675245098039216,
+        "gate_density": 0.09097862243652344,
+        "constant_coverage": 0.9873886108398438,
+        "linear_coverage": 0.011423110961914062,
+        "raw_coverage": 0.0011882781982421875,
+        "piecewise_coverage": 0.0
+      },
+      "feature_ns": 1570263,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 6061,
+              "planning_ns": 16503332,
+              "decode_ns": 21561243,
+              "exact": true,
+              "feature_ns": 6980,
+              "compile_ns": 29948632,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 47699,
+                "constant": 517676,
+                "linear": 5989,
+                "raw": 623,
+                "piecewise": 0
+              },
+              "field_feature_ns": 167252
+            },
+            {
+              "candidate": "replan",
+              "bytes": 12259,
+              "planning_ns": 141387798,
+              "decode_ns": 39840147,
+              "exact": true,
+              "feature_ns": 6980,
+              "compile_ns": 29948632,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 47699,
+                "constant": 517676,
+                "linear": 5989,
+                "raw": 623,
+                "piecewise": 0
+              },
+              "field_feature_ns": 167252
+            },
+            {
+              "candidate": "samples",
+              "bytes": 8026,
+              "planning_ns": 200661054,
+              "decode_ns": 92828485,
+              "exact": true,
+              "feature_ns": 6980,
+              "compile_ns": 29948632,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 47699,
+                "constant": 517676,
+                "linear": 5989,
+                "raw": 623,
+                "piecewise": 0
+              },
+              "field_feature_ns": 167252
+            }
+          ],
+          "peak_rss_kib": 14992
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 6061,
+              "planning_ns": 11396871,
+              "decode_ns": 14384943,
+              "exact": true,
+              "feature_ns": 7356,
+              "compile_ns": 22853455,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 47699,
+                "constant": 517676,
+                "linear": 5989,
+                "raw": 623,
+                "piecewise": 0
+              },
+              "field_feature_ns": 151315
+            },
+            {
+              "candidate": "replan",
+              "bytes": 12259,
+              "planning_ns": 89397200,
+              "decode_ns": 36200265,
+              "exact": true,
+              "feature_ns": 7356,
+              "compile_ns": 22853455,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 47699,
+                "constant": 517676,
+                "linear": 5989,
+                "raw": 623,
+                "piecewise": 0
+              },
+              "field_feature_ns": 151315
+            },
+            {
+              "candidate": "samples",
+              "bytes": 8026,
+              "planning_ns": 180191913,
+              "decode_ns": 83488970,
+              "exact": true,
+              "feature_ns": 7356,
+              "compile_ns": 22853455,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 47699,
+                "constant": 517676,
+                "linear": 5989,
+                "raw": 623,
+                "piecewise": 0
+              },
+              "field_feature_ns": 151315
+            }
+          ],
+          "peak_rss_kib": 15232
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 6061,
+              "planning_ns": 16752504,
+              "decode_ns": 20195782,
+              "exact": true,
+              "feature_ns": 5127,
+              "compile_ns": 28306951,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 47699,
+                "constant": 517676,
+                "linear": 5989,
+                "raw": 623,
+                "piecewise": 0
+              },
+              "field_feature_ns": 381590
+            },
+            {
+              "candidate": "replan",
+              "bytes": 12259,
+              "planning_ns": 109708607,
+              "decode_ns": 59434285,
+              "exact": true,
+              "feature_ns": 5127,
+              "compile_ns": 28306951,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 47699,
+                "constant": 517676,
+                "linear": 5989,
+                "raw": 623,
+                "piecewise": 0
+              },
+              "field_feature_ns": 381590
+            },
+            {
+              "candidate": "samples",
+              "bytes": 8026,
+              "planning_ns": 266123180,
+              "decode_ns": 135652863,
+              "exact": true,
+              "feature_ns": 5127,
+              "compile_ns": 28306951,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 47699,
+                "constant": 517676,
+                "linear": 5989,
+                "raw": 623,
+                "piecewise": 0
+              },
+              "field_feature_ns": 381590
+            }
+          ],
+          "peak_rss_kib": 15096
+        }
+      ],
+      "winner": "programme",
+      "heuristic": "programme",
+      "heuristic_storage_optimal": true,
+      "heuristic_regret_bytes": 0,
+      "reference_bytes": 6061,
+      "heuristic_bytes": 6061,
+      "candidate_construction_ns": 326872993
+    },
+    {
+      "case_id": "interview-520-bottom-right-8",
+      "source_programme": "interview",
+      "source": "experiments/4k-x9gDMk7hcCU/source/youtube-4k-av1.mp4",
+      "seconds": 520,
+      "x": 3712,
+      "y": 2032,
+      "width": 128,
+      "height": 128,
+      "frames": 8,
+      "split": "development",
+      "fixture_sha256": "aac795f3c1af2ebb96311e71542da1db17c57e769c53cefe69141de7ccf10e2e",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 8,
+        "sampled_pairs": 112,
+        "repeated_fraction": 0.9285714285714286,
+        "mean_absolute_delta": 0.00028011204481792715,
+        "gate_density": 0.14524078369140625,
+        "constant_coverage": 0.9913558959960938,
+        "linear_coverage": 0.00833892822265625,
+        "raw_coverage": 0.00030517578125,
+        "piecewise_coverage": 0.0
+      },
+      "feature_ns": 1130503,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 7095,
+              "planning_ns": 4766222,
+              "decode_ns": 7584192,
+              "exact": true,
+              "feature_ns": 4178,
+              "compile_ns": 6546823,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 19037,
+                "constant": 129939,
+                "linear": 1093,
+                "raw": 40,
+                "piecewise": 0
+              },
+              "field_feature_ns": 61018
+            },
+            {
+              "candidate": "replan",
+              "bytes": 7761,
+              "planning_ns": 18243543,
+              "decode_ns": 6675425,
+              "exact": true,
+              "feature_ns": 4178,
+              "compile_ns": 6546823,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 19037,
+                "constant": 129939,
+                "linear": 1093,
+                "raw": 40,
+                "piecewise": 0
+              },
+              "field_feature_ns": 61018
+            },
+            {
+              "candidate": "samples",
+              "bytes": 7578,
+              "planning_ns": 49200762,
+              "decode_ns": 22434145,
+              "exact": true,
+              "feature_ns": 4178,
+              "compile_ns": 6546823,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 19037,
+                "constant": 129939,
+                "linear": 1093,
+                "raw": 40,
+                "piecewise": 0
+              },
+              "field_feature_ns": 61018
+            }
+          ],
+          "peak_rss_kib": 7660
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 7095,
+              "planning_ns": 11823917,
+              "decode_ns": 11228951,
+              "exact": true,
+              "feature_ns": 5010,
+              "compile_ns": 8279336,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 19037,
+                "constant": 129939,
+                "linear": 1093,
+                "raw": 40,
+                "piecewise": 0
+              },
+              "field_feature_ns": 126787
+            },
+            {
+              "candidate": "replan",
+              "bytes": 7761,
+              "planning_ns": 13940324,
+              "decode_ns": 7225033,
+              "exact": true,
+              "feature_ns": 5010,
+              "compile_ns": 8279336,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 19037,
+                "constant": 129939,
+                "linear": 1093,
+                "raw": 40,
+                "piecewise": 0
+              },
+              "field_feature_ns": 126787
+            },
+            {
+              "candidate": "samples",
+              "bytes": 7578,
+              "planning_ns": 52401595,
+              "decode_ns": 22531289,
+              "exact": true,
+              "feature_ns": 5010,
+              "compile_ns": 8279336,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 19037,
+                "constant": 129939,
+                "linear": 1093,
+                "raw": 40,
+                "piecewise": 0
+              },
+              "field_feature_ns": 126787
+            }
+          ],
+          "peak_rss_kib": 7720
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 7095,
+              "planning_ns": 8650409,
+              "decode_ns": 9570036,
+              "exact": true,
+              "feature_ns": 3809,
+              "compile_ns": 7578414,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 19037,
+                "constant": 129939,
+                "linear": 1093,
+                "raw": 40,
+                "piecewise": 0
+              },
+              "field_feature_ns": 80316
+            },
+            {
+              "candidate": "replan",
+              "bytes": 7761,
+              "planning_ns": 16172755,
+              "decode_ns": 7581663,
+              "exact": true,
+              "feature_ns": 3809,
+              "compile_ns": 7578414,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 19037,
+                "constant": 129939,
+                "linear": 1093,
+                "raw": 40,
+                "piecewise": 0
+              },
+              "field_feature_ns": 80316
+            },
+            {
+              "candidate": "samples",
+              "bytes": 7578,
+              "planning_ns": 56836655,
+              "decode_ns": 26745464,
+              "exact": true,
+              "feature_ns": 3809,
+              "compile_ns": 7578414,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 19037,
+                "constant": 129939,
+                "linear": 1093,
+                "raw": 40,
+                "piecewise": 0
+              },
+              "field_feature_ns": 80316
+            }
+          ],
+          "peak_rss_kib": 7924
+        }
+      ],
+      "winner": "programme",
+      "heuristic": "programme",
+      "heuristic_storage_optimal": true,
+      "heuristic_regret_bytes": 0,
+      "reference_bytes": 7095,
+      "heuristic_bytes": 7095,
+      "candidate_construction_ns": 77224759
+    },
+    {
+      "case_id": "interview-520-bottom-right-32",
+      "source_programme": "interview",
+      "source": "experiments/4k-x9gDMk7hcCU/source/youtube-4k-av1.mp4",
+      "seconds": 520,
+      "x": 3712,
+      "y": 2032,
+      "width": 128,
+      "height": 128,
+      "frames": 32,
+      "split": "development",
+      "fixture_sha256": "222fc395001bc109edd2d6106356321a841aea51c68b01da718cb57811ffbc33",
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 32,
+        "sampled_pairs": 256,
+        "repeated_fraction": 0.8046875,
+        "mean_absolute_delta": 0.003967524509803921,
+        "gate_density": 0.12065315246582031,
+        "constant_coverage": 0.6956233978271484,
+        "linear_coverage": 0.055973052978515625,
+        "raw_coverage": 0.24840354919433594,
+        "piecewise_coverage": 0.0
+      },
+      "feature_ns": 3676643,
+      "runs": [
+        {
+          "repeat": 0,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 62486,
+              "planning_ns": 61801856,
+              "decode_ns": 46854647,
+              "exact": true,
+              "feature_ns": 10905,
+              "compile_ns": 71026008,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 63257,
+                "constant": 364707,
+                "linear": 29346,
+                "raw": 130235,
+                "piecewise": 0
+              },
+              "field_feature_ns": 494047
+            },
+            {
+              "candidate": "replan",
+              "bytes": 62108,
+              "planning_ns": 188252895,
+              "decode_ns": 68245285,
+              "exact": true,
+              "feature_ns": 10905,
+              "compile_ns": 71026008,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 63257,
+                "constant": 364707,
+                "linear": 29346,
+                "raw": 130235,
+                "piecewise": 0
+              },
+              "field_feature_ns": 494047
+            },
+            {
+              "candidate": "samples",
+              "bytes": 49481,
+              "planning_ns": 248931388,
+              "decode_ns": 98525986,
+              "exact": true,
+              "feature_ns": 10905,
+              "compile_ns": 71026008,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 63257,
+                "constant": 364707,
+                "linear": 29346,
+                "raw": 130235,
+                "piecewise": 0
+              },
+              "field_feature_ns": 494047
+            }
+          ],
+          "peak_rss_kib": 14756
+        },
+        {
+          "repeat": 1,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 62486,
+              "planning_ns": 66728547,
+              "decode_ns": 43485103,
+              "exact": true,
+              "feature_ns": 6585,
+              "compile_ns": 62805790,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 63257,
+                "constant": 364707,
+                "linear": 29346,
+                "raw": 130235,
+                "piecewise": 0
+              },
+              "field_feature_ns": 258918
+            },
+            {
+              "candidate": "replan",
+              "bytes": 62108,
+              "planning_ns": 196992963,
+              "decode_ns": 66884267,
+              "exact": true,
+              "feature_ns": 6585,
+              "compile_ns": 62805790,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 63257,
+                "constant": 364707,
+                "linear": 29346,
+                "raw": 130235,
+                "piecewise": 0
+              },
+              "field_feature_ns": 258918
+            },
+            {
+              "candidate": "samples",
+              "bytes": 49481,
+              "planning_ns": 192045421,
+              "decode_ns": 109899610,
+              "exact": true,
+              "feature_ns": 6585,
+              "compile_ns": 62805790,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 63257,
+                "constant": 364707,
+                "linear": 29346,
+                "raw": 130235,
+                "piecewise": 0
+              },
+              "field_feature_ns": 258918
+            }
+          ],
+          "peak_rss_kib": 14764
+        },
+        {
+          "repeat": 2,
+          "outcomes": [
+            {
+              "candidate": "programme",
+              "bytes": 62486,
+              "planning_ns": 53455999,
+              "decode_ns": 38478373,
+              "exact": true,
+              "feature_ns": 5632,
+              "compile_ns": 65797968,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 63257,
+                "constant": 364707,
+                "linear": 29346,
+                "raw": 130235,
+                "piecewise": 0
+              },
+              "field_feature_ns": 388116
+            },
+            {
+              "candidate": "replan",
+              "bytes": 62108,
+              "planning_ns": 159839086,
+              "decode_ns": 56362273,
+              "exact": true,
+              "feature_ns": 5632,
+              "compile_ns": 65797968,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 63257,
+                "constant": 364707,
+                "linear": 29346,
+                "raw": 130235,
+                "piecewise": 0
+              },
+              "field_feature_ns": 388116
+            },
+            {
+              "candidate": "samples",
+              "bytes": 49481,
+              "planning_ns": 173594459,
+              "decode_ns": 159511775,
+              "exact": true,
+              "feature_ns": 5632,
+              "compile_ns": 65797968,
+              "heuristic": "Programme(0)",
+              "field_features": {
+                "gates": 63257,
+                "constant": 364707,
+                "linear": 29346,
+                "raw": 130235,
+                "piecewise": 0
+              },
+              "field_feature_ns": 388116
+            }
+          ],
+          "peak_rss_kib": 14884
+        }
+      ],
+      "winner": "samples",
+      "heuristic": "programme",
+      "heuristic_storage_optimal": false,
+      "heuristic_regret_bytes": 13005,
+      "reference_bytes": 49481,
+      "heuristic_bytes": 62486,
+      "candidate_construction_ns": 442100172
+    }
+  ]
+}

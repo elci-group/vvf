@@ -1,0 +1,137 @@
+{
+  "source": "decoded-lossy-opus",
+  "seconds": 60.116479166666664,
+  "results": [
+    {
+      "profile": "archival",
+      "repeat": 0,
+      "bytes": 3828708,
+      "encode_s": 14.273276932999579,
+      "decode_s": 0.13939788100014994,
+      "encode_x": 4.211820414391202,
+      "decode_x": 431.25819944567166,
+      "exact": true,
+      "sha256": "a51433ef782c067e8a4e54ad3bb8e84119a607a27e1a5343f43d8cb13a050f5f"
+    },
+    {
+      "profile": "archival",
+      "repeat": 1,
+      "bytes": 3828708,
+      "encode_s": 13.812443462999909,
+      "decode_s": 0.15748377999989316,
+      "encode_x": 4.352342098463875,
+      "decode_x": 381.7312434760421,
+      "exact": true,
+      "sha256": "a51433ef782c067e8a4e54ad3bb8e84119a607a27e1a5343f43d8cb13a050f5f"
+    },
+    {
+      "profile": "archival",
+      "repeat": 2,
+      "bytes": 3828708,
+      "encode_s": 13.773144044000219,
+      "decode_s": 0.15291310900011013,
+      "encode_x": 4.364760796417741,
+      "decode_x": 393.14143541887813,
+      "exact": true,
+      "sha256": "a51433ef782c067e8a4e54ad3bb8e84119a607a27e1a5343f43d8cb13a050f5f"
+    },
+    {
+      "profile": "archival-no-psdr",
+      "repeat": 0,
+      "bytes": 3828708,
+      "encode_s": 8.880345003000002,
+      "decode_s": 0.1479034820004017,
+      "encode_x": 6.769610769216491,
+      "decode_x": 406.4574975084318,
+      "exact": true,
+      "sha256": "a51433ef782c067e8a4e54ad3bb8e84119a607a27e1a5343f43d8cb13a050f5f"
+    },
+    {
+      "profile": "archival-no-psdr",
+      "repeat": 1,
+      "bytes": 3828708,
+      "encode_s": 8.9777872020004,
+      "decode_s": 0.14114173900088645,
+      "encode_x": 6.696135452316326,
+      "decode_x": 425.9298460697661,
+      "exact": true,
+      "sha256": "a51433ef782c067e8a4e54ad3bb8e84119a607a27e1a5343f43d8cb13a050f5f"
+    },
+    {
+      "profile": "archival-no-psdr",
+      "repeat": 2,
+      "bytes": 3828708,
+      "encode_s": 10.003398634000405,
+      "decode_s": 0.14140648100055841,
+      "encode_x": 6.009605471718147,
+      "decode_x": 425.1324178446196,
+      "exact": true,
+      "sha256": "a51433ef782c067e8a4e54ad3bb8e84119a607a27e1a5343f43d8cb13a050f5f"
+    },
+    {
+      "profile": "bounded",
+      "repeat": 0,
+      "bytes": 3832191,
+      "encode_s": 5.711465451000549,
+      "decode_s": 0.15617290499994851,
+      "encode_x": 10.525578712226178,
+      "decode_x": 384.93539687109285,
+      "exact": true,
+      "sha256": "cfde0f552569828e1d552dc7329d8ceb1f34eee123c12048f3da7a6b319953fd"
+    },
+    {
+      "profile": "bounded",
+      "repeat": 1,
+      "bytes": 3832191,
+      "encode_s": 5.266639272999782,
+      "decode_s": 0.14168595299997833,
+      "encode_x": 11.414580731751048,
+      "decode_x": 424.2938547809031,
+      "exact": true,
+      "sha256": "cfde0f552569828e1d552dc7329d8ceb1f34eee123c12048f3da7a6b319953fd"
+    },
+    {
+      "profile": "bounded",
+      "repeat": 2,
+      "bytes": 3832191,
+      "encode_s": 5.396989709999616,
+      "decode_s": 0.1507126540000172,
+      "encode_x": 11.13889082561748,
+      "decode_x": 398.8814314600272,
+      "exact": true,
+      "sha256": "cfde0f552569828e1d552dc7329d8ceb1f34eee123c12048f3da7a6b319953fd"
+    }
+  ],
+  "schema": "vvf.audio.profile-probe/v1",
+  "source_path": "experiments/audio-08p30IpgaPw/source/decoded-s16.wav",
+  "classification": "decoded-lossy",
+  "hardware": {
+    "machine": "x86_64",
+    "system": "Linux",
+    "cpu": "Intel(R) Core(TM) 5 120U"
+  },
+  "notes": [
+    "Three startup-inclusive runs on a shared host; no warmup, informational profile-selection probe, not release qualification.",
+    "All reconstructed i32 sample bytes compared with independently widened 16-bit source PCM.",
+    "archival-no-psdr matches archival bytes on this source; bounded omits PSDR and adaptive subdivision. Existing profiles remain unchanged."
+  ],
+  "configurations": {
+    "archival": [
+      "--profile",
+      "archival"
+    ],
+    "archival-no-psdr": [
+      "--profile",
+      "archival",
+      "--no-psdr"
+    ],
+    "bounded": [
+      "--block-frames",
+      "4096",
+      "--rice",
+      "--lpc",
+      "--rice-partitions",
+      "--no-psdr"
+    ]
+  }
+}

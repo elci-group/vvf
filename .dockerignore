@@ -1,0 +1,8 @@
+target
+.git
+experiments
+artifacts
+test-assets
+research
+bin
+**/__pycache__

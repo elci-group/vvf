@@ -1,0 +1,1004 @@
+{
+  "schema": "vvf.footprint-quota-cli/v1",
+  "qualified": false,
+  "date": "2026-12-08",
+  "methodology": "vvf encode --tiled --workers 4 --max-work 1e11 --max-output-bytes 4 GiB --spill-quota 1 GiB; default vs --footprint-quota active vs projected; 2 rounds per source, order reversed in round 2. crop: interview t=10 s centre 960x540x32 (raw sha256 d1124226...). uhd: same, native 3840x2160x32, 135 bricks. exact = the encoder decoded its output and the SHA-256 matched the source. Shared desktop. projected-recent (2026-12-08, later pass): projection = committed + rate over the latest quarter of units coded (>=1, never unit one) x units left; replaced the running-mean projection; compared with defaults re-run in the same pass. proven pass (2026-12-08): default/active/proven, 2 rounds, order reversed; proven = committed + pending carry bytes + least cost of remaining samples decisions (24 per pixel-frame x 1361 microbits, less 8 bits).",
+  "summary": {
+    "crop-default": {
+      "all_exact": true,
+      "bytes": 1086073,
+      "bytes_change_percent": 0.0,
+      "identical_to_default": true,
+      "wall_s_mean": 6.295,
+      "wall_change_percent": 0.0,
+      "user_s_mean": 16.67,
+      "user_change_percent": 0.0,
+      "wins_programme_replan_samples": [
+        2,
+        8,
+        2
+      ],
+      "quota_cancelled": [
+        0,
+        0,
+        0
+      ]
+    },
+    "crop-active": {
+      "all_exact": true,
+      "bytes": 1086073,
+      "bytes_change_percent": 0.0,
+      "identical_to_default": true,
+      "wall_s_mean": 6.029999999999999,
+      "wall_change_percent": -4.209690230341545,
+      "user_s_mean": 16.04,
+      "user_change_percent": -3.7792441511697805,
+      "wins_programme_replan_samples": [
+        2,
+        8,
+        2
+      ],
+      "quota_cancelled": [
+        0,
+        2,
+        10
+      ]
+    },
+    "crop-projected": {
+      "all_exact": true,
+      "bytes": 1095422,
+      "bytes_change_percent": 0.8608076989299995,
+      "identical_to_default": false,
+      "wall_s_mean": 5.925,
+      "wall_change_percent": -5.877680698967436,
+      "user_s_mean": 14.235,
+      "user_change_percent": -14.607078584283151,
+      "wins_programme_replan_samples": [
+        7,
+        1,
+        4
+      ],
+      "quota_cancelled": [
+        0,
+        10,
+        8
+      ]
+    },
+    "uhd-default": {
+      "all_exact": true,
+      "bytes": 15015355,
+      "bytes_change_percent": 0.0,
+      "identical_to_default": true,
+      "wall_s_mean": 118.145,
+      "wall_change_percent": 0.0,
+      "user_s_mean": 339.845,
+      "user_change_percent": 0.0,
+      "wins_programme_replan_samples": [
+        59,
+        37,
+        39
+      ],
+      "quota_cancelled": [
+        0,
+        0,
+        0
+      ]
+    },
+    "uhd-active": {
+      "all_exact": true,
+      "bytes": 15015355,
+      "bytes_change_percent": 0.0,
+      "identical_to_default": true,
+      "wall_s_mean": 116.46000000000001,
+      "wall_change_percent": -1.4262135511447727,
+      "user_s_mean": 332.62,
+      "user_change_percent": -2.1259691918374624,
+      "wins_programme_replan_samples": [
+        59,
+        37,
+        39
+      ],
+      "quota_cancelled": [
+        0,
+        71,
+        96
+      ]
+    },
+    "uhd-projected": {
+      "all_exact": true,
+      "bytes": 15504591,
+      "bytes_change_percent": 3.258237983717338,
+      "identical_to_default": false,
+      "wall_s_mean": 81.93,
+      "wall_change_percent": -30.653011130390617,
+      "user_s_mean": 208.86,
+      "user_change_percent": -38.54257087790022,
+      "wins_programme_replan_samples": [
+        109,
+        10,
+        16
+      ],
+      "quota_cancelled": [
+        0,
+        123,
+        119
+      ]
+    },
+    "crop-projected-recent": {
+      "all_exact": true,
+      "bytes": 1109772,
+      "bytes_change_percent": 2.1820816832754275,
+      "wall_s_mean": 4.26,
+      "wall_change_percent": -28.58340318524728,
+      "user_s_mean": 9.46,
+      "user_change_percent": -41.65895775516496,
+      "wins_programme_replan_samples": [
+        11,
+        0,
+        1
+      ],
+      "quota_cancelled": [
+        0,
+        11,
+        11
+      ],
+      "baseline": "defaults re-run in this pass"
+    },
+    "uhd-projected-recent": {
+      "all_exact": true,
+      "bytes": 15580783,
+      "bytes_change_percent": 3.7656652140425573,
+      "wall_s_mean": 68.955,
+      "wall_change_percent": -37.757819199350095,
+      "user_s_mean": 162.56,
+      "user_change_percent": -48.44357051109244,
+      "wins_programme_replan_samples": [
+        123,
+        7,
+        5
+      ],
+      "quota_cancelled": [
+        0,
+        128,
+        130
+      ],
+      "baseline": "defaults re-run in this pass"
+    },
+    "uhd-active-proven-pass": {
+      "identical_to_default": true,
+      "wall_change_percent": -2.5131690055892886,
+      "user_change_percent": -0.3417878352013126,
+      "samples_s_mean": 111.75,
+      "quota_cancelled": [
+        0,
+        71,
+        96
+      ]
+    },
+    "uhd-proven-proven-pass": {
+      "identical_to_default": true,
+      "wall_change_percent": -0.4061281113032278,
+      "user_change_percent": 0.15522864182058171,
+      "samples_s_mean": 111.05,
+      "quota_cancelled": [
+        0,
+        71,
+        96
+      ]
+    }
+  },
+  "runs": [
+    {
+      "source": "crop",
+      "mode": "default",
+      "round": 1,
+      "exact": true,
+      "bytes": 1086073,
+      "sha256_prefix": "db0ab65981a2",
+      "wall_s": 6.04,
+      "user_s": 16.29,
+      "rss_kib": 225992,
+      "programme": [
+        12.0,
+        2.0,
+        1.5
+      ],
+      "replan": [
+        12.0,
+        8.0,
+        3.2
+      ],
+      "samples": [
+        12.0,
+        2.0,
+        6.0
+      ],
+      "quota_cancelled": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "source": "crop",
+      "mode": "active",
+      "round": 1,
+      "exact": true,
+      "bytes": 1086073,
+      "sha256_prefix": "db0ab65981a2",
+      "wall_s": 5.76,
+      "user_s": 15.04,
+      "rss_kib": 238244,
+      "programme": [
+        12.0,
+        2.0,
+        1.7
+      ],
+      "replan": [
+        12.0,
+        8.0,
+        2.9
+      ],
+      "samples": [
+        12.0,
+        2.0,
+        5.2
+      ],
+      "quota_cancelled": [
+        0,
+        2,
+        10
+      ]
+    },
+    {
+      "source": "crop",
+      "mode": "projected",
+      "round": 1,
+      "exact": true,
+      "bytes": 1095422,
+      "sha256_prefix": "29d349ffe80c",
+      "wall_s": 5.85,
+      "user_s": 13.42,
+      "rss_kib": 210264,
+      "programme": [
+        12.0,
+        7.0,
+        1.6
+      ],
+      "replan": [
+        12.0,
+        1.0,
+        1.8
+      ],
+      "samples": [
+        12.0,
+        4.0,
+        3.7
+      ],
+      "quota_cancelled": [
+        0,
+        10,
+        8
+      ]
+    },
+    {
+      "source": "crop",
+      "mode": "projected",
+      "round": 2,
+      "exact": true,
+      "bytes": 1095422,
+      "sha256_prefix": "29d349ffe80c",
+      "wall_s": 6.0,
+      "user_s": 15.05,
+      "rss_kib": 214720,
+      "programme": [
+        12.0,
+        7.0,
+        1.5
+      ],
+      "replan": [
+        12.0,
+        1.0,
+        1.7
+      ],
+      "samples": [
+        12.0,
+        4.0,
+        5.0
+      ],
+      "quota_cancelled": [
+        0,
+        10,
+        8
+      ]
+    },
+    {
+      "source": "crop",
+      "mode": "active",
+      "round": 2,
+      "exact": true,
+      "bytes": 1086073,
+      "sha256_prefix": "db0ab65981a2",
+      "wall_s": 6.3,
+      "user_s": 17.04,
+      "rss_kib": 223244,
+      "programme": [
+        12.0,
+        2.0,
+        1.4
+      ],
+      "replan": [
+        12.0,
+        8.0,
+        3.2
+      ],
+      "samples": [
+        12.0,
+        2.0,
+        6.4
+      ],
+      "quota_cancelled": [
+        0,
+        2,
+        10
+      ]
+    },
+    {
+      "source": "crop",
+      "mode": "default",
+      "round": 2,
+      "exact": true,
+      "bytes": 1086073,
+      "sha256_prefix": "db0ab65981a2",
+      "wall_s": 6.55,
+      "user_s": 17.05,
+      "rss_kib": 227264,
+      "programme": [
+        12.0,
+        2.0,
+        2.0
+      ],
+      "replan": [
+        12.0,
+        8.0,
+        3.5
+      ],
+      "samples": [
+        12.0,
+        2.0,
+        5.7
+      ],
+      "quota_cancelled": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "source": "uhd",
+      "mode": "default",
+      "round": 1,
+      "exact": true,
+      "bytes": 15015355,
+      "sha256_prefix": "dc080bbc72cf",
+      "wall_s": 118.66,
+      "user_s": 340.48,
+      "rss_kib": 1055108,
+      "programme": [
+        135.0,
+        59.0,
+        31.5
+      ],
+      "replan": [
+        135.0,
+        37.0,
+        77.2
+      ],
+      "samples": [
+        135.0,
+        39.0,
+        116.9
+      ],
+      "quota_cancelled": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "source": "uhd",
+      "mode": "active",
+      "round": 1,
+      "exact": true,
+      "bytes": 15015355,
+      "sha256_prefix": "dc080bbc72cf",
+      "wall_s": 117.99,
+      "user_s": 334.31,
+      "rss_kib": 1050392,
+      "programme": [
+        135.0,
+        59.0,
+        31.8
+      ],
+      "replan": [
+        135.0,
+        37.0,
+        76.6
+      ],
+      "samples": [
+        135.0,
+        39.0,
+        109.0
+      ],
+      "quota_cancelled": [
+        0,
+        71,
+        96
+      ]
+    },
+    {
+      "source": "uhd",
+      "mode": "projected",
+      "round": 1,
+      "exact": true,
+      "bytes": 15504591,
+      "sha256_prefix": "a93625c06d4f",
+      "wall_s": 81.16,
+      "user_s": 204.2,
+      "rss_kib": 1040992,
+      "programme": [
+        135.0,
+        109.0,
+        30.5
+      ],
+      "replan": [
+        135.0,
+        10.0,
+        34.0
+      ],
+      "samples": [
+        135.0,
+        16.0,
+        40.4
+      ],
+      "quota_cancelled": [
+        0,
+        123,
+        119
+      ]
+    },
+    {
+      "source": "uhd",
+      "mode": "projected",
+      "round": 2,
+      "exact": true,
+      "bytes": 15504591,
+      "sha256_prefix": "a93625c06d4f",
+      "wall_s": 82.7,
+      "user_s": 213.52,
+      "rss_kib": 1048840,
+      "programme": [
+        135.0,
+        109.0,
+        32.3
+      ],
+      "replan": [
+        135.0,
+        10.0,
+        34.4
+      ],
+      "samples": [
+        135.0,
+        16.0,
+        43.6
+      ],
+      "quota_cancelled": [
+        0,
+        123,
+        119
+      ]
+    },
+    {
+      "source": "uhd",
+      "mode": "active",
+      "round": 2,
+      "exact": true,
+      "bytes": 15015355,
+      "sha256_prefix": "dc080bbc72cf",
+      "wall_s": 114.93,
+      "user_s": 330.93,
+      "rss_kib": 1056080,
+      "programme": [
+        135.0,
+        59.0,
+        32.0
+      ],
+      "replan": [
+        135.0,
+        37.0,
+        75.8
+      ],
+      "samples": [
+        135.0,
+        39.0,
+        106.9
+      ],
+      "quota_cancelled": [
+        0,
+        71,
+        96
+      ]
+    },
+    {
+      "source": "uhd",
+      "mode": "default",
+      "round": 2,
+      "exact": true,
+      "bytes": 15015355,
+      "sha256_prefix": "dc080bbc72cf",
+      "wall_s": 117.63,
+      "user_s": 339.21,
+      "rss_kib": 1045724,
+      "programme": [
+        135.0,
+        59.0,
+        30.8
+      ],
+      "replan": [
+        135.0,
+        37.0,
+        76.2
+      ],
+      "samples": [
+        135.0,
+        39.0,
+        115.6
+      ],
+      "quota_cancelled": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "source": "crop",
+      "mode": "default",
+      "round": 1,
+      "exact": true,
+      "bytes": 1086073,
+      "sha256_prefix": "db0ab65981a2",
+      "wall_s": 5.97,
+      "user_s": 15.91,
+      "rss_kib": 214156,
+      "programme": [
+        12.0,
+        2.0,
+        1.4
+      ],
+      "replan": [
+        12.0,
+        8.0,
+        2.8
+      ],
+      "samples": [
+        12.0,
+        2.0,
+        5.9
+      ],
+      "quota_cancelled": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "source": "crop",
+      "mode": "projected-recent",
+      "round": 1,
+      "exact": true,
+      "bytes": 1109772,
+      "sha256_prefix": "bd8965b97e42",
+      "wall_s": 4.31,
+      "user_s": 9.36,
+      "rss_kib": 214016,
+      "programme": [
+        12.0,
+        11.0,
+        1.8
+      ],
+      "replan": [
+        12.0,
+        0.0,
+        1.1
+      ],
+      "samples": [
+        12.0,
+        1.0,
+        1.7
+      ],
+      "quota_cancelled": [
+        0,
+        11,
+        11
+      ]
+    },
+    {
+      "source": "crop",
+      "mode": "projected-recent",
+      "round": 2,
+      "exact": true,
+      "bytes": 1109772,
+      "sha256_prefix": "bd8965b97e42",
+      "wall_s": 4.21,
+      "user_s": 9.56,
+      "rss_kib": 206348,
+      "programme": [
+        12.0,
+        11.0,
+        1.5
+      ],
+      "replan": [
+        12.0,
+        0.0,
+        1.3
+      ],
+      "samples": [
+        12.0,
+        1.0,
+        2.0
+      ],
+      "quota_cancelled": [
+        0,
+        11,
+        11
+      ]
+    },
+    {
+      "source": "crop",
+      "mode": "default",
+      "round": 2,
+      "exact": true,
+      "bytes": 1086073,
+      "sha256_prefix": "db0ab65981a2",
+      "wall_s": 5.96,
+      "user_s": 16.52,
+      "rss_kib": 229516,
+      "programme": [
+        12.0,
+        2.0,
+        1.3
+      ],
+      "replan": [
+        12.0,
+        8.0,
+        3.1
+      ],
+      "samples": [
+        12.0,
+        2.0,
+        6.4
+      ],
+      "quota_cancelled": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "source": "uhd",
+      "mode": "default",
+      "round": 1,
+      "exact": true,
+      "bytes": 15015355,
+      "sha256_prefix": "dc080bbc72cf",
+      "wall_s": 112.06,
+      "user_s": 320.39,
+      "rss_kib": 1052720,
+      "programme": [
+        135.0,
+        59.0,
+        29.1
+      ],
+      "replan": [
+        135.0,
+        37.0,
+        72.9
+      ],
+      "samples": [
+        135.0,
+        39.0,
+        107.8
+      ],
+      "quota_cancelled": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "source": "uhd",
+      "mode": "projected-recent",
+      "round": 1,
+      "exact": true,
+      "bytes": 15580783,
+      "sha256_prefix": "c04332b496e2",
+      "wall_s": 69.07,
+      "user_s": 162.87,
+      "rss_kib": 1026004,
+      "programme": [
+        135.0,
+        123.0,
+        28.8
+      ],
+      "replan": [
+        135.0,
+        7.0,
+        25.9
+      ],
+      "samples": [
+        135.0,
+        5.0,
+        20.0
+      ],
+      "quota_cancelled": [
+        0,
+        128,
+        130
+      ]
+    },
+    {
+      "source": "uhd",
+      "mode": "projected-recent",
+      "round": 2,
+      "exact": true,
+      "bytes": 15580783,
+      "sha256_prefix": "c04332b496e2",
+      "wall_s": 68.84,
+      "user_s": 162.25,
+      "rss_kib": 1051704,
+      "programme": [
+        135.0,
+        123.0,
+        28.9
+      ],
+      "replan": [
+        135.0,
+        7.0,
+        25.4
+      ],
+      "samples": [
+        135.0,
+        5.0,
+        19.9
+      ],
+      "quota_cancelled": [
+        0,
+        128,
+        130
+      ]
+    },
+    {
+      "source": "uhd",
+      "mode": "default",
+      "round": 2,
+      "exact": true,
+      "bytes": 15015355,
+      "sha256_prefix": "dc080bbc72cf",
+      "wall_s": 109.51,
+      "user_s": 310.22,
+      "rss_kib": 1058804,
+      "programme": [
+        135.0,
+        59.0,
+        28.2
+      ],
+      "replan": [
+        135.0,
+        37.0,
+        70.1
+      ],
+      "samples": [
+        135.0,
+        39.0,
+        103.4
+      ],
+      "quota_cancelled": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "source": "uhd",
+      "mode": "default",
+      "round": 1,
+      "exact": true,
+      "bytes": 15015355,
+      "sha256_prefix": "dc080bbc72cf",
+      "wall_s": 121.73,
+      "user_s": 334.99,
+      "rss_kib": 1054276,
+      "programme": [
+        135.0,
+        59.0,
+        30.6
+      ],
+      "replan": [
+        135.0,
+        37.0,
+        74.0
+      ],
+      "samples": [
+        135.0,
+        39.0,
+        110.1
+      ],
+      "quota_cancelled": [
+        0,
+        0,
+        0
+      ],
+      "pass_": "proven"
+    },
+    {
+      "source": "uhd",
+      "mode": "active",
+      "round": 1,
+      "exact": true,
+      "bytes": 15015355,
+      "sha256_prefix": "dc080bbc72cf",
+      "wall_s": 122.02,
+      "user_s": 355.12,
+      "rss_kib": 1044300,
+      "programme": [
+        135.0,
+        59.0,
+        33.9
+      ],
+      "replan": [
+        135.0,
+        37.0,
+        83.9
+      ],
+      "samples": [
+        135.0,
+        39.0,
+        113.7
+      ],
+      "quota_cancelled": [
+        0,
+        71,
+        96
+      ],
+      "pass_": "proven"
+    },
+    {
+      "source": "uhd",
+      "mode": "proven",
+      "round": 1,
+      "exact": true,
+      "bytes": 15015355,
+      "sha256_prefix": "dc080bbc72cf",
+      "wall_s": 125.88,
+      "user_s": 358.02,
+      "rss_kib": 1045132,
+      "programme": [
+        135.0,
+        59.0,
+        33.9
+      ],
+      "replan": [
+        135.0,
+        37.0,
+        83.6
+      ],
+      "samples": [
+        135.0,
+        39.0,
+        113.0
+      ],
+      "quota_cancelled": [
+        0,
+        71,
+        96
+      ],
+      "pass_": "proven"
+    },
+    {
+      "source": "uhd",
+      "mode": "proven",
+      "round": 2,
+      "exact": true,
+      "bytes": 15015355,
+      "sha256_prefix": "dc080bbc72cf",
+      "wall_s": 121.8,
+      "user_s": 345.26,
+      "rss_kib": 1055168,
+      "programme": [
+        135.0,
+        59.0,
+        33.2
+      ],
+      "replan": [
+        135.0,
+        37.0,
+        79.0
+      ],
+      "samples": [
+        135.0,
+        39.0,
+        109.1
+      ],
+      "quota_cancelled": [
+        0,
+        71,
+        96
+      ],
+      "pass_": "proven"
+    },
+    {
+      "source": "uhd",
+      "mode": "active",
+      "round": 2,
+      "exact": true,
+      "bytes": 15015355,
+      "sha256_prefix": "dc080bbc72cf",
+      "wall_s": 120.42,
+      "user_s": 344.67,
+      "rss_kib": 1054212,
+      "programme": [
+        135.0,
+        59.0,
+        33.3
+      ],
+      "replan": [
+        135.0,
+        37.0,
+        79.5
+      ],
+      "samples": [
+        135.0,
+        39.0,
+        109.8
+      ],
+      "quota_cancelled": [
+        0,
+        71,
+        96
+      ],
+      "pass_": "proven"
+    },
+    {
+      "source": "uhd",
+      "mode": "default",
+      "round": 2,
+      "exact": true,
+      "bytes": 15015355,
+      "sha256_prefix": "dc080bbc72cf",
+      "wall_s": 126.96,
+      "user_s": 367.2,
+      "rss_kib": 1058188,
+      "programme": [
+        135.0,
+        59.0,
+        33.7
+      ],
+      "replan": [
+        135.0,
+        37.0,
+        83.8
+      ],
+      "samples": [
+        135.0,
+        39.0,
+        125.1
+      ],
+      "quota_cancelled": [
+        0,
+        0,
+        0
+      ],
+      "pass_": "proven"
+    }
+  ]
+}

@@ -1,0 +1,318 @@
+{
+  "schema": "vvf.samples-bound-cli/v1",
+  "qualified": false,
+  "date": "2026-12-08",
+  "methodology": "vvf encode --tiled --workers 4 --max-work 1e11, default vs --samples-bound, 3 interleaved pairs per source (order alternated). crop: experiments/4k-x9gDMk7hcCU interview t=10 s, centre 960x540x32 (raw sha256 d1124226...). clip: same source t=10 s, 30 s scaled to 240x135 (720 frames). Shared desktop, load ~4. samples_s is the candidates-line samples time summed over workers. uhd: same source t=10 s, native 3840x2160x32, --max-output-bytes 4 GiB, --spill-quota 1 GiB, 3 interleaved pairs (order alternated), after one discarded gauge run (also byte-identical).",
+  "summary": {
+    "crop": {
+      "identical": true,
+      "bricks_with_samples": 12,
+      "bounded": 10,
+      "samples_s_median": [
+        7.5,
+        6.5
+      ],
+      "samples_change_percent": -13.33333333333333,
+      "wall_s_median": [
+        6.89,
+        7.39
+      ],
+      "wall_change_percent": 7.256894049346885,
+      "user_s_median": [
+        19.16,
+        19.42
+      ],
+      "user_change_percent": 1.3569937369519947,
+      "peak_rss_kib": [
+        231556,
+        235712
+      ]
+    },
+    "clip": {
+      "identical": true,
+      "bricks_with_samples": 1,
+      "bounded": 1,
+      "samples_s_median": [
+        10.3,
+        8.9
+      ],
+      "samples_change_percent": -13.592233009708742,
+      "wall_s_median": [
+        38.25,
+        36.96
+      ],
+      "wall_change_percent": -3.37254901960784,
+      "user_s_median": [
+        40.5,
+        39.33
+      ],
+      "user_change_percent": -2.8888888888888964,
+      "peak_rss_kib": [
+        273072,
+        282276
+      ]
+    },
+    "uhd": {
+      "identical": true,
+      "bricks": 135,
+      "samples_wins": 39,
+      "bounded": 96,
+      "samples_s_median": [
+        121.6,
+        121.1
+      ],
+      "wall_s_median": [
+        122.4,
+        128.92
+      ],
+      "user_s_median": [
+        355.92,
+        376.53
+      ],
+      "samples_s_min": [
+        117.0,
+        107.4
+      ],
+      "peak_rss_kib": [
+        1054352,
+        1050436
+      ]
+    }
+  },
+  "runs": [
+    {
+      "source": "crop",
+      "mode": "default",
+      "repeat": 1,
+      "bytes": 1086073,
+      "sha256_prefix": "db0ab65981a2",
+      "wall_s": 6.58,
+      "user_s": 17.35,
+      "rss_kib": 231184,
+      "samples_s": 6.5,
+      "samples_runs": 12,
+      "samples_bounded": 0
+    },
+    {
+      "source": "crop",
+      "mode": "bound",
+      "repeat": 1,
+      "bytes": 1086073,
+      "sha256_prefix": "db0ab65981a2",
+      "wall_s": 6.42,
+      "user_s": 16.49,
+      "rss_kib": 235712,
+      "samples_s": 5.6,
+      "samples_runs": 12,
+      "samples_bounded": 10
+    },
+    {
+      "source": "clip",
+      "mode": "default",
+      "repeat": 1,
+      "bytes": 5215007,
+      "sha256_prefix": "d84ecc366ec3",
+      "wall_s": 37.83,
+      "user_s": 40.05,
+      "rss_kib": 272184,
+      "samples_s": 10.3,
+      "samples_runs": 1,
+      "samples_bounded": 0
+    },
+    {
+      "source": "clip",
+      "mode": "bound",
+      "repeat": 1,
+      "bytes": 5215007,
+      "sha256_prefix": "d84ecc366ec3",
+      "wall_s": 37.05,
+      "user_s": 39.33,
+      "rss_kib": 274332,
+      "samples_s": 8.9,
+      "samples_runs": 1,
+      "samples_bounded": 1
+    },
+    {
+      "source": "crop",
+      "mode": "bound",
+      "repeat": 2,
+      "bytes": 1086073,
+      "sha256_prefix": "db0ab65981a2",
+      "wall_s": 7.52,
+      "user_s": 20.92,
+      "rss_kib": 218168,
+      "samples_s": 6.7,
+      "samples_runs": 12,
+      "samples_bounded": 10
+    },
+    {
+      "source": "crop",
+      "mode": "default",
+      "repeat": 2,
+      "bytes": 1086073,
+      "sha256_prefix": "db0ab65981a2",
+      "wall_s": 7.35,
+      "user_s": 21.53,
+      "rss_kib": 225832,
+      "samples_s": 8.4,
+      "samples_runs": 12,
+      "samples_bounded": 0
+    },
+    {
+      "source": "clip",
+      "mode": "bound",
+      "repeat": 2,
+      "bytes": 5215007,
+      "sha256_prefix": "d84ecc366ec3",
+      "wall_s": 36.96,
+      "user_s": 39.37,
+      "rss_kib": 273908,
+      "samples_s": 9.1,
+      "samples_runs": 1,
+      "samples_bounded": 1
+    },
+    {
+      "source": "clip",
+      "mode": "default",
+      "repeat": 2,
+      "bytes": 5215007,
+      "sha256_prefix": "d84ecc366ec3",
+      "wall_s": 38.25,
+      "user_s": 40.5,
+      "rss_kib": 270948,
+      "samples_s": 10.1,
+      "samples_runs": 1,
+      "samples_bounded": 0
+    },
+    {
+      "source": "crop",
+      "mode": "default",
+      "repeat": 3,
+      "bytes": 1086073,
+      "sha256_prefix": "db0ab65981a2",
+      "wall_s": 6.89,
+      "user_s": 19.16,
+      "rss_kib": 231556,
+      "samples_s": 7.5,
+      "samples_runs": 12,
+      "samples_bounded": 0
+    },
+    {
+      "source": "crop",
+      "mode": "bound",
+      "repeat": 3,
+      "bytes": 1086073,
+      "sha256_prefix": "db0ab65981a2",
+      "wall_s": 7.39,
+      "user_s": 19.42,
+      "rss_kib": 221824,
+      "samples_s": 6.5,
+      "samples_runs": 12,
+      "samples_bounded": 10
+    },
+    {
+      "source": "clip",
+      "mode": "default",
+      "repeat": 3,
+      "bytes": 5215007,
+      "sha256_prefix": "d84ecc366ec3",
+      "wall_s": 38.67,
+      "user_s": 40.79,
+      "rss_kib": 273072,
+      "samples_s": 10.3,
+      "samples_runs": 1,
+      "samples_bounded": 0
+    },
+    {
+      "source": "clip",
+      "mode": "bound",
+      "repeat": 3,
+      "bytes": 5215007,
+      "sha256_prefix": "d84ecc366ec3",
+      "wall_s": 36.75,
+      "user_s": 38.94,
+      "rss_kib": 282276,
+      "samples_s": 8.7,
+      "samples_runs": 1,
+      "samples_bounded": 1
+    },
+    {
+      "source": "uhd",
+      "mode": "default",
+      "repeat": 1,
+      "bytes": 15015355,
+      "sha256_prefix": "dc080bbc72cf",
+      "wall_s": 122.4,
+      "user_s": 355.92,
+      "rss_kib": 1054352,
+      "samples_s": 121.6,
+      "samples_wins": 39,
+      "samples_bounded": 0
+    },
+    {
+      "source": "uhd",
+      "mode": "bound",
+      "repeat": 1,
+      "bytes": 15015355,
+      "sha256_prefix": "dc080bbc72cf",
+      "wall_s": 117.45,
+      "user_s": 336.2,
+      "rss_kib": 1048436,
+      "samples_s": 107.4,
+      "samples_wins": 39,
+      "samples_bounded": 96
+    },
+    {
+      "source": "uhd",
+      "mode": "bound",
+      "repeat": 2,
+      "bytes": 15015355,
+      "sha256_prefix": "dc080bbc72cf",
+      "wall_s": 131.03,
+      "user_s": 377.07,
+      "rss_kib": 1050436,
+      "samples_s": 121.1,
+      "samples_wins": 39,
+      "samples_bounded": 96
+    },
+    {
+      "source": "uhd",
+      "mode": "default",
+      "repeat": 2,
+      "bytes": 15015355,
+      "sha256_prefix": "dc080bbc72cf",
+      "wall_s": 120.24,
+      "user_s": 348.61,
+      "rss_kib": 1044132,
+      "samples_s": 117.0,
+      "samples_wins": 39,
+      "samples_bounded": 0
+    },
+    {
+      "source": "uhd",
+      "mode": "default",
+      "repeat": 3,
+      "bytes": 15015355,
+      "sha256_prefix": "dc080bbc72cf",
+      "wall_s": 125.44,
+      "user_s": 364.16,
+      "rss_kib": 1046676,
+      "samples_s": 123.1,
+      "samples_wins": 39,
+      "samples_bounded": 0
+    },
+    {
+      "source": "uhd",
+      "mode": "bound",
+      "repeat": 3,
+      "bytes": 15015355,
+      "sha256_prefix": "dc080bbc72cf",
+      "wall_s": 128.92,
+      "user_s": 376.53,
+      "rss_kib": 993204,
+      "samples_s": 123.2,
+      "samples_wins": 39,
+      "samples_bounded": 96
+    }
+  ]
+}

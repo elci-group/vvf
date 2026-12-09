@@ -1,0 +1,36 @@
+== /tmp/claude-1000/s/450856349412/scratchpad/reseg/4k-s64.vvf 14:09:54 load=5.55
+  baseline        first=9.43 f16=9.99 total=27.69 buffer30=23.46 buffer_native=22.74 frames=128 rss_mib=1862 rc=0 sha=921f3bf2750765c8
+  retain  ahead1  first=3.41 f16=5.68 total=27.20 buffer30=22.97 buffer_native=21.91 frames=128 rss_mib=1998 rc=0 sha=921f3bf2750765c8
+  spill   ahead1  first=7.43 f16=9.59 total=57.73 buffer30=53.50 buffer_native=52.44 frames=128 rss_mib=1689 rc=0 sha=921f3bf2750765c8
+vvf: VVF resource limit: programme allocation
+Use /tmp/claude-1000/s/450856349412/scratchpad/pdr/vvf3 --help for the experimental interface.
+  spill   ahead2  first=-1.00 f16=-1.00 total=7.28 buffer30=-1.00 buffer_native=-1.00 frames=0 rss_mib=1589 rc=1 sha=6fe3d5e64ec40fd7
+  baseline        first=13.08 f16=13.72 total=32.20 buffer30=27.96 buffer_native=27.07 frames=128 rss_mib=1864 rc=0 sha=921f3bf2750765c8
+  retain  ahead1  first=3.66 f16=6.03 total=28.69 buffer30=24.46 buffer_native=23.40 frames=128 rss_mib=2011 rc=0 sha=921f3bf2750765c8
+  spill   ahead1  first=26.36 f16=30.58 total=58.96 buffer30=54.72 buffer_native=53.66 frames=128 rss_mib=1730 rc=0 sha=921f3bf2750765c8
+vvf: VVF resource limit: programme allocation
+Use /tmp/claude-1000/s/450856349412/scratchpad/pdr/vvf3 --help for the experimental interface.
+  spill   ahead2  first=-1.00 f16=-1.00 total=25.22 buffer30=-1.00 buffer_native=-1.00 frames=0 rss_mib=1596 rc=1 sha=6fe3d5e64ec40fd7
+== artifacts/iphone-video-encode-20261202/iphone.vvf 14:14:19 load=8.60
+  baseline        first=5.65 f16=5.90 total=46.16 buffer30=34.75 buffer_native=34.74 frames=374 rss_mib=792 rc=0 sha=629445d7c1e13149
+  retain  ahead1  first=4.83 f16=5.38 total=48.57 buffer30=36.13 buffer_native=36.12 frames=374 rss_mib=820 rc=0 sha=629445d7c1e13149
+  spill   ahead1  first=9.51 f16=9.89 total=64.97 buffer30=52.96 buffer_native=52.95 frames=374 rss_mib=796 rc=0 sha=629445d7c1e13149
+  spill   ahead2  first=7.18 f16=7.89 total=59.23 buffer30=46.92 buffer_native=46.91 frames=374 rss_mib=1085 rc=0 sha=629445d7c1e13149
+  baseline        first=8.93 f16=9.14 total=59.27 buffer30=47.88 buffer_native=47.87 frames=374 rss_mib=791 rc=0 sha=629445d7c1e13149
+  retain  ahead1  first=4.86 f16=5.39 total=50.39 buffer30=37.98 buffer_native=37.97 frames=374 rss_mib=818 rc=0 sha=629445d7c1e13149
+  spill   ahead1  first=6.42 f16=6.74 total=46.77 buffer30=34.72 buffer_native=34.71 frames=374 rss_mib=785 rc=0 sha=629445d7c1e13149
+  spill   ahead2  first=15.38 f16=15.86 total=57.15 buffer30=45.22 buffer_native=45.21 frames=374 rss_mib=1133 rc=0 sha=629445d7c1e13149
+== /tmp/claude-1000/s/450856349412/scratchpad/pdr/4k-30s-s64.vvf 14:21:32 load=9.45
+  baseline        first=16.62 f16=17.53 total=181.10 buffer30=157.13 buffer_native=151.14 frames=720 rss_mib=1875 rc=0 sha=60e02026d96e893e
+  retain  ahead1  first=4.26 f16=6.71 total=164.10 buffer30=140.14 buffer_native=134.14 frames=720 rss_mib=2911 rc=0 sha=60e02026d96e893e
+  spill   ahead1  first=7.67 f16=9.66 total=300.95 buffer30=276.98 buffer_native=270.99 frames=720 rss_mib=2164 rc=0 sha=60e02026d96e893e
+vvf: VVF resource limit: programme allocation
+Use /tmp/claude-1000/s/450856349412/scratchpad/pdr/vvf3 --help for the experimental interface.
+  spill   ahead2  first=-1.00 f16=-1.00 total=16.72 buffer30=-1.00 buffer_native=-1.00 frames=0 rss_mib=1532 rc=1 sha=937fb172dbb54f49
+  baseline        first=12.56 f16=13.28 total=169.18 buffer30=145.23 buffer_native=139.33 frames=720 rss_mib=1875 rc=0 sha=60e02026d96e893e
+  retain  ahead1  first=4.01 f16=6.17 total=191.56 buffer30=167.59 buffer_native=161.60 frames=720 rss_mib=2929 rc=0 sha=60e02026d96e893e
+  spill   ahead1  first=7.46 f16=9.65 total=322.85 buffer30=298.89 buffer_native=292.89 frames=720 rss_mib=2332 rc=0 sha=60e02026d96e893e
+vvf: VVF resource limit: programme allocation
+Use /tmp/claude-1000/s/450856349412/scratchpad/pdr/vvf3 --help for the experimental interface.
+  spill   ahead2  first=-1.00 f16=-1.00 total=18.16 buffer30=-1.00 buffer_native=-1.00 frames=0 rss_mib=1590 rc=1 sha=937fb172dbb54f49
+== done 14:44:17

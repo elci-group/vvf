@@ -1,0 +1,152 @@
+{
+  "schema": "vvf.kev.inference/v2",
+  "qualified": false,
+  "research_memory_exception": true,
+  "checkpoint": "jaredpalmer/kev-0.5b@edf1dc6d7f8d983c0adfd251e80a686e5539fc61",
+  "source_commit": "0588f85f17efe63b02b759afce26e2a40e5fad52",
+  "methodology": "3 sequential calls per development source, standalone shadow process. First call and cached calls not separated; no speed claims. Upstream model server capped at 1800 MiB and 300 seconds. Reference labels never enter inference request. Exactness labels refer to previously independently decoded candidate contests.",
+  "successful": 0,
+  "correct": 0,
+  "heuristic_correct": 3,
+  "median_end_to_end_ms": 2134.165306,
+  "records": [
+    {
+      "source_programme": "iphone",
+      "split": "development",
+      "repeat": 0,
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 16,
+        "sampled_pairs": 240,
+        "repeated_fraction": 0.3875,
+        "mean_absolute_delta": 0.0027015250544662308
+      },
+      "feature_ns": 1784864,
+      "advice": {
+        "fallback": "TimeoutError",
+        "influences_encoding": false
+      },
+      "end_to_end_ns": 2179501812,
+      "reference_winner": "replan",
+      "heuristic_top1": "samples",
+      "correct": false,
+      "reference_total_construction_ms": 256.461705
+    },
+    {
+      "source_programme": "iphone",
+      "split": "development",
+      "repeat": 1,
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 16,
+        "sampled_pairs": 240,
+        "repeated_fraction": 0.3875,
+        "mean_absolute_delta": 0.0027015250544662308
+      },
+      "feature_ns": 1784864,
+      "advice": {
+        "fallback": "TimeoutError",
+        "influences_encoding": false
+      },
+      "end_to_end_ns": 2134154150,
+      "reference_winner": "replan",
+      "heuristic_top1": "samples",
+      "correct": false,
+      "reference_total_construction_ms": 256.461705
+    },
+    {
+      "source_programme": "iphone",
+      "split": "development",
+      "repeat": 2,
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 16,
+        "sampled_pairs": 240,
+        "repeated_fraction": 0.3875,
+        "mean_absolute_delta": 0.0027015250544662308
+      },
+      "feature_ns": 1784864,
+      "advice": {
+        "fallback": "TimeoutError",
+        "influences_encoding": false
+      },
+      "end_to_end_ns": 2134176462,
+      "reference_winner": "replan",
+      "heuristic_top1": "samples",
+      "correct": false,
+      "reference_total_construction_ms": 256.461705
+    },
+    {
+      "source_programme": "interview",
+      "split": "development",
+      "repeat": 0,
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 16,
+        "sampled_pairs": 240,
+        "repeated_fraction": 0.9416666666666667,
+        "mean_absolute_delta": 0.00020697167755991285
+      },
+      "feature_ns": 2487172,
+      "advice": {
+        "fallback": "TimeoutError",
+        "influences_encoding": false
+      },
+      "end_to_end_ns": 2080349888,
+      "reference_winner": "programme",
+      "heuristic_top1": "programme",
+      "correct": false,
+      "reference_total_construction_ms": 125.72533
+    },
+    {
+      "source_programme": "interview",
+      "split": "development",
+      "repeat": 1,
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 16,
+        "sampled_pairs": 240,
+        "repeated_fraction": 0.9416666666666667,
+        "mean_absolute_delta": 0.00020697167755991285
+      },
+      "feature_ns": 2487172,
+      "advice": {
+        "fallback": "TimeoutError",
+        "influences_encoding": false
+      },
+      "end_to_end_ns": 2135904671,
+      "reference_winner": "programme",
+      "heuristic_top1": "programme",
+      "correct": false,
+      "reference_total_construction_ms": 125.72533
+    },
+    {
+      "source_programme": "interview",
+      "split": "development",
+      "repeat": 2,
+      "features": {
+        "width": 128,
+        "height": 128,
+        "frames": 16,
+        "sampled_pairs": 240,
+        "repeated_fraction": 0.9416666666666667,
+        "mean_absolute_delta": 0.00020697167755991285
+      },
+      "feature_ns": 2487172,
+      "advice": {
+        "fallback": "TimeoutError",
+        "influences_encoding": false
+      },
+      "end_to_end_ns": 2106361882,
+      "reference_winner": "programme",
+      "heuristic_top1": "programme",
+      "correct": false,
+      "reference_total_construction_ms": 125.72533
+    }
+  ]
+}

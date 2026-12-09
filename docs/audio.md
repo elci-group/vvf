@@ -1,5 +1,11 @@
 # Experimental native lossless audio
 
+The completion programme is [VVF-AUD-002](directives/VVF-AUD-002.md), with
+an [execution and qualification ledger](evidence/audio-completion.md). It separates
+implemented audio compression from release qualification. Original-lossless corpus,
+independent platform results and sustained fuzzing are required before an
+enterprise-ready claim. The older foundations record is historical evidence.
+
 Build the audio entry point independently of video experiments:
 
 ```sh
@@ -227,6 +233,91 @@ Options apply in order, so a later flag modifies the profile; `--profile
 default` resets. All remain opt-in; the default encoder is unchanged.
 Decoders that predate these feature bits refuse such streams.
 
+`--profile balanced` enables Rice, partitioned Rice and LPC with 4096-frame
+blocks while omitting PSDR's delayed-channel search and adaptive subdivision.
+Use it when encode time matters; `archival` still tries those additional searches
+for potentially smaller files. Neither profile changes reconstruction accuracy.
+On the initial single-source probe balanced-equivalent settings encoded 2.56x
+faster for 0.091% more bytes; consult the
+[completion ledger](evidence/audio-completion.md) for subsequent asset measurements
+and the scope of that observation. It is not a universal compression guarantee.
+
+## Input validation and safe publication
+
+RIFF size must match the complete file, and every chunk must fit that extent.
+The parser rejects duplicate format/data chunks, data before format, inconsistent
+byte rate or block alignment, invalid rate/channel counts and malformed trailing
+chunks. Unknown ancillary chunks use fixed-size scratch. RF64, BW64 and big-endian
+RIFX WAVE are explicitly unsupported, even when raw PCM settings are supplied.
+Standard PCM/float format chunks are 16 bytes, or 18 bytes with a zero extension.
+Extensible WAV requires a 40-byte format chunk, cbSize 22, an exact PCM/IEEE-float
+GUID and valid precision equal to the container precision. A nonzero channel mask
+must name exactly the declared number of channels. Reduced valid precision is
+rejected; channel labels and WAV metadata are not retained in VVFA.
+
+Encode and decode stage output beside the requested destination as
+`.vvf-audio-PID-ID.stage`. The final path stays absent until the operation validates,
+flushes and syncs its file. A same-filesystem hard link then publishes it atomically
+without replacing an existing or concurrently created destination. Filesystems
+that cannot provide hard links fail closed. Ordinary errors remove the staging
+file; they never remove a different process's destination. Power-loss durability
+of the directory entry is not guaranteed: the directory is not fsynced.
+
+A killed process may leave an orphan staging file. Confirm its producing process
+has stopped and that no encode/decode owns it before removing that specific file.
+Do not delete files matching a broad staging glob while work is active. An output
+path collision is resolved by choosing a new path, not overwriting the old result.
+CLI limits apply to stream samples/bytes; worker reservations are separately
+documented accounting bounds, rather than hard process-RSS caps.
+
+## Offline qualification and release status
+
+`tools/audio_qualify.py` checks a versioned corpus manifest and whole-file SHA-256
+before running local tools. Start from `docs/audio-corpus.example.json`; place a
+real manifest above its local sources and use paths relative to that directory.
+Record provenance, local-use permission, sample geometry, content class and
+original-lossless/decoded-lossy/synthetic classification. A PCM/WAV extension
+alone does not establish studio-master provenance. The runner never downloads
+media. Use unique report and scratch paths for each invocation.
+
+For release evaluation, each original source declares `split: "tuning"` or
+`split: "held_out"`. Only held-out originals contribute to release coverage,
+compression and performance gates. Freeze profile settings before observing those
+results, then declare manifest-root `configuration_frozen: true` and a nonempty
+`configuration_id` identifying that fixed configuration. Smoke runs may omit these
+declarations and always remain unqualified. Source origin and content labels are
+declarations requiring maintainer provenance review; the tool cannot independently
+verify recording history, licences or source independence.
+
+```sh
+python3 tools/audio_qualify.py --manifest /path/to/corpus/manifest.json \
+  --vvf-audio "$PWD/bin/vvf-audio" --report /tmp/audio-smoke-new.json \
+  --scratch /tmp/audio-smoke-new --mode smoke \
+  --profile archival --profile balanced --compression-profile balanced
+```
+
+Smoke mode validates the selected inputs while explicitly declining release-corpus
+qualification. Release mode requires the directive's original-lossless content
+coverage, exact references, compression and speed gates; a failed required gate
+returns nonzero. Reports retain measurements and limitations rather than treating
+missing references as a pass. Float words have no bit-preserving FLAC reference;
+that applicability boundary must remain visible. Codec tests, platform qualification,
+sustained fuzzing and repository analysis remain separate acceptance gates.
+The runner defaults to a 256 MiB per-WAV input limit and a 1 GiB aggregate
+canonical-PCM retention budget (`--max-source-bytes`, `--max-corpus-pcm-bytes`).
+These bound its Python-side corpus handling, separately from measured codec child
+RSS. Fresh scratch retains command and semantic observations in `commands.jsonl`,
+including failures and timeouts. POSIX timeout handling kills the process group;
+Windows uses process-tree termination. Successful generated decode intermediates
+may be removed after comparison; original inputs are preserved.
+
+Independent format regressions run with
+`cargo test -p vvf-container --test audio_conformance --test audio_profiles`.
+The deterministic mutation probe runs with
+`cargo run -p vvf-container --example audio_fuzz --release -- --iterations 1000000`.
+Use `--seconds` for sustained runs, retain process CPU-time evidence and the seed,
+and do not label a short smoke campaign as the one-CPU-hour release gate.
+
 Reproduce the real-source comparison and ablations (FFmpeg and zstd required):
 
 ```sh
@@ -237,3 +328,7 @@ python3 -I tools/audio_corpus_benchmark.py --vvf-audio "$PWD/bin/vvf-audio" \
 
 See `experiments/audio-08p30IpgaPw/source/SOURCE.md` for acquiring the source and
 `docs/evidence/audio-corpus-nba.json` for the recorded results.
+
+## Hosted converter (`vvfa-convertd`)
+
+[`apps/vvfa-convert`](../apps/vvfa-convert/README.md) wraps this codec in a small HTTP service with a drop-a-file page. It accepts lossless audio only: WAV/RF64, FLAC, AIFF, ALAC, WavPack, TTA, APE or TAK, recognised by magic bytes and checked against a lossless-codec allowlist. ffmpeg decodes the first audio stream with only the `file` protocol and a forced demuxer. Samples are widened exactly as `vvf-audio encode` widens WAV samples. The service decodes the `.vvfa` again and compares every sample with the source before returning it. On the 60 s recording above, WAV and FLAC uploads both produced files byte-identical to `vvf-audio encode --profile balanced`. An optional `--brave-verification FILE` serves a Brave Creators verification file, so Brave users can tip the site in BAT. The service itself handles no payments.
