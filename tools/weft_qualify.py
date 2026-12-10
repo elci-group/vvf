@@ -13,6 +13,7 @@ import platform
 import re
 import shutil
 import statistics
+import struct
 import subprocess
 import sys
 import tempfile
@@ -33,6 +34,26 @@ def sha256(path: Path) -> str:
         for chunk in iter(lambda: stream.read(1 << 20), b""):
             result.update(chunk)
     return result.hexdigest()
+
+
+def rgbv_header(path: Path) -> dict:
+    with path.open("rb") as stream:
+        header = stream.read(24)
+    if len(header) != 24 or header[:4] != b"RGBV":
+        raise RuntimeError(f"not an RGBV source: {path}")
+    width, height, num, den, frames = struct.unpack_from("<IIIII", header, 4)
+    return {"width": width, "height": height, "frame_count": frames, "timebase": [num, den]}
+
+
+def cpu_model() -> str | None:
+    try:
+        with Path("/proc/cpuinfo").open() as stream:
+            for line in stream:
+                if line.startswith("model name") and ":" in line:
+                    return line.split(":", 1)[1].strip()
+    except OSError:
+        pass
+    return platform.processor() or None
 
 
 def benchmark(binary: str, source: Path, target: Path, env: dict[str, str],
@@ -109,6 +130,7 @@ def main() -> int:
     if history:
         history = str(Path(history).resolve())
     input_hash, source_hash = sha256(args.input), sha256(args.source)
+    source_info = rgbv_header(args.source)
     # Ignore ambient codec toggles so that per-variant differences are explicit.
     env = {k: v for k, v in os.environ.items() if not k.startswith("VVF_")}
     check = subprocess.run([binary, "verify", str(args.input), "--source", str(args.source),
@@ -158,12 +180,12 @@ def main() -> int:
                                      if values else None)
     report = {
         "schema": "vvf-weft-qualification-v1", "system": platform.platform(),
-        "processor": platform.processor() or None, "cpu_count": os.cpu_count(),
+        "processor": cpu_model(), "cpu_count": os.cpu_count(),
         "binaries": {str(p): sha256(Path(p)) for p in (binary, history) if p},
         "input": str(args.input), "input_sha256": input_hash,
         "input_bytes": args.input.stat().st_size,
         "source": str(args.source), "source_sha256": source_hash,
-        "source_bytes": args.source.stat().st_size,
+        "source_bytes": args.source.stat().st_size, "source_info": source_info,
         "runs": args.runs, "warmups": args.warmups, "expected_fallback": args.expect_fallback,
         "summary": summary, "measurements": records, "phase_trials": phases,
         "limitations": [
