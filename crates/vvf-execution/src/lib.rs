@@ -1,6 +1,9 @@
 //! Optional shared compute execution for the encoder and decoder.
 #![forbid(unsafe_code)]
 
+/// Local adaptive frame request scheduling; no codec changes.
+pub mod afro;
+
 /// Durable asset/result caching for distributed execution; default off.
 #[cfg(feature = "distributed")]
 pub mod cache;

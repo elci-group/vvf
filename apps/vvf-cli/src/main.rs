@@ -1519,6 +1519,7 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
         println!(
             "Source HDLS candidate: vvf encode input.rgbv -o output.vvf --hdls-source [--no-hdls-scopes] [--no-hdls]"
         );
+        println!("Adaptive tiled decode: vvf decode input.vvf -o output.rgbv --afro-device-fps N [--window-frames N] [--workers N]");
         println!("File-backed v10 decoding: vvf decode input.vvf -o output.rgbv --hdls-cache-bytes N [--max-output-bytes N] [--max-work N]");
         println!("Optional exact field acceleration: vvf decode input.vvf -o output.rgbv --backend scalar|packed|gpu|auto (build with acceleration or gpu feature)");
         println!("CIDM experiment: vvf encode-cidm input.rgbv --geometry seed.vvf -o output.vvf [--max-error 0..255] [--max-work N] [--max-output-bytes N]");
@@ -1890,12 +1891,28 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
                     ("--end", true),
                     ("--backend", true),
                     ("--workers", true),
+                    ("--afro-device-fps", true),
                 ],
             )?;
             let limits = compile_limits(tail, &limits)?;
             let requested = frame_range(tail)?;
             let decode_window = tiled::decode_window(&args[1], tail)?;
             let decode_workers = tiled::decode_workers(&args[1], tail)?;
+            let afro = positive_limit(
+                tail,
+                "--afro-device-fps",
+                "--afro-device-fps must be positive",
+            )?
+            .map(|fps| u32::try_from(fps).unwrap_or(u32::MAX));
+            if afro.is_some()
+                && (!tiled::is_tiled_file(&args[1])?
+                    || option(tail, "--hdls-cache-bytes").is_some()
+                    || tail.iter().any(|arg| arg == "--cache-zones"))
+            {
+                return Err(Error::Invalid(
+                    "--afro-device-fps requires unpaged tiled decode",
+                ));
+            }
             if requested != (None, None)
                 && (tail.iter().any(|a| a == "--hdls-cache-bytes")
                     || tiled::is_tiled_file(&args[1])?)
@@ -1925,7 +1942,14 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
                         "--backend is not supported for tiled decode",
                     ));
                 }
-                return tiled::decode(&args[1], output(tail)?, decode_window, decode_workers, &limits);
+                return tiled::decode(
+                    &args[1],
+                    output(tail)?,
+                    decode_window,
+                    decode_workers,
+                    afro,
+                    &limits,
+                );
             }
             let bytes = read(&args[1], &limits)?;
             if matches!(

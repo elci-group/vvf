@@ -657,3 +657,62 @@ fn worker_counts_never_change_the_file() -> Result<()> {
     std::fs::remove_dir_all(dir)?;
     Ok(())
 }
+
+#[test]
+fn afro_keeps_exact_rgbv_and_reports_to_stderr() -> Result<()> {
+    let dir = scratch()?;
+    let source = path(&dir, "source.rgbv");
+    let input = path(&dir, "tiled.vvf");
+    let decoded = path(&dir, "decoded.rgbv");
+    assert!(vvf(&["generate", "moving", "-o", &source], None)?
+        .status
+        .success());
+    let encoded = vvf(
+        &[
+            "encode",
+            &source,
+            "-o",
+            &input,
+            "--tiled",
+            "--tile-edge",
+            "8",
+            "--window-frames",
+            "7",
+        ],
+        None,
+    )?;
+    assert!(encoded.status.success(), "{:?}", encoded.stderr);
+    let normal = vvf(&["decode", &input, "-o", &decoded], None)?;
+    assert!(normal.status.success());
+    let afro = vvf(
+        &[
+            "decode",
+            &input,
+            "-o",
+            "-",
+            "--afro-device-fps",
+            "120",
+            "--workers",
+            "2",
+            "--window-frames",
+            "2",
+        ],
+        None,
+    )?;
+    assert!(
+        afro.status.success(),
+        "{}",
+        String::from_utf8_lossy(&afro.stderr)
+    );
+    assert_eq!(afro.stdout, std::fs::read(decoded)?);
+    assert_eq!(afro.stdout, std::fs::read(source)?);
+    assert!(String::from_utf8_lossy(&afro.stderr).contains("afro_frames=32"));
+    let refused = vvf(
+        &["decode", &input, "-o", "-", "--afro-device-fps", "0"],
+        None,
+    )?;
+    assert!(!refused.status.success());
+    assert!(refused.stdout.is_empty());
+    std::fs::remove_dir_all(dir)?;
+    Ok(())
+}

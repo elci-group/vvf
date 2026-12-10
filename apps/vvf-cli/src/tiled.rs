@@ -1435,11 +1435,36 @@ pub(crate) fn decode(
     destination: &str,
     window: Option<u32>,
     workers: usize,
+    afro_device_fps: Option<u32>,
     limits: &Limits,
 ) -> Result<(), Error> {
     let mut decoder = open_decoder(path, limits, workers)?;
     let plan = decoder.plan();
     let (num, den) = decoder.source().timebase();
+    let mut afro = afro_device_fps
+        .map(|cap| {
+            // Keep at least half the configured decoder allocation ceiling
+            // available for parsed bricks and reconstruction scratch.
+            let frame_bytes = (plan.width as usize)
+                .checked_mul(plan.height as usize)
+                .and_then(|pixels| pixels.checked_mul(std::mem::size_of::<Rgb>()))
+                .ok_or(Error::Limit("AFRO frame bytes"))?;
+            let batch_budget = (limits.max_output_bytes / 2) / frame_bytes;
+            let max_batch = u32::try_from(batch_budget)
+                .unwrap_or(u32::MAX)
+                .max(1)
+                .min(window.unwrap_or(u32::MAX));
+            // RGBV uses seconds per tick. Ceil only the scheduling seed;
+            // the serialized rational timebase is preserved exactly.
+            let initial = den.div_ceil(num);
+            vvf_execution::afro::Controller::new(plan.frame_count, initial, cap, max_batch)
+        })
+        .transpose()?;
+    if afro.is_some() && std::env::var_os("VVF_PROGRESSIVE").is_some_and(|v| v != "0") {
+        return Err(Error::Invalid(
+            "AFRO and VVF_PROGRESSIVE are separate decode modes",
+        ));
+    }
     // `-o -` streams RGBV to stdout (for a player or another encoder); a file
     // is created exclusively and removed again unless decoding completes.
     let (sink, mut pending): (Box<dyn Write>, _) = if destination == "-" {
@@ -1464,6 +1489,57 @@ pub(crate) fn decode(
         out.write_all(&n.to_le_bytes()).map_err(io_error)?;
     }
     let mut row = Vec::new();
+    if let Some(controller) = afro.as_mut() {
+        use vvf_execution::afro::Observation;
+
+        let initial_fps = controller.target_fps();
+        let mut requests = 0u32;
+        let mut increases = 0u32;
+        let mut decreases = 0u32;
+        while controller.next_tick() < plan.frame_count {
+            let (_, boundary) = plan.window(controller.next_tick() / plan.window_frames);
+            let request = controller
+                .request(boundary)?
+                .ok_or(Error::Invalid("AFRO stopped before end of stream"))?;
+            let started = Instant::now();
+            for frame in decoder
+                .decode_sequence(request.start(), request.end())?
+                .frames
+            {
+                // Bounded serialization scratch, independent of resolution.
+                for chunk in frame.chunks(4096) {
+                    row.clear();
+                    row.extend(chunk.iter().flatten());
+                    out.write_all(&row).map_err(io_error)?;
+                }
+            }
+            out.flush().map_err(io_error)?;
+            controller.complete(
+                request,
+                Observation {
+                    service_time: started.elapsed(),
+                    pressure: false,
+                },
+            )?;
+            requests += 1;
+            increases += u32::from(controller.target_fps() > request.fps());
+            decreases += u32::from(controller.target_fps() < request.fps());
+            // Never catch up by bursting after a late request. EOF may return
+            // immediately; the interval governs dispatch, not presentation.
+            if controller.next_tick() < plan.frame_count {
+                std::thread::sleep(request.interval().saturating_sub(started.elapsed()));
+            }
+        }
+        eprintln!(
+            "afro_frames={} requests={} initial_fps={} final_fps={} increases={} decreases={}",
+            plan.frame_count, requests, initial_fps, controller.target_fps(), increases, decreases
+        );
+        if let Some(pending) = pending.as_mut() {
+            pending.complete = true;
+        }
+        return Ok(());
+    }
+
     // VVF-PDR prototype, opt-in: publish each frame as soon as every tile
     // has it, instead of after its window (`decode_progressive`).
     if std::env::var_os("VVF_PROGRESSIVE").is_some_and(|v| v != "0") {
