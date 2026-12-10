@@ -16,6 +16,7 @@ pub mod property_video;
 pub mod ssp;
 pub mod temporal;
 pub mod tiled;
+pub mod weft;
 pub mod zonal_cache;
 pub mod zoned;
 
@@ -43,6 +44,8 @@ pub struct Decoder {
     /// When set, full-width field-only requests use [`blocks::BlockPlan`].
     block_headers: bool,
     blocks: std::sync::Arc<blocks::BlockPlan>,
+    #[cfg(not(feature = "mesut"))]
+    weft_experiment: Option<std::sync::Arc<weft::lower::Lowered>>,
     #[cfg(feature = "mesut")]
     cancellation: Option<vvf_execution::CancellationToken>,
 }
@@ -91,6 +94,8 @@ impl Decoder {
             gate_cursor: true,
             block_headers: true,
             blocks,
+            #[cfg(not(feature = "mesut"))]
+            weft_experiment: None,
             #[cfg(feature = "mesut")]
             cancellation: None,
         })
@@ -120,6 +125,64 @@ impl Decoder {
     pub fn with_block_headers(mut self, enabled: bool) -> Self {
         self.block_headers = enabled;
         self
+    }
+
+    /// Opt into an experimental constant-field sequence kernel. Off performs
+    /// no WEFT lowering. Mesut builds retain their normal scheduler.
+    #[doc(hidden)]
+    pub fn with_weft_mode(self, mode: weft::ReconstructionMode) -> Self {
+        #[cfg(not(feature = "mesut"))]
+        {
+            let mut decoder = self;
+            decoder.weft_experiment = None;
+            if mode != weft::ReconstructionMode::Off && decoder.scene.is_field_only() {
+                decoder.weft_experiment = weft::lower::lower_constant_field(
+                    decoder.programme(),
+                    mode,
+                    decoder.limits.max_output_bytes,
+                )
+                .map(std::sync::Arc::new);
+            }
+            decoder
+        }
+        #[cfg(feature = "mesut")]
+        {
+            let _ = mode;
+            self
+        }
+    }
+
+    /// Select the admitted kernel for a sequence; Off means the reference
+    /// decoder (including for ineligible or unsupported requests).
+    #[doc(hidden)]
+    pub fn weft_route(&self, start: u32, end: u32) -> weft::ReconstructionMode {
+        #[cfg(not(feature = "mesut"))]
+        if let Some(experiment) = &self.weft_experiment {
+            let admitted = || {
+                if start >= end || end > self.programme().frame_count {
+                    return None;
+                }
+                let frames = (end - start) as usize;
+                let samples = self.programme().pixels.len().checked_mul(frames)?;
+                // Both scalar and block-header paths charge the direct gate
+                // lookup plus constant evaluation per pixel. A refusal uses
+                // the original decoder for identical limit/error semantics.
+                let work = samples.checked_mul(lookup_cost(1) + 1)?;
+                let retained = samples
+                    .checked_mul(size_of::<Rgb>())?
+                    .checked_add(frames.checked_mul(size_of::<Vec<Rgb>>())?)?
+                    .checked_add(self.scratch_bytes().ok()?)?
+                    .checked_add(experiment.bytes)?;
+                (work <= self.limits.max_work && retained <= self.limits.max_output_bytes)
+                    .then_some(experiment.kernel.mode())
+            };
+            if let Some(mode) = admitted() {
+                return mode;
+            }
+        }
+        #[cfg(feature = "mesut")]
+        let _ = (start, end);
+        weft::ReconstructionMode::Off
     }
 
     #[cfg(feature = "mesut")]
@@ -178,6 +241,37 @@ impl Decoder {
         }
         if samples > self.limits.max_work {
             return Err(Error::Limit("sequence work"));
+        }
+        #[cfg(not(feature = "mesut"))]
+        if let Some(experiment) = self
+            .weft_experiment
+            .as_ref()
+            .filter(|_| self.weft_route(start, end) != weft::ReconstructionMode::Off)
+        {
+            let reconstruct = || -> Result<Vec<Vec<Rgb>>, Error> {
+                let mut frames = reserve(frames_count)?;
+                for _ in start..end {
+                    let mut frame = reserve(pixel_count)?;
+                    frame.resize(pixel_count, [0; 3]);
+                    experiment
+                        .kernel
+                        .execute(&mut frame)
+                        .map_err(|_| Error::Invalid("WEFT plan execution"))?;
+                    frames.push(frame);
+                }
+                Ok(frames)
+            };
+            // All output is private. A failed experiment cannot publish a
+            // partial sequence and never changes acceptance by the reference.
+            if let Ok(frames) = reconstruct() {
+                return Ok(Video {
+                    width: self.programme().width,
+                    height: self.programme().height,
+                    timebase_num: self.programme().timebase_num,
+                    timebase_den: self.programme().timebase_den,
+                    frames,
+                });
+            }
         }
         let mut frames = reserve(frames_count)?;
         let mut work = 0;
@@ -970,6 +1064,91 @@ fn sample_modulation(
 mod tests {
     use super::*;
     use vvf_core::{GainCurve, Gate, ModulationCurve};
+
+    fn constant_fixture() -> Programme {
+        let rgb = [
+            [1, 2, 3], [1, 2, 3], [9, 8, 7],
+            [9, 8, 7], [4, 5, 6], [4, 5, 6],
+        ];
+        Programme {
+            width: 3,
+            height: 2,
+            timebase_num: 1001,
+            timebase_den: 24000,
+            frame_count: 5,
+            pixels: rgb
+                .into_iter()
+                .map(|reference| {
+                    vec![Gate {
+                        start: 0,
+                        end: 5,
+                        reference,
+                        kind: GateKind::Constant,
+                    }]
+                })
+                .collect(),
+        }
+    }
+
+    #[test]
+    fn weft_constant_kernels_match_reference_on_a_nonzero_seek() {
+        use weft::ReconstructionMode::{Direct, Off, Plan};
+        let reference = Decoder::new(constant_fixture(), Limits::default()).unwrap();
+        #[cfg(not(feature = "mesut"))]
+        assert!(reference.weft_experiment.is_none());
+        let expected = reference.decode_sequence(2, 5).unwrap();
+        assert_eq!(
+            (expected.width, expected.height, expected.timebase_num, expected.timebase_den),
+            (3, 2, 1001, 24000)
+        );
+        for mode in [Direct, Plan] {
+            let decoder = reference.clone().with_weft_mode(mode);
+            assert_eq!(decoder.weft_route(4, 6), Off);
+            #[cfg(not(feature = "mesut"))]
+            assert_eq!(decoder.weft_route(2, 5), mode);
+            #[cfg(feature = "mesut")]
+            assert_eq!(decoder.weft_route(2, 5), Off);
+            assert_eq!(decoder.decode_sequence(2, 5).unwrap(), expected);
+            assert_eq!(decoder.decode_frame(4).unwrap(), expected.frames[2]);
+            let crop = Rect { x: 1, y: 0, width: 2, height: 1 };
+            assert_eq!(decoder.decode_region(4, crop).unwrap(), expected.frames[2][1..3]);
+            assert_eq!(decoder.with_weft_mode(Off).weft_route(2, 5), Off);
+        }
+    }
+
+    #[cfg(not(feature = "mesut"))]
+    #[test]
+    fn weft_declines_at_the_reference_work_limit_and_respects_memory_headroom() {
+        use weft::ReconstructionMode::{Direct, Off, Plan};
+        let limits = Limits { max_work: 54, ..Limits::default() };
+        let reference = Decoder::new(constant_fixture(), limits).unwrap();
+        let expected = reference.decode_sequence(2, 5).unwrap();
+        for mode in [Direct, Plan] {
+            let mut decoder = reference.clone().with_weft_mode(mode);
+            assert_eq!(decoder.weft_route(2, 5), mode);
+            assert_eq!(decoder.decode_sequence(2, 5).unwrap(), expected);
+            assert_eq!(decoder.weft_route(0, 4), Off);
+            assert_eq!(decoder.decode_sequence(0, 4), reference.decode_sequence(0, 4));
+            assert_eq!(decoder.decode_sequence(0, 4), Err(Error::Limit("decode work")));
+
+            // Enough for the original output, but not its output plus the
+            // retained lowering. The request succeeds via the reference.
+            decoder.limits.max_output_bytes = 3 * (6 * size_of::<Rgb>() + size_of::<Vec<Rgb>>());
+            assert_eq!(decoder.weft_route(2, 5), Off);
+            assert_eq!(decoder.decode_sequence(2, 5).unwrap(), expected);
+        }
+    }
+
+    #[test]
+    fn weft_declines_nonconstant_programmes() {
+        use weft::ReconstructionMode::{Direct, Off, Plan};
+        let reference = Decoder::new(fixture(), Limits::default()).unwrap();
+        for mode in [Direct, Plan] {
+            let decoder = reference.clone().with_weft_mode(mode);
+            assert_eq!(decoder.weft_route(0, 4), Off);
+            assert_eq!(decoder.decode_sequence(0, 4), reference.decode_sequence(0, 4));
+        }
+    }
 
     fn fixture() -> Programme {
         Programme {
