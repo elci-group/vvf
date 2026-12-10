@@ -718,8 +718,8 @@ fn afro_keeps_exact_rgbv_and_reports_to_stderr() -> Result<()> {
 }
 
 /// `vvf play` hands the player exactly the decoded frames, without the RGBV
-/// header, at the file's size and rate, tiled (streamed) or not (via a
-/// temporary RGBV). The player here is a script that records both.
+/// header, at the file's size and rate, tiled (progressive or windowed) or
+/// not. The player here is a script that records both.
 #[cfg(unix)]
 #[test]
 fn play_hands_the_player_the_exact_frames_and_their_geometry() -> Result<()> {
@@ -740,6 +740,8 @@ fn play_hands_the_player_the_exact_frames_and_their_geometry() -> Result<()> {
         (&tiled, vec!["--window-frames", "3", "--workers", "2"]),
         (&tiled, vec![]),
         (&tiled, vec!["--no-buffer"]),
+        (&tiled, vec!["--no-progressive"]),
+        (&tiled, vec!["--no-progressive", "--window-frames", "2"]),
         // Smaller than a frame: one frame at a time, still every frame.
         (&tiled, vec!["--buffer-bytes", "100"]),
         (&plain, vec![]),
@@ -752,6 +754,8 @@ fn play_hands_the_player_the_exact_frames_and_their_geometry() -> Result<()> {
         let given = std::fs::read_to_string(format!("{player}.args"))?;
         assert!(given.contains("-video_size 16x12") && given.contains("-framerate 24/1"), "{given}");
     }
+    let refused = vvf(&["play", &plain, "--player", &player, "--no-progressive"], None)?;
+    assert!(!refused.status.success());
     let refused = vvf(&["play", &plain, "--player", &player, "--workers", "2"], None)?;
     assert!(!refused.status.success());
     let refused = vvf(&["play", &tiled, "--player", &player, "--no-buffer", "--buffer-bytes", "100"], None)?;

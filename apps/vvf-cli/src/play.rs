@@ -1,13 +1,14 @@
 // Copyright (c) 2026 VVF contributors
 // SPDX-License-Identifier: MIT
 //! `vvf play`: decodes a file with `vvf decode` and shows the frames in
-//! ffplay, streaming through `vvf decode -o -`: a tiled file one decode
-//! window at a time, a version 13 samples file frame by frame, and other
-//! files once their whole sequence is decoded.
+//! ffplay, streaming through `vvf decode -o -`: a tiled file through the
+//! progressive decoder (each frame as soon as every tile has it, windows
+//! overlapping), a version 13 samples file frame by frame, and other files
+//! once their whole sequence is decoded.
 //!
-//! Between the decoder and the player sits a buffer in memory. A reader
-//! thread drains the decoder as fast as it decodes, so the player's pacing
-//! never stalls it. Playback starts, or restarts after the buffer runs dry,
+//! Between the decoder and the player sits a buffer in memory. One thread
+//! drains the decoder's pipe and another shrinks the frames into the buffer,
+//! so neither the player's pacing nor the downscale ever stalls the decoder. Playback starts, or restarts after the buffer runs dry,
 //! only when the measured decode rate says the rest of the clip will arrive
 //! before it is due. A decoder faster than the frame rate starts almost at
 //! once, and a slower one first builds the lead it needs. A picture larger
@@ -38,6 +39,12 @@ const WINDOW_FIT: (u32, u32) = (1280, 720);
 /// windows into 5-frame ones, and each decode window re-parses every brick
 /// it overlaps: 5 frames decoded a 4K file 3x slower than 16.
 const PLAY_OUTPUT_BYTES: usize = 1 << 30;
+/// The default `--max-output-bytes` of a progressive playback. The
+/// progressive decoder splits it between every tile's next brick, so it is a
+/// ceiling, not a footprint: a 4K file of 135 tiles needs about 4 GiB for a
+/// 256x256x64 programme brick to expand (12.6 MB each) and then peaked at
+/// 451 MB; 1 GiB refused that file.
+const PROGRESSIVE_OUTPUT_BYTES: usize = 4 << 30;
 /// The buffer's share of the memory available when playback starts. The
 /// rest is left for the decoder, the player and the system.
 const BUFFER_SHARE: usize = 2;
@@ -51,13 +58,15 @@ const MARGIN: f64 = 1.25;
 const RECENT: Duration = Duration::from_secs(10);
 /// The shortest span a decode rate is measured over.
 const RATE_FLOOR: Duration = Duration::from_secs(1);
+/// Raw frames queued between the pipe and the downscale (4K: 25 MB each).
+const RAW_FRAMES_IN_FLIGHT: usize = 2;
 /// How often the overlay is sampled and rewritten.
 const OVERLAY_PERIOD: Duration = Duration::from_millis(500);
 /// Kernel clock ticks per second in `/proc/*/stat` (`USER_HZ`, 100 on every
 /// mainstream Linux architecture).
 const USER_HZ: f64 = 100.0;
 
-pub(crate) const USAGE: &str = "vvf play input.vvf [--workers 1..64 (tiled)] [--window-frames N (tiled)] [--max-output-bytes N] [--buffer-bytes N | --no-buffer] [--full-resolution] [--fullscreen] [--overlay] [--player PATH (default ffplay)]";
+pub(crate) const USAGE: &str = "vvf play input.vvf [--workers 1..64 (tiled)] [--window-frames N (tiled)] [--max-output-bytes N] [--no-progressive (tiled)] [--buffer-bytes N | --no-buffer] [--full-resolution] [--fullscreen] [--overlay] [--player PATH (default ffplay)]";
 
 pub(crate) fn run(path: &str, args: &[String], limits: &Limits) -> Result<(), Error> {
     validate_options(
@@ -66,6 +75,7 @@ pub(crate) fn run(path: &str, args: &[String], limits: &Limits) -> Result<(), Er
             ("--workers", true),
             ("--window-frames", true),
             ("--max-output-bytes", true),
+            ("--no-progressive", false),
             ("--buffer-bytes", true),
             ("--no-buffer", false),
             ("--full-resolution", false),
@@ -112,9 +122,12 @@ pub(crate) fn run(path: &str, args: &[String], limits: &Limits) -> Result<(), Er
 
     decode.arg("-");
     if !tiled::is_tiled_file(path)? {
-        if args.iter().any(|a| a == "--workers" || a == "--window-frames") {
+        if args
+            .iter()
+            .any(|a| a == "--workers" || a == "--window-frames" || a == "--no-progressive")
+        {
             return Err(Error::Invalid(
-                "--workers and --window-frames apply to tiled files",
+                "--workers, --window-frames and --no-progressive apply to tiled files",
             ));
         }
         if let Some(bytes) = max_output {
@@ -123,26 +136,42 @@ pub(crate) fn run(path: &str, args: &[String], limits: &Limits) -> Result<(), Er
         return stream(decode, view);
     }
 
-    let max_output = max_output.unwrap_or(PLAY_OUTPUT_BYTES.max(limits.max_output_bytes));
-    let window = match positive_limit(
-        args,
-        "--window-frames",
-        "--window-frames must be positive",
-    )? {
-        Some(frames) => frames,
-        None => {
-            let (frame, file_window) = tiled::frame_shape(path, limits)?;
-            window_frames(frame, file_window, max_output).ok_or(Error::Limit(
+    let (frame, file_window) = tiled::frame_shape(path, limits)?;
+    let requested_window =
+        positive_limit(args, "--window-frames", "--window-frames must be positive")?;
+    if args.iter().any(|a| a == "--no-progressive") {
+        let max_output = max_output.unwrap_or(PLAY_OUTPUT_BYTES.max(limits.max_output_bytes));
+        let window = match requested_window {
+            Some(frames) => frames,
+            None => window_frames(frame, file_window, max_output).ok_or(Error::Limit(
                 "frame exceeds half of --max-output-bytes; raise it to play this file",
-            ))?
+            ))?,
+        };
+        view.decode_window = window;
+        decode
+            .env_remove("VVF_PROGRESSIVE")
+            .arg("--max-output-bytes")
+            .arg(max_output.to_string())
+            .arg("--window-frames")
+            .arg(window.to_string());
+    } else {
+        // VVF-RT30: the progressive decoder publishes each frame once every
+        // tile has it and overlaps the file's windows, which `--window-frames`
+        // would cut apart, so it is passed only when asked for. 4K: 3.8 s for
+        // 128 frames against 9.0 s windowed (golomb file), 5.6 against 11.3
+        // (copy-8 file), and less memory.
+        decode.env("VVF_PROGRESSIVE", "1").arg("--max-output-bytes").arg(
+            max_output
+                .unwrap_or(PROGRESSIVE_OUTPUT_BYTES.max(limits.max_output_bytes))
+                .to_string(),
+        );
+        if let Some(frames) = requested_window {
+            decode.arg("--window-frames").arg(frames.to_string());
         }
-    };
-    view.decode_window = window;
-    decode
-        .arg("--max-output-bytes")
-        .arg(max_output.to_string())
-        .arg("--window-frames")
-        .arg(window.to_string());
+        // Content-heavy windows decode at half the mean rate (RT30 §4a), so
+        // playback keeps a whole file window of decode time in hand.
+        view.decode_window = requested_window.unwrap_or(file_window as usize);
+    }
     if let Some(workers) = option(args, "--workers") {
         decode.arg("--workers").arg(workers);
     }
@@ -378,25 +407,44 @@ fn buffered(
     let started = Instant::now();
     let shared = Arc::new((Mutex::new(Buffer::default()), Condvar::new()));
     let frame_bytes = (geometry.width / factor) * (geometry.height / factor) * 3;
+    // Two stages, so the decoder never waits on a downscale: `drain` only
+    // copies whole frames out of the pipe into a few recycled buffers, and
+    // `reader` shrinks them into the buffer. One thread doing both held a
+    // 4K decoder that runs at 51 fps alone to 23 fps: the decoder slows by
+    // as long as its consumer holds each frame.
+    let raw_bytes = geometry.width * geometry.height * 3;
+    let (to_reader, raw_frames) = std::sync::mpsc::sync_channel::<Vec<u8>>(RAW_FRAMES_IN_FLIGHT);
+    let (recycle, spares) = std::sync::mpsc::channel::<Vec<u8>>();
+    {
+        let shared = Arc::clone(&shared);
+        std::thread::spawn(move || {
+            for _ in 0..geometry.frames {
+                let mut frame = spares.try_recv().unwrap_or_else(|_| vec![0u8; raw_bytes]);
+                if let Err(e) = source.read_exact(&mut frame) {
+                    if e.kind() != ErrorKind::UnexpectedEof {
+                        shared.0.lock().unwrap().failed = Some(e);
+                        shared.1.notify_all();
+                    }
+                    return;
+                }
+                if to_reader.send(frame).is_err() {
+                    // The reader has stopped: playback ended.
+                    return;
+                }
+            }
+        });
+    }
     let reader = {
         let shared = Arc::clone(&shared);
         std::thread::spawn(move || {
             let (lock, ready) = &*shared;
-            let mut frame = vec![0u8; geometry.width * geometry.height * 3];
-            for _ in 0..geometry.frames {
-                if let Err(e) = source.read_exact(&mut frame) {
-                    let mut buffer = lock.lock().unwrap();
-                    buffer.ended = true;
-                    if e.kind() != ErrorKind::UnexpectedEof {
-                        buffer.failed = Some(e);
-                    }
-                    ready.notify_all();
-                    return;
-                }
+            for frame in raw_frames {
                 let picture = if factor == 1 {
-                    frame.clone()
+                    frame
                 } else {
-                    downscale(&frame, geometry.width, geometry.height, factor)
+                    let picture = downscale(&frame, geometry.width, geometry.height, factor);
+                    let _ = recycle.send(frame);
+                    picture
                 };
                 let mut buffer = lock.lock().unwrap();
                 // Hold at capacity (the decoder waits on its pipe), but
@@ -417,6 +465,7 @@ fn buffered(
                 buffer.arrivals.push((Instant::now(), decoded));
                 ready.notify_all();
             }
+            // Every frame, or the decoder's output ended early.
             lock.lock().unwrap().ended = true;
             ready.notify_all();
         })
@@ -788,24 +837,36 @@ fn scale_factor(width: usize, height: usize) -> usize {
 
 /// Averages each `factor`×`factor` block of an RGB24 frame into one pixel;
 /// a remainder narrower than a block at the right or bottom is dropped.
+/// Two passes: a block's rows are summed into a row of `u16` (a plain loop
+/// the compiler vectorises), then each block's columns. A single pass over
+/// blocks cost 80 ms a 4K frame and held playback to 18 fps.
 fn downscale(frame: &[u8], width: usize, height: usize, factor: usize) -> Vec<u8> {
     let (out_width, out_height) = (width / factor, height / factor);
+    let used = out_width * factor * 3;
     let count = (factor * factor) as u32;
-    let mut out = Vec::with_capacity(out_width * out_height * 3);
-    let mut sums = vec![0u32; out_width * 3];
-    for out_y in 0..out_height {
-        sums.fill(0);
+    let mut out = vec![0u8; out_width * out_height * 3];
+    // u16 holds a column of up to 257 rows of 255.
+    debug_assert!(factor <= 257);
+    let mut columns = vec![0u16; used];
+    for (out_y, out_row) in out.chunks_exact_mut(out_width * 3).enumerate() {
+        columns.fill(0);
         for y in out_y * factor..(out_y + 1) * factor {
-            let row = &frame[y * width * 3..(y * width + out_width * factor) * 3];
-            for (block, sum) in row.chunks_exact(factor * 3).zip(sums.chunks_exact_mut(3)) {
-                for pixel in block.chunks_exact(3) {
-                    sum[0] += pixel[0] as u32;
-                    sum[1] += pixel[1] as u32;
-                    sum[2] += pixel[2] as u32;
-                }
+            let row = &frame[y * width * 3..][..used];
+            for (sum, &value) in columns.iter_mut().zip(row) {
+                *sum += u16::from(value);
             }
         }
-        out.extend(sums.iter().map(|&sum| ((sum + count / 2) / count) as u8));
+        for (pixel, block) in out_row.chunks_exact_mut(3).zip(columns.chunks_exact(factor * 3)) {
+            let mut sums = [0u32; 3];
+            for column in block.chunks_exact(3) {
+                sums[0] += u32::from(column[0]);
+                sums[1] += u32::from(column[1]);
+                sums[2] += u32::from(column[2]);
+            }
+            for (value, sum) in pixel.iter_mut().zip(sums) {
+                *value = ((sum + count / 2) / count) as u8;
+            }
+        }
     }
     out
 }
@@ -916,9 +977,47 @@ mod tests {
         ]
         .concat();
         assert_eq!(downscale(&frame, 4, 2, 2), vec![1, 10, 255, 100, 0, 1]);
+        // Equal to the block-by-block definition on an irregular frame.
+        let (w, h, f) = (11usize, 7usize, 3usize);
+        let odd_frame: Vec<u8> = (0..w * h * 3).map(|i| (i * 37 % 256) as u8).collect();
+        let mut reference = Vec::new();
+        for oy in 0..h / f {
+            for ox in 0..w / f {
+                for c in 0..3 {
+                    let mut sum = 0u32;
+                    for y in oy * f..oy * f + f {
+                        for x in ox * f..ox * f + f {
+                            sum += odd_frame[(y * w + x) * 3 + c] as u32;
+                        }
+                    }
+                    reference.push(((sum + 4) / 9) as u8);
+                }
+            }
+        }
+        assert_eq!(downscale(&odd_frame, w, h, f), reference);
         // The column past the last whole block is dropped.
         let odd = vec![7u8; 5 * 2 * 3];
         assert_eq!(downscale(&odd, 5, 2, 2), vec![7u8; 2 * 3]);
+    }
+
+    /// `cargo test --release -p vvf-cli --bin vvf -- --ignored --nocapture downscale_speed`
+    #[test]
+    #[ignore]
+    fn downscale_speed() {
+        let (w, h) = (3840, 2160);
+        let frame: Vec<u8> = (0..w * h * 3).map(|i| (i * 31 % 251) as u8).collect();
+        let started = Instant::now();
+        for _ in 0..20 {
+            std::hint::black_box(downscale(std::hint::black_box(&frame), w, h, 3));
+        }
+        let per = started.elapsed() / 20;
+        let mut copy = vec![0u8; frame.len()];
+        let started = Instant::now();
+        for _ in 0..20 {
+            copy.copy_from_slice(std::hint::black_box(&frame));
+            std::hint::black_box(&copy);
+        }
+        eprintln!("downscale {per:?} a 4K frame; memcpy {:?}", started.elapsed() / 20);
     }
 
     #[test]
