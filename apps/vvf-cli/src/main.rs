@@ -25,6 +25,7 @@ use vvf_decoder::hdls_paged::PagedHybridDecoder;
 use vvf_decoder::hdls_scoped::ScopedDecoder;
 use vvf_decoder::property_video::PropertyDecoder;
 use vvf_decoder::temporal::TemporalDecoder;
+use vvf_decoder::weft::ReconstructionMode as WeftMode;
 use vvf_decoder::zonal_cache::ZonalDecoder;
 use vvf_decoder::Decoder;
 use vvf_verify::sha256::{hex, Sha256};
@@ -62,6 +63,34 @@ fn phase_time(name: &str, started: Instant) {
             started.elapsed().as_secs_f64()
         );
     }
+}
+
+fn requested_weft_mode() -> Result<WeftMode, Error> {
+    match env::var_os("VVF_WEFT").as_deref() {
+        None => Ok(WeftMode::Off),
+        Some(mode) if mode == "off" => Ok(WeftMode::Off),
+        Some(mode) if mode == "direct" => Ok(WeftMode::Direct),
+        Some(mode) if mode == "plan" => Ok(WeftMode::Plan),
+        Some(_) => Err(Error::Invalid("VVF_WEFT must be off, direct, or plan")),
+    }
+}
+
+fn report_weft_route(request: WeftMode, route: WeftMode, reason: &str) {
+    if env::var_os("VVF_WEFT_REPORT").is_none() {
+        return;
+    }
+    let requested = match request {
+        WeftMode::Off => "off",
+        WeftMode::Direct => "direct",
+        WeftMode::Plan => "plan",
+    };
+    let label = match route {
+        WeftMode::Off if request == WeftMode::Off => "reference",
+        WeftMode::Off => "reference-fallback",
+        WeftMode::Direct => "direct-rust",
+        WeftMode::Plan => "embedded-plan",
+    };
+    eprintln!("weft_requested={requested} weft_route={label} reason={reason}");
 }
 
 fn read(path: &str, limits: &Limits) -> Result<Vec<u8>, Error> {
@@ -1893,6 +1922,7 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
                 ],
             )?;
             let limits = compile_limits(tail, &limits)?;
+            let weft_mode = requested_weft_mode()?;
             let requested = frame_range(tail)?;
             let decode_window = tiled::decode_window(&args[1], tail)?;
             let decode_workers = tiled::decode_workers(&args[1], tail)?;
@@ -1917,6 +1947,7 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
                 if tail.iter().any(|a| a == "--cache-zones") {
                     return Err(Error::Invalid("select one decode residency policy"));
                 }
+                report_weft_route(weft_mode, WeftMode::Off, "paged-container");
                 return decode_paged(&args[1], output(tail)?, cache_bytes, &limits);
             }
             if tiled::is_tiled_file(&args[1])? {
@@ -1925,9 +1956,12 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
                         "--backend is not supported for tiled decode",
                     ));
                 }
+                report_weft_route(weft_mode, WeftMode::Off, "tiled-container");
                 return tiled::decode(&args[1], output(tail)?, decode_window, decode_workers, &limits);
             }
+            let phase_started = Instant::now();
             let bytes = read(&args[1], &limits)?;
+            phase_time("decode_read", phase_started);
             if matches!(
                 coded_mode(&bytes),
                 Some("samples" | "keyed-samples" | "block-samples" | "keyed-block-samples")
@@ -1941,6 +1975,7 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
                 }
                 // Version 13 samples stream frame by frame from the nearest
                 // key, without expanding the file (VVF-TD-004 Phase 4).
+                report_weft_route(weft_mode, WeftMode::Off, "coded-samples");
                 return decode_coded_samples(&bytes, requested, output(tail)?, &limits);
             }
             let phase_started = Instant::now();
@@ -1968,6 +2003,7 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
                 };
                 let accelerators = vvf_accelerators::Accelerators::new(backend)
                     .map_err(|e| Error::Io(e.to_string()))?;
+                report_weft_route(weft_mode, WeftMode::Off, "alternative-backend");
                 let programme = native.programme();
                 let frame_pixels = (programme.width as usize)
                     .checked_mul(programme.height as usize)
@@ -2035,6 +2071,20 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
                 return Err(Error::Invalid(
                     "--backend requires the acceleration build feature",
                 ));
+            }
+            match &mut decoder {
+                Playback::Standard(native) => {
+                    let route = if weft_mode == WeftMode::Off {
+                        WeftMode::Off
+                    } else {
+                        let started = Instant::now();
+                        *native = native.clone().with_weft_mode(weft_mode);
+                        phase_time("weft_prepare", started);
+                        native.weft_route(start, end)
+                    };
+                    report_weft_route(weft_mode, route, "standard-sequence");
+                }
+                _ => report_weft_route(weft_mode, WeftMode::Off, "alternative-container"),
             }
             #[cfg(feature = "mesut")]
             let count = end - start;
