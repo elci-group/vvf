@@ -37,6 +37,8 @@ mod audio;
 mod hdls_source;
 #[path = "spill.rs"]
 mod spill;
+#[path = "play.rs"]
+mod play;
 #[path = "tiled.rs"]
 mod tiled;
 #[path = "shadow.rs"]
@@ -1519,6 +1521,7 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
         println!(
             "Source HDLS candidate: vvf encode input.rgbv -o output.vvf --hdls-source [--no-hdls-scopes] [--no-hdls]"
         );
+        println!("Playback: {}", play::USAGE);
         println!("Adaptive tiled decode: vvf decode input.vvf -o output.rgbv --afro-device-fps N [--window-frames N] [--workers N]");
         println!("File-backed v10 decoding: vvf decode input.vvf -o output.rgbv --hdls-cache-bytes N [--max-output-bytes N] [--max-work N]");
         println!("Optional exact field acceleration: vvf decode input.vvf -o output.rgbv --backend scalar|packed|gpu|auto (build with acceleration or gpu feature)");
@@ -2109,6 +2112,7 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
             phase_time("decode_write", phase_started);
             decoder.report_cache("sequence");
         }
+        "play" => return play::run(&args[1], tail, &limits),
         "inspect" | "verify" => {
             validate_options(
                 tail,

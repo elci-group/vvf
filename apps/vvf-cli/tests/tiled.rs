@@ -716,3 +716,61 @@ fn afro_keeps_exact_rgbv_and_reports_to_stderr() -> Result<()> {
     std::fs::remove_dir_all(dir)?;
     Ok(())
 }
+
+/// `vvf play` hands the player exactly the decoded frames, without the RGBV
+/// header, at the file's size and rate, tiled (streamed) or not (via a
+/// temporary RGBV). The player here is a script that records both.
+#[cfg(unix)]
+#[test]
+fn play_hands_the_player_the_exact_frames_and_their_geometry() -> Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = scratch()?;
+    let source = path(&dir, "moving.rgbv");
+    assert!(vvf(&["generate", "moving", "-o", &source], None)?.status.success());
+    let tiled = path(&dir, "moving.tiled.vvf");
+    let plain = path(&dir, "moving.vvf");
+    assert!(vvf(&["encode", &source, "-o", &tiled, "--tiled", "--tile-edge", "8", "--window-frames", "7"], None)?.status.success());
+    assert!(vvf(&["encode", &source, "-o", &plain], None)?.status.success());
+    let frames = std::fs::read(&source)?[24..].to_vec();
+    let player = dir.join("player.sh");
+    std::fs::write(&player, "#!/bin/sh\necho \"$@\" > \"$0.args\"\ncat > \"$0.bytes\"\n")?;
+    std::fs::set_permissions(&player, std::fs::Permissions::from_mode(0o755))?;
+    let player = player.to_string_lossy().into_owned();
+    for (input, extra) in [
+        (&tiled, vec!["--window-frames", "3", "--workers", "2"]),
+        (&tiled, vec![]),
+        (&tiled, vec!["--no-buffer"]),
+        // Smaller than a frame: one frame at a time, still every frame.
+        (&tiled, vec!["--buffer-bytes", "100"]),
+        (&plain, vec![]),
+    ] {
+        let mut args = vec!["play", input.as_str(), "--player", &player];
+        args.extend(extra);
+        let output = vvf(&args, None)?;
+        assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+        assert_eq!(std::fs::read(format!("{player}.bytes"))?, frames);
+        let given = std::fs::read_to_string(format!("{player}.args"))?;
+        assert!(given.contains("-video_size 16x12") && given.contains("-framerate 24/1"), "{given}");
+    }
+    let refused = vvf(&["play", &plain, "--player", &player, "--workers", "2"], None)?;
+    assert!(!refused.status.success());
+    let refused = vvf(&["play", &tiled, "--player", &player, "--no-buffer", "--buffer-bytes", "100"], None)?;
+    assert!(!refused.status.success());
+    // The overlay reaches the player as a drawtext filter on a text file
+    // that is gone once playback ends.
+    let output = vvf(&["play", &tiled, "--player", &player, "--overlay"], None)?;
+    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert_eq!(std::fs::read(format!("{player}.bytes"))?, frames);
+    let given = std::fs::read_to_string(format!("{player}.args"))?;
+    let textfile = given
+        .split("textfile='")
+        .nth(1)
+        .and_then(|rest| rest.split('\'').next())
+        .ok_or("no drawtext textfile")?;
+    assert!(given.contains("-vf drawtext="), "{given}");
+    assert!(!Path::new(textfile).exists(), "{textfile} left behind");
+    let refused = vvf(&["play", &tiled, "--player", &player, "--overlay", "--no-buffer"], None)?;
+    assert!(!refused.status.success());
+    std::fs::remove_dir_all(dir)?;
+    Ok(())
+}

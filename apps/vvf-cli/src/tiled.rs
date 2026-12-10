@@ -66,6 +66,17 @@ pub(crate) fn is_tiled_file(path: &str) -> Result<bool, Error> {
 }
 
 /// `workers` bricks decode at once; the frames are the same for any count.
+/// The RGB bytes of one decoded frame of a tiled file and the frames of its
+/// windows (`vvf play` sizes its decode windows from them).
+pub(crate) fn frame_shape(path: &str, limits: &Limits) -> Result<(usize, u32), Error> {
+    let plan = open_decoder(path, limits, 1)?.plan();
+    let frame = (plan.width as usize)
+        .checked_mul(plan.height as usize)
+        .and_then(|pixels| pixels.checked_mul(std::mem::size_of::<Rgb>()))
+        .ok_or(Error::Limit("frame bytes"))?;
+    Ok((frame, plan.window_frames.min(plan.frame_count).max(1)))
+}
+
 fn open_decoder(path: &str, limits: &Limits, workers: usize) -> Result<FileDecoder, Error> {
     let reader = BufReader::new(fs::File::open(path).map_err(io_error)?);
     Ok(TiledDecoder::new(TiledFile::open(reader, limits)?, *limits)?.with_workers(workers))
