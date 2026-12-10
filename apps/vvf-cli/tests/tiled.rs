@@ -774,3 +774,43 @@ fn play_hands_the_player_the_exact_frames_and_their_geometry() -> Result<()> {
     std::fs::remove_dir_all(dir)?;
     Ok(())
 }
+
+/// `decode -o -` writes the same RGBV to stdout as to a file on every
+/// untiled path, and keeps its reports off stdout, so `vvf play` can stream
+/// any file.
+#[test]
+fn untiled_decodes_stream_the_same_rgbv_to_stdout() -> Result<()> {
+    let dir = scratch()?;
+    let source = path(&dir, "moving.rgbv");
+    assert!(vvf(&["generate", "moving", "-o", &source], None)?.status.success());
+    let cases: [(&str, &[&str], &[&str]); 7] = [
+        ("default", &[], &[]),
+        ("lossless", &["--profile", "lossless"], &[]),
+        ("balanced", &["--profile", "balanced"], &[]),
+        ("animation", &["--animation"], &[]),
+        ("zones", &["--zones"], &[]),
+        ("cached", &["--profile", "balanced"], &["--cache-zones"]),
+        ("range", &[], &["--start", "3", "--end", "9"]),
+    ];
+    for (name, encode, decode) in cases {
+        let encoded = path(&dir, &format!("{name}.vvf"));
+        let mut args = vec!["encode", &source, "-o", &encoded];
+        args.extend(encode);
+        let output = vvf(&args, None)?;
+        assert!(output.status.success(), "{name}: {}", String::from_utf8_lossy(&output.stderr));
+        let file = path(&dir, &format!("{name}.rgbv"));
+        let mut to_file = vec!["decode", &encoded, "-o", &file];
+        to_file.extend(decode);
+        let output = vvf(&to_file, None)?;
+        assert!(output.status.success(), "{name}: {}", String::from_utf8_lossy(&output.stderr));
+        let mut to_stdout = vec!["decode", encoded.as_str(), "-o", "-"];
+        to_stdout.extend(decode);
+        let streamed = vvf(&to_stdout, None)?;
+        assert!(streamed.status.success(), "{name}: {}", String::from_utf8_lossy(&streamed.stderr));
+        assert_eq!(streamed.stdout, std::fs::read(&file)?, "{name}");
+    }
+    // The whole clip decodes back to the source.
+    assert_eq!(std::fs::read(path(&dir, "default.rgbv"))?, std::fs::read(&source)?);
+    std::fs::remove_dir_all(dir)?;
+    Ok(())
+}

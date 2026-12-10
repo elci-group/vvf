@@ -759,12 +759,7 @@ fn decode_coded_samples(
     if size > limits.max_file_bytes {
         return Err(Error::Limit("source bytes"));
     }
-    let file = fs::OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .open(path)
-        .map_err(io_error)?;
-    let mut writer = std::io::BufWriter::new(file);
+    let mut writer = std::io::BufWriter::new(decode_output(path)?);
     writer.write_all(b"RGBV").map_err(io_error)?;
     for n in [width, height, num, den, frames] {
         writer.write_all(&n.to_le_bytes()).map_err(io_error)?;
@@ -778,15 +773,36 @@ fn decode_coded_samples(
     })?;
     writer.flush().map_err(io_error)?;
     if requested != (None, None) {
-        println!(
+        let report = format!(
             "range={start}..{end} key={} decoded_frames={} decoded_payload_bytes={} decode_ms={}",
             stats.key,
             stats.decoded_frames,
             stats.decoded_bytes,
             started.elapsed().as_millis()
         );
+        // With `-o -` stdout carries the frames.
+        if path == "-" {
+            eprintln!("{report}");
+        } else {
+            println!("{report}");
+        }
     }
     Ok(())
+}
+
+/// A decode's RGBV destination: `-` is stdout (for `vvf play`, a player or
+/// another encoder), anything else a new file, which must not exist.
+fn decode_output(path: &str) -> Result<Box<dyn Write + Send>, Error> {
+    if path == "-" {
+        // Unlocked: the native writer path hands its writer to a thread.
+        return Ok(Box::new(std::io::stdout()));
+    }
+    let file = fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(path)
+        .map_err(io_error)?;
+    Ok(Box::new(file))
 }
 
 fn write(path: &str, bytes: &[u8]) -> Result<(), Error> {
@@ -1260,13 +1276,19 @@ impl Playback {
         }
     }
 
-    fn report_cache(&self, operation: &str) {
+    /// Reports zone-cache counters, to stderr when stdout carries frames.
+    fn report_cache(&self, operation: &str, to_stderr: bool) {
         if let Self::Cached(decoder) = self {
             let stats = decoder.stats();
-            println!(
+            let report = format!(
                 "cache_operation={} gate_evaluations={} cache_hits={} pixel_writes={}",
                 operation, stats.gate_evaluations, stats.cache_hits, stats.pixel_writes
             );
+            if to_stderr {
+                eprintln!("{report}");
+            } else {
+                println!("{report}");
+            }
         }
     }
 }
@@ -1526,7 +1548,7 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
         println!("File-backed v10 decoding: vvf decode input.vvf -o output.rgbv --hdls-cache-bytes N [--max-output-bytes N] [--max-work N]");
         println!("Optional exact field acceleration: vvf decode input.vvf -o output.rgbv --backend scalar|packed|gpu|auto (build with acceleration or gpu feature)");
         println!("CIDM experiment: vvf encode-cidm input.rgbv --geometry seed.vvf -o output.vvf [--max-error 0..255] [--max-work N] [--max-output-bytes N]");
-        println!("VVF 0.0.1 experimental Sprint002 + SS-1 + modulation + DCSS/nulls\nvvf generate static|gradient|flash|cut|noise|repeat|moving|overlap|two-objects|illumination|exceptions|correlated|exposure|colour-gain|columns|baseshift -o input.rgbv\nvvf encode input.rgbv|- -o output.vvf [--max-error 0..255] [--max-work N] [--max-output-bytes N] [--profile balanced|lossless|storage] [--animation] [--no-shared-functions] [--no-motion] [--no-subspacing] [--no-regions] [--no-curve-fitting] [--no-gain-curves] [--zones] [--no-property-video] [--no-temporal-breaks] [--no-hdls] [--no-hdls-scopes] [--no-entropy-coding] [--no-dcss] [--no-null-classing] [--max-break-diff-depth 0..2] [--memory-budget N[KiB|MiB|GiB] (512MiB..8GiB, default 1GiB) | --memory-budget dynamic | --memory-profile consumer|balanced|performance|workstation] [--key-interval N] [--zone-tree] [--tiled [--tile-edge N] [--window-frames N] [--span-frames N] [--spill-dir DIR] [--spill-quota BYTES] [--spill-memory BYTES] [--no-span-overlap] [--no-tail-order] [--tail-lookahead] [--no-late-help] [--no-plan-reuse] [--no-spill] [--workers 1..64] [--no-candidate-exclusion] [--winner-ranking | --no-winner-ranking] [--rank-log PATH] [--footprint-quota active|proven|projected] [--snapshot PATH [--snapshot-interleave]] [--piecewise] [--block-samples]]\nvvf decode input.vvf -o reconstructed.rgbv [--cache-zones] [--window-frames N (tiled)] [--workers 1..64 (tiled)] [--start N] [--end N]\nvvf inspect input.vvf|input.rgbv|- [--gates] [--functions] [--motion] [--max-work N] [--max-output-bytes N]\nvvf verify input.vvf [--conformance] [--source input.rgbv|- [--max-error 0..255]] [--max-work N] [--max-output-bytes N] [--window-frames N (tiled)] [--workers 1..64 (tiled)]\nvvf benchmark input.rgbv [--profile balanced|lossless|storage] [--animation] [--cache-zones] [--max-error 0..255] [--max-work N] [--max-output-bytes N] [--no-shared-functions] [--no-motion] [--no-subspacing] [--no-regions] [--no-curve-fitting] [--no-gain-curves] [--zones] [--no-property-video] [--no-temporal-breaks] [--no-hdls] [--no-hdls-scopes] [--no-entropy-coding] [--no-dcss] [--no-null-classing] [--max-break-diff-depth 0..2] [--piecewise]\nConventional lossless comparison: python3 tools/benchmark.py --vvf PATH --output DIR");
+        println!("VVF 0.0.1 experimental Sprint002 + SS-1 + modulation + DCSS/nulls\nvvf generate static|gradient|flash|cut|noise|repeat|moving|overlap|two-objects|illumination|exceptions|correlated|exposure|colour-gain|columns|baseshift -o input.rgbv\nvvf encode input.rgbv|- -o output.vvf [--max-error 0..255] [--max-work N] [--max-output-bytes N] [--profile balanced|lossless|storage] [--animation] [--no-shared-functions] [--no-motion] [--no-subspacing] [--no-regions] [--no-curve-fitting] [--no-gain-curves] [--zones] [--no-property-video] [--no-temporal-breaks] [--no-hdls] [--no-hdls-scopes] [--no-entropy-coding] [--no-dcss] [--no-null-classing] [--max-break-diff-depth 0..2] [--memory-budget N[KiB|MiB|GiB] (512MiB..8GiB, default 1GiB) | --memory-budget dynamic | --memory-profile consumer|balanced|performance|workstation] [--key-interval N] [--zone-tree] [--tiled [--tile-edge N] [--window-frames N] [--span-frames N] [--spill-dir DIR] [--spill-quota BYTES] [--spill-memory BYTES] [--no-span-overlap] [--no-tail-order] [--tail-lookahead] [--no-late-help] [--no-plan-reuse] [--no-spill] [--workers 1..64] [--no-candidate-exclusion] [--winner-ranking | --no-winner-ranking] [--rank-log PATH] [--footprint-quota active|proven|projected] [--snapshot PATH [--snapshot-interleave]] [--piecewise] [--block-samples]]\nvvf decode input.vvf -o reconstructed.rgbv|- [--cache-zones] [--window-frames N (tiled)] [--workers 1..64 (tiled)] [--start N] [--end N]\nvvf inspect input.vvf|input.rgbv|- [--gates] [--functions] [--motion] [--max-work N] [--max-output-bytes N]\nvvf verify input.vvf [--conformance] [--source input.rgbv|- [--max-error 0..255]] [--max-work N] [--max-output-bytes N] [--window-frames N (tiled)] [--workers 1..64 (tiled)]\nvvf benchmark input.rgbv [--profile balanced|lossless|storage] [--animation] [--cache-zones] [--max-error 0..255] [--max-work N] [--max-output-bytes N] [--no-shared-functions] [--no-motion] [--no-subspacing] [--no-regions] [--no-curve-fitting] [--no-gain-curves] [--zones] [--no-property-video] [--no-temporal-breaks] [--no-hdls] [--no-hdls-scopes] [--no-entropy-coding] [--no-dcss] [--no-null-classing] [--max-break-diff-depth 0..2] [--piecewise]\nConventional lossless comparison: python3 tools/benchmark.py --vvf PATH --output DIR");
         return Ok(());
     }
     if args.len() < 2 {
@@ -2078,12 +2100,7 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
                     if size > limits.max_file_bytes {
                         return Err(Error::Limit("source bytes"));
                     }
-                    let file = fs::OpenOptions::new()
-                        .write(true)
-                        .create_new(true)
-                        .open(output(tail)?)
-                        .map_err(io_error)?;
-                    let mut writer = std::io::BufWriter::new(file);
+                    let mut writer = std::io::BufWriter::new(decode_output(output(tail)?)?);
                     writer.write_all(b"RGBV").map_err(io_error)?;
                     for n in [
                         programme.width,
@@ -2108,9 +2125,10 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
             let encoded = source_encode(&video, &limits)?;
             phase_time("rgbv_serialization", phase_started);
             let phase_started = Instant::now();
-            write(output(tail)?, &encoded)?;
+            let mut out = decode_output(output(tail)?)?;
+            out.write_all(&encoded).and_then(|()| out.flush()).map_err(io_error)?;
             phase_time("decode_write", phase_started);
-            decoder.report_cache("sequence");
+            decoder.report_cache("sequence", output(tail)? == "-");
         }
         "play" => return play::run(&args[1], tail, &limits),
         "inspect" | "verify" => {
@@ -2333,11 +2351,11 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
                 Playback::open(&bytes, tail.iter().any(|a| a == "--cache-zones"), limits)?;
             let decoded = decoder.decode_sequence(0, scene.field.frame_count)?;
             let decode_ns = start.elapsed().as_nanos();
-            decoder.report_cache("sequence");
+            decoder.report_cache("sequence", false);
             let start = Instant::now();
             decoder.decode_frame(scene.field.frame_count - 1)?;
             let seek_ns = start.elapsed().as_nanos();
-            decoder.report_cache("seek");
+            decoder.report_cache("seek", false);
             let q = quality(&source.frames, &decoded.frames)?;
             if q.max_error > options.pixels.max_error {
                 return Err(Error::Invalid("compiler error bound violated"));

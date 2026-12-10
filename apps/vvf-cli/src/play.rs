@@ -1,8 +1,9 @@
 // Copyright (c) 2026 VVF contributors
 // SPDX-License-Identifier: MIT
 //! `vvf play`: decodes a file with `vvf decode` and shows the frames in
-//! ffplay. A tiled file streams one decode window at a time; any other file
-//! decodes to a temporary RGBV first.
+//! ffplay, streaming through `vvf decode -o -`: a tiled file one decode
+//! window at a time, a version 13 samples file frame by frame, and other
+//! files once their whole sequence is decoded.
 //!
 //! Between the decoder and the player sits a buffer in memory. A reader
 //! thread drains the decoder as fast as it decodes, so the player's pacing
@@ -109,6 +110,7 @@ pub(crate) fn run(path: &str, args: &[String], limits: &Limits) -> Result<(), Er
     let mut decode = Command::new(exe);
     decode.arg("decode").arg(path).arg("-o");
 
+    decode.arg("-");
     if !tiled::is_tiled_file(path)? {
         if args.iter().any(|a| a == "--workers" || a == "--window-frames") {
             return Err(Error::Invalid(
@@ -118,16 +120,7 @@ pub(crate) fn run(path: &str, args: &[String], limits: &Limits) -> Result<(), Er
         if let Some(bytes) = max_output {
             decode.arg("--max-output-bytes").arg(bytes.to_string());
         }
-        let temp = TempOutput(
-            std::env::temp_dir().join(format!("vvf-play-{}.rgbv", std::process::id())),
-        );
-        let status = decode.arg(&temp.0).status().map_err(io_error)?;
-        if !status.success() {
-            return Err(Error::Io(format!("decode failed ({status})")));
-        }
-        let file = fs::File::open(&temp.0).map_err(io_error)?;
-        show(file, &view)?;
-        return Ok(());
+        return stream(decode, view);
     }
 
     let max_output = max_output.unwrap_or(PLAY_OUTPUT_BYTES.max(limits.max_output_bytes));
@@ -146,7 +139,6 @@ pub(crate) fn run(path: &str, args: &[String], limits: &Limits) -> Result<(), Er
     };
     view.decode_window = window;
     decode
-        .arg("-")
         .arg("--max-output-bytes")
         .arg(max_output.to_string())
         .arg("--window-frames")
@@ -154,6 +146,12 @@ pub(crate) fn run(path: &str, args: &[String], limits: &Limits) -> Result<(), Er
     if let Some(workers) = option(args, "--workers") {
         decode.arg("--workers").arg(workers);
     }
+    stream(decode, view)
+}
+
+/// Runs the decoder and shows what it writes; stops it if the player closes
+/// first.
+fn stream(mut decode: Command, mut view: View) -> Result<(), Error> {
     let mut decoder = decode.stdout(Stdio::piped()).spawn().map_err(io_error)?;
     view.decoder = Some(decoder.id());
     let frames = decoder.stdout.take().ok_or(Error::Io("decoder stdout".into()))?;
