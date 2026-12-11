@@ -1,0 +1,11 @@
+== S1. 4K 128 f 22:17:05
+22:18:47 inplace start_C=50 load=1.40 waited=102s wall=2.71 user=20.40 rss_mib=307 end_C=56 | pacer frames=128/128 first=0.209 total=2.703 startup_for_24=0.209 late_24_at_1s=0 startup_for_30=0.209 late_30_at_1s=0 worst_30frame_fps=41.9 mean_fps=50.9
+22:19:30 base start_C=51 load=1.20 waited=41s wall=2.92 user=22.63 rss_mib=305 end_C=58 | pacer frames=128/128 first=0.217 total=2.914 startup_for_24=0.217 late_24_at_1s=0 startup_for_30=0.222 late_30_at_1s=0 worst_30frame_fps=41.3 mean_fps=47.1
+22:20:14 base start_C=50 load=1.64 waited=41s wall=2.78 user=21.56 rss_mib=306 end_C=58 | pacer frames=128/128 first=0.213 total=2.766 startup_for_24=0.213 late_24_at_1s=0 startup_for_30=0.213 late_30_at_1s=0 worst_30frame_fps=41.5 mean_fps=49.7
+22:21:07 inplace start_C=51 load=3.01 waited=50s wall=2.65 user=20.32 rss_mib=306 end_C=58 | pacer frames=128/128 first=0.218 total=2.643 startup_for_24=0.218 late_24_at_1s=0 startup_for_30=0.218 late_30_at_1s=0 worst_30frame_fps=44.0 mean_fps=52.4
+== S2. 4K 30 s 22:21:10
+22:21:41 inplace/no-programme start_C=51 load=2.02 waited=31s wall=15.96 user=124.95 rss_mib=333 end_C=72 | pacer frames=720/720 first=0.254 total=15.950 startup_for_24=0.264 late_24_at_1s=0 startup_for_30=0.272 late_30_at_1s=0 worst_30frame_fps=30.9 mean_fps=45.8
+22:23:59 base/g start_C=51 load=1.51 waited=121s wall=18.67 user=137.58 rss_mib=397 end_C=74 | pacer frames=720/720 first=0.224 total=18.659 startup_for_24=0.224 late_24_at_1s=0 startup_for_30=0.224 late_30_at_1s=0 worst_30frame_fps=21.2 mean_fps=39.0
+22:25:44 inplace/g start_C=51 load=1.73 waited=86s wall=17.69 user=128.07 rss_mib=397 end_C=74 | pacer frames=720/720 first=0.217 total=17.685 startup_for_24=0.217 late_24_at_1s=0 startup_for_30=0.217 late_30_at_1s=0 worst_30frame_fps=22.0 mean_fps=41.2
+== done 22:26:01
+EXIT 0

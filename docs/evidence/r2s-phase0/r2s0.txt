@@ -1,0 +1,89 @@
+== A/B 4k-copy 23:52:47 load=4.46
+  p1      P  first=0.92 f16=1.58 total=7.09 buffer30=2.86 buffer_native=1.81 frames=128 rss_mib=417 rc=0 sha=921f3bf2750765c8
+  batched P  first=0.87 f16=1.50 total=6.99 buffer30=2.76 buffer_native=1.70 frames=128 rss_mib=417 rc=0 sha=921f3bf2750765c8
+  p1         first=4.17 f16=4.82 total=12.17 buffer30=7.94 buffer_native=7.24 frames=128 rss_mib=1657 rc=0 sha=921f3bf2750765c8
+  batched    first=3.70 f16=4.32 total=11.73 buffer30=7.58 buffer_native=6.98 frames=128 rss_mib=1670 rc=0 sha=921f3bf2750765c8
+  p1      P  first=0.83 f16=1.51 total=8.49 buffer30=4.26 buffer_native=3.20 frames=128 rss_mib=416 rc=0 sha=921f3bf2750765c8
+  batched P  first=1.04 f16=1.85 total=8.75 buffer30=4.51 buffer_native=3.49 frames=128 rss_mib=416 rc=0 sha=921f3bf2750765c8
+  p1         first=4.04 f16=4.61 total=12.35 buffer30=8.11 buffer_native=7.05 frames=128 rss_mib=1667 rc=0 sha=921f3bf2750765c8
+  batched    first=3.61 f16=4.22 total=11.81 buffer30=7.60 buffer_native=6.72 frames=128 rss_mib=1667 rc=0 sha=921f3bf2750765c8
+  p1      P  first=0.97 f16=1.78 total=9.45 buffer30=5.22 buffer_native=4.16 frames=128 rss_mib=415 rc=0 sha=921f3bf2750765c8
+  batched P  first=1.16 f16=2.03 total=9.42 buffer30=5.19 buffer_native=4.13 frames=128 rss_mib=417 rc=0 sha=921f3bf2750765c8
+  p1         first=4.31 f16=4.90 total=12.16 buffer30=8.03 buffer_native=7.42 frames=128 rss_mib=1662 rc=0 sha=921f3bf2750765c8
+  batched    first=3.53 f16=4.09 total=10.97 buffer30=6.91 buffer_native=6.29 frames=128 rss_mib=1660 rc=0 sha=921f3bf2750765c8
+  p1      P  first=0.86 f16=1.54 total=8.39 buffer30=4.16 buffer_native=3.11 frames=128 rss_mib=416 rc=0 sha=921f3bf2750765c8
+  batched P  first=0.89 f16=1.68 total=8.11 buffer30=3.87 buffer_native=2.84 frames=128 rss_mib=416 rc=0 sha=921f3bf2750765c8
+  p1         first=4.03 f16=4.60 total=11.64 buffer30=7.41 buffer_native=6.82 frames=128 rss_mib=1668 rc=0 sha=921f3bf2750765c8
+  batched    first=3.51 f16=4.07 total=10.83 buffer30=6.72 buffer_native=6.17 frames=128 rss_mib=1668 rc=0 sha=921f3bf2750765c8
+  p1      P  first=0.83 f16=1.48 total=8.13 buffer30=3.90 buffer_native=2.84 frames=128 rss_mib=416 rc=0 sha=921f3bf2750765c8
+  batched P  first=0.93 f16=1.66 total=8.16 buffer30=3.93 buffer_native=2.88 frames=128 rss_mib=416 rc=0 sha=921f3bf2750765c8
+  p1         first=4.03 f16=4.49 total=11.45 buffer30=7.25 buffer_native=6.68 frames=128 rss_mib=1670 rc=0 sha=921f3bf2750765c8
+  batched    first=3.51 f16=4.04 total=10.86 buffer30=6.71 buffer_native=6.17 frames=128 rss_mib=1670 rc=0 sha=921f3bf2750765c8
+== P0 profile, progressive, through measure.py 23:56:07 load=4.93
+  first=0.95 f16=1.64 total=8.06 buffer30=3.83 buffer_native=2.79 frames=128 rss_mib=416 rc=0 sha=921f3bf2750765c8
+    profile worker_job 991.442 s 270 calls
+    profile worker_copy 0.511 s 16896 calls
+    profile worker_send 572.238 s 17280 calls
+    profile worker_permit 423.212 s 17550 calls
+    profile main_recv 1.919 s 17280 calls
+    profile main_place 0.592 s 17280 calls
+    profile main_emit 5.462 s 128 calls
+    profile cli_flatten 1.060 s 128 calls
+    profile cli_write 4.402 s 128 calls
+  first=0.97 f16=1.72 total=8.34 buffer30=4.11 buffer_native=3.06 frames=128 rss_mib=417 rc=0 sha=921f3bf2750765c8
+    profile worker_job 1027.312 s 270 calls
+    profile worker_copy 0.527 s 16896 calls
+    profile worker_send 572.889 s 17280 calls
+    profile worker_permit 454.180 s 17550 calls
+    profile main_recv 1.718 s 17280 calls
+    profile main_place 0.621 s 17280 calls
+    profile main_emit 5.915 s 128 calls
+    profile cli_flatten 1.162 s 128 calls
+    profile cli_write 4.753 s 128 calls
+== P0 progressive to /dev/null (no hashing consumer) 23:56:23
+    wall=0.00 user=0.00 sys=0.00 rss_kb=1748
+    wall=0.00 user=0.00 sys=0.00 rss_kb=1744
+    wall=0.00 user=0.00 sys=0.00 rss_kb=1748
+== P0 progressive, workers 1 (serial work) 23:56:24
+        wall=0.00 user=0.00 sys=0.00
+== quadtree ladder 23:56:24
+-- 4k-block
+file=/home/sal/vvf/target/msc-work/4k-block.vvf bricks=8 pixels=33554432 rounds=3
+variant	bytes	size_vs_today	decode_ns_per_px	speedup	choice_B	flag_B	tree_B	block_bits_B	zero_px	temporal_px	copy_px	zero_block_px
+today	2888337	+0.00%	155.88	1.00x	0	0	0	0	-	-	-	-
+block16+zflag+copy8	2515592	-12.91%	33.29	4.68x	64305	934127	1483876	21678	33.4%	15.4%	56.2%	0.0%
+block16+zflag+copy16	2519696	-12.76%	35.64	4.37x	64305	949819	1487260	6560	41.7%	21.8%	47.9%	0.0%
+block16+zflag+copy32	2524318	-12.60%	38.78	4.02x	64945	956627	1488735	1889	52.3%	32.2%	37.3%	0.0%
+block16+zflag+copyquad	2516164	-12.89%	33.32	4.68x	64305	934127	1483876	22268	33.4%	15.4%	56.2%	0.0%
+predict_both only	0	-	39.10	3.99x	0	0	0	0	-	-	-	-
+predict temporal only	0	-	19.75	7.89x	0	0	0	0	-	-	-	-
+predict spatial only	0	-	20.88	7.46x	0	0	0	0	-	-	-	-
+predict temporal fast	0	-	13.92	11.20x	0	0	0	0	-	-	-	-
+predict spatial fast	0	-	14.62	10.66x	0	0	0	0	-	-	-	-
+-- 4k-today
+file=/home/sal/vvf/target/msc-work/4k-today.vvf bricks=8 pixels=33554432 rounds=3
+variant	bytes	size_vs_today	decode_ns_per_px	speedup	choice_B	flag_B	tree_B	block_bits_B	zero_px	temporal_px	copy_px	zero_block_px
+today	1673943	+0.00%	134.09	1.00x	0	0	0	0	-	-	-	-
+block16+zflag+copy8	1332621	-20.39%	23.16	5.79x	85426	671737	547774	19426	31.1%	20.5%	63.2%	0.0%
+block16+zflag+copy16	1337262	-20.11%	25.15	5.33x	85426	686253	550503	6670	38.9%	26.7%	55.4%	0.0%
+block16+zflag+copy32	1343744	-19.73%	28.14	4.77x	85888	694970	551864	2223	50.5%	38.2%	43.8%	0.0%
+block16+zflag+copyquad	1333694	-20.33%	23.25	5.77x	85426	671737	547774	20512	31.1%	20.5%	63.2%	0.0%
+predict_both only	0	-	31.61	4.24x	0	0	0	0	-	-	-	-
+predict temporal only	0	-	15.04	8.92x	0	0	0	0	-	-	-	-
+predict spatial only	0	-	17.77	7.54x	0	0	0	0	-	-	-	-
+predict temporal fast	0	-	10.41	12.88x	0	0	0	0	-	-	-	-
+predict spatial fast	0	-	12.89	10.40x	0	0	0	0	-	-	-	-
+-- iphone-block
+file=/home/sal/vvf/target/msc-work/iphone-block.vvf bricks=8 pixels=30408704 rounds=3
+variant	bytes	size_vs_today	decode_ns_per_px	speedup	choice_B	flag_B	tree_B	block_bits_B	zero_px	temporal_px	copy_px	zero_block_px
+today	9570944	+0.00%	184.24	1.00x	0	0	0	0	-	-	-	-
+block16+zflag+copy8	9319167	-2.63%	76.22	2.42x	133110	2598341	6560319	928	61.9%	5.5%	0.3%	0.0%
+block16+zflag+copy16	9319745	-2.62%	76.28	2.42x	133110	2599117	6561037	82	62.2%	5.6%	0.1%	0.0%
+block16+zflag+copy32	9319924	-2.62%	76.27	2.42x	133119	2599223	6561164	24	62.2%	5.6%	0.0%	0.0%
+block16+zflag+copyquad	9319320	-2.63%	76.30	2.41x	133110	2598341	6560319	1062	61.9%	5.5%	0.3%	0.0%
+predict_both only	0	-	57.15	3.22x	0	0	0	0	-	-	-	-
+predict temporal only	0	-	32.58	5.66x	0	0	0	0	-	-	-	-
+predict spatial only	0	-	26.54	6.94x	0	0	0	0	-	-	-	-
+predict temporal fast	0	-	27.50	6.70x	0	0	0	0	-	-	-	-
+predict spatial fast	0	-	20.64	8.93x	0	0	0	0	-	-	-	-
+== done 00:00:24

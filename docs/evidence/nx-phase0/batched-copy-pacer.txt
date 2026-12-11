@@ -1,0 +1,14 @@
+== start 18:14:29 pkg=70C load=5.73
+base start_C=50 load=2.58 waited=167s wall=2.74 user=21.18 rss_mib=305 end_C=59 | pacer frames=128/128 first=0.154 total=2.722 startup_for_24=0.154 late_24_at_1s=0 startup_for_30=0.154 late_30_at_1s=0 worst_30frame_fps=44.3 mean_fps=49.4
+new start_C=51 load=2.48 waited=71s wall=2.79 user=21.21 rss_mib=306 end_C=64 | pacer frames=128/128 first=0.226 total=2.781 startup_for_24=0.226 late_24_at_1s=0 startup_for_30=0.226 late_30_at_1s=0 worst_30frame_fps=43.4 mean_fps=49.7
+new start_C=50 load=2.52 waited=36s wall=2.78 user=21.45 rss_mib=306 end_C=56 | pacer frames=128/128 first=0.225 total=2.768 startup_for_24=0.225 late_24_at_1s=0 startup_for_30=0.225 late_30_at_1s=0 worst_30frame_fps=42.6 mean_fps=50.0
+base start_C=50 load=2.95 waited=26s wall=2.81 user=22.11 rss_mib=306 end_C=58 | pacer frames=128/128 first=0.226 total=2.802 startup_for_24=0.226 late_24_at_1s=0 startup_for_30=0.226 late_30_at_1s=0 worst_30frame_fps=43.0 mean_fps=49.3
+base start_C=50 load=2.93 waited=30s wall=2.83 user=22.15 rss_mib=306 end_C=57 | pacer frames=128/128 first=0.216 total=2.817 startup_for_24=0.216 late_24_at_1s=0 startup_for_30=0.216 late_30_at_1s=0 worst_30frame_fps=41.8 mean_fps=48.8
+new start_C=51 load=2.49 waited=31s wall=2.77 user=21.43 rss_mib=305 end_C=56 | pacer frames=128/128 first=0.223 total=2.762 startup_for_24=0.223 late_24_at_1s=0 startup_for_30=0.223 late_30_at_1s=0 worst_30frame_fps=43.1 mean_fps=50.0
+new start_C=50 load=2.42 waited=41s wall=2.69 user=21.06 rss_mib=306 end_C=58 | pacer frames=128/128 first=0.208 total=2.675 startup_for_24=0.208 late_24_at_1s=0 startup_for_30=0.208 late_30_at_1s=0 worst_30frame_fps=44.8 mean_fps=51.5
+base start_C=50 load=2.47 waited=30s wall=2.86 user=22.19 rss_mib=305 end_C=59 | pacer frames=128/128 first=0.230 total=2.851 startup_for_24=0.230 late_24_at_1s=0 startup_for_30=0.230 late_30_at_1s=0 worst_30frame_fps=41.1 mean_fps=48.5
+base start_C=50 load=2.20 waited=36s wall=2.83 user=22.12 rss_mib=306 end_C=58 | pacer frames=128/128 first=0.223 total=2.823 startup_for_24=0.223 late_24_at_1s=0 startup_for_30=0.223 late_30_at_1s=0 worst_30frame_fps=41.7 mean_fps=48.8
+new start_C=50 load=2.34 waited=30s wall=2.74 user=21.37 rss_mib=305 end_C=58 | pacer frames=128/128 first=0.228 total=2.739 startup_for_24=0.228 late_24_at_1s=0 startup_for_30=0.228 late_30_at_1s=0 worst_30frame_fps=43.6 mean_fps=50.6
+new start_C=50 load=2.94 waited=20s wall=2.75 user=21.33 rss_mib=306 end_C=59 | pacer frames=128/128 first=0.222 total=2.743 startup_for_24=0.222 late_24_at_1s=0 startup_for_30=0.222 late_30_at_1s=0 worst_30frame_fps=42.5 mean_fps=50.4
+base start_C=50 load=2.46 waited=36s wall=2.94 user=22.69 rss_mib=307 end_C=58 | pacer frames=128/128 first=0.216 total=2.932 startup_for_24=0.216 late_24_at_1s=0 startup_for_30=0.216 late_30_at_1s=0 worst_30frame_fps=37.8 mean_fps=46.8
+== done 18:24:17

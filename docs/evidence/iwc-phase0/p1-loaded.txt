@@ -1,0 +1,13 @@
+== start 21:28:22 load=14.85
+== 4k copy encode 21:28:22 load=14.85
+  encode 270.43 1823.89 934848 bytes=50863291 source_sha256=921f3bf2750765c8
+  block  bytes=51190131 encode 209.19 1535.48 954212
+  block     first=8.94 f16=9.77 total=24.02 buffer30=19.79 buffer_native=18.73 frames=128 rss_mib=1670 rc=0 sha=921f3bf2750765c8
+  copy      first=5.50 f16=6.12 total=15.71 buffer30=11.48 buffer_native=10.42 frames=128 rss_mib=1661 rc=0 sha=921f3bf2750765c8
+  block  P  first=1.37 f16=2.98 total=15.99 buffer30=11.76 buffer_native=10.70 frames=128 rss_mib=448 rc=0 sha=921f3bf2750765c8
+  copy   P  first=1.43 f16=2.43 total=11.56 buffer30=7.33 buffer_native=6.27 frames=128 rss_mib=415 rc=0 sha=921f3bf2750765c8
+  block     first=7.55 f16=8.15 total=19.82 buffer30=15.59 buffer_native=14.53 frames=128 rss_mib=1684 rc=0 sha=921f3bf2750765c8
+  copy      first=3.97 f16=4.52 total=12.93 buffer30=8.70 buffer_native=7.64 frames=128 rss_mib=1662 rc=0 sha=921f3bf2750765c8
+  block  P  first=0.93 f16=2.10 total=13.33 buffer30=9.09 buffer_native=8.03 frames=128 rss_mib=447 rc=0 sha=921f3bf2750765c8
+  copy   P  first=1.04 f16=1.86 total=9.02 buffer30=4.79 buffer_native=3.73 frames=128 rss_mib=416 rc=0 sha=921f3bf2750765c8
+  split block:

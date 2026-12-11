@@ -1,0 +1,56 @@
+== P2 (fast predictions) decode check, 4k-block 19:25:03
+  p1 block   first=4.94 f16=5.60 total=14.57 buffer30=10.34 buffer_native=9.46 frames=128 rss_mib=1661 rc=0 sha=921f3bf2750765c8
+  p2 block   first=4.70 f16=5.31 total=13.52 buffer30=9.28 buffer_native=8.70 frames=128 rss_mib=1653 rc=0 sha=921f3bf2750765c8
+  p1 block P first=1.03 f16=1.98 total=9.64 buffer30=5.40 buffer_native=4.37 frames=128 rss_mib=446 rc=0 sha=921f3bf2750765c8
+  p2 block P first=0.94 f16=1.99 total=9.64 buffer30=5.41 buffer_native=4.38 frames=128 rss_mib=446 rc=0 sha=921f3bf2750765c8
+  p1 block   first=4.70 f16=5.24 total=16.99 buffer30=12.75 buffer_native=11.69 frames=128 rss_mib=1662 rc=0 sha=921f3bf2750765c8
+  p2 block   first=12.23 f16=12.87 total=24.39 buffer30=20.16 buffer_native=19.13 frames=128 rss_mib=1660 rc=0 sha=921f3bf2750765c8
+  p1 block P first=1.07 f16=2.71 total=15.37 buffer30=11.13 buffer_native=10.07 frames=128 rss_mib=446 rc=0 sha=921f3bf2750765c8
+  p2 block P first=1.21 f16=2.53 total=15.45 buffer30=11.21 buffer_native=10.15 frames=128 rss_mib=447 rc=0 sha=921f3bf2750765c8
+== encode 4k-today 19:27:03 load=7.96
+  encode 344.38 2609.11 950032 bytes=57021128 source_sha256=921f3bf2750765c8
+== workers 19:32:48
+  today w=1  first=43.08 f16=43.59 total=95.42 buffer30=91.18 buffer_native=90.40 frames=128 rss_mib=1586 rc=0 sha=921f3bf2750765c8
+  block w=1  first=20.13 f16=20.72 total=43.56 buffer30=39.61 buffer_native=39.09 frames=128 rss_mib=1570 rc=0 sha=921f3bf2750765c8
+  today w=2  first=843.15 f16=844.16 total=874.47 buffer30=870.29 buffer_native=869.76 frames=128 rss_mib=1628 rc=0 sha=921f3bf2750765c8
+  block w=2  first=9.80 f16=10.31 total=23.64 buffer30=19.49 buffer_native=18.93 frames=128 rss_mib=1588 rc=0 sha=921f3bf2750765c8
+  today w=4  first=17.13 f16=17.60 total=39.33 buffer30=35.38 buffer_native=34.85 frames=128 rss_mib=1709 rc=0 sha=921f3bf2750765c8
+  block w=4  first=7.75 f16=8.30 total=19.57 buffer30=15.33 buffer_native=14.67 frames=128 rss_mib=1632 rc=0 sha=921f3bf2750765c8
+  today w=6  first=13.74 f16=14.21 total=33.27 buffer30=29.07 buffer_native=28.52 frames=128 rss_mib=1787 rc=0 sha=921f3bf2750765c8
+  block w=6  first=6.34 f16=6.79 total=16.63 buffer30=12.39 buffer_native=11.75 frames=128 rss_mib=1647 rc=0 sha=921f3bf2750765c8
+  today w=8  first=12.23 f16=12.85 total=30.60 buffer30=26.36 buffer_native=25.60 frames=128 rss_mib=1864 rc=0 sha=921f3bf2750765c8
+  block w=8  first=5.51 f16=5.94 total=15.13 buffer30=10.95 buffer_native=10.38 frames=128 rss_mib=1667 rc=0 sha=921f3bf2750765c8
+  today w=10  first=11.18 f16=11.74 total=27.84 buffer30=23.61 buffer_native=22.98 frames=128 rss_mib=1940 rc=0 sha=921f3bf2750765c8
+  block w=10  first=5.03 f16=5.60 total=13.97 buffer30=9.85 buffer_native=9.33 frames=128 rss_mib=1676 rc=0 sha=921f3bf2750765c8
+  today w=12  first=10.99 f16=11.52 total=27.30 buffer30=23.07 buffer_native=22.49 frames=128 rss_mib=2013 rc=0 sha=921f3bf2750765c8
+  block w=12  first=5.27 f16=5.86 total=16.42 buffer30=12.19 buffer_native=11.13 frames=128 rss_mib=1683 rc=0 sha=921f3bf2750765c8
+  today w=1  first=44.73 f16=45.21 total=97.83 buffer30=93.59 buffer_native=92.67 frames=128 rss_mib=1586 rc=0 sha=921f3bf2750765c8
+  block w=1  first=19.92 f16=20.63 total=44.39 buffer30=40.17 buffer_native=39.60 frames=128 rss_mib=1570 rc=0 sha=921f3bf2750765c8
+  today w=2  first=22.79 f16=23.52 total=55.67 buffer30=51.43 buffer_native=50.37 frames=128 rss_mib=1628 rc=0 sha=921f3bf2750765c8
+  block w=2  first=11.31 f16=12.02 total=26.92 buffer30=22.69 buffer_native=21.63 frames=128 rss_mib=1584 rc=0 sha=921f3bf2750765c8
+  today w=4  first=26.20 f16=26.86 total=50.06 buffer30=45.83 buffer_native=45.30 frames=128 rss_mib=1708 rc=0 sha=921f3bf2750765c8
+  block w=4  first=7.85 f16=8.36 total=19.91 buffer30=15.68 buffer_native=15.14 frames=128 rss_mib=1619 rc=0 sha=921f3bf2750765c8
+  today w=6  first=14.18 f16=14.70 total=34.73 buffer30=30.50 buffer_native=29.74 frames=128 rss_mib=1788 rc=0 sha=921f3bf2750765c8
+  block w=6  first=6.30 f16=6.85 total=16.68 buffer30=12.54 buffer_native=11.98 frames=128 rss_mib=1667 rc=0 sha=921f3bf2750765c8
+  today w=8  first=12.81 f16=13.49 total=31.21 buffer30=26.98 buffer_native=26.36 frames=128 rss_mib=1862 rc=0 sha=921f3bf2750765c8
+  block w=8  first=5.78 f16=6.32 total=15.81 buffer30=11.61 buffer_native=11.02 frames=128 rss_mib=1684 rc=0 sha=921f3bf2750765c8
+  today w=10  first=12.57 f16=13.06 total=30.19 buffer30=25.95 buffer_native=25.08 frames=128 rss_mib=1933 rc=0 sha=921f3bf2750765c8
+  block w=10  first=5.04 f16=5.60 total=14.33 buffer30=10.10 buffer_native=9.50 frames=128 rss_mib=1671 rc=0 sha=921f3bf2750765c8
+  today w=12  first=11.16 f16=11.59 total=27.47 buffer30=23.24 buffer_native=22.63 frames=128 rss_mib=2011 rc=0 sha=921f3bf2750765c8
+  block w=12  first=4.94 f16=5.55 total=14.21 buffer30=9.98 buffer_native=9.38 frames=128 rss_mib=1680 rc=0 sha=921f3bf2750765c8
+== encode 4k30-block 20:02:05 load=7.46
+  encode 1238.15 9068.67 969264 bytes=355519371 source_sha256=60e02026d96e893e
+== encode 4k30-today 20:22:43 load=7.58
+  encode 2182.08 16477.04 934504 bytes=382178233 source_sha256=60e02026d96e893e
+== 30 s decodes 20:59:05
+  today        first=15.07 f16=15.71 total=222.14 buffer30=198.17 buffer_native=192.18 frames=720 rss_mib=1873 rc=0 sha=60e02026d96e893e
+  block p1     first=8.36 f16=9.02 total=131.77 buffer30=107.81 buffer_native=101.82 frames=720 rss_mib=1863 rc=0 sha=60e02026d96e893e
+  block p2     first=8.60 f16=9.23 total=142.54 buffer30=118.57 buffer_native=112.58 frames=720 rss_mib=1863 rc=0 sha=60e02026d96e893e
+  today P      first=5.38 f16=8.17 total=186.90 buffer30=162.93 buffer_native=156.94 frames=720 rss_mib=2891 rc=0 sha=60e02026d96e893e
+  block p2 P   first=1.89 f16=5.34 total=115.28 buffer30=91.31 buffer_native=85.32 frames=720 rss_mib=2173 rc=0 sha=60e02026d96e893e
+  today        first=15.62 f16=16.28 total=217.92 buffer30=193.95 buffer_native=187.96 frames=720 rss_mib=1875 rc=0 sha=60e02026d96e893e
+  block p1     first=7.76 f16=8.39 total=186.23 buffer30=162.26 buffer_native=156.27 frames=720 rss_mib=1865 rc=0 sha=60e02026d96e893e
+  block p2     first=14.89 f16=17.05 total=196.10 buffer30=172.13 buffer_native=166.14 frames=720 rss_mib=1864 rc=0 sha=60e02026d96e893e
+  today P      first=5.43 f16=8.50 total=218.23 buffer30=194.27 buffer_native=188.28 frames=720 rss_mib=2896 rc=0 sha=60e02026d96e893e
+  block p2 P   first=1.52 f16=3.17 total=129.81 buffer30=105.85 buffer_native=99.85 frames=720 rss_mib=2099 rc=0 sha=60e02026d96e893e
+== done 21:28:13

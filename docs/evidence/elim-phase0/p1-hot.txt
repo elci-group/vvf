@@ -1,0 +1,11 @@
+== hot 30 s 22:26:28 pkg=56C weft=no
+22:26:28 base/g start_C=56 load=2.18 wall=18.83 user=137.51 rss_mib=398 end_C=74 | pacer frames=720/720 first=0.218 total=18.821 startup_for_24=0.218 late_24_at_1s=0 startup_for_30=0.218 late_30_at_1s=0 worst_30frame_fps=20.8 mean_fps=38.6
+22:26:47 inplace/g start_C=74 load=5.53 wall=22.03 user=162.64 rss_mib=398 end_C=70 | pacer frames=720/720 first=0.219 total=22.018 startup_for_24=0.219 late_24_at_1s=0 startup_for_30=0.219 late_30_at_1s=0 worst_30frame_fps=17.9 mean_fps=33.0
+22:27:09 inplace/no-programme start_C=70 load=6.04 wall=20.46 user=162.70 rss_mib=330 end_C=70 | pacer frames=720/720 first=0.235 total=20.450 startup_for_24=0.235 late_24_at_1s=0 startup_for_30=0.235 late_30_at_1s=0 worst_30frame_fps=23.6 mean_fps=35.6
+22:27:30 inplace/g start_C=68 load=7.99 wall=22.35 user=163.66 rss_mib=397 end_C=69 | pacer frames=720/720 first=0.218 total=22.338 startup_for_24=0.218 late_24_at_1s=0 startup_for_30=0.218 late_30_at_1s=0 worst_30frame_fps=16.8 mean_fps=32.5
+22:27:52 inplace/no-programme start_C=69 load=8.22 wall=20.45 user=163.08 rss_mib=331 end_C=70 | pacer frames=720/720 first=0.215 total=20.440 startup_for_24=0.215 late_24_at_1s=0 startup_for_30=0.215 late_30_at_1s=0 worst_30frame_fps=23.7 mean_fps=35.5
+22:28:13 base/g start_C=69 load=9.21 wall=23.51 user=174.99 rss_mib=395 end_C=70 | pacer frames=720/720 first=0.226 total=23.495 startup_for_24=0.226 late_24_at_1s=0 startup_for_30=0.226 late_30_at_1s=0 worst_30frame_fps=17.2 mean_fps=30.9
+22:28:36 inplace/no-programme start_C=71 load=9.16 wall=20.52 user=163.31 rss_mib=331 end_C=70 | pacer frames=720/720 first=0.282 total=20.512 startup_for_24=0.282 late_24_at_1s=0 startup_for_30=0.282 late_30_at_1s=0 worst_30frame_fps=24.4 mean_fps=35.5
+22:28:57 base/g start_C=69 load=9.69 wall=23.44 user=174.99 rss_mib=396 end_C=70 | pacer frames=720/720 first=0.225 total=23.424 startup_for_24=0.225 late_24_at_1s=0 startup_for_30=0.225 late_30_at_1s=0 worst_30frame_fps=18.0 mean_fps=31.0
+22:29:21 inplace/g start_C=70 load=10.00 wall=22.37 user=165.08 rss_mib=397 end_C=71 | pacer frames=720/720 first=0.222 total=22.358 startup_for_24=0.222 late_24_at_1s=0 startup_for_30=0.222 late_30_at_1s=0 worst_30frame_fps=18.1 mean_fps=32.5
+== done 22:29:43

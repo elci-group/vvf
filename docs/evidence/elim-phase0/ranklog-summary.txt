@@ -1,0 +1,19 @@
+4k-rank.tsv: bricks=270 programme_wins=0 file=48439510 bytes_if_programme_never_tried=+0 (+0.000%) programme_cpu=460s samples_cpu=62s
+  programme_len/samples_len: min=1.007 p5=1.068 p25=1.189 median=1.320 p75=1.412
+iphone-rank.tsv: bricks=96 programme_wins=5 file=119582011 bytes_if_programme_never_tried=+11062 (+0.009%) programme_cpu=346s samples_cpu=65s
+  programme_len/samples_len: min=0.996 p5=0.999 p25=1.019 median=1.050 p75=1.090
+  win: frame_start=0 tile=12 programme=2831990 samples=2835214 saves=3224
+  win: frame_start=0 tile=43 programme=806257 samples=806767 saves=510
+  win: frame_start=0 tile=44 programme=764295 samples=766331 saves=2036
+  win: frame_start=0 tile=45 programme=957835 samples=961800 saves=3965
+  win: frame_start=0 tile=47 programme=523984 samples=525311 saves=1327
+4k30-rank.tsv: bricks=1620 programme_wins=8 file=337494245 bytes_if_programme_never_tried=+54530 (+0.016%) programme_cpu=2716s samples_cpu=398s
+  programme_len/samples_len: min=0.967 p5=1.037 p25=1.136 median=1.268 p75=1.396
+  win: frame_start=256 tile=38 programme=556171 samples=559167 saves=2996
+  win: frame_start=256 tile=42 programme=721261 samples=739081 saves=17820
+  win: frame_start=320 tile=42 programme=1084738 samples=1092459 saves=7721
+  win: frame_start=320 tile=45 programme=1172239 samples=1177795 saves=5556
+  win: frame_start=384 tile=33 programme=1789458 samples=1801897 saves=12439
+  win: frame_start=512 tile=31 programme=1308408 samples=1309898 saves=1490
+  win: frame_start=640 tile=34 programme=1089009 samples=1094366 saves=5357
+  win: frame_start=704 tile=16 programme=33628 samples=34779 saves=1151

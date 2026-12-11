@@ -1,0 +1,10 @@
+== 4k 18:51:28 free=2.3G
+  encode 110.15 760.44 1072380 candidates programme=270/0/171.6s replan=0/0/0.0s samples=270/270/62.5s replan_skipped=270 ranked=0 skipped_planner=0 sk
+  identical to 4k-g.vvf
+== iphone 18:53:18 free=2.3G
+  encode 76.39 546.08 717872 candidates programme=96/5/189.3s replan=0/0/0.0s samples=96/91/65.1s replan_skipped=96 ranked=0 skipped_planner=0 skippe
+  identical to iphone-g.vvf
+== 4k30 18:54:34 free=2.3G
+  encode 660.46 4553.37 1137004 candidates programme=1620/8/1000.9s replan=135/0/49.0s samples=1620/1612/398.1s replan_skipped=1485 ranked=0 skipped_pla
+  identical to 4k30-g.vvf
+== done 19:05:35

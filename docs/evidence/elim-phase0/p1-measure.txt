@@ -1,0 +1,42 @@
+== A. encoder identity 19:56:48 pkg=63C
+  4k-ip.vvf bytes=48441734 wall/user/rss_kib=120.76 820.48 933512 candidates programme=270/0/187.2s replan=0/0/0.0s samples=270/270/70.9s replan_skipped=270 ranked=0 skipped_pl
+  identical to 4k-g.vvf
+== C. serial cycles 19:58:49
+== serial cycles 19:58:49 load=13.79
+r1 4k-g.vvf base out=921f3bf2750765c8 pcount wall=22.417 instructions=154311338107 cycles=51677512065 branch_misses=204633070 branches=17274205880 
+r1 4k-g.vvf inplace out=921f3bf2750765c8 pcount wall=13.794 instructions=155696125654 cycles=38822707357 branch_misses=202095870 branches=17033710306 
+r1 iphone-g.vvf base out=825007a10c6ac4af pcount wall=15.865 instructions=185328228115 cycles=60348457558 branch_misses=470897348 branches=21818457824 
+r1 iphone-g.vvf inplace out=825007a10c6ac4af pcount wall=15.882 instructions=191307814020 cycles=53916313683 branch_misses=469780770 branches=22171120644 
+r1 4k30-g.vvf base out=60e02026d96e893e pcount wall=95.779 instructions=971237329084 cycles=296054005642 branch_misses=1440540589 branches=110156190278 
+r1 4k30-g.vvf inplace out=60e02026d96e893e pcount wall=83.161 instructions=978464743417 cycles=248932456226 branch_misses=1430095050 branches=108482242064 
+r2 4k-g.vvf base out=921f3bf2750765c8 pcount wall=15.949 instructions=154311297971 cycles=46889495559 branch_misses=202496355 branches=17274160548 
+r2 4k-g.vvf inplace out=921f3bf2750765c8 pcount wall=13.712 instructions=155696128595 cycles=38760831556 branch_misses=202105910 branches=17033710367 
+r2 iphone-g.vvf base out=825007a10c6ac4af pcount wall=17.589 instructions=185328226962 cycles=59984302499 branch_misses=470757198 branches=21818457141 
+r2 iphone-g.vvf inplace out=825007a10c6ac4af pcount wall=15.948 instructions=191307814006 cycles=54142990972 branch_misses=469842607 branches=22171120774 
+r2 4k30-g.vvf base out=60e02026d96e893e pcount wall=95.903 instructions=971237348707 cycles=295877718059 branch_misses=1438766207 branches=110156190825 
+r2 4k30-g.vvf inplace out=60e02026d96e893e pcount wall=83.062 instructions=978464753029 cycles=248557083066 branch_misses=1428828430 branches=108482242032 
+r3 4k-g.vvf base out=921f3bf2750765c8 pcount wall=16.016 instructions=154311295664 cycles=47091475492 branch_misses=202755797 branches=17274160491 
+r3 4k-g.vvf inplace out=921f3bf2750765c8 pcount wall=13.699 instructions=155696128613 cycles=38609493493 branch_misses=201768795 branches=17033710293 
+r3 iphone-g.vvf base out=825007a10c6ac4af pcount wall=17.559 instructions=185328226570 cycles=60042751623 branch_misses=470963860 branches=21818456985 
+r3 iphone-g.vvf inplace out=825007a10c6ac4af pcount wall=15.886 instructions=191307814466 cycles=54021214988 branch_misses=469777475 branches=22171120992 
+r3 4k30-g.vvf base out=60e02026d96e893e pcount wall=95.803 instructions=971237331707 cycles=296018832284 branch_misses=1440383316 branches=110156190613 
+r3 4k30-g.vvf inplace out=60e02026d96e893e pcount wall=82.722 instructions=978464745466 cycles=248200090236 branch_misses=1429236823 branches=108482241609 
+== cycles done 20:11:00
+== D1. pacer 4K 128 f, cool start 20:11:00
+base start_C=51 load=1.00 waited=361s wall=2.88 user=22.30 rss_mib=305 end_C=58 | pacer frames=128/128 first=0.273 total=2.873 startup_for_24=0.273 late_24_at_1s=0 startup_for_30=0.273 late_30_at_1s=0 worst_30frame_fps=39.4 mean_fps=48.8
+inplace start_C=50 load=2.61 waited=55s wall=2.70 user=20.66 rss_mib=306 end_C=58 | pacer frames=128/128 first=0.224 total=2.692 startup_for_24=0.224 late_24_at_1s=0 startup_for_30=0.224 late_30_at_1s=0 worst_30frame_fps=46.1 mean_fps=51.5
+inplace start_C=51 load=3.04 waited=142s wall=2.69 user=20.54 rss_mib=305 end_C=61 | pacer frames=128/128 first=0.205 total=2.678 startup_for_24=0.205 late_24_at_1s=0 startup_for_30=0.205 late_30_at_1s=0 worst_30frame_fps=45.9 mean_fps=51.3
+base start_C=50 load=1.68 waited=71s wall=2.92 user=22.31 rss_mib=306 end_C=56 | pacer frames=128/128 first=0.279 total=2.905 startup_for_24=0.279 late_24_at_1s=0 startup_for_30=0.279 late_30_at_1s=0 worst_30frame_fps=38.8 mean_fps=48.4
+base start_C=52 load=1.88 waited=905s wall=2.94 user=22.56 rss_mib=305 end_C=59 | pacer frames=128/128 first=0.289 total=2.926 startup_for_24=0.289 late_24_at_1s=0 startup_for_30=0.289 late_30_at_1s=0 worst_30frame_fps=41.4 mean_fps=48.1
+inplace start_C=52 load=8.24 waited=3112s wall=3.01 user=20.72 rss_mib=309 end_C=53 | pacer frames=128/128 first=0.419 total=3.003 startup_for_24=0.419 late_24_at_1s=0 startup_for_30=0.419 late_30_at_1s=0 worst_30frame_fps=43.6 mean_fps=49.2
+inplace start_C=50 load=5.46 waited=36s wall=2.56 user=19.51 rss_mib=307 end_C=58 | pacer frames=128/128 first=0.181 total=2.554 startup_for_24=0.181 late_24_at_1s=0 startup_for_30=0.181 late_30_at_1s=0 worst_30frame_fps=46.2 mean_fps=53.5
+base start_C=52 load=2.37 waited=903s wall=2.86 user=21.99 rss_mib=304 end_C=59 | pacer frames=128/128 first=0.245 total=2.855 startup_for_24=0.245 late_24_at_1s=0 startup_for_30=0.245 late_30_at_1s=0 worst_30frame_fps=40.1 mean_fps=48.7
+== D2. pacer 4K 30 s, cool start 21:44:29
+base/g start_C=50 load=2.70 waited=148s wall=19.02 user=138.43 rss_mib=397 end_C=73 | pacer frames=720/720 first=0.223 total=19.013 startup_for_24=0.223 late_24_at_1s=0 startup_for_30=0.223 late_30_at_1s=0 worst_30frame_fps=21.7 mean_fps=38.3
+inplace/g start_C=51 load=0.66 waited=249s wall=17.20 user=123.84 rss_mib=395 end_C=74 | pacer frames=720/720 first=0.209 total=17.191 startup_for_24=0.209 late_24_at_1s=0 startup_for_30=0.209 late_30_at_1s=0 worst_30frame_fps=22.6 mean_fps=42.3
+inplace/no-programme start_C=51 load=1.01 waited=903s wall=20.48 user=134.80 rss_mib=339 end_C=84 | pacer frames=720/720 first=0.185 total=20.467 startup_for_24=0.185 late_24_at_1s=0 startup_for_30=0.185 late_30_at_1s=0 worst_30frame_fps=16.0 mean_fps=35.4
+inplace/no-programme start_C=50 load=1.90 waited=320s wall=15.88 user=124.23 rss_mib=332 end_C=72 | pacer frames=720/720 first=0.186 total=15.872 startup_for_24=0.186 late_24_at_1s=0 startup_for_30=0.186 late_30_at_1s=0 worst_30frame_fps=31.2 mean_fps=45.8
+inplace/g start_C=51 load=1.25 waited=107s wall=17.59 user=128.26 rss_mib=399 end_C=72 | pacer frames=720/720 first=0.198 total=17.583 startup_for_24=0.198 late_24_at_1s=0 startup_for_30=0.198 late_30_at_1s=0 worst_30frame_fps=22.3 mean_fps=41.4
+base/g start_C=51 load=1.33 waited=91s wall=18.77 user=138.17 rss_mib=396 end_C=72 | pacer frames=720/720 first=0.218 total=18.761 startup_for_24=0.218 late_24_at_1s=0 startup_for_30=0.218 late_30_at_1s=0 worst_30frame_fps=22.1 mean_fps=38.8
+== done 22:16:37
+EXIT 0

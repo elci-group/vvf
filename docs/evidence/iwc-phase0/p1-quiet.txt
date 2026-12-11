@@ -1,0 +1,70 @@
+== 4k 23:15:19 load=0.75
+  copy  encode 270.43 1823.89 934848 bytes=50863291 source_sha256=921f3bf2750765c8
+  block encode 209.19 1535.48 954212 bytes=51190131 source_sha256=921f3bf2750765c8
+  block     first=4.46 f16=4.95 total=13.05 buffer30=8.82 buffer_native=8.09 frames=128 rss_mib=1648 rc=0 sha=921f3bf2750765c8
+  copy      first=3.30 f16=3.84 total=10.84 buffer30=6.61 buffer_native=5.92 frames=128 rss_mib=1661 rc=0 sha=921f3bf2750765c8
+  block  P  first=0.90 f16=1.90 total=9.59 buffer30=5.36 buffer_native=4.31 frames=128 rss_mib=447 rc=0 sha=921f3bf2750765c8
+  copy   P  first=0.90 f16=1.59 total=6.69 buffer30=2.45 buffer_native=1.42 frames=128 rss_mib=416 rc=0 sha=921f3bf2750765c8
+  block     first=5.65 f16=6.35 total=15.71 buffer30=11.60 buffer_native=11.03 frames=128 rss_mib=1668 rc=0 sha=921f3bf2750765c8
+  copy      first=3.83 f16=4.39 total=11.98 buffer30=7.74 buffer_native=6.98 frames=128 rss_mib=1628 rc=0 sha=921f3bf2750765c8
+  block  P  first=0.87 f16=1.94 total=12.01 buffer30=7.78 buffer_native=6.73 frames=128 rss_mib=445 rc=0 sha=921f3bf2750765c8
+  copy   P  first=1.05 f16=1.86 total=8.77 buffer30=4.53 buffer_native=3.50 frames=128 rss_mib=415 rc=0 sha=921f3bf2750765c8
+  block     first=6.36 f16=6.84 total=16.02 buffer30=11.83 buffer_native=11.30 frames=128 rss_mib=1641 rc=0 sha=921f3bf2750765c8
+  copy      first=3.90 f16=4.53 total=11.17 buffer30=7.25 buffer_native=6.72 frames=128 rss_mib=1663 rc=0 sha=921f3bf2750765c8
+  block  P  first=0.94 f16=2.26 total=13.21 buffer30=8.97 buffer_native=7.92 frames=128 rss_mib=446 rc=0 sha=921f3bf2750765c8
+  copy   P  first=0.90 f16=1.69 total=9.11 buffer30=4.87 buffer_native=3.82 frames=128 rss_mib=416 rc=0 sha=921f3bf2750765c8
+  split block:
+    file=/home/sal/vvf/target/msc-work/4k-block.vvf dims=3840x2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2
+    probe_wall_s=40.568 (includes the extra no-cursor evaluation)
+    mode,bricks,samples,bytes,gates_per_pixel_window,read_s,stream_s,parse_s,evaluate_s,evaluate_nocursor_s,ns_per_sample_decode,cursor_mismatched_bricks
+    block-samples,52,215744512,4493056,0.00,0.001,5.809,0.000,0.000,0.000,26.9,0
+    keyed-block-samples,210,812384256,42386067,0.00,0.008,31.556,0.000,0.000,0.000,38.9,0
+    programme,8,33554432,4308784,3.18,0.001,0.000,1.718,0.659,0.746,70.8,0
+  split copy:
+    file=/home/sal/vvf/target/iwc-work/4k-copy.vvf dims=3840x2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2
+    probe_wall_s=26.946 (includes the extra no-cursor evaluation)
+    mode,bricks,samples,bytes,gates_per_pixel_window,read_s,stream_s,parse_s,evaluate_s,evaluate_nocursor_s,ns_per_sample_decode,cursor_mismatched_bricks
+    copy-block-samples,51,213909504,4499530,0.00,0.001,2.776,0.000,0.000,0.000,13.0,0
+    keyed-copy-block-samples,213,822607872,42324380,0.00,0.008,20.977,0.000,0.000,0.000,25.5,0
+    programme,6,25165824,4037157,3.01,0.001,0.000,1.903,0.572,0.648,98.4,0
+== iphone copy encode 23:18:45 load=3.75
+== iphone 23:20:35 load=7.65
+  copy  encode 109.64 813.80 736280 bytes=121703642 source_sha256=825007a10c6ac4af
+  block encode 103.80 761.24 705328 bytes=121693201 source_sha256=825007a10c6ac4af
+  block     first=5.15 f16=5.31 total=9.98 buffer30=7.16 buffer_native=7.16 frames=128 rss_mib=711 rc=0 sha=825007a10c6ac4af
+  copy      first=5.05 f16=5.21 total=9.93 buffer30=6.99 buffer_native=6.99 frames=128 rss_mib=695 rc=0 sha=825007a10c6ac4af
+  block  P  first=3.13 f16=3.65 total=8.89 buffer30=4.74 buffer_native=4.73 frames=128 rss_mib=555 rc=0 sha=825007a10c6ac4af
+  copy   P  first=3.24 f16=3.74 total=9.02 buffer30=4.83 buffer_native=4.83 frames=128 rss_mib=553 rc=0 sha=825007a10c6ac4af
+  block     first=5.12 f16=5.28 total=9.96 buffer30=7.14 buffer_native=7.14 frames=128 rss_mib=690 rc=0 sha=825007a10c6ac4af
+  copy      first=5.03 f16=5.23 total=10.04 buffer30=7.15 buffer_native=7.15 frames=128 rss_mib=694 rc=0 sha=825007a10c6ac4af
+  block  P  first=3.13 f16=3.68 total=9.29 buffer30=5.11 buffer_native=5.10 frames=128 rss_mib=552 rc=0 sha=825007a10c6ac4af
+  copy   P  first=3.21 f16=3.77 total=10.32 buffer30=6.11 buffer_native=6.11 frames=128 rss_mib=553 rc=0 sha=825007a10c6ac4af
+  block     first=5.97 f16=6.21 total=11.21 buffer30=8.14 buffer_native=8.14 frames=128 rss_mib=694 rc=0 sha=825007a10c6ac4af
+  copy      first=5.30 f16=5.56 total=10.57 buffer30=7.51 buffer_native=7.50 frames=128 rss_mib=693 rc=0 sha=825007a10c6ac4af
+  block  P  first=3.19 f16=3.75 total=9.53 buffer30=5.37 buffer_native=5.36 frames=128 rss_mib=557 rc=0 sha=825007a10c6ac4af
+  copy   P  first=3.26 f16=3.80 total=9.25 buffer30=5.07 buffer_native=5.06 frames=128 rss_mib=556 rc=0 sha=825007a10c6ac4af
+  split block:
+    file=/home/sal/vvf/target/msc-work/iphone-block.vvf dims=1440x1920 frames=128 tile=256x256 window_frames=64 tiles=48 windows=2
+    probe_wall_s=34.162 (includes the extra no-cursor evaluation)
+    mode,bricks,samples,bytes,gates_per_pixel_window,read_s,stream_s,parse_s,evaluate_s,evaluate_nocursor_s,ns_per_sample_decode,cursor_mismatched_bricks
+    keyed-block-samples,69,258736128,78245616,0.00,0.014,19.705,0.000,0.000,0.000,76.2,0
+    programme,27,95158272,43446753,1.09,0.007,0.000,11.431,1.386,1.478,134.8,0
+  split copy:
+    file=/home/sal/vvf/target/iwc-work/iphone-copy.vvf dims=1440x1920 frames=128 tile=256x256 window_frames=64 tiles=48 windows=2
+    probe_wall_s=35.050 (includes the extra no-cursor evaluation)
+    mode,bricks,samples,bytes,gates_per_pixel_window,read_s,stream_s,parse_s,evaluate_s,evaluate_nocursor_s,ns_per_sample_decode,cursor_mismatched_bricks
+    keyed-copy-block-samples,69,258736128,78256057,0.00,0.014,20.697,0.000,0.000,0.000,80.0,0
+    programme,27,95158272,43446753,1.09,0.008,0.000,11.338,1.364,1.493,133.6,0
+== 4k30 copy encode 23:23:43 load=3.90
+== 4k30 23:41:12 load=7.03
+  copy  encode 1049.44 7695.14 1017492 bytes=353711122 source_sha256=60e02026d96e893e
+  block encode 1238.15 9068.67 969264 bytes=355519371 source_sha256=60e02026d96e893e
+  block     first=5.97 f16=6.44 total=94.18 buffer30=70.22 buffer_native=64.35 frames=720 rss_mib=1865 rc=0 sha=60e02026d96e893e
+  copy      first=4.00 f16=4.57 total=74.28 buffer30=50.34 buffer_native=44.44 frames=720 rss_mib=1864 rc=0 sha=60e02026d96e893e
+  block  P  first=1.03 f16=2.32 total=79.23 buffer30=55.26 buffer_native=49.27 frames=720 rss_mib=2124 rc=0 sha=60e02026d96e893e
+  copy   P  first=0.91 f16=1.72 total=61.78 buffer30=37.81 buffer_native=31.83 frames=720 rss_mib=2086 rc=0 sha=60e02026d96e893e
+  block     first=6.87 f16=7.39 total=94.14 buffer30=70.18 buffer_native=64.30 frames=720 rss_mib=1864 rc=0 sha=60e02026d96e893e
+  copy      first=3.99 f16=4.49 total=75.79 buffer30=51.83 buffer_native=45.91 frames=720 rss_mib=1864 rc=0 sha=60e02026d96e893e
+  block  P  first=0.93 f16=2.06 total=78.10 buffer30=54.13 buffer_native=48.14 frames=720 rss_mib=2183 rc=0 sha=60e02026d96e893e
+  copy   P  first=1.09 f16=1.83 total=65.68 buffer30=41.71 buffer_native=35.72 frames=720 rss_mib=2060 rc=0 sha=60e02026d96e893e
+== done 23:51:35

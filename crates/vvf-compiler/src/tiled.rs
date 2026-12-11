@@ -295,6 +295,7 @@ pub fn compile_brick_ranked_paths(
     entropy_coding: bool,
     path: crate::coded::RankPath,
 ) -> Result<(Vec<u8>, Option<crate::coded::WinnerMeasurement>, BrickPaths), Error> {
+    let path = crate::coded::effective_path(path, entropy_coding, options.pixels.max_error == 0);
     if path == crate::coded::RankPath::Samples {
         let started = std::time::Instant::now();
         let bytes = crate::coded::encode_ranked_samples(video, limits)?;

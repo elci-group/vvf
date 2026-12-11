@@ -1,0 +1,35 @@
+== A. encoder identity 19:19:49 pkg=56C
+  4k-ip.vvf bytes=48441734 wall/user/rss_kib=110.46 761.92 938052 candidates programme=270/0/174.7s replan=0/0/0.0s samples=270/270/64.5s replan_skipped=270 ranked=0 skipped_pl
+  identical to 4k-g.vvf
+== B. --no-programme encodes 19:21:40
+  4k-np.vvf bytes=48441734 wall/user/rss_kib=66.71 413.85 640868 candidates programme=0/0/0.0s replan=0/0/0.0s samples=270/270/67.0s replan_skipped=0 ranked=0 skipped_planner=
+  decode=921f3bf2750765c8 (want 921f3bf2750765c8) g_bytes=48441734
+  iphone-np.vvf bytes=119593905 wall/user/rss_kib=40.52 267.99 518300 candidates programme=0/0/0.0s replan=0/0/0.0s samples=96/96/67.6s replan_skipped=0 ranked=0 skipped_planner=0 
+  decode=825007a10c6ac4af (want 825007a10c6ac4af) g_bytes=119582843
+  4k30-np.vvf bytes=337561799 wall/user/rss_kib=385.70 2424.90 646524 candidates programme=0/0/0.0s replan=0/0/0.0s samples=1620/1620/411.3s replan_skipped=0 ranked=0 skipped_plann
+  decode=60e02026d96e893e (want 60e02026d96e893e) g_bytes=337507269
+== C. serial cycles 19:30:38
+== serial cycles 19:30:38 load=7.15
+r1 4k-g.vvf base out=921f3bf2750765c8 pcount wall=15.910 instructions=154311296739 cycles=46921414561 branch_misses=202321125 branches=17274160157 
+r1 4k-g.vvf inplace out=921f3bf2750765c8 pcount wall=13.369 instructions=146211208094 cycles=37197955198 branch_misses=202675222 branches=16995717749 
+r1 iphone-g.vvf base out=825007a10c6ac4af pcount wall=15.936 instructions=185328227430 cycles=59978095469 branch_misses=471063821 branches=21818457880 
+r1 iphone-g.vvf inplace out=825007a10c6ac4af pcount wall=14.417 instructions=185601517470 cycles=53086522365 branch_misses=470048204 branches=21974738259 
+r1 4k30-g.vvf base out=60e02026d96e893e pcount wall=91.935 instructions=971237353461 cycles=296641657785 branch_misses=1444808496 branches=110156192632 
+r1 4k30-g.vvf inplace out=60e02026d96e893e pcount wall=80.158 instructions=924627220097 cycles=239546079375 branch_misses=1435436328 branches=108160481291 
+r2 4k-g.vvf base out=921f3bf2750765c8 pcount wall=15.853 instructions=154311290580 cycles=46805574410 branch_misses=203173519 branches=17274160243 
+r2 4k-g.vvf inplace out=921f3bf2750765c8 pcount wall=13.167 instructions=146211209507 cycles=37025250379 branch_misses=202791117 branches=16995717662 
+r2 iphone-g.vvf base out=825007a10c6ac4af pcount wall=15.663 instructions=185328226714 cycles=60016705737 branch_misses=470962329 branches=21818457324 
+r2 iphone-g.vvf inplace out=825007a10c6ac4af pcount wall=14.304 instructions=185601516616 cycles=53157489559 branch_misses=470196668 branches=21974737617 
+r2 4k30-g.vvf base out=60e02026d96e893e pcount wall=95.688 instructions=971237330421 cycles=295995036011 branch_misses=1438191510 branches=110156190079 
+r2 4k30-g.vvf inplace out=60e02026d96e893e pcount wall=80.043 instructions=924627219809 cycles=239627548292 branch_misses=1433304699 branches=108160481228 
+r3 4k-g.vvf base out=921f3bf2750765c8 pcount wall=15.908 instructions=154311296774 cycles=46938220771 branch_misses=202227238 branches=17274160224 
+r3 4k-g.vvf inplace out=921f3bf2750765c8 pcount wall=13.313 instructions=146211209321 cycles=37324249515 branch_misses=202565947 branches=16995717648 
+r3 iphone-g.vvf base out=825007a10c6ac4af pcount wall=15.446 instructions=185328227230 cycles=60001255946 branch_misses=471127378 branches=21818457327 
+r3 iphone-g.vvf inplace out=825007a10c6ac4af pcount wall=15.367 instructions=185601513556 cycles=53293127270 branch_misses=470171970 branches=21974736568 
+r3 4k30-g.vvf base out=60e02026d96e893e pcount wall=95.158 instructions=971237347511 cycles=294991584387 branch_misses=1437884632 branches=110156189937 
+r3 4k30-g.vvf inplace out=60e02026d96e893e pcount wall=80.157 instructions=924627217663 cycles=240327094091 branch_misses=1433246433 branches=108160481538 
+== done 19:42:20
+== D1. pacer 4K 128 f, cool start 19:42:20
+base start_C=51 load=1.27 waited=280s wall=2.84 user=21.94 rss_mib=306 end_C=58 | pacer frames=128/128 first=0.218 total=2.828 startup_for_24=0.218 late_24_at_1s=0 startup_for_30=0.218 late_30_at_1s=0 worst_30frame_fps=40.0 mean_fps=48.7
+inplace start_C=51 load=1.11 waited=147s wall=3.04 user=21.51 rss_mib=402 end_C=59 | pacer frames=128/128 first=0.209 total=3.033 startup_for_24=0.209 late_24_at_1s=0 startup_for_30=0.209 late_30_at_1s=0 worst_30frame_fps=40.5 mean_fps=45.0
+inplace start_C=51 load=1.22 waited=61s wall=3.03 user=21.48 rss_mib=401 end_C=58 | pacer frames=128/128 first=0.234 total=3.026 startup_for_24=0.234 late_24_at_1s=0 startup_for_30=0.234 late_30_at_1s=0 worst_30frame_fps=36.6 mean_fps=45.5

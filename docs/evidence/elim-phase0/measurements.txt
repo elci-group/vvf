@@ -1,0 +1,53 @@
+# VVF-ELIM-001 Phase 0 measurements, 2026-12-10 18:43-19:05 (machine warm after the 30 s encode; no weft process)
+
+## Per-window census of target/rt30/full/4k30-g.vvf (examples/nx_windows)
+window	frames	bytes	bytes_per_frame_MB	keys	modes
+0	64	24796079	0.39	135	{"golomb8-block-samples": 135}
+1	64	23643431	0.37	135	{"golomb8-block-samples": 135}
+2	64	24071075	0.38	135	{"golomb8-block-samples": 135}
+3	64	26435562	0.41	135	{"golomb8-block-samples": 135}
+4	64	40243551	0.63	133	{"golomb8-block-samples": 133, "programme": 2}
+5	64	49360233	0.77	133	{"golomb8-block-samples": 133, "programme": 2}
+6	64	27362575	0.43	134	{"golomb8-block-samples": 134, "programme": 1}
+7	64	29949503	0.47	135	{"golomb8-block-samples": 135}
+8	64	25888040	0.40	134	{"golomb8-block-samples": 134, "programme": 1}
+9	64	28755244	0.45	135	{"golomb8-block-samples": 135}
+10	64	28756557	0.45	134	{"golomb8-block-samples": 134, "programme": 1}
+11	16	8232395	0.51	134	{"golomb8-block-samples": 134, "programme": 1}
+
+## Key frames' share of samples-brick decode (nx_windows --keys 48, serial, pinned to P-core 2)
+4k30-g: sampled_bricks=48 key_frames=48 predicted_frames=2880 key_share_of_time=6.9% key_frame_cost_vs_predicted=4.43x
+4k-g:   sampled_bricks=48 key_frames=48 predicted_frames=3024 key_share_of_time=7.9% key_frame_cost_vs_predicted=5.44x
+
+## Per-window delivery rate, 30 s progressive decode, 8 workers (pacetrace; traces in this directory)
+run 1: total=28.27s mean=25.6fps worst30 ends f348 (10.0fps) | w0:45 w1:47 w2:45 w3:28 w4:22 w5:12 w6:22 w7:19 w8:29 w9:29 w10:26 w11:26
+run 2: total=25.21s mean=28.8fps worst30 ends f320 (17.3fps) | w0:33 w1:34 w2:37 w3:36 w4:26 w5:22 w6:22 w7:26 w8:30 w9:31 w10:28 w11:26
+
+## Profile of the current decoder (batched copy spans, RT30 row buffers): psample, serial, P-core 2; binary target/nx/vvf-prof; bin.py from nx-phase0 (prediction rule includes neighbours/start_row/rct)
+### 4k-g
+samples=236978
+ 29.11%  prediction (neighbours, median, activity, colour transform)
+ 19.10%  range decoder (adaptive bit)
+ 19.01%  block loop (choice, flags, copy regions, walk)
+ 12.76%  residual code (sized / trees, contexts, bias)
+ 12.12%  frame loop / key frames (Samples::code)
+  7.01%  outside binary (libc memcpy/memset, vdso)
+  0.88%  brick framing, CRC, placement, output
+  0.02%  other
+### 4k30-g
+samples=1494464
+ 27.24%  prediction (neighbours, median, activity, colour transform)
+ 20.06%  range decoder (adaptive bit)
+ 18.16%  block loop (choice, flags, copy regions, walk)
+ 14.25%  residual code (sized / trees, contexts, bias)
+ 11.74%  frame loop / key frames (Samples::code)
+  6.17%  outside binary (libc memcpy/memset, vdso)
+  1.21%  programme bricks (gates)
+  0.95%  brick framing, CRC, placement, output
+  0.21%  other
+### prediction by function (share of all samples)
+4k-g   activity=9.8% neighbours=9.5% start_row=6.3% med=3.6% gradient=2.1% rct=1.0% predicted=0.5% prediction=0.5%
+4k30-g activity=9.3% neighbours=9.1% start_row=5.6% med=3.4% gradient=2.1% rct=0.9% prediction=0.5% predicted=0.5%
+
+## x86-64-v3 build of the same tree, serial 4k-g, P-core 2, pcount (3 interleaved rounds)
+default: cycles 46.88/46.92/47.18 G, instructions 154.31 G; v3: cycles 45.58/45.65/45.65 G, instructions 143.19 G; both out=921f3bf2750765c8

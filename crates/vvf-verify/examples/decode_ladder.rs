@@ -7,7 +7,7 @@
 //!
 //! ```text
 //! taskset -c CPU cargo run --release -p vvf-verify --features microprofile \
-//!     --example decode_ladder -- FILE.vvf [--bricks N] [--rounds R]
+//!     --example decode_ladder -- FILE.vvf [--bricks N] [--rounds R] [--only A,B] [--knockout]
 //! ```
 //!
 //! With `--programme`, takes programme bricks instead, and adds a row for
@@ -22,7 +22,7 @@
 use std::collections::BTreeMap;
 use std::fs::File;
 use std::io::BufReader;
-use vvf_container::coded::microprofile::decode_ladder;
+use vvf_container::coded::microprofile::{decode_ladder, knockout_ladder};
 use vvf_container::coded::{coded_mode, decode_samples_range};
 use std::time::Instant;
 use vvf_container::tiled::{parse_brick, TiledFile};
@@ -41,6 +41,14 @@ fn main() {
     };
     let (max_bricks, rounds) = (opt("--bricks", 8), opt("--rounds", 3));
     let programme = args.iter().any(|a| a == "--programme");
+    // VVF-R2S-001 P0b: the knockout ladder of the 8×8 copy decoder instead.
+    let knockout = args.iter().any(|a| a == "--knockout");
+    let mut knocks: Vec<(&'static str, u64, u128, u128)> = Vec::new();
+    let only: Vec<&str> = args
+        .iter()
+        .position(|a| a == "--only")
+        .and_then(|i| args.get(i + 1))
+        .map_or(Vec::new(), |v| v.split(',').collect());
     let limits = Limits {
         max_file_bytes: usize::MAX / 4,
         max_output_bytes: 4 << 30,
@@ -54,7 +62,10 @@ fn main() {
     let samples: Vec<usize> = (0..plan.brick_count())
         .filter(|&b| {
             let bytes = file.brick_bytes(b, &limits).expect("brick");
-            let samples = matches!(coded_mode(&bytes), Some("samples" | "keyed-samples"));
+            let samples = matches!(
+                coded_mode(&bytes),
+                Some("samples" | "keyed-samples" | "block-samples" | "keyed-block-samples" | "copy-block-samples" | "keyed-copy-block-samples" | "copy8-block-samples" | "keyed-copy8-block-samples" | "lean8-block-samples" | "keyed-lean8-block-samples" | "golomb8-block-samples" | "keyed-golomb8-block-samples")
+            );
             samples != programme
         })
         .collect();
@@ -62,7 +73,7 @@ fn main() {
     let chosen: Vec<usize> = samples.iter().copied().step_by(step).take(max_bricks).collect();
     let mut order: Vec<&'static str> = Vec::new();
     // Per variant: bytes, nanoseconds, cost parts, pixel counts.
-    type Sum = (u64, u128, [u64; 3], [u64; 3]);
+    type Sum = (u64, u128, [u64; 4], [u64; 5]);
     let mut sums: BTreeMap<&'static str, Sum> = BTreeMap::new();
     let mut pixels = 0u64;
     for &brick in &chosen {
@@ -101,23 +112,51 @@ fn main() {
             frames,
         };
         pixels += rect.pixels() as u64 * u64::from(end - start);
-        for row in decode_ladder(&video, rounds).expect("ladder") {
+        if knockout {
+            for (i, row) in knockout_ladder(&video, rounds).expect("knockout").into_iter().enumerate() {
+                if knocks.len() <= i {
+                    knocks.push((row.name, 0, 0, 0));
+                }
+                knocks[i].1 += row.bytes;
+                knocks[i].2 += row.nanos;
+                knocks[i].3 += row.key_nanos;
+            }
+            eprintln!("brick {brick} done");
+            continue;
+        }
+        for row in decode_ladder(&video, rounds, &only).expect("ladder") {
             if !sums.contains_key(row.variant) {
                 order.push(row.variant);
             }
             let s = sums.entry(row.variant).or_default();
             s.0 += row.bytes;
             s.1 += row.nanos;
-            for i in 0..3 {
+            for i in 0..4 {
                 s.2[i] += row.parts[i];
+            }
+            for i in 0..5 {
                 s.3[i] += row.counts[i];
             }
         }
         eprintln!("brick {brick} done");
     }
+    if knockout {
+        println!("file={path} bricks={} pixels={pixels} rounds={rounds} decoder=block16+zflag+copy8", chosen.len());
+        println!("row\tcoded_bytes\tdecode_ns_per_px\tsaved_vs_full\tkey_frame_ns_per_px_of_all");
+        let full = knocks[0].2 as f64;
+        for (name, bytes, ns, key) in &knocks {
+            println!(
+                "{name}\t{bytes}\t{:.2}\t{:+.1}%\t{:.2}",
+                *ns as f64 / pixels as f64,
+                100.0 * (1.0 - *ns as f64 / full),
+                *key as f64 / pixels as f64
+            );
+        }
+        return;
+    }
     let (today_bytes, today_ns, _, _) = sums["today"];
     println!("file={path} bricks={} pixels={pixels} rounds={rounds}", chosen.len());
-    println!("variant\tbytes\tsize_vs_today\tdecode_ns_per_px\tspeedup\tchoice_B\tflag_B\ttree_B\tzero_px\ttemporal_px");
+    println!("variant\tbytes\tsize_vs_today\tdecode_ns_per_px\tspeedup\tchoice_B\tflag_B\ttree_B\tblock_bits_B\tzero_px\ttemporal_px\tcopy_px\tzero_block_px");
     for name in order {
         let (b, ns, parts, counts) = sums[name];
         let size = if b == 0 {
@@ -127,14 +166,17 @@ fn main() {
         };
         let share = |n: u64| if counts[0] == 0 { "-".to_string() } else { format!("{:.1}%", 100.0 * n as f64 / counts[0] as f64) };
         println!(
-            "{name}\t{b}\t{size}\t{:.2}\t{:.2}x\t{}\t{}\t{}\t{}\t{}",
+            "{name}\t{b}\t{size}\t{:.2}\t{:.2}x\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
             ns as f64 / pixels as f64,
             today_ns as f64 / ns as f64,
             parts[0],
             parts[1],
             parts[2],
+            parts[3],
             share(counts[1]),
-            share(counts[2])
+            share(counts[2]),
+            share(counts[3]),
+            share(counts[4])
         );
     }
 }

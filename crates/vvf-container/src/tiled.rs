@@ -493,10 +493,7 @@ impl<R: Read + Seek> vvf_core::tiled::BrickSource for TiledFile<R> {
 /// Whether a brick is version 13 samples (or the research block-samples
 /// modes), which decode frame by frame.
 fn streams(bytes: &[u8]) -> bool {
-    matches!(
-        crate::coded::coded_mode(bytes),
-        Some("samples" | "keyed-samples" | "block-samples" | "keyed-block-samples")
-    )
+    crate::coded::coded_mode(bytes).is_some_and(crate::coded::is_samples_mode)
 }
 
 /// [`TiledFile::stream_brick`] for a samples brick: the header must match the

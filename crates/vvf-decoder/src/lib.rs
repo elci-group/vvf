@@ -6,6 +6,7 @@
 #[cfg(feature = "acceleration")]
 pub mod accelerated;
 mod blocks;
+mod carry;
 pub mod cidm;
 pub mod hdls;
 pub mod hdls_paged;
@@ -13,6 +14,7 @@ pub mod hdls_scoped;
 #[cfg(feature = "mesut")]
 mod mesut_backend;
 pub mod property_video;
+pub mod profile;
 pub mod ssp;
 pub mod temporal;
 pub mod tiled;
@@ -40,6 +42,9 @@ pub struct Decoder {
     scene: std::sync::Arc<Scene>,
     limits: Limits,
     gate_cursor: bool,
+    /// When set, whole-picture field-only sequences use [`carry`] (frame
+    /// carry, VVF-WEFT-001 path D2).
+    carry: bool,
     /// When set, full-width field-only requests use [`blocks::BlockPlan`].
     block_headers: bool,
     blocks: std::sync::Arc<blocks::BlockPlan>,
@@ -89,6 +94,7 @@ impl Decoder {
             scene: std::sync::Arc::new(scene),
             limits,
             gate_cursor: true,
+            carry: std::env::var_os("VVF_NO_CARRY").is_none(),
             block_headers: true,
             blocks,
             #[cfg(feature = "mesut")]
@@ -110,6 +116,16 @@ impl Decoder {
     #[doc(hidden)]
     pub fn with_gate_cursor(mut self, enabled: bool) -> Self {
         self.gate_cursor = enabled;
+        self
+    }
+
+    /// Ablation switch for frame-carry sequence decoding (VVF-WEFT-001).
+    /// Output, accepted requests and work charges are identical either way;
+    /// only evaluation speed and scratch differ. `VVF_NO_CARRY=1` turns it
+    /// off for every decoder, including the tiled decoder's bricks.
+    #[doc(hidden)]
+    pub fn with_carry(mut self, enabled: bool) -> Self {
+        self.carry = enabled;
         self
     }
 
@@ -188,6 +204,15 @@ impl Decoder {
             height: self.programme().height,
         };
         let retained = checked_add(checked_add(frame_bytes, outer_bytes)?, scratch_bytes)?;
+        if let Some(frames) = self.carry_frames(start, end, frames_count, retained)? {
+            return Ok(Video {
+                width: self.programme().width,
+                height: self.programme().height,
+                timebase_num: self.programme().timebase_num,
+                timebase_den: self.programme().timebase_den,
+                frames,
+            });
+        }
         let mut cursor = self.gate_cursor(rectangle, frames_count, retained)?;
         for timestamp in start..end {
             frames.push(self.region_with(timestamp, rectangle, &mut work, cursor.as_mut())?);
@@ -228,6 +253,39 @@ impl Decoder {
 
     fn region(&self, timestamp: u32, rectangle: Rect, work: &mut usize) -> Result<Vec<Rgb>, Error> {
         self.region_with(timestamp, rectangle, work, None)
+    }
+
+    /// Frame-carry decoding of a whole-picture sequence, when enabled,
+    /// worthwhile (field-only, at least two ticks) and affordable: its
+    /// scratch bound must fit in the output byte limit beside the `retained`
+    /// bytes the request already accounts. Declining never changes output.
+    /// Work is checked as the per-pixel path charges it, so the same
+    /// requests are accepted and refused.
+    fn carry_frames(
+        &self,
+        start: u32,
+        end: u32,
+        frames: usize,
+        retained: usize,
+    ) -> Result<Option<Vec<Vec<Rgb>>>, Error> {
+        if !self.carry || frames < 2 || !self.scene.is_field_only() {
+            return Ok(None);
+        }
+        let programme = self.programme();
+        if checked_add(retained, carry::scratch_bound(programme)?)? > self.limits.max_output_bytes {
+            return Ok(None);
+        }
+        if carry::sequence_work(programme, start, end)? > self.limits.max_work {
+            return Err(Error::Limit("decode work"));
+        }
+        let mut output = reserve(frames)?;
+        carry::sequence(programme, start, end, |frame| {
+            let mut copy = reserve(frame.len())?;
+            copy.extend_from_slice(frame);
+            output.push(copy);
+            Ok(())
+        })?;
+        Ok(Some(output))
     }
 
     /// A gate cursor for `frames` sequential requests over `rectangle`, when

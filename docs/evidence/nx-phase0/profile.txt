@@ -1,0 +1,87 @@
+# VVF-NX-001 knockout follow-up, 2026-12-10 ~14:52-14:55, load 3.7-5.8 (after a reboot)
+# Serial decode (--workers 1) pinned to P-core CPU 2, sampled with target/rt30/tools/psample (cycles, user space, setarch -R).
+# Binary: target/rt30/vvf-prof (line-tables build of the tree at 12:45). Binning: bin.py in this directory.
+
+## target/r2s-work/4k-c8.vvf (copy 8, estimate cut rule, bias; period 500k)
+wall=22.89 user=18.81
+psample samples=170896 lost_records=0
+samples=170896
+ 37.63%  residual code (sized / trees, contexts, bias)
+ 21.24%  range decoder (adaptive bit)
+ 14.96%  prediction (neighbours, median, activity, colour transform)
+  8.40%  block loop (choice, flags, copy regions, walk)
+  7.77%  frame loop / key frames (Samples::code)
+  4.63%  outside binary (libc memcpy/memset, vdso)
+  4.42%  programme bricks (gates)
+  0.51%  brick framing, CRC, placement, output
+  0.44%  other
+
+## target/r2s-work/iphone-c8.vvf (copy 8, estimate cut rule, bias; period 500k)
+wall=25.79 user=24.10
+psample samples=208826 lost_records=0
+samples=208826
+ 33.44%  residual code (sized / trees, contexts, bias)
+ 28.19%  range decoder (adaptive bit)
+ 16.31%  programme bricks (gates)
+ 11.79%  prediction (neighbours, median, activity, colour transform)
+  4.68%  frame loop / key frames (Samples::code)
+  2.87%  block loop (choice, flags, copy regions, walk)
+  1.73%  outside binary (libc memcpy/memset, vdso)
+  0.81%  brick framing, CRC, placement, output
+  0.18%  other
+
+## target/rt30/full/4k-g.vvf (copy 8, cut rule none, golomb: modes 11/12; period 200k)
+wall=10.99 user=8.08
+psample samples=190885 lost_records=0
+samples=190885
+ 22.35%  range decoder (adaptive bit)
+ 22.15%  block loop (choice, flags, copy regions, walk)
+ 16.21%  prediction (neighbours, median, activity, colour transform)
+ 16.14%  residual code (sized / trees, contexts, bias)
+ 12.21%  frame loop / key frames (Samples::code)
+  9.80%  outside binary (libc memcpy/memset, vdso)
+  1.11%  brick framing, CRC, placement, output
+  0.03%  other
+
+## target/rt30/full/iphone-g.vvf (copy 8, cut rule none, golomb: modes 11/12; period 200k)
+wall=13.48 user=11.90
+psample samples=266812 lost_records=0
+samples=266812
+ 31.18%  range decoder (adaptive bit)
+ 24.74%  residual code (sized / trees, contexts, bias)
+ 15.54%  block loop (choice, flags, copy regions, walk)
+ 11.90%  prediction (neighbours, median, activity, colour transform)
+  8.80%  frame loop / key frames (Samples::code)
+  3.78%  programme bricks (gates)
+  2.16%  outside binary (libc memcpy/memset, vdso)
+  1.80%  brick framing, CRC, placement, output
+  0.09%  other
+
+# Output hashes: every 4K decode 921f3bf2750765c8, every phone decode 825007a10c6ac4af (source).
+
+# Research-decoder knockout ladder (decode_ladder --knockout, run 01:11 in target/r2s-work/p1.sh; copied from p1.log)
+== knockout ladder (P-core pinned) 01:11:21
+-- 4k-c8
+file=/home/sal/vvf/target/r2s-work/4k-c8.vvf bricks=8 pixels=33554432 rounds=3 decoder=block16+zflag+copy8
+row	coded_bytes	decode_ns_per_px	saved_vs_full	key_frame_ns_per_px_of_all
+full	899319	18.61	+0.0%	1.17
+free predictions	899319	14.38	+22.8%	0.93
+free zero-flag coding	518952	18.31	+1.6%	1.19
+free colour-tree coding	449004	17.99	+3.4%	1.21
+free choice+copy-map coding	878636	19.34	-3.9%	1.21
+free key-frame coding	851491	18.92	-1.6%	0.79
+free all coding	40	16.77	+9.9%	0.78
+free all coding+predictions	40	12.38	+33.5%	0.51
+no-bias codec	894224	16.87	+9.4%	1.03
+-- iphone-c8
+file=/home/sal/vvf/target/r2s-work/iphone-c8.vvf bricks=8 pixels=30408704 rounds=3 decoder=block16+zflag+copy8
+row	coded_bytes	decode_ns_per_px	saved_vs_full	key_frame_ns_per_px_of_all
+full	9319167	83.53	+0.0%	1.60
+free predictions	9319167	55.96	+33.0%	1.18
+free zero-flag coding	6720787	78.95	+5.5%	1.61
+free colour-tree coding	2734025	65.32	+21.8%	1.61
+free choice+copy-map coding	9314790	83.47	+0.1%	1.60
+free key-frame coding	9188149	82.89	+0.8%	1.05
+free all coding	40	60.06	+28.1%	1.05
+free all coding+predictions	40	32.30	+61.3%	0.60
+no-bias codec	9263885	71.50	+14.4%	1.39

@@ -1,0 +1,43 @@
+== 4k-block 21:19:54 load=19.02
+file=target/msc-work/4k-block.vvf bricks=8 pixels=33554432 rounds=3
+variant	bytes	size_vs_today	decode_ns_per_px	speedup	choice_B	flag_B	tree_B	block_bits_B	zero_px	temporal_px	copy_px	zero_block_px
+today	2888337	+0.00%	445.63	1.00x	0	0	0	0	-	-	-	-
+block16+zflag	2530099	-12.40%	111.41	4.00x	65376	961523	1489198	0	89.6%	69.4%	0.0%	0.0%
+block16+zflag+copy	2519688	-12.76%	72.57	6.14x	64305	949819	1487260	6560	41.7%	21.8%	47.9%	0.0%
+block16+zflag+copy8	2515592	-12.91%	76.07	5.86x	64305	934127	1483876	21678	33.4%	15.4%	56.2%	0.0%
+block16+zflag+copy16	2519696	-12.76%	102.74	4.34x	64305	949819	1487260	6560	41.7%	21.8%	47.9%	0.0%
+block16+zflag+copy32	2524318	-12.60%	107.80	4.13x	64945	956627	1488735	1889	52.3%	32.2%	37.3%	0.0%
+predict_both only	0	-	106.17	4.20x	0	0	0	0	-	-	-	-
+predict temporal only	0	-	60.88	7.32x	0	0	0	0	-	-	-	-
+predict spatial only	0	-	59.30	7.52x	0	0	0	0	-	-	-	-
+predict temporal fast	0	-	35.66	12.50x	0	0	0	0	-	-	-	-
+predict spatial fast	0	-	34.52	12.91x	0	0	0	0	-	-	-	-
+== 4k-today 21:24:01 load=14.29
+file=target/msc-work/4k-today.vvf bricks=8 pixels=33554432 rounds=3
+variant	bytes	size_vs_today	decode_ns_per_px	speedup	choice_B	flag_B	tree_B	block_bits_B	zero_px	temporal_px	copy_px	zero_block_px
+today	1673943	+0.00%	458.52	1.00x	0	0	0	0	-	-	-	-
+block16+zflag	1353939	-19.12%	120.92	3.79x	86225	704464	552410	0	94.3%	81.9%	0.0%	0.0%
+block16+zflag+copy	1337250	-20.11%	68.90	6.65x	85426	686253	550503	6670	38.9%	26.7%	55.4%	0.0%
+block16+zflag+copy8	1332621	-20.39%	65.25	7.03x	85426	671737	547774	19426	31.1%	20.5%	63.2%	0.0%
+block16+zflag+copy16	1337262	-20.11%	77.95	5.88x	85426	686253	550503	6670	38.9%	26.7%	55.4%	0.0%
+block16+zflag+copy32	1343744	-19.73%	87.29	5.25x	85888	694970	551864	2223	50.5%	38.2%	43.8%	0.0%
+predict_both only	0	-	90.18	5.08x	0	0	0	0	-	-	-	-
+predict temporal only	0	-	47.34	9.69x	0	0	0	0	-	-	-	-
+predict spatial only	0	-	47.97	9.56x	0	0	0	0	-	-	-	-
+predict temporal fast	0	-	31.64	14.49x	0	0	0	0	-	-	-	-
+predict spatial fast	0	-	36.49	12.57x	0	0	0	0	-	-	-	-
+== iphone-block 21:27:57 load=17.24
+file=target/msc-work/iphone-block.vvf bricks=8 pixels=30408704 rounds=3
+variant	bytes	size_vs_today	decode_ns_per_px	speedup	choice_B	flag_B	tree_B	block_bits_B	zero_px	temporal_px	copy_px	zero_block_px
+today	9570944	+0.00%	501.14	1.00x	0	0	0	0	-	-	-	-
+block16+zflag	9319891	-2.62%	172.90	2.90x	133119	2599223	6561164	0	62.2%	5.6%	0.0%	0.0%
+block16+zflag+copy	9319747	-2.62%	184.93	2.71x	133110	2599117	6561037	82	62.2%	5.6%	0.1%	0.0%
+block16+zflag+copy8	9319167	-2.63%	187.49	2.67x	133110	2598341	6560319	928	61.9%	5.5%	0.3%	0.0%
+block16+zflag+copy16	9319745	-2.62%	191.55	2.62x	133110	2599117	6561037	82	62.2%	5.6%	0.1%	0.0%
+block16+zflag+copy32	9319924	-2.62%	181.76	2.76x	133119	2599223	6561164	24	62.2%	5.6%	0.0%	0.0%
+predict_both only	0	-	118.02	4.25x	0	0	0	0	-	-	-	-
+predict temporal only	0	-	69.20	7.24x	0	0	0	0	-	-	-	-
+predict spatial only	0	-	57.10	8.78x	0	0	0	0	-	-	-	-
+predict temporal fast	0	-	61.72	8.12x	0	0	0	0	-	-	-	-
+predict spatial fast	0	-	47.13	10.63x	0	0	0	0	-	-	-	-
+== done 21:33:19

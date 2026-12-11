@@ -1,0 +1,1156 @@
+20:31:24 162821 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+166126 /usr/bin/time -f phone-afro30 wall=%es cpu=%Us+%Ss rss=%MKB timeout 300 ./target/release/vvf decode target/r2s-wo
+166130 timeout 300 ./target/release/vvf decode target/r2s-work/iphone-c8.vvf --window-frames 64 --max-output-bytes 10737
+166131 ./target/release/vvf decode target/r2s-work/iphone-c8.vvf --window-frames 64 --max-output-bytes 1073741824 --afro
+20:31:26 162821 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+166126 /usr/bin/time -f phone-afro30 wall=%es cpu=%Us+%Ss rss=%MKB timeout 300 ./target/release/vvf decode target/r2s-wo
+166130 timeout 300 ./target/release/vvf decode target/r2s-work/iphone-c8.vvf --window-frames 64 --max-output-bytes 10737
+166131 ./target/release/vvf decode target/r2s-work/iphone-c8.vvf --window-frames 64 --max-output-bytes 1073741824 --afro
+20:31:28 162821 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+166126 /usr/bin/time -f phone-afro30 wall=%es cpu=%Us+%Ss rss=%MKB timeout 300 ./target/release/vvf decode target/r2s-wo
+166130 timeout 300 ./target/release/vvf decode target/r2s-work/iphone-c8.vvf --window-frames 64 --max-output-bytes 10737
+166131 ./target/release/vvf decode target/r2s-work/iphone-c8.vvf --window-frames 64 --max-output-bytes 1073741824 --afro
+20:31:30 162821 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+166126 /usr/bin/time -f phone-afro30 wall=%es cpu=%Us+%Ss rss=%MKB timeout 300 ./target/release/vvf decode target/r2s-wo
+166130 timeout 300 ./target/release/vvf decode target/r2s-work/iphone-c8.vvf --window-frames 64 --max-output-bytes 10737
+166131 ./target/release/vvf decode target/r2s-work/iphone-c8.vvf --window-frames 64 --max-output-bytes 1073741824 --afro
+20:31:32 162821 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+166126 /usr/bin/time -f phone-afro30 wall=%es cpu=%Us+%Ss rss=%MKB timeout 300 ./target/release/vvf decode target/r2s-wo
+166130 timeout 300 ./target/release/vvf decode target/r2s-work/iphone-c8.vvf --window-frames 64 --max-output-bytes 10737
+166131 ./target/release/vvf decode target/r2s-work/iphone-c8.vvf --window-frames 64 --max-output-bytes 1073741824 --afro
+20:31:34 162821 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+166126 /usr/bin/time -f phone-afro30 wall=%es cpu=%Us+%Ss rss=%MKB timeout 300 ./target/release/vvf decode target/r2s-wo
+166130 timeout 300 ./target/release/vvf decode target/r2s-work/iphone-c8.vvf --window-frames 64 --max-output-bytes 10737
+166131 ./target/release/vvf decode target/r2s-work/iphone-c8.vvf --window-frames 64 --max-output-bytes 1073741824 --afro
+20:31:36 162821 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+166126 /usr/bin/time -f phone-afro30 wall=%es cpu=%Us+%Ss rss=%MKB timeout 300 ./target/release/vvf decode target/r2s-wo
+166130 timeout 300 ./target/release/vvf decode target/r2s-work/iphone-c8.vvf --window-frames 64 --max-output-bytes 10737
+166131 ./target/release/vvf decode target/r2s-work/iphone-c8.vvf --window-frames 64 --max-output-bytes 1073741824 --afro
+20:31:38 162821 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+166126 /usr/bin/time -f phone-afro30 wall=%es cpu=%Us+%Ss rss=%MKB timeout 300 ./target/release/vvf decode target/r2s-wo
+166130 timeout 300 ./target/release/vvf decode target/r2s-work/iphone-c8.vvf --window-frames 64 --max-output-bytes 10737
+166131 ./target/release/vvf decode target/r2s-work/iphone-c8.vvf --window-frames 64 --max-output-bytes 1073741824 --afro
+20:31:40 162821 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+166126 /usr/bin/time -f phone-afro30 wall=%es cpu=%Us+%Ss rss=%MKB timeout 300 ./target/release/vvf decode target/r2s-wo
+166130 timeout 300 ./target/release/vvf decode target/r2s-work/iphone-c8.vvf --window-frames 64 --max-output-bytes 10737
+166131 ./target/release/vvf decode target/r2s-work/iphone-c8.vvf --window-frames 64 --max-output-bytes 1073741824 --afro
+20:31:42 162821 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+166126 /usr/bin/time -f phone-afro30 wall=%es cpu=%Us+%Ss rss=%MKB timeout 300 ./target/release/vvf decode target/r2s-wo
+166130 timeout 300 ./target/release/vvf decode target/r2s-work/iphone-c8.vvf --window-frames 64 --max-output-bytes 10737
+166131 ./target/release/vvf decode target/r2s-work/iphone-c8.vvf --window-frames 64 --max-output-bytes 1073741824 --afro
+20:31:44 162821 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+166126 /usr/bin/time -f phone-afro30 wall=%es cpu=%Us+%Ss rss=%MKB timeout 300 ./target/release/vvf decode target/r2s-wo
+166130 timeout 300 ./target/release/vvf decode target/r2s-work/iphone-c8.vvf --window-frames 64 --max-output-bytes 10737
+166131 ./target/release/vvf decode target/r2s-work/iphone-c8.vvf --window-frames 64 --max-output-bytes 1073741824 --afro
+20:31:46 162821 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+166126 /usr/bin/time -f phone-afro30 wall=%es cpu=%Us+%Ss rss=%MKB timeout 300 ./target/release/vvf decode target/r2s-wo
+166130 timeout 300 ./target/release/vvf decode target/r2s-work/iphone-c8.vvf --window-frames 64 --max-output-bytes 10737
+166131 ./target/release/vvf decode target/r2s-work/iphone-c8.vvf --window-frames 64 --max-output-bytes 1073741824 --afro
+20:31:48 162821 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+166126 /usr/bin/time -f phone-afro30 wall=%es cpu=%Us+%Ss rss=%MKB timeout 300 ./target/release/vvf decode target/r2s-wo
+166130 timeout 300 ./target/release/vvf decode target/r2s-work/iphone-c8.vvf --window-frames 64 --max-output-bytes 10737
+166131 ./target/release/vvf decode target/r2s-work/iphone-c8.vvf --window-frames 64 --max-output-bytes 1073741824 --afro
+20:31:51 162821 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+166126 /usr/bin/time -f phone-afro30 wall=%es cpu=%Us+%Ss rss=%MKB timeout 300 ./target/release/vvf decode target/r2s-wo
+166130 timeout 300 ./target/release/vvf decode target/r2s-work/iphone-c8.vvf --window-frames 64 --max-output-bytes 10737
+166131 ./target/release/vvf decode target/r2s-work/iphone-c8.vvf --window-frames 64 --max-output-bytes 1073741824 --afro
+20:31:53 162821 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+166126 /usr/bin/time -f phone-afro30 wall=%es cpu=%Us+%Ss rss=%MKB timeout 300 ./target/release/vvf decode target/r2s-wo
+166130 timeout 300 ./target/release/vvf decode target/r2s-work/iphone-c8.vvf --window-frames 64 --max-output-bytes 10737
+166131 ./target/release/vvf decode target/r2s-work/iphone-c8.vvf --window-frames 64 --max-output-bytes 1073741824 --afro
+20:31:55 162821 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+166126 /usr/bin/time -f phone-afro30 wall=%es cpu=%Us+%Ss rss=%MKB timeout 300 ./target/release/vvf decode target/r2s-wo
+166130 timeout 300 ./target/release/vvf decode target/r2s-work/iphone-c8.vvf --window-frames 64 --max-output-bytes 10737
+166131 ./target/release/vvf decode target/r2s-work/iphone-c8.vvf --window-frames 64 --max-output-bytes 1073741824 --afro
+20:31:57 162821 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+166126 /usr/bin/time -f phone-afro30 wall=%es cpu=%Us+%Ss rss=%MKB timeout 300 ./target/release/vvf decode target/r2s-wo
+166130 timeout 300 ./target/release/vvf decode target/r2s-work/iphone-c8.vvf --window-frames 64 --max-output-bytes 10737
+166131 ./target/release/vvf decode target/r2s-work/iphone-c8.vvf --window-frames 64 --max-output-bytes 1073741824 --afro
+20:40:07 180842 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+180846 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+20:40:09 180842 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+180846 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+20:40:11 180842 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+180996 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+20:40:13 180842 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+180996 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+20:40:15 180842 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+181164 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+20:42:05 189321 /tmp/claude-1000/s/146635801972/scratchpad/commit-check/target/release/vvf decode /tmp/vvf-tiled-189106-179693532
+190338 /tmp/claude-1000/s/146635801972/scratchpad/commit-check/target/release/vvf encode - -o /tmp/vvf-tiled-189106-1796
+20:42:29 194401 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+194446 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+194448 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+20:42:31 194401 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+194446 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+194448 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+20:42:34 194401 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+194446 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+194448 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+20:42:36 194401 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+194446 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+194448 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+20:42:38 194401 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+194446 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+194448 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+20:42:40 194401 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+194446 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+194448 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+20:42:42 194401 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+194446 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+194448 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+20:42:44 194401 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+194446 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+194448 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+195230 /tmp/claude-1000/s/146635801972/scratchpad/commit-check/target/release/vvf decode /tmp/vvf-tiled-194976-179693536
+196455 /tmp/claude-1000/s/146635801972/scratchpad/commit-check/target/release/vvf encode - -o /tmp/vvf-tiled-194976-1796
+20:42:46 194401 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+194446 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+194448 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+199781 /tmp/claude-1000/s/146635801972/scratchpad/commit-check/target/release/vvf encode /tmp/vvf-tiled-194976-179693536
+20:45:09 207031 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+207036 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+20:45:11 207031 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+207036 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+20:45:29 207311 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+207331 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+207333 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+20:45:31 207311 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+207331 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+207333 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+20:45:33 207311 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+207331 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+207333 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+20:45:35 207311 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+207331 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+207333 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+20:45:37 207311 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+207331 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+207333 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+20:45:39 207311 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+207331 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+207333 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+20:45:41 207311 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+207331 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+207333 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+20:45:43 207311 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+207331 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+207333 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+208125 /tmp/claude-1000/s/146635801972/scratchpad/commit-check/target/release/vvf decode /tmp/vvf-tiled-207936-179693554
+208440 /tmp/claude-1000/s/146635801972/scratchpad/commit-check/target/release/vvf play /tmp/vvf-tiled-207936-17969355434
+209189 /tmp/claude-1000/s/146635801972/scratchpad/commit-check/target/release/vvf encode /tmp/vvf-tiled-207936-179693554
+20:45:45 207311 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+207331 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+207333 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+212737 /tmp/claude-1000/s/146635801972/scratchpad/commit-check/target/release/vvf encode /tmp/vvf-tiled-207936-179693554
+20:48:22 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:48:24 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:48:26 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:48:28 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:48:30 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:48:32 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:48:35 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:48:37 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:48:39 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:48:41 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:48:43 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:48:45 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:48:47 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:48:49 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:48:51 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:48:53 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:48:55 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:48:57 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:48:59 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:49:01 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:49:03 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:49:05 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:49:07 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:49:09 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:49:11 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:49:14 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:49:16 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:49:18 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:49:20 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:49:22 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:49:24 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:49:26 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:49:28 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:49:30 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:49:32 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:49:34 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:49:36 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:49:38 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:49:40 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:49:42 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:49:44 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:49:47 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:49:49 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:49:51 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:49:53 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:49:55 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:49:57 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:49:59 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:50:01 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:50:03 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:50:05 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:50:07 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:50:09 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:50:11 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:50:13 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:50:15 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:50:17 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:50:19 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:50:22 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+214587 /home/sal/vvf/target/release/vvf decode target/r2s-work/4k30-c8.vvf -o - --max-output-bytes 1073741824 --window-f
+20:50:24 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+20:50:26 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+20:50:28 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+20:50:30 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+20:50:32 214578 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214580 /usr/bin/time -f wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8
+214583 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+214585 timeout 900 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratc
+214586 ./target/release/vvf play target/r2s-work/4k30-c8.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+21:29:45 219468 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+219474 /usr/bin/time -f 4k-c8 standard-w16 wall=%es cpu=%Us+%Ss rss=%MKB ./target/release/vvf decode target/r2s-work/4k-
+219479 ./target/release/vvf decode target/r2s-work/4k-c8.vvf -o - --window-frames 16 --max-output-bytes 1073741824
+21:29:47 219468 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+219474 /usr/bin/time -f 4k-c8 standard-w16 wall=%es cpu=%Us+%Ss rss=%MKB ./target/release/vvf decode target/r2s-work/4k-
+219479 ./target/release/vvf decode target/r2s-work/4k-c8.vvf -o - --window-frames 16 --max-output-bytes 1073741824
+21:29:49 219468 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+219474 /usr/bin/time -f 4k-c8 standard-w16 wall=%es cpu=%Us+%Ss rss=%MKB ./target/release/vvf decode target/r2s-work/4k-
+219479 ./target/release/vvf decode target/r2s-work/4k-c8.vvf -o - --window-frames 16 --max-output-bytes 1073741824
+21:29:51 219468 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+219474 /usr/bin/time -f 4k-c8 standard-w16 wall=%es cpu=%Us+%Ss rss=%MKB ./target/release/vvf decode target/r2s-work/4k-
+219479 ./target/release/vvf decode target/r2s-work/4k-c8.vvf -o - --window-frames 16 --max-output-bytes 1073741824
+21:29:53 219468 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+219474 /usr/bin/time -f 4k-c8 standard-w16 wall=%es cpu=%Us+%Ss rss=%MKB ./target/release/vvf decode target/r2s-work/4k-
+219479 ./target/release/vvf decode target/r2s-work/4k-c8.vvf -o - --window-frames 16 --max-output-bytes 1073741824
+21:29:55 219468 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+219812 /usr/bin/time -f 4k-g standard-w16 wall=%es cpu=%Us+%Ss rss=%MKB ./target/release/vvf decode target/rt30/full/4k-
+219816 ./target/release/vvf decode target/rt30/full/4k-g.vvf -o - --window-frames 16 --max-output-bytes 1073741824
+21:29:57 219468 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+219812 /usr/bin/time -f 4k-g standard-w16 wall=%es cpu=%Us+%Ss rss=%MKB ./target/release/vvf decode target/rt30/full/4k-
+219816 ./target/release/vvf decode target/rt30/full/4k-g.vvf -o - --window-frames 16 --max-output-bytes 1073741824
+21:29:59 219468 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+219812 /usr/bin/time -f 4k-g standard-w16 wall=%es cpu=%Us+%Ss rss=%MKB ./target/release/vvf decode target/rt30/full/4k-
+219816 ./target/release/vvf decode target/rt30/full/4k-g.vvf -o - --window-frames 16 --max-output-bytes 1073741824
+21:30:01 219468 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+219812 /usr/bin/time -f 4k-g standard-w16 wall=%es cpu=%Us+%Ss rss=%MKB ./target/release/vvf decode target/rt30/full/4k-
+219816 ./target/release/vvf decode target/rt30/full/4k-g.vvf -o - --window-frames 16 --max-output-bytes 1073741824
+21:30:03 219468 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+219812 /usr/bin/time -f 4k-g standard-w16 wall=%es cpu=%Us+%Ss rss=%MKB ./target/release/vvf decode target/rt30/full/4k-
+219816 ./target/release/vvf decode target/rt30/full/4k-g.vvf -o - --window-frames 16 --max-output-bytes 1073741824
+21:30:05 219468 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+219974 /usr/bin/time -f 4k-g progressive wall=%es cpu=%Us+%Ss rss=%MKB ./target/release/vvf decode target/rt30/full/4k-g
+219978 ./target/release/vvf decode target/rt30/full/4k-g.vvf -o -
+21:30:07 219468 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+219974 /usr/bin/time -f 4k-g progressive wall=%es cpu=%Us+%Ss rss=%MKB ./target/release/vvf decode target/rt30/full/4k-g
+219978 ./target/release/vvf decode target/rt30/full/4k-g.vvf -o -
+21:30:30 220699 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+220701 /usr/bin/time -f 4k-c8 progressive 4GiB wall=%es cpu=%Us+%Ss rss=%MKB ./target/release/vvf decode target/r2s-work
+220704 ./target/release/vvf decode target/r2s-work/4k-c8.vvf -o - --max-output-bytes 4294967296
+21:30:32 220699 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+220701 /usr/bin/time -f 4k-c8 progressive 4GiB wall=%es cpu=%Us+%Ss rss=%MKB ./target/release/vvf decode target/r2s-work
+220704 ./target/release/vvf decode target/r2s-work/4k-c8.vvf -o - --max-output-bytes 4294967296
+21:30:34 220699 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+220701 /usr/bin/time -f 4k-c8 progressive 4GiB wall=%es cpu=%Us+%Ss rss=%MKB ./target/release/vvf decode target/r2s-work
+220704 ./target/release/vvf decode target/r2s-work/4k-c8.vvf -o - --max-output-bytes 4294967296
+21:31:10 221388 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+221391 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+221392 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+21:31:12 221388 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+221391 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+221392 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+21:31:23 221598 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+221601 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+21:31:25 221598 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+221601 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+21:31:27 221598 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+221601 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+21:31:29 221598 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+221601 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+21:31:39 227076 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227080 /usr/bin/time -f 4k-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full/4
+227083 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227085 timeout 900 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchp
+227086 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_play
+227087 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:31:41 227076 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227080 /usr/bin/time -f 4k-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full/4
+227083 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227085 timeout 900 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchp
+227086 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_play
+227087 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:31:43 227076 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227080 /usr/bin/time -f 4k-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full/4
+227083 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227085 timeout 900 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchp
+227086 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_play
+227087 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:31:45 227076 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227080 /usr/bin/time -f 4k-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full/4
+227083 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227085 timeout 900 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchp
+227086 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_play
+227087 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:31:47 227076 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227080 /usr/bin/time -f 4k-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full/4
+227083 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227085 timeout 900 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchp
+227086 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_play
+21:31:49 227076 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227485 /usr/bin/time -f 4k30-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full
+227488 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227490 timeout 900 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratc
+227491 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+227492 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k30-g.vvf -o - --max-output-bytes 4294967296
+21:31:51 227076 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227485 /usr/bin/time -f 4k30-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full
+227488 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227490 timeout 900 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratc
+227491 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+227492 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k30-g.vvf -o - --max-output-bytes 4294967296
+21:31:53 227076 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227485 /usr/bin/time -f 4k30-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full
+227488 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227490 timeout 900 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratc
+227491 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+227492 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k30-g.vvf -o - --max-output-bytes 4294967296
+21:31:56 227076 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227485 /usr/bin/time -f 4k30-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full
+227488 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227490 timeout 900 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratc
+227491 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+227492 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k30-g.vvf -o - --max-output-bytes 4294967296
+21:31:58 227076 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227485 /usr/bin/time -f 4k30-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full
+227488 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227490 timeout 900 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratc
+227491 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+227492 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k30-g.vvf -o - --max-output-bytes 4294967296
+21:32:00 227076 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227485 /usr/bin/time -f 4k30-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full
+227488 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227490 timeout 900 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratc
+227491 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+227492 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k30-g.vvf -o - --max-output-bytes 4294967296
+21:32:02 227076 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227485 /usr/bin/time -f 4k30-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full
+227488 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227490 timeout 900 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratc
+227491 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+227492 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k30-g.vvf -o - --max-output-bytes 4294967296
+21:32:04 227076 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227485 /usr/bin/time -f 4k30-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full
+227488 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227490 timeout 900 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratc
+227491 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+227492 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k30-g.vvf -o - --max-output-bytes 4294967296
+21:32:06 227076 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227485 /usr/bin/time -f 4k30-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full
+227488 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227490 timeout 900 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratc
+227491 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+227492 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k30-g.vvf -o - --max-output-bytes 4294967296
+21:32:08 227076 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227485 /usr/bin/time -f 4k30-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full
+227488 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227490 timeout 900 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratc
+227491 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+227492 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k30-g.vvf -o - --max-output-bytes 4294967296
+21:32:10 227076 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227485 /usr/bin/time -f 4k30-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full
+227488 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227490 timeout 900 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratc
+227491 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+227492 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k30-g.vvf -o - --max-output-bytes 4294967296
+21:32:12 227076 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227485 /usr/bin/time -f 4k30-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full
+227488 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227490 timeout 900 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratc
+227491 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+227492 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k30-g.vvf -o - --max-output-bytes 4294967296
+21:32:14 227076 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227485 /usr/bin/time -f 4k30-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full
+227488 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227490 timeout 900 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratc
+227491 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+227492 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k30-g.vvf -o - --max-output-bytes 4294967296
+21:32:16 227076 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227485 /usr/bin/time -f 4k30-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full
+227488 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227490 timeout 900 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratc
+227491 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+227492 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k30-g.vvf -o - --max-output-bytes 4294967296
+21:32:18 227076 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227485 /usr/bin/time -f 4k30-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full
+227488 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227490 timeout 900 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratc
+227491 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+227492 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k30-g.vvf -o - --max-output-bytes 4294967296
+21:32:20 227076 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227485 /usr/bin/time -f 4k30-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full
+227488 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227490 timeout 900 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratc
+227491 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+227492 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k30-g.vvf -o - --max-output-bytes 4294967296
+21:32:22 227076 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227485 /usr/bin/time -f 4k30-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full
+227488 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227490 timeout 900 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratc
+227491 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+227492 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k30-g.vvf -o - --max-output-bytes 4294967296
+21:32:24 227076 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227485 /usr/bin/time -f 4k30-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full
+227488 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227490 timeout 900 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratc
+227491 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+227492 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k30-g.vvf -o - --max-output-bytes 4294967296
+21:32:26 227076 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227485 /usr/bin/time -f 4k30-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full
+227488 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227490 timeout 900 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratc
+227491 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+227492 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k30-g.vvf -o - --max-output-bytes 4294967296
+21:32:28 227076 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227485 /usr/bin/time -f 4k30-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full
+227488 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227490 timeout 900 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratc
+227491 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+21:32:30 227076 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227485 /usr/bin/time -f 4k30-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full
+227488 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227490 timeout 900 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratc
+227491 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+21:32:32 227076 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227485 /usr/bin/time -f 4k30-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full
+227488 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227490 timeout 900 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratc
+227491 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+21:32:34 227076 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227485 /usr/bin/time -f 4k30-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full
+227488 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+227490 timeout 900 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratc
+227491 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+21:32:47 229724 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+229726 /usr/bin/time -f 4k-g play downscale wall=%es cpu=%Us+%Ss ./target/release/vvf play target/rt30/full/4k-g.vvf --p
+229729 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+229731 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh
+229732 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:32:49 229724 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+229726 /usr/bin/time -f 4k-g play downscale wall=%es cpu=%Us+%Ss ./target/release/vvf play target/rt30/full/4k-g.vvf --p
+229729 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+229731 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh
+229732 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:32:51 229724 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+229726 /usr/bin/time -f 4k-g play downscale wall=%es cpu=%Us+%Ss ./target/release/vvf play target/rt30/full/4k-g.vvf --p
+229729 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+229731 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh
+229732 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:32:53 229724 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+230084 /usr/bin/time -f 4k-g play --full-resolution wall=%es cpu=%Us+%Ss ./target/release/vvf play target/rt30/full/4k-g
+230087 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+230089 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh -
+230090 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:32:55 229724 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+230084 /usr/bin/time -f 4k-g play --full-resolution wall=%es cpu=%Us+%Ss ./target/release/vvf play target/rt30/full/4k-g
+230087 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+230089 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh -
+230090 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:32:57 229724 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+230084 /usr/bin/time -f 4k-g play --full-resolution wall=%es cpu=%Us+%Ss ./target/release/vvf play target/rt30/full/4k-g
+230087 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+230089 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh -
+230090 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:33:23 230669 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+230672 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+21:33:26 230669 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+230751 /usr/bin/time -f 4k-g play downscale wall=%es cpu=%Us+%Ss ./target/release/vvf play target/rt30/full/4k-g.vvf --p
+230754 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+230756 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh
+230757 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:33:28 230669 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+230751 /usr/bin/time -f 4k-g play downscale wall=%es cpu=%Us+%Ss ./target/release/vvf play target/rt30/full/4k-g.vvf --p
+230754 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+230756 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh
+230757 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:33:30 230669 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+230751 /usr/bin/time -f 4k-g play downscale wall=%es cpu=%Us+%Ss ./target/release/vvf play target/rt30/full/4k-g.vvf --p
+230754 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+230756 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh
+230757 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:33:32 230669 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+231084 /usr/bin/time -f 4k-g play --full-resolution wall=%es cpu=%Us+%Ss ./target/release/vvf play target/rt30/full/4k-g
+231087 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+231089 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh -
+231090 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:33:34 230669 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+231084 /usr/bin/time -f 4k-g play --full-resolution wall=%es cpu=%Us+%Ss ./target/release/vvf play target/rt30/full/4k-g
+231087 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+231089 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh -
+231090 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:33:36 230669 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+231084 /usr/bin/time -f 4k-g play --full-resolution wall=%es cpu=%Us+%Ss ./target/release/vvf play target/rt30/full/4k-g
+231087 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+231089 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh -
+21:33:42 231481 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+231483 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+21:33:44 231481 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+231602 /usr/bin/time -f 4k-g play downscale wall=%es cpu=%Us+%Ss ./target/release/vvf play target/rt30/full/4k-g.vvf --p
+231605 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+231607 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh
+231608 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:33:46 231481 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+231602 /usr/bin/time -f 4k-g play downscale wall=%es cpu=%Us+%Ss ./target/release/vvf play target/rt30/full/4k-g.vvf --p
+231605 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+231607 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh
+231608 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:33:48 231481 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+231602 /usr/bin/time -f 4k-g play downscale wall=%es cpu=%Us+%Ss ./target/release/vvf play target/rt30/full/4k-g.vvf --p
+231605 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+231607 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh
+231608 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:33:50 231481 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+231933 /usr/bin/time -f 4k-g play --full-resolution wall=%es cpu=%Us+%Ss ./target/release/vvf play target/rt30/full/4k-g
+231936 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+231938 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh -
+231939 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:33:52 231481 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+231933 /usr/bin/time -f 4k-g play --full-resolution wall=%es cpu=%Us+%Ss ./target/release/vvf play target/rt30/full/4k-g
+231936 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+231938 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh -
+231939 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:33:54 231481 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+231933 /usr/bin/time -f 4k-g play --full-resolution wall=%es cpu=%Us+%Ss ./target/release/vvf play target/rt30/full/4k-g
+231936 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+231938 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh -
+231939 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:33:56 231481 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+232268 /usr/bin/time -f 4k-g play downscale wall=%es cpu=%Us+%Ss ./target/release/vvf play target/rt30/full/4k-g.vvf --p
+232271 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+232273 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh
+232274 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:33:59 231481 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+232268 /usr/bin/time -f 4k-g play downscale wall=%es cpu=%Us+%Ss ./target/release/vvf play target/rt30/full/4k-g.vvf --p
+232271 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+232273 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh
+232274 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:34:15 232766 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+232767 /usr/bin/time -f decode|cat wall=%es cpu=%Us+%Ss sh -c ./target/release/vvf decode target/rt30/full/4k-g.vvf -o -
+232768 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+232770 sh -c ./target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296 | cat >/dev/null
+232771 ./target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:34:17 232766 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+233052 /usr/bin/time -f play|sink wall=%es cpu=%Us+%Ss ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp
+233054 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+233056 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh
+233057 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:34:19 232766 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+233052 /usr/bin/time -f play|sink wall=%es cpu=%Us+%Ss ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp
+233054 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+233056 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh
+233057 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:34:21 232766 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+233052 /usr/bin/time -f play|sink wall=%es cpu=%Us+%Ss ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp
+233054 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+233056 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh
+233057 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:34:23 232766 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+233382 /usr/bin/time -f decode|cat wall=%es cpu=%Us+%Ss sh -c ./target/release/vvf decode target/rt30/full/4k-g.vvf -o -
+233383 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+233385 sh -c ./target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296 | cat >/dev/null
+233386 ./target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:34:25 232766 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+233691 /usr/bin/time -f play|sink wall=%es cpu=%Us+%Ss ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp
+233693 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+233695 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh
+233696 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:34:28 232766 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+233691 /usr/bin/time -f play|sink wall=%es cpu=%Us+%Ss ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp
+233693 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+233695 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh
+233696 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:34:30 232766 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+233691 /usr/bin/time -f play|sink wall=%es cpu=%Us+%Ss ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp
+233693 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+233695 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh
+233696 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:34:44 234183 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+234184 /usr/bin/time -f play --no-buffer wall=%es cpu=%Us+%Ss ./target/release/vvf play target/rt30/full/4k-g.vvf --play
+234186 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+234188 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh -
+234189 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:34:46 234183 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+234471 /usr/bin/time -f play buffered wall=%es cpu=%Us+%Ss ./target/release/vvf play target/rt30/full/4k-g.vvf --player 
+234473 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+234475 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh
+234476 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:34:48 234183 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+234471 /usr/bin/time -f play buffered wall=%es cpu=%Us+%Ss ./target/release/vvf play target/rt30/full/4k-g.vvf --player 
+234473 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+234475 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh
+234476 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:34:50 234183 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+234471 /usr/bin/time -f play buffered wall=%es cpu=%Us+%Ss ./target/release/vvf play target/rt30/full/4k-g.vvf --player 
+234473 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+234475 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh
+234476 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:34:52 234183 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+234801 /usr/bin/time -f play --no-buffer wall=%es cpu=%Us+%Ss ./target/release/vvf play target/rt30/full/4k-g.vvf --play
+234803 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+234805 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh -
+234806 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:34:54 234183 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+235139 /usr/bin/time -f play buffered wall=%es cpu=%Us+%Ss ./target/release/vvf play target/rt30/full/4k-g.vvf --player 
+235141 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+235143 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh
+235144 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:34:56 234183 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+235139 /usr/bin/time -f play buffered wall=%es cpu=%Us+%Ss ./target/release/vvf play target/rt30/full/4k-g.vvf --player 
+235141 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+235143 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh
+235144 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:34:58 234183 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+235139 /usr/bin/time -f play buffered wall=%es cpu=%Us+%Ss ./target/release/vvf play target/rt30/full/4k-g.vvf --player 
+235141 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+235143 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh
+235144 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:35:31 235859 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+235860 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh -
+235862 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:35:33 235859 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+235860 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh -
+235862 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:35:35 235859 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+235860 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh -
+235862 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:35:55 236427 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+236429 /usr/bin/time -f consumer pause=0 wall=%es cpu=%Us+%Ss sh -c ./target/release/vvf decode target/rt30/full/4k-g.vv
+236430 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+236432 sh -c ./target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296 | python3 -I /tmp/
+236433 ./target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:35:57 236427 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+236429 /usr/bin/time -f consumer pause=0 wall=%es cpu=%Us+%Ss sh -c ./target/release/vvf decode target/rt30/full/4k-g.vv
+236430 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+236432 sh -c ./target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296 | python3 -I /tmp/
+236433 ./target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:35:59 236427 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+236724 /usr/bin/time -f consumer pause=0.007 wall=%es cpu=%Us+%Ss sh -c ./target/release/vvf decode target/rt30/full/4k-
+236725 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+236727 sh -c ./target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296 | python3 -I /tmp/
+236728 ./target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:36:50 237529 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+237542 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+237543 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+21:36:52 237529 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+237542 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+237543 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+21:36:54 237529 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+237638 /usr/bin/time -f play --no-buffer wall=%es cpu=%Us+%Ss ./target/release/vvf play target/rt30/full/4k-g.vvf --play
+237640 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+237642 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh -
+237643 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:36:56 237529 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+237951 /usr/bin/time -f play two-stage wall=%es cpu=%Us+%Ss ./target/release/vvf play target/rt30/full/4k-g.vvf --player
+237953 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+237955 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh
+237956 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:36:59 237529 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+238244 /usr/bin/time -f play --no-buffer wall=%es cpu=%Us+%Ss ./target/release/vvf play target/rt30/full/4k-g.vvf --play
+238246 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+238248 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh -
+238249 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:37:01 237529 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+238244 /usr/bin/time -f play --no-buffer wall=%es cpu=%Us+%Ss ./target/release/vvf play target/rt30/full/4k-g.vvf --play
+238246 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+238248 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh -
+238249 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:37:03 237529 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+238563 /usr/bin/time -f play two-stage wall=%es cpu=%Us+%Ss ./target/release/vvf play target/rt30/full/4k-g.vvf --player
+238565 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+238567 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/sink.sh
+238568 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:37:11 238946 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+238948 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+21:37:13 238946 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+238948 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+21:37:15 238946 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+238948 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+21:37:17 238946 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+244261 /usr/bin/time -f 4k-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full/4
+244264 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+244266 timeout 900 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchp
+244267 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_play
+244268 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k-g.vvf -o - --max-output-bytes 4294967296
+21:37:19 238946 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+244261 /usr/bin/time -f 4k-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full/4
+244264 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+244266 timeout 900 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchp
+244267 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_play
+21:37:21 238946 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+244261 /usr/bin/time -f 4k-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full/4
+244264 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+244266 timeout 900 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchp
+244267 ./target/release/vvf play target/rt30/full/4k-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_play
+21:37:23 238946 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+244595 /usr/bin/time -f 4k30-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full
+244598 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+244600 timeout 900 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratc
+244601 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+244602 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k30-g.vvf -o - --max-output-bytes 4294967296
+21:37:25 238946 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+244595 /usr/bin/time -f 4k30-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full
+244598 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+244600 timeout 900 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratc
+244601 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+244602 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k30-g.vvf -o - --max-output-bytes 4294967296
+21:37:27 238946 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+244595 /usr/bin/time -f 4k30-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full
+244598 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+244600 timeout 900 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratc
+244601 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+244602 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k30-g.vvf -o - --max-output-bytes 4294967296
+21:37:29 238946 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+244595 /usr/bin/time -f 4k30-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full
+244598 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+244600 timeout 900 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratc
+244601 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+244602 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k30-g.vvf -o - --max-output-bytes 4294967296
+21:37:31 238946 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+244595 /usr/bin/time -f 4k30-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full
+244598 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+244600 timeout 900 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratc
+244601 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+244602 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k30-g.vvf -o - --max-output-bytes 4294967296
+21:37:33 238946 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+244595 /usr/bin/time -f 4k30-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full
+244598 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+244600 timeout 900 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratc
+244601 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+244602 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k30-g.vvf -o - --max-output-bytes 4294967296
+21:37:35 238946 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+244595 /usr/bin/time -f 4k30-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full
+244598 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+244600 timeout 900 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratc
+244601 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+244602 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k30-g.vvf -o - --max-output-bytes 4294967296
+21:37:37 238946 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+244595 /usr/bin/time -f 4k30-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full
+244598 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+244600 timeout 900 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratc
+244601 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+244602 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k30-g.vvf -o - --max-output-bytes 4294967296
+21:37:39 238946 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+244595 /usr/bin/time -f 4k30-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full
+244598 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+244600 timeout 900 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratc
+244601 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+244602 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k30-g.vvf -o - --max-output-bytes 4294967296
+21:37:42 238946 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+244595 /usr/bin/time -f 4k30-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full
+244598 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+244600 timeout 900 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratc
+244601 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+244602 /home/sal/vvf/target/release/vvf decode target/rt30/full/4k30-g.vvf -o - --max-output-bytes 4294967296
+21:37:44 238946 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+244595 /usr/bin/time -f 4k30-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full
+244598 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+244600 timeout 900 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratc
+244601 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+21:37:46 238946 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+244595 /usr/bin/time -f 4k30-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full
+244598 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+244600 timeout 900 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratc
+244601 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+21:37:48 238946 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+244595 /usr/bin/time -f 4k30-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full
+244598 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+244600 timeout 900 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratc
+244601 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+21:37:50 238946 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+244595 /usr/bin/time -f 4k30-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full
+244598 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+244600 timeout 900 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratc
+244601 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+21:37:52 238946 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+244595 /usr/bin/time -f 4k30-g wall=%es cpu=%Us+%Ss play_rss=%MKB timeout 900 ./target/release/vvf play target/rt30/full
+244598 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+244600 timeout 900 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratc
+244601 ./target/release/vvf play target/rt30/full/4k30-g.vvf --player /tmp/claude-1000/s/146635801972/scratchpad/pace_pl
+21:38:35 247013 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+247016 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+21:38:45 247225 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+247229 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+247231 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+21:38:47 247225 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+247229 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+247231 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+21:38:49 247225 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+247229 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+247231 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+21:38:51 247225 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+247229 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+247231 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+21:38:53 247225 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+247229 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+247231 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+21:38:55 247225 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+247229 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+247231 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+21:38:57 247225 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+247229 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+247231 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+21:38:59 247225 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+247229 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+247231 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+251935 /tmp/claude-1000/s/146635801972/scratchpad/commit-check/target/release/vvf encode /tmp/vvf-tiled-247780-179693873
+22:06:53 275018 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+275022 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+22:06:55 275018 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+275022 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+22:06:57 275018 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+275022 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+22:06:59 275018 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+275022 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+22:07:01 275018 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+275022 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+22:07:04 275018 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+275022 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+22:07:06 275018 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+275022 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+22:07:08 275018 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+275022 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+22:07:10 275018 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+275022 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+22:07:12 275018 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+275022 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+22:07:14 275018 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+275022 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+22:07:16 275018 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+275022 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+22:07:18 275018 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+275022 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+22:07:20 275018 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+275022 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+22:07:22 275018 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+275022 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+22:07:24 275018 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+275022 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+22:07:26 275018 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+275022 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+22:07:28 275018 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+275022 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+22:07:30 275018 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &
+275022 /bin/bash -c source /home/sal/.claude/shell-snapshots/snapshot-bash-1796927214363-yqz12n.sh 2>/dev/null || true &

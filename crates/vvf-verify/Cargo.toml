@@ -12,6 +12,8 @@ distributed = ["dep:vvf-execution", "vvf-execution/distributed"]
 planner-profile = ["vvf-compiler/planner-profile"]
 # The compressor microprofile probe (`examples/coder_profile.rs`).
 microprofile = ["vvf-container/microprofile"]
+# The LD-2 base-layer probe (`examples/ld2_probe.rs`).
+layered = ["vvf-container/layered"]
 
 [dependencies]
 vvf-core = { workspace = true }
@@ -34,3 +36,7 @@ required-features = ["microprofile"]
 [[example]]
 name = "decode_ladder"
 required-features = ["microprofile"]
+
+[[example]]
+name = "ld2_probe"
+required-features = ["layered"]

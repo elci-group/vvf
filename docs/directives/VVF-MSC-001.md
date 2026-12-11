@@ -2,7 +2,7 @@
 
 **Directive:** VVF-MSC-001 (requested 2026-12-09: "build the multi-symbol coding experiment", then the pasted analysis "why is the decoder repeating decisions that the encoder has already made?")
 **Classification:** Bitstream research (samples mode); decoder speed
-**Status:** Phase 0 measured on 2026-12-09. P1 was approved and built the same day, and measured on 128-frame clips ([evidence](../evidence/msc-phase0.md) §5). The 30 s 4K measurement is in progress.
+**Status:** Phase 0 measured on 2026-12-09. P1 was approved and built the same day, and measured on 128-frame clips ([evidence](../evidence/msc-phase0.md) §5). On the 30 s 4K clip (§6): −7.0% bytes, encode −43%, decode 1.6–1.7× faster. Progressive memory is 2.1 GiB there, because programme bricks cluster in two windows.
 
 - **Candidate:** one coded predictor choice per 16×16 block per frame, plus a per-pixel zero-residual flag.
 - **P1:** a research mode behind `vvf encode --block-samples` (container modes 3 and 4).

@@ -9,6 +9,8 @@ license.workspace = true
 default = []
 # Compressor microprofile (`coded::microprofile`), research only.
 microprofile = []
+# Base-layer byte cost probe (`coded::layered`, VVF-LD-001 LD-2), research only.
+layered = []
 
 [dependencies]
 vvf-core = { workspace = true }

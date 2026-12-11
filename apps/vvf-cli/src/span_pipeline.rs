@@ -111,6 +111,9 @@ fn consolidate(
                 if path == RankPath::Samples && options.pixels.max_error != 0 {
                     path = RankPath::Both;
                 }
+                // `--no-programme` (VVF-ELIM-001 P1b): the compile runs
+                // samples only; the log records the path it runs.
+                let path = vvf_compiler::coded::effective_path(path, coded, options.pixels.max_error == 0);
                 note_rank(enabled, frames, prior, path);
                 let (brick, error, measured, compiled) = compile_and_verify_ranked(
                     &timeline_samples,

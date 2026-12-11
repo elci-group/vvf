@@ -18,6 +18,7 @@
 //! flight decodes under a fixed share of the memory the output leaves; if
 //! any brick fails, the range is decoded again serially, so errors are the
 //! serial decoder's too.
+use crate::profile::{time, Stage};
 use crate::Decoder;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{mpsc, Mutex};
@@ -415,6 +416,10 @@ impl<S: BrickSource> TiledDecoder<S> {
         let shares = self.shares(start, end);
         let windows: Vec<&[Share]> = shares.chunks(tiles).collect();
         let permits = Permits::new(self.workers, windows.len());
+        // VVF-RT30-001, ablation switch: with `VVF_PROGRESSIVE_HOLD=1` a
+        // brick keeps its permit while its hand-over queue has room, and
+        // gives it up only when a send would block.
+        let hold = std::env::var_os("VVF_PROGRESSIVE_HOLD").is_some_and(|v| v == "1");
         let context = vvf_core::expenditure::current();
         let source = &mut self.source;
         let spill = self.progressive_spill.as_deref();
@@ -443,9 +448,9 @@ impl<S: BrickSource> TiledDecoder<S> {
                         let (share, priority) = (*share, spawned);
                         scope.spawn(move || {
                             let _context = context.clone().map(|context| context.enter());
-                            permits.acquire(priority);
+                            time(Stage::WorkerPermit, || permits.acquire(priority));
                             let result =
-                                progressive_brick(share, job, cap, permits, priority, spill, &send);
+                                progressive_brick(share, job, cap, permits, priority, spill, &send, hold);
                             permits.release();
                             if let Err(error) = result {
                                 let _ = send.send(Err(error));
@@ -461,14 +466,14 @@ impl<S: BrickSource> TiledDecoder<S> {
                 let (lo, hi, first) = (window[0].lo, window[0].hi, window[0].first);
                 for offset in 0..hi - lo {
                     for (share, receive) in window.iter().zip(&receivers) {
-                        let tile = match receive.recv() {
+                        let tile = match time(Stage::MainRecv, || receive.recv()) {
                             Ok(Ok(tile)) => tile,
                             Ok(Err(error)) => return Err(error),
                             Err(_) => return Err(Error::Invalid("progressive brick ended early")),
                         };
-                        place(&mut frame, width, share.rect, &tile);
+                        time(Stage::MainPlace, || place(&mut frame, width, share.rect, &tile));
                     }
-                    emit(start + first as u32 + offset, &frame)?;
+                    time(Stage::MainEmit, || emit(start + first as u32 + offset, &frame))?;
                 }
             }
             Ok(())
@@ -547,6 +552,7 @@ impl Permits {
 
 /// One brick of a progressive decode, called holding a permit (and
 /// returning holding one). Each tile frame is handed over without it.
+#[allow(clippy::too_many_arguments)]
 fn progressive_brick(
     share: Share,
     job: BrickJob,
@@ -555,12 +561,24 @@ fn progressive_brick(
     priority: usize,
     spill: Option<&std::path::Path>,
     send: &mpsc::SyncSender<Result<Vec<Rgb>, Error>>,
+    hold: bool,
 ) -> Result<(), Error> {
     let (lo, hi) = (share.lo, share.hi);
     let hand_over = |tile: Vec<Rgb>| {
+        let tile = if hold {
+            match send.try_send(Ok(tile)) {
+                Ok(()) => return Ok(()),
+                Err(mpsc::TrySendError::Full(item)) => item,
+                Err(mpsc::TrySendError::Disconnected(_)) => {
+                    return Err(Error::Invalid("progressive publisher ended"))
+                }
+            }
+        } else {
+            Ok(tile)
+        };
         permits.release();
-        let sent = send.send(Ok(tile));
-        permits.acquire(priority);
+        let sent = time(Stage::WorkerSend, || send.send(tile));
+        time(Stage::WorkerPermit, || permits.acquire(priority));
         sent.map_err(|_| Error::Invalid("progressive publisher ended"))
     };
     let mut streamed = 0u32;
@@ -569,9 +587,10 @@ fn progressive_brick(
             return Err(Error::Invalid("streamed brick order"));
         }
         streamed += 1;
-        hand_over(tile_frame.to_vec())
+        let tile = time(Stage::WorkerCopy, || tile_frame.to_vec());
+        hand_over(tile)
     };
-    match job(lo, hi, cap, &mut emit)? {
+    match time(Stage::WorkerJob, || job(lo, hi, cap, &mut emit))? {
         Expanded::Streamed if streamed == hi - lo => Ok(()),
         Expanded::Streamed => Err(Error::Invalid("streamed brick frames")),
         Expanded::Scene(scene) if spill.is_some() => {

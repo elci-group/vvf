@@ -1035,7 +1035,7 @@ pub(crate) fn encode(
 ) -> Result<(), Error> {
     if super::requested_profile(args)?.is_some() || args.iter().any(|a| a == "--zones") {
         return Err(Error::Invalid(
-            "--tiled compiles bricks with the native expert; omit --profile and --zones",
+            "--tiled compiles bricks with the native expert; omit --zones and any --profile but playback",
         ));
     }
     let quota = positive_limit(args, "--spill-quota", "--spill-quota must be positive")?

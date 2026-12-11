@@ -100,6 +100,27 @@ pub fn set_footprint_quota(rule: Option<FootprintRule>) {
     QUOTA_RULE.store(code, Ordering::Relaxed);
 }
 
+static SKIP_PROGRAMME: AtomicBool = AtomicBool::new(false);
+
+/// Research (VVF-ELIM-001 P1b, `vvf encode --no-programme`): lossless
+/// entropy-coded bricks code only the samples candidate, as
+/// [`RankPath::Samples`] does, and never plan. Not exact: a brick the
+/// programme path (or the native scene) would have won grows. Measured on
+/// the reference clips at +0.009-0.016% bytes for about 60% of encode CPU.
+pub fn set_skip_programme(on: bool) {
+    SKIP_PROGRAMME.store(on, Ordering::Relaxed);
+}
+
+/// The path a brick runs once [`set_skip_programme`] applies: `Samples`
+/// for a lossless entropy-coded compile, otherwise `path` unchanged.
+pub fn effective_path(path: RankPath, entropy_coding: bool, lossless: bool) -> RankPath {
+    if entropy_coding && lossless && SKIP_PROGRAMME.load(Ordering::Relaxed) {
+        RankPath::Samples
+    } else {
+        path
+    }
+}
+
 fn footprint_rule() -> Option<FootprintRule> {
     match QUOTA_RULE.load(Ordering::Relaxed) {
         1 => Some(FootprintRule::Active),

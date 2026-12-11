@@ -129,3 +129,40 @@ Serial decode split (`ssa_phase1c`, windows 0–1, pinned):
 - **Phone clip:** the remaining programme bricks win on bytes and decode slower than block bricks. That is the case for the λ decode-cost term (P3).
 
 On a reloaded host after a reboot (Chrome running), the 128-frame 4K block file decoded progressively in 9.6 s at best (13 fps, first frame 1.0 s, 446 MiB).
+
+## 6. P1: 30 s 4K clip and worker count
+
+Raw: [p1b.txt](msc-phase0/p1b.txt) (`p1b.sh`). It was re-run after a reboot at 17:11 cleared the earlier reference files. Every decode equals the source hash.
+
+**30 s 4K (720 frames, 12 windows).** First decode round only: from 21:01 a second session's probes shared the host, and the second round is 40–50% slower and noisy.
+
+| | Today | Block | Change |
+| --- | ---: | ---: | --- |
+| Bytes | 382,178,233 | **355,519,371** | **−7.0%** |
+| Encode, 8 workers | 2,182 s | **1,238 s** | −43% |
+| Decode, standard | 222 s | **132 s** | 1.7× |
+| Decode, progressive | 187 s | **115 s** | 1.6× |
+| First frame, progressive | 5.4 s | 1.5–1.9 s | |
+| Peak RSS, progressive | 2.89 GiB | **2.10–2.17 GiB** | −25% |
+| Buffer30, progressive | 163 s | 91 s | |
+
+**Why the 30 s file still needs 2.1 GiB progressively.** Brick modes per window ([brick_modes.py](msc-phase0/brick_modes.py), which scans brick headers):
+- Programme bricks are 242 of 1,620 overall (15%).
+- They cluster in windows 4 and 5: 65 and 88 of 135 bricks.
+- A programme brick is parsed whole and held until its last frame, so those windows set the peak.
+- On the 128-frame clip, windows 0 and 1 have 8 and 0 programme bricks, hence 447 MiB.
+
+So the memory result depends on content as long as the encoder picks modes by bytes alone. A decode-cost or residency term in mode choice (P3's λ) would address both speed and memory.
+
+**Worker count** (128-frame 4K, standard decoder, faster of two runs; one run paused during a commit was dropped):
+
+| Workers | 1 | 2 | 4 | 6 | 8 | 10 | 12 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Today (s) | 95.4 | 55.7 | 39.3 | 33.3 | 30.6 | 27.8 | 27.3 |
+| Block (s) | 43.6 | 23.6 | 19.6 | 16.6 | 15.1 | **14.0** | 14.2 |
+
+- **Block coding is 2.0–2.2× faster at every count.** The gain is in work per pixel, not scheduling.
+- **More workers on this host** (2 P-cores and 8 E-cores under one 15 W limit): going from 8 to 10 workers saves 7–9%, and 12 adds nothing more for block files.
+- **Best:** 9.1 fps at 4K, against 4.7 fps today.
+
+**P2 (fast predictions).** Not yet measured cleanly: within ±8%, inconsistent in sign across loaded runs. It needs a pinned single-core run on a quiet host.

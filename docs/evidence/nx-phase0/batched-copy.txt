@@ -1,0 +1,31 @@
+== part 1, serial cycles 15:04:30 load=4.34
+r1 4k-g.vvf base out=921f3bf2750765c8 pcount wall=32.157 instructions=163202803352 cycles=49050915651 branch_misses=207937235 branches=19338645617 
+r1 4k-g.vvf new out=921f3bf2750765c8 pcount wall=29.356 instructions=154311250931 cycles=46726857062 branch_misses=208188267 branches=17274154765 
+r1 4k-c8.vvf base out=921f3bf2750765c8 pcount wall=52.162 instructions=427568449945 cycles=89230688747 branch_misses=202481879 branches=49364402278 
+r1 4k-c8.vvf new out=921f3bf2750765c8 pcount wall=50.838 instructions=418812724488 cycles=87701602236 branch_misses=203739147 branches=47383602168 
+r1 iphone-g.vvf base out=825007a10c6ac4af pcount wall=34.114 instructions=187245125186 cycles=60830265362 branch_misses=477323499 branches=22170749643 
+r1 iphone-g.vvf new out=825007a10c6ac4af pcount wall=33.527 instructions=187283459633 cycles=60031980156 branch_misses=476673727 branches=22169611412 
+r2 4k-g.vvf base out=921f3bf2750765c8 pcount wall=31.059 instructions=163202801905 cycles=48681669553 branch_misses=207862111 branches=19338638584 
+r2 4k-g.vvf new out=921f3bf2750765c8 pcount wall=29.391 instructions=154311246436 cycles=46738579031 branch_misses=209084266 branches=17274154904 
+r2 4k-c8.vvf base out=921f3bf2750765c8 pcount wall=52.328 instructions=427568446991 cycles=89272641303 branch_misses=203896833 branches=49364400876 
+r2 4k-c8.vvf new out=921f3bf2750765c8 pcount wall=51.075 instructions=418812711217 cycles=87349929542 branch_misses=203853235 branches=47383586758 
+r2 iphone-g.vvf base out=825007a10c6ac4af pcount wall=33.878 instructions=187245123890 cycles=60527474247 branch_misses=477164164 branches=22170749527 
+r2 iphone-g.vvf new out=825007a10c6ac4af pcount wall=33.731 instructions=187283459392 cycles=60127117428 branch_misses=475928473 branches=22169612039 
+r3 4k-g.vvf base out=921f3bf2750765c8 pcount wall=30.503 instructions=163202798747 cycles=48696760335 branch_misses=207896346 branches=19338638692 
+r3 4k-g.vvf new out=921f3bf2750765c8 pcount wall=29.627 instructions=154311244052 cycles=46732317461 branch_misses=208291102 branches=17274154640 
+r3 4k-c8.vvf base out=921f3bf2750765c8 pcount wall=52.506 instructions=427568446907 cycles=89395485051 branch_misses=203672689 branches=49364400884 
+r3 4k-c8.vvf new out=921f3bf2750765c8 pcount wall=51.079 instructions=418812728765 cycles=87411371757 branch_misses=203264984 branches=47383595941 
+r3 iphone-g.vvf base out=825007a10c6ac4af pcount wall=34.045 instructions=187245124411 cycles=60731381213 branch_misses=476545225 branches=22170749392 
+r3 iphone-g.vvf new out=825007a10c6ac4af pcount wall=33.718 instructions=187283460166 cycles=59917728577 branch_misses=475718894 branches=22169611613 
+== part 2, progressive w8 15:16:05 load=3.30
+r1 4k-g base wall=3.84 user=23.11 rss_mib=307 out=921f3bf2750765c8
+r1 4k-g new wall=5.30 user=29.75 rss_mib=309 out=921f3bf2750765c8
+r2 4k-g base wall=6.04 user=33.45 rss_mib=311 out=921f3bf2750765c8
+r2 4k-g new wall=5.86 user=31.25 rss_mib=310 out=921f3bf2750765c8
+r3 4k-g base wall=4.94 user=31.19 rss_mib=307 out=921f3bf2750765c8
+r3 4k-g new wall=5.55 user=30.80 rss_mib=309 out=921f3bf2750765c8
+r4 4k-g base wall=5.55 user=32.20 rss_mib=309 out=921f3bf2750765c8
+r4 4k-g new wall=4.99 user=29.56 rss_mib=307 out=921f3bf2750765c8
+r5 4k-g base wall=5.04 user=31.28 rss_mib=308 out=921f3bf2750765c8
+r5 4k-g new wall=5.35 user=30.12 rss_mib=309 out=921f3bf2750765c8
+== done 15:16:58

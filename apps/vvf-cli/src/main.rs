@@ -910,6 +910,7 @@ fn report(p: &Programme, size: usize) {
 fn requested_profile(args: &[String]) -> Result<Option<ExpertProfile>, Error> {
     args.windows(2)
         .find(|pair| pair[0] == "--profile")
+        .filter(|pair| !is_playback(&pair[1]))
         .map(|pair| {
             pair[1]
                 .parse()
@@ -918,10 +919,33 @@ fn requested_profile(args: &[String]) -> Result<Option<ExpertProfile>, Error> {
         .transpose()
 }
 
+fn is_playback(profile: &str) -> bool {
+    profile.eq_ignore_ascii_case("playback")
+}
+
+/// `--profile playback` (VVF-ELIM-001): a tiled lossless encode for the
+/// least decode work. It is not an expert profile: tiled bricks run the
+/// samples candidate only and never plan (`--no-programme`), so files may
+/// be slightly larger (+0.016% on the 30 s 4K reference clip) where a
+/// programme or native scene would have won. Decoding is unchanged.
+fn playback_profile(args: &[String]) -> bool {
+    args.windows(2)
+        .find(|pair| pair[0] == "--profile")
+        .is_some_and(|pair| is_playback(&pair[1]))
+}
+
 fn scene_options(args: &[String]) -> Result<SceneCompileOptions, Error> {
     let max_error = error_bound(args)?;
     if max_error != 0 && requested_profile(args)? == Some(ExpertProfile::Lossless) {
         return Err(Error::Invalid("lossless profile requires --max-error 0"));
+    }
+    if playback_profile(args) {
+        if max_error != 0 {
+            return Err(Error::Invalid("playback profile requires --max-error 0"));
+        }
+        if !args.iter().any(|a| a == "--tiled") {
+            return Err(Error::Invalid("playback profile requires --tiled"));
+        }
     }
     let mut pixels = CompileOptions {
         max_error,
@@ -1548,7 +1572,7 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
         println!("File-backed v10 decoding: vvf decode input.vvf -o output.rgbv --hdls-cache-bytes N [--max-output-bytes N] [--max-work N]");
         println!("Optional exact field acceleration: vvf decode input.vvf -o output.rgbv --backend scalar|packed|gpu|auto (build with acceleration or gpu feature)");
         println!("CIDM experiment: vvf encode-cidm input.rgbv --geometry seed.vvf -o output.vvf [--max-error 0..255] [--max-work N] [--max-output-bytes N]");
-        println!("VVF 0.0.1 experimental Sprint002 + SS-1 + modulation + DCSS/nulls\nvvf generate static|gradient|flash|cut|noise|repeat|moving|overlap|two-objects|illumination|exceptions|correlated|exposure|colour-gain|columns|baseshift -o input.rgbv\nvvf encode input.rgbv|- -o output.vvf [--max-error 0..255] [--max-work N] [--max-output-bytes N] [--profile balanced|lossless|storage] [--animation] [--no-shared-functions] [--no-motion] [--no-subspacing] [--no-regions] [--no-curve-fitting] [--no-gain-curves] [--zones] [--no-property-video] [--no-temporal-breaks] [--no-hdls] [--no-hdls-scopes] [--no-entropy-coding] [--no-dcss] [--no-null-classing] [--max-break-diff-depth 0..2] [--memory-budget N[KiB|MiB|GiB] (512MiB..8GiB, default 1GiB) | --memory-budget dynamic | --memory-profile consumer|balanced|performance|workstation] [--key-interval N] [--zone-tree] [--tiled [--tile-edge N] [--window-frames N] [--span-frames N] [--spill-dir DIR] [--spill-quota BYTES] [--spill-memory BYTES] [--no-span-overlap] [--no-tail-order] [--tail-lookahead] [--no-late-help] [--no-plan-reuse] [--no-spill] [--workers 1..64] [--no-candidate-exclusion] [--winner-ranking | --no-winner-ranking] [--rank-log PATH] [--footprint-quota active|proven|projected] [--snapshot PATH [--snapshot-interleave]] [--piecewise] [--block-samples]]\nvvf decode input.vvf -o reconstructed.rgbv|- [--cache-zones] [--window-frames N (tiled)] [--workers 1..64 (tiled)] [--start N] [--end N]\nvvf inspect input.vvf|input.rgbv|- [--gates] [--functions] [--motion] [--max-work N] [--max-output-bytes N]\nvvf verify input.vvf [--conformance] [--source input.rgbv|- [--max-error 0..255]] [--max-work N] [--max-output-bytes N] [--window-frames N (tiled)] [--workers 1..64 (tiled)]\nvvf benchmark input.rgbv [--profile balanced|lossless|storage] [--animation] [--cache-zones] [--max-error 0..255] [--max-work N] [--max-output-bytes N] [--no-shared-functions] [--no-motion] [--no-subspacing] [--no-regions] [--no-curve-fitting] [--no-gain-curves] [--zones] [--no-property-video] [--no-temporal-breaks] [--no-hdls] [--no-hdls-scopes] [--no-entropy-coding] [--no-dcss] [--no-null-classing] [--max-break-diff-depth 0..2] [--piecewise]\nConventional lossless comparison: python3 tools/benchmark.py --vvf PATH --output DIR");
+        println!("VVF 0.0.1 experimental Sprint002 + SS-1 + modulation + DCSS/nulls\nvvf generate static|gradient|flash|cut|noise|repeat|moving|overlap|two-objects|illumination|exceptions|correlated|exposure|colour-gain|columns|baseshift -o input.rgbv\nvvf encode input.rgbv|- -o output.vvf [--max-error 0..255] [--max-work N] [--max-output-bytes N] [--profile balanced|lossless|storage|playback (playback: --tiled, lossless)] [--animation] [--no-shared-functions] [--no-motion] [--no-subspacing] [--no-regions] [--no-curve-fitting] [--no-gain-curves] [--zones] [--no-property-video] [--no-temporal-breaks] [--no-hdls] [--no-hdls-scopes] [--no-entropy-coding] [--no-dcss] [--no-null-classing] [--max-break-diff-depth 0..2] [--memory-budget N[KiB|MiB|GiB] (512MiB..8GiB, default 1GiB) | --memory-budget dynamic | --memory-profile consumer|balanced|performance|workstation] [--key-interval N] [--zone-tree] [--tiled [--tile-edge N] [--window-frames N] [--span-frames N] [--spill-dir DIR] [--spill-quota BYTES] [--spill-memory BYTES] [--no-span-overlap] [--no-tail-order] [--tail-lookahead] [--no-late-help] [--no-plan-reuse] [--no-spill] [--workers 1..64] [--no-candidate-exclusion] [--winner-ranking | --no-winner-ranking] [--rank-log PATH] [--footprint-quota active|proven|projected] [--snapshot PATH [--snapshot-interleave]] [--piecewise] [--block-samples] [--copy-blocks] [--copy-edge 8|16] [--cut-rule estimate|none|calibrated] [--lean] [--golomb] [--no-programme]]\nvvf decode input.vvf -o reconstructed.rgbv|- [--cache-zones] [--window-frames N (tiled)] [--workers 1..64 (tiled)] [--start N] [--end N]\nvvf inspect input.vvf|input.rgbv|- [--gates] [--functions] [--motion] [--max-work N] [--max-output-bytes N]\nvvf verify input.vvf [--conformance] [--source input.rgbv|- [--max-error 0..255]] [--max-work N] [--max-output-bytes N] [--window-frames N (tiled)] [--workers 1..64 (tiled)]\nvvf benchmark input.rgbv [--profile balanced|lossless|storage] [--animation] [--cache-zones] [--max-error 0..255] [--max-work N] [--max-output-bytes N] [--no-shared-functions] [--no-motion] [--no-subspacing] [--no-regions] [--no-curve-fitting] [--no-gain-curves] [--zones] [--no-property-video] [--no-temporal-breaks] [--no-hdls] [--no-hdls-scopes] [--no-entropy-coding] [--no-dcss] [--no-null-classing] [--max-break-diff-depth 0..2] [--piecewise]\nConventional lossless comparison: python3 tools/benchmark.py --vvf PATH --output DIR");
         return Ok(());
     }
     if args.len() < 2 {
@@ -1673,6 +1697,12 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
                     ("--snapshot-interleave", false),
                     ("--piecewise", false),
                     ("--block-samples", false),
+                    ("--copy-blocks", false),
+                    ("--copy-edge", true),
+                    ("--cut-rule", true),
+                    ("--lean", false),
+                    ("--golomb", false),
+                    ("--no-programme", false),
                     ("--span-frames", true),
                     ("--workers", true),
                     ("--key-interval", true),
@@ -1682,9 +1712,49 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
             requested_profile(tail)?;
             // Research (VVF-MSC-001 P1): samples candidates use the
             // block-samples modes. The output is not a version 13 file.
-            if tail.iter().any(|a| a == "--block-samples") {
+            let copy_edge = match tail.iter().position(|a| a == "--copy-edge") {
+                Some(i) => match tail.get(i + 1).map(String::as_str) {
+                    Some("8") => 8,
+                    Some("16") => 16,
+                    _ => return Err(vvf_core::Error::Invalid("--copy-edge must be 8 or 16")),
+                },
+                None if tail.iter().any(|a| a == "--copy-blocks") => 16,
+                None => 0,
+            };
+            if copy_edge > 0 || tail.iter().any(|a| a == "--block-samples") {
                 vvf_container::coded::set_block_samples(true);
             }
+            // Research (VVF-RT30-001): no bias correction (modes 9 and 10,
+            // with --copy-edge 8).
+            if tail.iter().any(|a| a == "--lean") {
+                vvf_container::coded::set_lean(true);
+            }
+            // Research (VVF-RT30-001): sized colour residuals (modes 11 and
+            // 12, with --copy-edge 8; no bias correction).
+            if tail.iter().any(|a| a == "--golomb") {
+                vvf_container::coded::set_golomb(true);
+            }
+            // VVF-ELIM-001 P1b: lossless bricks never plan; only the samples
+            // candidate is coded. Files grow where a programme would have
+            // won. On under `--profile playback`; `--no-programme` is the
+            // research switch for the same behaviour.
+            if playback_profile(tail) || tail.iter().any(|a| a == "--no-programme") {
+                vvf_compiler::coded::set_skip_programme(true);
+            }
+            // Research (VVF-RT30-001): how block-samples encoders cut.
+            if let Some(i) = tail.iter().position(|a| a == "--cut-rule") {
+                let rule = match tail.get(i + 1).map(String::as_str) {
+                    Some("estimate") => 0,
+                    Some("none") => 1,
+                    Some("calibrated") => 2,
+                    _ => return Err(vvf_core::Error::Invalid("--cut-rule must be estimate, none or calibrated")),
+                };
+                vvf_container::coded::set_cut_rule(rule);
+            }
+            // Research (VVF-IWC-001): block samples plus copy regions,
+            // 16×16 (--copy-blocks; modes 5 and 6) or --copy-edge 8 (modes 7
+            // and 8). Either implies --block-samples.
+            vvf_container::coded::set_copy_edge(copy_edge);
             let key_interval = positive_limit(
                 tail,
                 "--key-interval",
@@ -1816,10 +1886,7 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
             // directly once parsed, and are kept.
             let bytes = match key_interval {
                 Some(interval)
-                    if matches!(
-                        coded_mode(&bytes),
-                        Some("samples" | "keyed-samples" | "block-samples" | "keyed-block-samples")
-                    ) =>
+                    if coded_mode(&bytes).is_some_and(vvf_container::coded::is_samples_mode) =>
                 {
                     let _rekeyed =
                         ledger.reserve(bytes.capacity(), "memory budget: re-keyed output")?;
@@ -1977,10 +2044,7 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
                 );
             }
             let bytes = read(&args[1], &limits)?;
-            if matches!(
-                coded_mode(&bytes),
-                Some("samples" | "keyed-samples" | "block-samples" | "keyed-block-samples")
-            )
+            if coded_mode(&bytes).is_some_and(vvf_container::coded::is_samples_mode)
                 && !tail.iter().any(|a| a == "--cache-zones")
             {
                 if option(tail, "--backend").is_some() {

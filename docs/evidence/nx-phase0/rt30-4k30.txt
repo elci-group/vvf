@@ -1,0 +1,12 @@
+== encode 18:26:58 pkg=52C load=3.59 free=2.6G
+4k30 g encode 818.22 5220.49 969092 bytes=337507269 source_sha256=60e02026d96e893e
+plan_reuse planned_pixels=67142784 reused_pixels=40684416
+brick_help plans=251 helper_threads=349 late_helper_threads=253
+memory_budget=536870912 ledger_peak_bytes=526142151 workers=8
+== exactness 18:40:36 pkg=76C
+out=60e02026d96e893e (source 60e02026d96e893e) wall=29.72 user=182.59 rss_mib=399
+== 4K30 pacer runs, back to back, progressive, 8 workers 18:41:06
+run1 start_C=78 end_C=79 load=14.94 weft=no wall=27.81 user=200.40 rss_mib=398 | pacer frames=720/720 first=0.272 total=27.784 startup_for_24=0.382 late_24_at_1s=0 startup_for_30=3.859 late_30_at_1s=400 worst_30frame_fps=14.4 mean_fps=26.1
+run2 start_C=77 end_C=78 load=13.69 weft=no wall=25.01 user=185.05 rss_mib=397 | pacer frames=720/720 first=0.256 total=25.003 startup_for_24=0.256 late_24_at_1s=0 startup_for_30=1.225 late_30_at_1s=0 worst_30frame_fps=17.3 mean_fps=29.1
+run3 start_C=78 end_C=76 load=11.55 weft=no wall=27.72 user=198.78 rss_mib=398 | pacer frames=720/720 first=0.212 total=27.702 startup_for_24=0.212 late_24_at_1s=0 startup_for_30=3.959 late_30_at_1s=318 worst_30frame_fps=12.9 mean_fps=26.2
+== done 18:42:27

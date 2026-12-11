@@ -37,6 +37,25 @@ const MODE_KEYED: u8 = 2;
 /// layout). Not part of the version 13 format.
 const MODE_BLOCK: u8 = 3;
 const MODE_BLOCK_KEYED: u8 = 4;
+/// Research modes (VVF-IWC-001 P1, `set_copy_blocks`): block samples plus,
+/// per block and predicted frame, a coded "copy" bit first. A copied block
+/// equals the previous frame's bit for bit and codes and computes nothing
+/// else. One segment (5) or keyed (6). Not part of the version 13 format.
+const MODE_COPY: u8 = 5;
+const MODE_COPY_KEYED: u8 = 6;
+/// As modes 5 and 6 with 8×8 copy regions (VVF-IWC-001 §9): per 16×16
+/// choice block, up to four copy bits (top-left, top-right, bottom-left,
+/// bottom-right), then the choice unless all four are copied.
+const MODE_COPY8: u8 = 7;
+const MODE_COPY8_KEYED: u8 = 8;
+/// As modes 7 and 8 without bias correction (VVF-RT30-001, `set_lean`):
+/// colour predictions are used as computed, and nothing learns a bias.
+const MODE_LEAN8: u8 = 9;
+const MODE_LEAN8_KEYED: u8 = 10;
+/// As modes 9 and 10 with each colour residual coded by size rather than
+/// as 8 tree decisions (VVF-RT30-001, `set_golomb`, [`code_residual_sized`]).
+const MODE_GOLOMB8: u8 = 11;
+const MODE_GOLOMB8_KEYED: u8 = 12;
 /// Block edge of the research block-samples modes.
 const BLOCK_EDGE: usize = 16;
 
@@ -51,9 +70,83 @@ pub fn set_block_samples(on: bool) {
     BLOCK_SAMPLES.store(on, std::sync::atomic::Ordering::Relaxed);
 }
 
-/// Whether a samples mode keeps one segment (modes 1 and 3).
+static COPY_EDGE: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+/// Research switch (VVF-IWC-001 P1): while on, together with
+/// [`set_block_samples`], every samples encoder in the process codes the
+/// copy-block modes (5 and 6). Decoding reads any mode from the mode byte.
+#[doc(hidden)]
+pub fn set_copy_blocks(on: bool) {
+    set_copy_edge(if on { BLOCK_EDGE } else { 0 });
+}
+
+/// Research switch: copy regions of `edge`² (16: modes 5 and 6; 8: modes 7
+/// and 8; 0: none). Any other edge is taken as 0.
+#[doc(hidden)]
+pub fn set_copy_edge(edge: usize) {
+    let edge = if edge == 8 || edge == BLOCK_EDGE { edge } else { 0 };
+    COPY_EDGE.store(edge, std::sync::atomic::Ordering::Relaxed);
+}
+
+static LEAN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Research switch (VVF-RT30-001): while on, with 8×8 copy regions, every
+/// samples encoder in the process codes modes 9 and 10 (no bias correction).
+#[doc(hidden)]
+pub fn set_lean(on: bool) {
+    LEAN.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+static GOLOMB: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Research switch (VVF-RT30-001): with [`set_lean`] and 8×8 copy regions,
+/// every samples encoder in the process codes modes 11 and 12.
+#[doc(hidden)]
+pub fn set_golomb(on: bool) {
+    GOLOMB.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+static CUT_RULE: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
+
+/// Research switch (VVF-RT30-001): how block-samples encoders choose cuts.
+/// 0: today's estimate (per-pixel samples-mode costs of sampled rows);
+/// 1: no cuts; 2: today's estimate with the predicted frame's cost rescaled
+/// by what the previous predicted frame of the segment really cost, against
+/// the key estimate scaled to the whole frame. Encoder only: the index
+/// records the cuts, so every rule decodes with the same decoder.
+#[doc(hidden)]
+pub fn set_cut_rule(rule: u8) {
+    CUT_RULE.store(rule.min(2), std::sync::atomic::Ordering::Relaxed);
+}
+
+/// Whether a samples mode keeps one segment (modes 1, 3 and 5).
 fn single_segment(mode: u8) -> bool {
-    mode == MODE_SAMPLES || mode == MODE_BLOCK
+    mode == MODE_SAMPLES
+        || mode == MODE_BLOCK
+        || mode == MODE_COPY
+        || mode == MODE_COPY8
+        || mode == MODE_LEAN8
+        || mode == MODE_GOLOMB8
+}
+
+/// Whether a `coded_mode` name is a samples mode (version 13 or research),
+/// which decodes frame by frame.
+pub fn is_samples_mode(name: &str) -> bool {
+    matches!(
+        name,
+        "samples"
+            | "keyed-samples"
+            | "block-samples"
+            | "keyed-block-samples"
+            | "copy-block-samples"
+            | "keyed-copy-block-samples"
+            | "copy8-block-samples"
+            | "keyed-copy8-block-samples"
+            | "lean8-block-samples"
+            | "keyed-lean8-block-samples"
+            | "golomb8-block-samples"
+            | "keyed-golomb8-block-samples"
+    )
 }
 /// Mode 2 index entry: first frame u32, segment length u64, segment CRC32.
 const INDEX_ENTRY_BYTES: usize = 16;
@@ -365,6 +458,18 @@ impl BitTree {
 
     fn code(&mut self, coder: &mut impl Coder, context: usize, symbol: u32) -> Result<u32, Error> {
         let base = context << self.bits;
+        if self.bits == 8 {
+            // The colour trees: one 256-entry view, indexed below 256.
+            let tree: &mut [u16; 256] = (&mut self.probabilities[base..base + 256])
+                .try_into()
+                .map_err(|_| Error::Invalid("bit tree context"))?;
+            let mut node = 1usize;
+            for shift in (0..8).rev() {
+                let bit = coder.bit(&mut tree[node & 255], (symbol >> shift) & 1 == 1)?;
+                node = (node << 1) | usize::from(bit);
+            }
+            return Ok((node - 256) as u32);
+        }
         let mut node = 1usize;
         for shift in (0..self.bits).rev() {
             let bit = coder.bit(
@@ -438,8 +543,17 @@ impl Unsigned {
     }
 }
 
-/// LOCO-I / JPEG-LS median edge predictor.
+/// LOCO-I / JPEG-LS median edge predictor: `min(a, b)` when `c ≥ max(a,
+/// b)`, `max(a, b)` when `c ≤ min(a, b)`, else `a + b − c`. That is `a + b −
+/// c` clamped to `[min(a, b), max(a, b)]`, computed without branches
+/// (VVF-RT30-001; [`med_reference`] is the definition, tested equal).
+#[inline(always)]
 fn med(a: i32, b: i32, c: i32) -> i32 {
+    (a + b - c).max(a.min(b)).min(a.max(b))
+}
+
+#[cfg(test)]
+fn med_reference(a: i32, b: i32, c: i32) -> i32 {
     if c >= a.max(b) {
         a.min(b)
     } else if c <= a.min(b) {
@@ -450,6 +564,7 @@ fn med(a: i32, b: i32, c: i32) -> i32 {
 }
 
 /// Green, then red and blue as differences from green.
+#[inline(always)]
 fn rct(rgb: Rgb) -> [i32; 3] {
     let g = i32::from(rgb[1]);
     [g, i32::from(rgb[0]) - g, i32::from(rgb[2]) - g]
@@ -460,9 +575,32 @@ fn rct(rgb: Rgb) -> [i32; 3] {
 /// `max − min` in the low four bits (the version 13 bucket is
 /// [`COARSE_BUCKET`] of it), and the bias context of the signed gradients
 /// `a − c` and `b − c` above them.
+#[inline(always)]
 fn activity(a: i32, b: i32, c: i32) -> usize {
     let spread = a.max(b).max(c) - a.min(b).min(c);
-    let fine = match spread {
+    let fine = usize::from(FINE_OF_SPREAD[spread.min(FINE_SPREAD_CAP) as usize]);
+    fine | (gradient(a - c) * BIAS_LEVELS + gradient(b - c)) << 4
+}
+
+/// Spreads at and above this are all in the top fine bucket.
+const FINE_SPREAD_CAP: i32 = 161;
+
+/// [`fine_bucket`] of each spread up to [`FINE_SPREAD_CAP`]: a table, so
+/// the bucket costs one load and no branches (VVF-RT30-001).
+static FINE_OF_SPREAD: [u8; FINE_SPREAD_CAP as usize + 1] = {
+    let mut t = [0u8; FINE_SPREAD_CAP as usize + 1];
+    let mut s = 0;
+    while s <= FINE_SPREAD_CAP {
+        t[s as usize] = fine_bucket(s) as u8;
+        s += 1;
+    }
+    t
+};
+
+/// The fine activity bucket of a spread (the definition behind
+/// [`FINE_OF_SPREAD`]).
+const fn fine_bucket(spread: i32) -> usize {
+    match spread {
         0 => 0,
         1 => 1,
         2 => 2,
@@ -479,8 +617,7 @@ fn activity(a: i32, b: i32, c: i32) -> usize {
         81..=112 => 13,
         113..=160 => 14,
         _ => 15,
-    };
-    fine | (gradient(a - c) * BIAS_LEVELS + gradient(b - c)) << 4
+    }
 }
 
 /// Fine buckets per channel and context set.
@@ -495,7 +632,25 @@ const COARSE_BUCKET: [u8; FINE_BUCKETS] = [0, 1, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7
 const BIAS_LEVELS: usize = 5;
 const BIAS_CONTEXTS: usize = BIAS_LEVELS * BIAS_LEVELS;
 
+/// The quantised level of a signed gradient: one load from a table of the
+/// gradient clamped to ±7 (VVF-RT30-001; [`gradient_level`] is the
+/// definition).
+#[inline(always)]
 fn gradient(d: i32) -> usize {
+    usize::from(GRADIENT_LEVEL[(d.clamp(-7, 7) + 7) as usize])
+}
+
+static GRADIENT_LEVEL: [u8; 15] = {
+    let mut t = [0u8; 15];
+    let mut d = -7;
+    while d <= 7 {
+        t[(d + 7) as usize] = gradient_level(d) as u8;
+        d += 1;
+    }
+    t
+};
+
+const fn gradient_level(d: i32) -> usize {
     match d {
         i32::MIN..=-7 => 0,
         -6..=-1 => 1,
@@ -639,8 +794,8 @@ fn spatial(left: Option<Rgb>, up: Option<Rgb>, up_left: Option<Rgb>) -> Predicti
         _ => b,
     };
     (
-        std::array::from_fn(|ch| med(a[ch], b[ch], c[ch])),
-        std::array::from_fn(|ch| activity(a[ch], b[ch], c[ch])),
+        [med(a[0], b[0], c[0]), med(a[1], b[1], c[1]), med(a[2], b[2], c[2])],
+        [activity(a[0], b[0], c[0]), activity(a[1], b[1], c[1]), activity(a[2], b[2], c[2])],
     )
 }
 
@@ -651,6 +806,9 @@ fn spatial(left: Option<Rgb>, up: Option<Rgb>, up_left: Option<Rgb>) -> Predicti
 #[derive(Clone)]
 struct Colours {
     trees: BitTree,
+    /// Modes 11 and 12: per tree context, the sized residual code's
+    /// probabilities ([`code_residual_sized`]) instead of the trees.
+    sized: Vec<[u16; SIZED_MODEL]>,
     refinements: Refinements,
     /// Per set, channel and bias context: correction, accumulated error
     /// and count (bias correction only).
@@ -663,6 +821,39 @@ struct Colours {
 /// sample contributes.
 const BIAS_RESET: i32 = 32;
 const BIAS_CLAMP: i32 = 4;
+
+/// The largest accumulated error: `|b| ≤ BIAS_CLAMP × n` and `n < BIAS_RESET`.
+const BIAS_SPAN: i32 = BIAS_CLAMP * BIAS_RESET;
+
+/// The correction `round(b / n)` (half up), `(2b + n) div_euclid (2n)`, for
+/// every reachable accumulator: one load instead of a division
+/// (VVF-RT30-001). Row `n` (1 ≤ n < `BIAS_RESET`), column `b + BIAS_SPAN`.
+static BIAS_TABLE: [[i8; 2 * BIAS_SPAN as usize + 1]; BIAS_RESET as usize] = {
+    let mut t = [[0i8; 2 * BIAS_SPAN as usize + 1]; BIAS_RESET as usize];
+    let mut n = 1;
+    while n < BIAS_RESET {
+        let mut b = -BIAS_SPAN;
+        while b <= BIAS_SPAN {
+            let c = (2 * b + n).div_euclid(2 * n);
+            // Corrections beyond ±127 (unreachable: |b| ≤ 4n) are left to
+            // the division, marked by `i8::MIN`.
+            t[n as usize][(b + BIAS_SPAN) as usize] = if c > -128 && c < 128 { c as i8 } else { i8::MIN };
+            b += 1;
+        }
+        n += 1;
+    }
+    t
+};
+
+/// [`BIAS_TABLE`] when the accumulator is in its range, which [`Colours::learn`]
+/// guarantees; the division otherwise.
+#[inline(always)]
+fn bias_correction(b: i32, n: i32) -> i32 {
+    match BIAS_TABLE.get(n as usize).and_then(|row| row.get((b + BIAS_SPAN) as usize)) {
+        Some(&c) if n > 0 && c != i8::MIN => i32::from(c),
+        _ => (2 * b + n).div_euclid(2 * n),
+    }
+}
 
 impl Colours {
     /// Programme-mode colours: never bias-corrected (measured worse).
@@ -699,6 +890,7 @@ impl Colours {
         }
         Self {
             trees,
+            sized: Vec::new(),
             refinements,
             bias: if bias {
                 vec![[0, 0, 0]; sets * 3 * BIAS_CONTEXTS]
@@ -708,6 +900,14 @@ impl Colours {
             collect: RESIDUALS.with(|r| r.borrow().is_some()),
             trace: TRACE.with(|t| t.borrow().is_some()),
         }
+    }
+
+    /// Colours without bias correction whose residuals use the sized code
+    /// (modes 11 and 12).
+    fn sized(sets: usize) -> Self {
+        let mut colours = Self::with_bias(sets, false);
+        colours.sized = vec![[PROBABILITY_ONE / 2; SIZED_MODEL]; sets * 3 * FINE_BUCKETS];
+        colours
     }
 
     /// The tree context and, with bias correction, the corrected
@@ -750,7 +950,7 @@ impl Colours {
             b >>= 1;
             n >>= 1;
         }
-        let c = (2 * b + n).div_euclid(2 * n);
+        let c = bias_correction(b, n);
         self.bias[index] = [c, b, n];
     }
 
@@ -838,7 +1038,9 @@ impl Colours {
             let (tree, prediction) = self.context(set, ch, contexts[ch], predicted[ch]);
             corrected[ch] = prediction;
             let residual = (v[ch] - prediction).rem_euclid(256) as u32;
-            let coded = if COSTED {
+            let coded = if !self.sized.is_empty() {
+                code_residual_sized(coder, &mut self.sized[tree], residual)?
+            } else if COSTED {
                 self.trees.code_costed(coder, tree, residual, cost)?
             } else {
                 self.trees.code(coder, tree, residual)?
@@ -865,6 +1067,40 @@ impl Colours {
         let b = (g + corrected[2] + out[2]).rem_euclid(256);
         Ok([r as u8, g as u8, b as u8])
     }
+}
+
+/// Probabilities of one context's sized residual code: zero, sign, seven
+/// size-class continuations, and per class `k` (1..=7) its `k` lower bits.
+const SIZED_MODEL: usize = 2 + 7 + 28;
+
+/// A colour residual (modulo 256) coded by size (modes 11 and 12,
+/// VVF-RT30-001): as the signed value `s` in −128..=127, whether `s` is
+/// zero; if not, its sign; then the size class `k` of `|s|` (`2^k ≤ |s| <
+/// 2^(k+1)`, 0..=7) as up to seven "larger" decisions; then the `k` bits of
+/// `|s|` below its leading one, most significant first, each with its own
+/// probability per class and position. A residual of 0 takes 1 decision,
+/// ±1 takes 3 and ±2–3 takes 5, where the tree takes 8 for every value.
+#[inline]
+fn code_residual_sized(coder: &mut impl Coder, model: &mut [u16; SIZED_MODEL], residual: u32) -> Result<u32, Error> {
+    let signed = if residual < 128 { residual as i32 } else { residual as i32 - 256 };
+    if coder.bit(&mut model[0], signed == 0)? {
+        return Ok(0);
+    }
+    let negative = coder.bit(&mut model[1], signed < 0)?;
+    let magnitude = signed.unsigned_abs();
+    let class = 31 - magnitude.max(1).leading_zeros();
+    let mut k = 0usize;
+    while k < 7 && coder.bit(&mut model[2 + k], (k as u32) < class)? {
+        k += 1;
+    }
+    let base = 9 + k * (k.saturating_sub(1)) / 2;
+    let mut value = 1u32;
+    for position in 0..k {
+        let bit = coder.bit(&mut model[base + position], (magnitude >> (k - 1 - position)) & 1 == 1)?;
+        value = (value << 1) | u32::from(bit);
+    }
+    let signed = if negative { -(value as i32) } else { value as i32 };
+    Ok(signed.rem_euclid(256) as u32)
 }
 
 /// Prior ratios (Q16) per tree context `(set × 3 + channel) × 16 + bucket`,
@@ -1589,17 +1825,95 @@ fn predict_both(
     (spatial, temporal)
 }
 
+/// A pixel's median-predictor inputs per channel (`a`, `b`, `c`: left, up
+/// and up-left, or their changes since the previous frame) and the base the
+/// median adds to (the previous frame's value, or zero): what
+/// [`predict_at`] computes, kept so a zero pixel need not compute the
+/// activity contexts it does not use (VVF-RT30-001).
+#[derive(Clone, Copy)]
+struct Neighbours {
+    a: [i32; 3],
+    b: [i32; 3],
+    c: [i32; 3],
+    base: [i32; 3],
+}
+
+impl Neighbours {
+    #[inline(always)]
+    fn predicted(&self) -> [i32; 3] {
+        [
+            self.base[0] + med(self.a[0], self.b[0], self.c[0]),
+            self.base[1] + med(self.a[1], self.b[1], self.c[1]),
+            self.base[2] + med(self.a[2], self.b[2], self.c[2]),
+        ]
+    }
+
+    #[inline(always)]
+    fn activity(&self, ch: usize) -> usize {
+        activity(self.a[ch], self.b[ch], self.c[ch])
+    }
+
+    #[inline(always)]
+    fn prediction(&self) -> Prediction {
+        (self.predicted(), [self.activity(0), self.activity(1), self.activity(2)])
+    }
+}
+
+/// [`predict_at`]'s inputs, before the median and contexts.
+#[inline(always)]
+fn neighbours_at(current: &[Rgb], previous: &[Rgb], width: usize, x: usize, y: usize) -> Neighbours {
+    let index = y * width + x;
+    let pick = |a: [i32; 3], b: [i32; 3], c: [i32; 3], base: [i32; 3]| Neighbours { a, b, c, base };
+    if previous.is_empty() {
+        let n = |i: usize| rct(current[i]);
+        return if x > 0 && y > 0 {
+            pick(n(index - 1), n(index - width), n(index - width - 1), [0; 3])
+        } else if y > 0 {
+            let u = n(index - width);
+            pick(u, u, u, [0; 3])
+        } else if x > 0 {
+            let l = n(index - 1);
+            pick(l, l, l, [0; 3])
+        } else {
+            pick([0; 3], [0; 3], [0; 3], [0; 3])
+        };
+    }
+    let d = |i: usize| {
+        let (now, then) = (rct(current[i]), rct(previous[i]));
+        [now[0] - then[0], now[1] - then[1], now[2] - then[2]]
+    };
+    let base = rct(previous[index]);
+    if x > 0 && y > 0 {
+        pick(d(index - 1), d(index - width), d(index - width - 1), base)
+    } else if y > 0 {
+        let u = d(index - width);
+        pick(u, u, u, base)
+    } else if x > 0 {
+        let l = d(index - 1);
+        pick(l, l, l, base)
+    } else {
+        pick([0; 3], [0; 3], [0; 3], base)
+    }
+}
+
 /// [`predict_sample`] for pixel (`x`, `y`) with the interior case first and
 /// no division or `Option` chains: the same prediction (VVF-MSC-001 P2).
 #[inline]
 fn predict_at(current: &[Rgb], previous: &[Rgb], width: usize, x: usize, y: usize) -> Prediction {
     let index = y * width + x;
-    let pick = |a: [i32; 3], b: [i32; 3], c: [i32; 3], base: [i32; 3]| -> Prediction {
+    // Written out per channel (VVF-RT30-001): the same values as
+    // `array::from_fn`, which did not fully inline here.
+    #[inline(always)]
+    fn pick(a: [i32; 3], b: [i32; 3], c: [i32; 3], base: [i32; 3]) -> Prediction {
         (
-            std::array::from_fn(|ch| base[ch] + med(a[ch], b[ch], c[ch])),
-            std::array::from_fn(|ch| activity(a[ch], b[ch], c[ch])),
+            [
+                base[0] + med(a[0], b[0], c[0]),
+                base[1] + med(a[1], b[1], c[1]),
+                base[2] + med(a[2], b[2], c[2]),
+            ],
+            [activity(a[0], b[0], c[0]), activity(a[1], b[1], c[1]), activity(a[2], b[2], c[2])],
         )
-    };
+    }
     if previous.is_empty() {
         let n = |i: usize| rct(current[i]);
         return if x > 0 && y > 0 {
@@ -1665,9 +1979,20 @@ struct Samples {
     /// selection errors, less their cost as coded. At a cut the current
     /// frame predicts badly either way, so the previous frame tells more.
     relearning: u64,
+    /// Research copy regions: their edge (16: modes 5 and 6; 8: modes 7
+    /// and 8; 0: none; needs `block`).
+    copy_edge: usize,
     /// Research block-samples coding (modes 3 and 4) and its state.
     block: bool,
     blocks: BlockModels,
+    /// Cut rule 2 (VVF-RT30-001): the previous predicted frame's real cost
+    /// and its estimate (1/256 bit), and the current frame's estimate.
+    cut_scale: Option<(u64, u64)>,
+    estimate: u64,
+    /// Bias correction of colour predictions (off in modes 9 to 12).
+    bias: bool,
+    /// The sized residual code (modes 11 and 12).
+    sized: bool,
 }
 
 /// The block-samples models (VVF-MSC-001 P1): the block choice's
@@ -1680,10 +2005,106 @@ struct BlockModels {
     last: Vec<u8>,
     zeros: Vec<u8>,
     row: Vec<u8>,
+    /// Copy modes: the copy bit's probabilities, each copy region's last
+    /// copy bit, and the current choice-block row's (one row of regions
+    /// per `BLOCK_EDGE / edge`).
+    copy: [u16; 4],
+    copied: Vec<u8>,
+    row_copy: Vec<u8>,
+    /// The transformed (`rct`) frame and its change rows (see
+    /// [`TransformedRows`]).
+    rows: TransformedRows,
+}
+
+/// Block-samples frames are reconstructed in place (VVF-ELIM-001 P1a):
+/// one RGB frame ([`Samples::previous`]), updated pixel by pixel. Rows above
+/// the pixel being coded, and pixels left of it, hold this frame's values;
+/// the rest still hold the previous frame's. A copied pixel is equal in both
+/// frames, so copied regions are never written to the frame. The transform
+/// (`rct`) is kept for the row being coded and the row above: this frame's
+/// values (`current`, `current_up`) for spatial neighbours, and this frame's
+/// minus the previous frame's (`change`, `change_up`, zero for a copied
+/// pixel) for temporal ones. Every entry of a row is written, copied or
+/// coded, before it is read, so rows are never cleared. A first version kept
+/// a whole transformed frame in place; its 12 bytes per pixel left the
+/// cache when the progressive decoder moves between tiles (VVF-ELIM-001 §7).
+#[derive(Clone, Default)]
+struct TransformedRows {
+    current: Vec<[i32; 3]>,
+    current_up: Vec<[i32; 3]>,
+    change: Vec<[i32; 3]>,
+    change_up: Vec<[i32; 3]>,
+}
+
+impl TransformedRows {
+    /// Sizes the rows for a frame `width` wide.
+    fn prepare(&mut self, width: usize) {
+        for row in [&mut self.current, &mut self.current_up, &mut self.change, &mut self.change_up] {
+            row.resize(width, [0; 3]);
+        }
+    }
+
+    /// Moves to the next row: this row becomes the row above.
+    #[inline]
+    fn start_row(&mut self) {
+        std::mem::swap(&mut self.current, &mut self.current_up);
+        std::mem::swap(&mut self.change, &mut self.change_up);
+    }
+
+    /// [`neighbours_at`] for column `x` of row `y`, spatial (`temporal`
+    /// false) or temporal, where `base` is the pixel's previous-frame
+    /// transform.
+    #[inline(always)]
+    fn neighbours(&self, x: usize, y: usize, temporal: bool, base: [i32; 3]) -> Neighbours {
+        let pick = |a: [i32; 3], b: [i32; 3], c: [i32; 3], base: [i32; 3]| Neighbours { a, b, c, base };
+        if !temporal {
+            return if x > 0 && y > 0 {
+                pick(self.current[x - 1], self.current_up[x], self.current_up[x - 1], [0; 3])
+            } else if y > 0 {
+                let u = self.current_up[x];
+                pick(u, u, u, [0; 3])
+            } else if x > 0 {
+                let l = self.current[x - 1];
+                pick(l, l, l, [0; 3])
+            } else {
+                pick([0; 3], [0; 3], [0; 3], [0; 3])
+            };
+        }
+        if x > 0 && y > 0 {
+            pick(self.change[x - 1], self.change_up[x], self.change_up[x - 1], base)
+        } else if y > 0 {
+            let u = self.change_up[x];
+            pick(u, u, u, base)
+        } else if x > 0 {
+            let l = self.change[x - 1];
+            pick(l, l, l, base)
+        } else {
+            pick([0; 3], [0; 3], [0; 3], base)
+        }
+    }
+
+    /// Records the coded pixel in column `x`: its transform `now`, and
+    /// `then`, the previous frame's.
+    #[inline(always)]
+    fn set(&mut self, x: usize, then: [i32; 3], now: [i32; 3]) {
+        self.change[x] = [now[0] - then[0], now[1] - then[1], now[2] - then[2]];
+        self.current[x] = now;
+    }
+
+    /// Records a copied span starting at column `x`, whose samples (equal
+    /// in both frames) are `span`.
+    #[inline]
+    fn copied(&mut self, x: usize, span: &[Rgb]) {
+        let end = x + span.len();
+        for (t, &v) in self.current[x..end].iter_mut().zip(span) {
+            *t = rct(v);
+        }
+        self.change[x..end].fill([0; 3]);
+    }
 }
 
 impl BlockModels {
-    fn reset(&mut self, width: usize, pixels: usize) {
+    fn reset(&mut self, width: usize, pixels: usize, copy_edge: usize) {
         let blocks = width.div_ceil(BLOCK_EDGE) * (pixels / width.max(1)).div_ceil(BLOCK_EDGE);
         self.choice = [PROBABILITY_ONE / 2; 4];
         self.zero.clear();
@@ -1692,7 +2113,21 @@ impl BlockModels {
         self.last.resize(blocks, 1);
         self.zeros.clear();
         self.zeros.resize(pixels, 1);
+        self.copy = [PROBABILITY_ONE / 2; 4];
+        let edge = copy_edge.max(1);
+        self.copied.clear();
+        self.copied.resize(width.div_ceil(edge) * (pixels / width.max(1)).div_ceil(edge), 0);
     }
+}
+
+/// Whether the [`BLOCK_EDGE`]² block at (`x`, `y`) of `frame` equals the
+/// same block of `previous` (copy-block modes).
+fn block_unchanged(frame: &[Rgb], previous: &[Rgb], width: usize, height: usize, x: usize, y: usize, edge: usize) -> bool {
+    (y..(y + edge).min(height)).all(|yy| {
+        let row = yy * width;
+        let end = row + (x + edge).min(width);
+        frame[row + x..end] == previous[row + x..end]
+    })
 }
 
 /// Decay of the per-pixel selection code lengths: a memory of about 8
@@ -1711,12 +2146,41 @@ impl Samples {
             select: true,
             relearning: 0,
             block: false,
+            copy_edge: 0,
             blocks: BlockModels::default(),
+            cut_scale: None,
+            estimate: 0,
+            bias: true,
+            sized: false,
+        }
+    }
+
+    /// Turns bias correction off (modes 9 and 10), before the first frame.
+    fn without_bias(&mut self) {
+        self.bias = false;
+        self.colours = self.fresh_colours();
+    }
+
+    /// Turns the sized residual code on (modes 11 and 12; no bias), before
+    /// the first frame.
+    fn with_sized(&mut self) {
+        self.bias = false;
+        self.sized = true;
+        self.colours = self.fresh_colours();
+    }
+
+    fn fresh_colours(&self) -> Colours {
+        if self.sized {
+            Colours::sized(2)
+        } else if self.bias {
+            Colours::for_samples(2)
+        } else {
+            Colours::with_bias(2, false)
         }
     }
 
     fn restart(&mut self) {
-        self.colours = Colours::for_samples(2);
+        self.colours = self.fresh_colours();
         self.previous.clear();
         self.errors.clear();
         self.relearning = 0;
@@ -1788,61 +2252,147 @@ impl Samples {
         let width = self.width;
         let height = self.pixels / width;
         if self.blocks.zero.is_empty() {
-            self.blocks.reset(width, self.pixels);
+            self.blocks.reset(width, self.pixels, self.copy_edge);
         }
         let per_row = width.div_ceil(BLOCK_EDGE);
         self.blocks.row.clear();
         self.blocks.row.resize(per_row, 1);
+        // Copy regions: `edge` (16 or 8), `sub` regions per choice-block
+        // side, `cols` regions per row.
+        let edge = self.copy_edge.max(1);
+        let (sub, cols) = (BLOCK_EDGE / edge, width.div_ceil(edge));
+        // Edges are powers of two: shifts and masks, not divisions, per pixel.
+        debug_assert!(edge.is_power_of_two());
+        let (shift, mask) = (edge.trailing_zeros(), edge - 1);
+        self.blocks.row_copy.clear();
+        self.blocks.row_copy.resize(sub * cols, 0);
+        // In place (VVF-ELIM-001 P1a): `previous` becomes this frame. The
+        // encoder's choices read the whole previous frame, so it keeps a
+        // copy in `current`; the decoder keeps none.
+        self.blocks.rows.prepare(width);
+        if given.is_some() {
+            self.current.clear();
+            self.current.extend_from_slice(&self.previous);
+        }
         let mut left_zero = 1usize;
-        for index in 0..self.pixels {
-            let (x, y) = (index % width, index / width);
+        let mut index = 0;
+        // The pixel's coordinates, kept with `index` (no division per pixel).
+        let (mut x, mut y) = (0usize, 0usize);
+        while index < self.pixels {
+            if x == width {
+                x = 0;
+                y += 1;
+            }
             if x == 0 {
                 left_zero = 1;
+                self.blocks.rows.start_row();
             }
             let bx = x / BLOCK_EDGE;
             if y % BLOCK_EDGE == 0 && x % BLOCK_EDGE == 0 {
-                let want = given.is_some_and(|f| {
+                // Copy modes: the choice block's copy bits first, in raster
+                // order of its regions inside the frame (context: the
+                // region's last copy bit and its left neighbour's, or its
+                // own last bit in the first column).
+                let mut all_copied = self.copy_edge > 0;
+                if self.copy_edge > 0 {
+                    for sy in 0..sub {
+                        for sx in 0..sub {
+                            let (cx, cy) = (x + sx * edge, y + sy * edge);
+                            if cx >= width || cy >= height {
+                                continue;
+                            }
+                            let r = (cy / edge) * cols + cx / edge;
+                            let want = given
+                                .is_some_and(|f| block_unchanged(f, &self.current, width, height, cx, cy, edge));
+                            let left = if cx > 0 { self.blocks.copied[r - 1] } else { self.blocks.copied[r] };
+                            let ctx = usize::from(self.blocks.copied[r]) * 2 + usize::from(left);
+                            let c = coder.bit(&mut self.blocks.copy[ctx], want)?;
+                            self.blocks.copied[r] = u8::from(c);
+                            self.blocks.row_copy[sy * cols + cx / edge] = u8::from(c);
+                            all_copied &= c;
+                        }
+                    }
+                }
+                // The predictor choice, unless every region is copied (the
+                // block then keeps its last choice).
+                if !all_copied {
+                    let want = given.is_some_and(|f| {
                     let (mut st, mut ss) = (0u32, 0u32);
                     for yy in y..(y + BLOCK_EDGE).min(height) {
                         for xx in x..(x + BLOCK_EDGE).min(width) {
                             let i = yy * width + xx;
-                            let (sp, tp) = predict_both(f, &self.previous, width, i);
+                            let (sp, tp) = predict_both(f, &self.current, width, i);
                             ss += abs_residual(sp, f[i]);
                             st += abs_residual(tp, f[i]);
                         }
                     }
                     st <= ss
                 });
-                let b = (y / BLOCK_EDGE) * per_row + bx;
-                let left = if bx > 0 { self.blocks.last[b - 1] } else { self.blocks.last[b] };
-                let ctx = usize::from(self.blocks.last[b]) * 2 + usize::from(left);
-                let temporal = coder.bit(&mut self.blocks.choice[ctx], want)?;
-                self.blocks.row[bx] = u8::from(temporal);
-                self.blocks.last[b] = u8::from(temporal);
+                    let b = (y / BLOCK_EDGE) * per_row + bx;
+                    let left = if bx > 0 { self.blocks.last[b - 1] } else { self.blocks.last[b] };
+                    let ctx = usize::from(self.blocks.last[b]) * 2 + usize::from(left);
+                    let temporal = coder.bit(&mut self.blocks.choice[ctx], want)?;
+                    self.blocks.row[bx] = u8::from(temporal);
+                    self.blocks.last[b] = u8::from(temporal);
+                }
+            }
+            let copy_row = ((y % BLOCK_EDGE) >> shift) * cols;
+            if self.copy_edge > 0 && self.blocks.row_copy[copy_row + (x >> shift)] == 1 {
+                // A copied region's span of this row, copied whole (spans
+                // start at a region edge): no choice, prediction, flag or
+                // learning. Consecutive copied regions join one span, so a
+                // run costs three copies, not three per region (VVF-NX-001
+                // §12). In a choice block's first row the next block's copy
+                // bits are not decoded yet (its `row_copy` entries are still
+                // the block row above's), so there the span stops at this
+                // choice block's edge.
+                let limit = if y % BLOCK_EDGE == 0 { ((bx + 1) * BLOCK_EDGE).min(width) } else { width };
+                let mut stop = (x | mask) + 1;
+                while stop < limit && self.blocks.row_copy[copy_row + (stop >> shift)] == 1 {
+                    stop += edge;
+                }
+                // In place, the span already holds its values: only its
+                // rows and zero flags are written.
+                let end = index + stop.min(width) - x;
+                self.blocks.rows.copied(x, &self.previous[index..end]);
+                self.blocks.zeros[index..end].fill(1);
+                left_zero = 1;
+                x += end - index;
+                index = end;
+                continue;
             }
             let temporal = self.blocks.row[bx] == 1;
-            let chosen = if temporal {
-                (TEMPORAL, predict_at(&self.current, &self.previous, width, x, y))
-            } else {
-                (SPATIAL, predict_at(&self.current, &[], width, x, y))
-            };
+            let set = if temporal { TEMPORAL } else { SPATIAL };
+            // The previous frame's sample, not yet overwritten.
+            let then = rct(self.previous[index]);
+            let neighbours = self.blocks.rows.neighbours(x, y, temporal, then);
             let value = given.map_or([0; 3], |f| f[index]);
             let up = if index >= width { self.blocks.zeros[index - width] } else { 1 };
-            let ctx = (((((chosen.1).1[0] & 15) * 2 + usize::from(temporal)) * 2 + left_zero) * 2
+            // Only green's activity is needed before the zero flag.
+            let ctx = ((((neighbours.activity(0) & 15) * 2 + usize::from(temporal)) * 2 + left_zero) * 2
                 + usize::from(up))
                 * 2
                 + usize::from(self.blocks.zeros[index]);
-            let zero = given.is_some() && self.colours.all_zero(chosen, value);
+            let zero = given.is_some() && self.colours.all_zero((set, neighbours.prediction()), value);
             let zero = coder.bit(&mut self.blocks.zero[ctx], zero)?;
             left_zero = usize::from(zero);
             self.blocks.zeros[index] = u8::from(zero);
-            self.current[index] = if zero {
-                self.colours.zero(chosen)
+            let coded = if zero && self.colours.bias.is_empty() {
+                // [`Colours::zero`] without bias correction: the prediction
+                // itself, and nothing learns.
+                let c = neighbours.predicted();
+                let g = c[0].rem_euclid(256);
+                [(g + c[1]).rem_euclid(256) as u8, g as u8, (g + c[2]).rem_euclid(256) as u8]
+            } else if zero {
+                self.colours.zero((set, neighbours.prediction()))
             } else {
-                self.colours.code(coder, chosen, value)?
+                self.colours.code(coder, (set, neighbours.prediction()), value)?
             };
+            self.previous[index] = coded;
+            self.blocks.rows.set(x, then, rct(coded));
+            index += 1;
+            x += 1;
         }
-        std::mem::swap(&mut self.previous, &mut self.current);
         Ok(&self.previous)
     }
 
@@ -1869,7 +2419,9 @@ impl Samples {
         let mut unselected = (CostCoder::default(), self.colours.clone());
         // Predicted frames after a key also relearn their models.
         let mut relearned = (CostCoder::default(), Colours::for_samples(2));
+        let mut sampled = 0u64;
         for y in (0..height).step_by(step) {
+            sampled += self.width as u64;
             for index in y * self.width..(y + 1) * self.width {
                 let value = frame[index];
                 let intra = predict_sample(frame, &[], self.width, index);
@@ -1901,6 +2453,15 @@ impl Samples {
         self.relearning = relearning;
         // A segment also costs its index entry and the coder's flush bytes.
         let overhead = ((INDEX_ENTRY_BYTES + 5) * 8 * 256) as u64;
+        self.estimate = predicted;
+        if let Some((actual, estimated)) = self.cut_scale.filter(|&(_, e)| e > 0) {
+            // Rule 2: both sides for the whole frame, the predicted side as
+            // the last predicted frame really cost per unit of estimate.
+            let key = (fresh + fresh.saturating_sub(trained) + relearn) as u128 * self.pixels as u128
+                / sampled.max(1) as u128;
+            let inter = predicted as u128 * actual as u128 / estimated as u128;
+            return Ok(key + (overhead as u128) < inter);
+        }
         Ok(fresh + fresh.saturating_sub(trained) + relearn + overhead < predicted)
         })
     }
@@ -2315,7 +2876,14 @@ impl SamplesEncoder {
         limits: &Limits,
     ) -> Result<Self, Error> {
         let block = BLOCK_SAMPLES.load(std::sync::atomic::Ordering::Relaxed);
-        Self::with_scheme(width, height, timebase_num, timebase_den, policy, block, limits)
+        let mut encoder = Self::with_scheme(width, height, timebase_num, timebase_den, policy, block, limits)?;
+        encoder.samples.copy_edge = if block { COPY_EDGE.load(std::sync::atomic::Ordering::Relaxed) } else { 0 };
+        if encoder.samples.copy_edge == 8 && GOLOMB.load(std::sync::atomic::Ordering::Relaxed) {
+            encoder.samples.with_sized();
+        } else if encoder.samples.copy_edge == 8 && LEAN.load(std::sync::atomic::Ordering::Relaxed) {
+            encoder.samples.without_bias();
+        }
+        Ok(encoder)
     }
 
     /// [`SamplesEncoder::new`] with the coding scheme explicit: `block` for
@@ -2369,14 +2937,22 @@ impl SamplesEncoder {
             .policy
             .max_interval
             .is_some_and(|interval| self.frames - self.segment_start >= interval);
+        let rule = if self.samples.block { CUT_RULE.load(std::sync::atomic::Ordering::Relaxed) } else { 0 };
         // A cut needs a predicted frame since frame 0 or the last cut:
         // until one is coded, the temporal models and selection sums are
         // untrained, and the estimate would favour a key at every frame.
-        let key = self.frames == 0
-            || interval
-            || self.policy.cuts
-                && (self.frames - self.segment_start >= 2 || self.segment_on_interval)
-                && self.samples.is_cut(frame)?;
+        let eligible = self.frames - self.segment_start >= 2 || self.segment_on_interval;
+        let key = if self.frames == 0 || interval {
+            true
+        } else if !self.policy.cuts || rule == 1 {
+            false
+        } else if rule == 2 {
+            // Every predicted frame is estimated, so the next has a scale.
+            let cut = self.samples.is_cut(frame)?;
+            cut && eligible && self.samples.cut_scale.is_some()
+        } else {
+            eligible && self.samples.is_cut(frame)?
+        };
         if key {
             if self.frames > 0 {
                 self.close_segment();
@@ -2385,7 +2961,16 @@ impl SamplesEncoder {
             self.segment_start = self.frames;
             self.segment_on_interval = interval;
         }
+        let before = self.coder.out.len() as u64 + self.coder.pending;
         self.samples.code(&mut self.coder, Some(frame))?;
+        if rule == 2 {
+            self.samples.cut_scale = if key {
+                None
+            } else {
+                let after = self.coder.out.len() as u64 + self.coder.pending;
+                Some((after.saturating_sub(before) * 8 * 256, self.samples.estimate))
+            };
+        }
         self.frames += 1;
         Ok(key)
     }
@@ -2413,7 +2998,15 @@ impl SamplesEncoder {
         }
         self.header.frame_count = self.frames;
         self.close_segment();
-        let (single, keyed) = if self.samples.block {
+        let (single, keyed) = if self.samples.copy_edge == 8 && self.samples.sized {
+            (MODE_GOLOMB8, MODE_GOLOMB8_KEYED)
+        } else if self.samples.copy_edge == 8 && !self.samples.bias {
+            (MODE_LEAN8, MODE_LEAN8_KEYED)
+        } else if self.samples.copy_edge == 8 {
+            (MODE_COPY8, MODE_COPY8_KEYED)
+        } else if self.samples.copy_edge > 0 {
+            (MODE_COPY, MODE_COPY_KEYED)
+        } else if self.samples.block {
             (MODE_BLOCK, MODE_BLOCK_KEYED)
         } else {
             (MODE_SAMPLES, MODE_KEYED)
@@ -2551,11 +3144,16 @@ fn samples_within(
                 let left = (video.frames.len() - frame_index - 1) as u64;
                 // At least one coded decision per pixel: the zero flag in the
                 // block-samples modes, 24 otherwise.
+                // In the copy-block modes, one decision per block (a copied
+                // block codes nothing else).
                 let per_pixel = if encoder.samples.block { 1 } else { SAMPLES_DECISIONS_PER_PIXEL };
-                let remaining_min = min_bytes_for(
-                    left.saturating_mul(u64::from(video.width) * u64::from(video.height))
-                        .saturating_mul(per_pixel),
-                );
+                let copy_edge = encoder.samples.copy_edge as u64;
+                let per_frame = if copy_edge > 0 {
+                    (u64::from(video.width).div_ceil(copy_edge)) * (u64::from(video.height).div_ceil(copy_edge))
+                } else {
+                    u64::from(video.width) * u64::from(video.height) * per_pixel
+                };
+                let remaining_min = min_bytes_for(left.saturating_mul(per_frame));
                 let pending = encoder.coder.pending as usize;
                 if quota.exceeded(&history, video.frames.len(), pending, remaining_min) {
                     return Ok(SamplesAttempt {
@@ -2659,6 +3257,14 @@ pub fn coded_mode(bytes: &[u8]) -> Option<&'static str> {
         Some(&MODE_KEYED) => Some("keyed-samples"),
         Some(&MODE_BLOCK) => Some("block-samples"),
         Some(&MODE_BLOCK_KEYED) => Some("keyed-block-samples"),
+        Some(&MODE_COPY) => Some("copy-block-samples"),
+        Some(&MODE_COPY_KEYED) => Some("keyed-copy-block-samples"),
+        Some(&MODE_COPY8) => Some("copy8-block-samples"),
+        Some(&MODE_COPY8_KEYED) => Some("keyed-copy8-block-samples"),
+        Some(&MODE_LEAN8) => Some("lean8-block-samples"),
+        Some(&MODE_LEAN8_KEYED) => Some("keyed-lean8-block-samples"),
+        Some(&MODE_GOLOMB8) => Some("golomb8-block-samples"),
+        Some(&MODE_GOLOMB8_KEYED) => Some("keyed-golomb8-block-samples"),
         _ => None,
     }
 }
@@ -2697,7 +3303,7 @@ fn framing<'a>(bytes: &'a [u8], limits: &Limits) -> Result<(Header, u8, &'a [u8]
     }
     header.check(limits)?;
     let mode = bytes[HEADER_BYTES];
-    if mode > MODE_BLOCK_KEYED {
+    if mode > MODE_GOLOMB8_KEYED {
         return Err(Error::Invalid("coded mode"));
     }
     let length = u64_at(bytes, HEADER_BYTES + 1);
@@ -2856,6 +3462,16 @@ fn decode_range(
     };
     let mut samples = Samples::new(header.width as usize, header.pixels());
     samples.block = mode >= MODE_BLOCK;
+    samples.copy_edge = match mode {
+        MODE_COPY | MODE_COPY_KEYED => BLOCK_EDGE,
+        MODE_COPY8 | MODE_COPY8_KEYED | MODE_LEAN8 | MODE_LEAN8_KEYED | MODE_GOLOMB8 | MODE_GOLOMB8_KEYED => 8,
+        _ => 0,
+    };
+    if mode >= MODE_GOLOMB8 {
+        samples.with_sized();
+    } else if mode >= MODE_LEAN8 {
+        samples.without_bias();
+    }
     for segment in &segments[first..] {
         if segment.first >= end {
             break;
@@ -3102,10 +3718,99 @@ fn coded_scene(
 
 #[cfg(feature = "microprofile")]
 pub mod microprofile;
+#[cfg(feature = "layered")]
+pub mod layered;
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// VVF-RT30-001: every table and branch-free form equals its definition
+    /// over its whole input domain.
+    #[test]
+    fn fast_forms_equal_their_definitions() {
+        // Neighbour values reach ±510 (changes of red − green).
+        for a in (-520..=520).step_by(3) {
+            for b in (-520..=520).step_by(7) {
+                for c in (-520..=520).step_by(5) {
+                    assert_eq!(med(a, b, c), med_reference(a, b, c), "{a} {b} {c}");
+                }
+            }
+        }
+        for a in -12..=12 {
+            for b in -12..=12 {
+                for c in -12..=12 {
+                    assert_eq!(med(a, b, c), med_reference(a, b, c));
+                }
+            }
+        }
+        for spread in 0..=2000 {
+            let fine = usize::from(FINE_OF_SPREAD[spread.min(FINE_SPREAD_CAP) as usize]);
+            assert_eq!(fine, fine_bucket(spread), "spread {spread}");
+        }
+        for d in -2000..=2000 {
+            assert_eq!(gradient(d), gradient_level(d), "gradient {d}");
+        }
+        for n in 1..BIAS_RESET {
+            for b in -BIAS_SPAN - 40..=BIAS_SPAN + 40 {
+                assert_eq!(bias_correction(b, n), (2 * b + n).div_euclid(2 * n), "bias {b}/{n}");
+            }
+        }
+        // The bias accumulator never leaves the table.
+        let mut state = 0x2468_ace1_u32;
+        let mut colours = Colours::with_bias(1, true);
+        for _ in 0..200_000 {
+            state ^= state << 13;
+            state ^= state >> 17;
+            state ^= state << 5;
+            let residual = if state & 1 == 0 { state >> 24 } else { (state >> 28) & 3 };
+            colours.learn(0, 0, ((state >> 8) as usize) % (BIAS_CONTEXTS << 4), residual);
+            for &[_, b, n] in &colours.bias {
+                assert!(b.abs() <= BIAS_SPAN && (0..BIAS_RESET).contains(&n), "{b} {n}");
+            }
+        }
+    }
+
+    /// VVF-RT30-001, VVF-ELIM-001 P1a: the transformed and change rows give
+    /// [`neighbours_at`]'s inputs, with copied pixels (equal in both frames)
+    /// recorded as spans.
+    #[test]
+    fn transformed_rows_equal_neighbours_at() {
+        let mut state = 0x1357_9bdf_u32;
+        let mut next = || {
+            state ^= state << 13;
+            state ^= state >> 17;
+            state ^= state << 5;
+            state
+        };
+        for (width, height) in [(1usize, 1usize), (1, 5), (7, 1), (13, 9)] {
+            let previous: Vec<Rgb> = (0..width * height).map(|_| [next() as u8, next() as u8, next() as u8]).collect();
+            let copied: Vec<bool> = (0..width * height).map(|_| next() % 3 == 0).collect();
+            let current: Vec<Rgb> = (0..width * height)
+                .map(|i| if copied[i] { previous[i] } else { [next() as u8, next() as u8, next() as u8] })
+                .collect();
+            let mut rows = TransformedRows::default();
+            rows.prepare(width);
+            for y in 0..height {
+                rows.start_row();
+                for x in 0..width {
+                    let index = y * width + x;
+                    if copied[index] {
+                        rows.copied(x, &current[index..index + 1]);
+                        continue;
+                    }
+                    let then = rct(previous[index]);
+                    for temporal in [false, true] {
+                        let got = rows.neighbours(x, y, temporal, then);
+                        let reference: &[Rgb] = if temporal { &previous } else { &[] };
+                        let want = neighbours_at(&current, reference, width, x, y);
+                        assert_eq!((got.a, got.b, got.c, got.base), (want.a, want.b, want.c, want.base), "{width}x{height} ({x},{y}) {temporal}");
+                    }
+                    rows.set(x, then, rct(current[index]));
+                }
+            }
+        }
+    }
 
     #[test]
     fn predict_at_equals_predict_sample() {
@@ -3136,16 +3841,19 @@ mod tests {
     fn block_samples_round_trip_and_seek_exactly() {
         let limits = Limits::default();
         let mut state = 0x9e37_79b9_u32;
-        let mut rng = |s: &mut u32| {
+        let rng = |s: &mut u32| {
             *s ^= *s << 13;
             *s ^= *s >> 17;
             *s ^= *s << 5;
             *s
         };
+        let mut sizes = std::collections::HashMap::new();
         // 37×21: blocks that straddle both edges.
         let (width, height, frames) = (37u32, 21u32, 12usize);
         let pixels = (width * height) as usize;
-        for kind in 0..5 {
+        // Copy 9: 8×8 copy regions without bias correction (modes 9 and 10).
+        // Copy 10: as 9 with the sized residual code (modes 11 and 12).
+        for (kind, copy) in (0..7).flat_map(|k| [(k, 0), (k, 16), (k, 8), (k, 9), (k, 10)]) {
             let video = Video {
                 width, height, timebase_num: 1, timebase_den: 24,
                 frames: (0..frames).map(|t| (0..pixels).map(|p| match kind {
@@ -3153,16 +3861,46 @@ mod tests {
                     1 => [(t * 20) as u8, p as u8, 3],
                     2 => [((p % 37) * 7) as u8, ((p / 37) * 11) as u8, t as u8],
                     3 => [0, 1, 2].map(|_| rng(&mut state) as u8),
+                    // Static on the left, noise on the right, and a change
+                    // inside one top-left block in odd frames: copied,
+                    // partly copied and uncopied blocks.
+                    5 if p % 37 < 20 => [(p % 37) as u8 * 9, (p / 37) as u8 * 5, if p == 40 && t % 2 == 1 { 1 } else { 0 }],
+                    5 => [0, 1, 2].map(|_| rng(&mut state) as u8),
+                    // Static, except the region at x 16..24 in the second
+                    // block row, which changes every frame: in that block
+                    // row's first row the left block is copied while the
+                    // next block's copy bits (copied, from the block row
+                    // above) are not yet decoded. A joined copy span must
+                    // stop at the choice block's edge.
+                    6 => [9, 9, if (16..24).contains(&(p % 37)) && p / 37 >= 16 { t as u8 } else { 0 }],
                     _ => [if t < 6 { 0 } else { 255 }, (p % 5) as u8 * 50, 7],
                 }).collect()).collect(),
             };
             for policy in [KeyPolicy::CUTS, KeyPolicy { cuts: false, max_interval: Some(4) }] {
                 let mut encoder = SamplesEncoder::with_scheme(width, height, 1, 24, policy, true, &limits).unwrap();
+                encoder.samples.copy_edge = copy.min(8).max(copy & 16);
+                if copy == 9 {
+                    encoder.samples.without_bias();
+                } else if copy == 10 {
+                    encoder.samples.with_sized();
+                }
                 for frame in &video.frames {
                     encoder.push(frame).unwrap();
                 }
                 let bytes = encoder.finish().unwrap();
-                assert!(matches!(coded_mode(&bytes), Some("block-samples" | "keyed-block-samples")));
+                let names = if copy == 10 {
+                    ["golomb8-block-samples", "keyed-golomb8-block-samples"]
+                } else if copy == 9 {
+                    ["lean8-block-samples", "keyed-lean8-block-samples"]
+                } else if copy == 8 {
+                    ["copy8-block-samples", "keyed-copy8-block-samples"]
+                } else if copy == 16 {
+                    ["copy-block-samples", "keyed-copy-block-samples"]
+                } else {
+                    ["block-samples", "keyed-block-samples"]
+                };
+                assert!(coded_mode(&bytes).is_some_and(|m| names.contains(&m)), "kind {kind} copy {copy}");
+                sizes.insert((kind, copy, policy.cuts), bytes.len());
                 for start in 0..frames as u32 {
                     let mut got = Vec::new();
                     decode_samples_range(&bytes, start, frames as u32, &limits, |tick, frame| {
@@ -3173,10 +3911,18 @@ mod tests {
                     let want: Vec<(u32, Vec<Rgb>)> = (start..frames as u32)
                         .map(|t| (t, video.frames[t as usize].clone()))
                         .collect();
-                    assert_eq!(got, want, "kind {kind} {policy:?} from {start}");
+                    assert_eq!(got, want, "kind {kind} copy {copy} {policy:?} from {start}");
                 }
                 let (scene, _) = parse(&bytes, &limits).unwrap();
                 assert_eq!(scene.field.frame_count, frames as u32);
+            }
+        }
+        // Static content: copied blocks code less than per-pixel zero flags.
+        // (Where few blocks repeat, as in kind 5, the copy bits can cost
+        // a few bytes more.)
+        for cuts in [true, false] {
+            for edge in [16, 8] {
+                assert!(sizes[&(0, edge, cuts)] < sizes[&(0, 0, cuts)], "edge {edge} cuts {cuts}: {sizes:?}");
             }
         }
     }

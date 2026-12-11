@@ -238,3 +238,65 @@ fn rank_log_has_one_row_per_brick_and_changes_nothing() -> Result<()> {
     std::fs::remove_dir_all(dir)?;
     Ok(())
 }
+
+/// VVF-ELIM-001 P1b: `--no-programme`, and the playback profile, never
+/// plan. Every brick runs the samples path only (the log has no programme
+/// length), the file decodes to the source exactly, and on this static
+/// source, where the programme wins, the file is larger than the default's.
+/// `--profile playback` is refused untiled and lossy.
+#[test]
+fn no_programme_codes_samples_only_and_stays_lossless() -> Result<()> {
+    let dir = std::env::temp_dir().join(format!(
+        "vvf-noprog-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)?
+            .as_nanos()
+    ));
+    std::fs::create_dir(&dir)?;
+    let source = dir.join("static.rgbv");
+    std::fs::write(&source, rgbv())?;
+    let source = source.to_str().unwrap();
+    let (default, _) = encode(&dir, "default.vvf", source, &["--workers", "2"])?;
+    let log = dir.join("rank.tsv");
+    let (skipped, _) = encode(
+        &dir,
+        "skipped.vvf",
+        source,
+        &["--workers", "2", "--no-programme", "--rank-log", log.to_str().unwrap()],
+    )?;
+    assert!(skipped.len() > default.len(), "{} vs {}", skipped.len(), default.len());
+    let text = std::fs::read_to_string(&log)?;
+    let mut lines = text.lines();
+    let header: Vec<&str> = lines.next().ok_or("header")?.split('\t').collect();
+    let column = |name: &str| header.iter().position(|h| *h == name).unwrap();
+    let mut rows = 0;
+    for row in lines.map(|l| l.split('\t').collect::<Vec<_>>()) {
+        assert_eq!(row[column("path")], "samples");
+        assert_eq!(row[column("programme_len")], "-");
+        assert_eq!(row[column("samples_len")], row[column("brick_bytes")]);
+        rows += 1;
+    }
+    assert!(rows > 0);
+    // `--profile playback` is the same compile.
+    let (playback, _) = encode(&dir, "playback.vvf", source, &["--workers", "2", "--profile", "playback"])?;
+    assert_eq!(playback, skipped);
+    // It needs a tiled, lossless encode.
+    let untiled = dir.join("untiled.vvf");
+    let output = vvf(&["encode", source, "-o", untiled.to_str().unwrap(), "--profile", "playback"])?;
+    assert!(!output.status.success());
+    assert!(String::from_utf8_lossy(&output.stderr).contains("playback profile requires --tiled"));
+    let lossy = dir.join("lossy.vvf");
+    let output = vvf(&[
+        "encode", source, "-o", lossy.to_str().unwrap(), "--tiled", "--profile", "playback", "--max-error", "2",
+    ])?;
+    assert!(!output.status.success());
+    assert!(String::from_utf8_lossy(&output.stderr).contains("playback profile requires --max-error 0"));
+    let decoded = dir.join("decoded.rgbv");
+    let skipped_path = dir.join("skipped.vvf");
+    let output = vvf(&["decode", skipped_path.to_str().unwrap(), "-o", decoded.to_str().unwrap()])?;
+    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert_eq!(std::fs::read(source)?, std::fs::read(&decoded)?);
+    std::fs::remove_dir_all(dir)?;
+    Ok(())
+}

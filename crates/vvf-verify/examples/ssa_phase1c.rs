@@ -82,7 +82,7 @@ fn main() {
             mode.bytes += bytes.len() as u64;
             mode.samples += u64::from(rect.width) * u64::from(rect.height) * u64::from(end - start);
             mode.read += read;
-            if matches!(name, "samples" | "keyed-samples" | "block-samples" | "keyed-block-samples") {
+            if matches!(name, "samples" | "keyed-samples" | "block-samples" | "keyed-block-samples" | "copy-block-samples" | "keyed-copy-block-samples" | "copy8-block-samples" | "keyed-copy8-block-samples" | "lean8-block-samples" | "keyed-lean8-block-samples" | "golomb8-block-samples" | "keyed-golomb8-block-samples") {
                 let mut sink = |_tick: u32, frame: &[Rgb]| {
                     std::hint::black_box(frame);
                     Ok(())
