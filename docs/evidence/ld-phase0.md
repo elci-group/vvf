@@ -85,11 +85,11 @@ Full tables: [frontier.txt](ld-phase0/frontier.txt). Per-brick data: the three T
 
 ## 4. What the error looks like
 
-Frame 60 of `4k` at uniform level 4 (60.8% of time): the presenter's head, shoulder and hand are cut along 256-pixel tile edges. Frozen tiles sit next to moving ones. [png](ld-phase0/4k-t60-l4.png)
+Frame 60 of `4k` at uniform level 4 (60.8% of time): the presenter's head, shoulder and hand are cut along 256-pixel tile edges. Frozen tiles sit next to moving ones.
 
-At the same 24 fps budget, the same frame 60 (renders downscaled to 1280×720):
-- uniform level 3 (53.4% of time) tears the same way: [png](ld-phase0/4k-t60-l3.png);
-- the oracle levels (54.9% of time, [levels](ld-phase0/4k-oracle-0554.levels)) show no visible tear: [png](ld-phase0/4k-t60-oracle.png). The oracle spends its time on the presenter's tiles, and the frozen ones are the static wall and screen.
+At the same 24 fps budget, the same frame 60 (renders downscaled to 1280×720; not published, because the clip is a third-party video):
+- uniform level 3 (53.4% of time) tears the same way;
+- the oracle levels (54.9% of time, [levels](ld-phase0/4k-oracle-0554.levels)) show no visible tear. The oracle spends its time on the presenter's tiles, and the frozen ones are the static wall and screen.
 
 This is one frame. Whether the oracle holds up in motion needs a rendered sequence.
 
