@@ -1,0 +1,30 @@
+## target/ld-work/ld2-4k30.tsv
+  factor 2: 270 bricks; stored 58.2 MB, reference (one segment) 58.0 MB
+    base 25.89 MB (44.6% of reference), enhancement 59.51 MB (102.6%)
+    redundant layering: +47.2%; non-redundant bound: +26.9% (derivable pixels 19.8% of enhancement)
+    base-only PSNR 43.75 dB
+    decode vs reference: base 27.1% + upscale 21.7%; enhancement 112.9%; exact total 161.6%
+    enhancement blocks: spatial 39.9%, temporal 54.6%, base-spatial 5.0%, base-temporal 0.6%
+    per-brick redundant cost: min +32.5%, median +47.9%, max +75.1%
+  factor 4: 270 bricks; stored 58.2 MB, reference (one segment) 58.0 MB
+    base 9.63 MB (16.6% of reference), enhancement 58.97 MB (101.6%)
+    redundant layering: +18.3%; non-redundant bound: +13.5% (derivable pixels 4.7% of enhancement)
+    base-only PSNR 36.31 dB
+    decode vs reference: base 8.0% + upscale 21.3%; enhancement 114.0%; exact total 143.2%
+    enhancement blocks: spatial 43.3%, temporal 55.6%, base-spatial 1.0%, base-temporal 0.0%
+    per-brick redundant cost: min +11.1%, median +19.2%, max +50.9%
+## target/ld-work/ld2-iphone.tsv
+  factor 2: 96 bricks; stored 121.7 MB, reference (one segment) 121.7 MB
+    base 54.44 MB (44.8% of reference), enhancement 131.82 MB (108.4%)
+    redundant layering: +53.1%; non-redundant bound: +30.4% (derivable pixels 21.0% of enhancement)
+    base-only PSNR 31.75 dB
+    decode vs reference: base 32.2% + upscale 11.3%; enhancement 115.7%; exact total 159.3%
+    enhancement blocks: spatial 70.5%, temporal 4.7%, base-spatial 24.6%, base-temporal 0.2%
+    per-brick redundant cost: min +41.9%, median +52.4%, max +60.2%
+  factor 4: 96 bricks; stored 121.7 MB, reference (one segment) 121.7 MB
+    base 18.23 MB (15.0% of reference), enhancement 128.52 MB (105.6%)
+    redundant layering: +20.6%; non-redundant bound: +15.7% (derivable pixels 4.7% of enhancement)
+    base-only PSNR 25.76 dB
+    decode vs reference: base 10.0% + upscale 11.1%; enhancement 106.8%; exact total 127.9%
+    enhancement blocks: spatial 84.8%, temporal 5.5%, base-spatial 9.7%, base-temporal 0.0%
+    per-brick redundant cost: min +14.4%, median +22.0%, max +30.8%

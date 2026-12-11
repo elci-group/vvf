@@ -1714,6 +1714,7 @@ name = "vvf-accelerators"
 version = "0.0.1"
 dependencies = [
  "pollster",
+ "vvf-container",
  "vvf-core",
  "wgpu",
 ]

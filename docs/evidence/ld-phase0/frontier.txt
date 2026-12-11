@@ -1,0 +1,287 @@
+## target/ld-work/4k-block.tsv: 270 bricks, full decode 95.4 s single-threaded
+  mode block-samples: 52 bricks, 15.1% of time, 4.5 MB
+  mode keyed-block-samples: 210 bricks, 80.5% of time, 42.4 MB
+  mode programme: 8 bricks, 4.4% of time, 4.3 MB
+  segments per brick: mean 8.4; mean segment 7.6 frames
+  uniform prefix (level j keeps ceil(j/8) of every segment; programme bricks whole):
+    level  time%   PSNR dB   bricks exact
+    1       38.2    26.28    8/270
+    2       45.7    29.16    8/270
+    3       53.4    30.16    8/270
+    4       60.8    30.66    8/270
+    5       78.3    36.56    17/270
+    6       85.8    39.08    22/270
+    7       93.3    43.67    42/270
+    8      100.0      inf    270/270
+  level 1 keeps 13.2% of frames (about one per segment) for 38.2% of time
+  oracle prefix (>=1), = per-brick encoder hints: best PSNR at time budget
+    <= 80.0% time (16.6 fps from 13.3):  56.19 dB
+    <= 70.0% time (19.0 fps from 13.3):  53.56 dB
+    <= 60.0% time (22.2 fps from 13.3):  47.32 dB
+    <= 55.4% time (24.0 fps from 13.3):  42.81 dB
+    <= 50.0% time (26.6 fps from 13.3):  37.08 dB
+    <= 44.3% time (30.0 fps from 13.3):  33.53 dB
+    <= 40.0% time (33.2 fps from 13.3):  30.63 dB
+    <= 30.0% time (44.3 fps from 13.3):    n/a
+    <= 20.0% time (66.5 fps from 13.3):    n/a
+  oracle prefix + skip: best PSNR at time budget
+    <= 80.0% time (16.6 fps from 13.3):  56.19 dB
+    <= 70.0% time (19.0 fps from 13.3):  53.56 dB
+    <= 60.0% time (22.2 fps from 13.3):  47.19 dB
+    <= 55.4% time (24.0 fps from 13.3):  42.70 dB
+    <= 50.0% time (26.6 fps from 13.3):  37.00 dB
+    <= 44.3% time (30.0 fps from 13.3):  33.39 dB
+    <= 40.0% time (33.2 fps from 13.3):  30.67 dB
+    <= 30.0% time (44.3 fps from 13.3):  25.14 dB
+    <= 20.0% time (66.5 fps from 13.3):  20.96 dB
+  causal motion alpha=0: best PSNR at time budget
+    <= 80.0% time (16.6 fps from 13.3):  34.21 dB
+    <= 70.0% time (19.0 fps from 13.3):  31.12 dB
+    <= 60.0% time (22.2 fps from 13.3):  30.56 dB
+    <= 55.4% time (24.0 fps from 13.3):  29.99 dB
+    <= 50.0% time (26.6 fps from 13.3):  29.65 dB
+    <= 44.3% time (30.0 fps from 13.3):  27.89 dB
+    <= 40.0% time (33.2 fps from 13.3):  26.86 dB
+    <= 30.0% time (44.3 fps from 13.3):    n/a
+    <= 20.0% time (66.5 fps from 13.3):    n/a
+  causal motion alpha=1: best PSNR at time budget
+    <= 80.0% time (16.6 fps from 13.3):  33.13 dB
+    <= 70.0% time (19.0 fps from 13.3):  31.11 dB
+    <= 60.0% time (22.2 fps from 13.3):  30.11 dB
+    <= 55.4% time (24.0 fps from 13.3):  29.67 dB
+    <= 50.0% time (26.6 fps from 13.3):  29.53 dB
+    <= 44.3% time (30.0 fps from 13.3):  27.92 dB
+    <= 40.0% time (33.2 fps from 13.3):  26.79 dB
+    <= 30.0% time (44.3 fps from 13.3):    n/a
+    <= 20.0% time (66.5 fps from 13.3):    n/a
+  causal motion alpha=2: best PSNR at time budget
+    <= 80.0% time (16.6 fps from 13.3):  32.60 dB
+    <= 70.0% time (19.0 fps from 13.3):  30.61 dB
+    <= 60.0% time (22.2 fps from 13.3):  29.21 dB
+    <= 55.4% time (24.0 fps from 13.3):  28.92 dB
+    <= 50.0% time (26.6 fps from 13.3):  28.02 dB
+    <= 44.3% time (30.0 fps from 13.3):  27.81 dB
+    <= 40.0% time (33.2 fps from 13.3):  26.79 dB
+    <= 30.0% time (44.3 fps from 13.3):    n/a
+    <= 20.0% time (66.5 fps from 13.3):    n/a
+  causal prev_motion alpha=0: best PSNR at time budget
+    <= 80.0% time (16.6 fps from 13.3):  33.99 dB
+    <= 70.0% time (19.0 fps from 13.3):  32.87 dB
+    <= 60.0% time (22.2 fps from 13.3):  31.28 dB
+    <= 55.4% time (24.0 fps from 13.3):  30.91 dB
+    <= 50.0% time (26.6 fps from 13.3):  29.67 dB
+    <= 44.3% time (30.0 fps from 13.3):  28.00 dB
+    <= 40.0% time (33.2 fps from 13.3):  26.80 dB
+    <= 30.0% time (44.3 fps from 13.3):    n/a
+    <= 20.0% time (66.5 fps from 13.3):    n/a
+  causal prev_motion alpha=1: best PSNR at time budget
+    <= 80.0% time (16.6 fps from 13.3):  33.67 dB
+    <= 70.0% time (19.0 fps from 13.3):  31.34 dB
+    <= 60.0% time (22.2 fps from 13.3):  30.94 dB
+    <= 55.4% time (24.0 fps from 13.3):  30.57 dB
+    <= 50.0% time (26.6 fps from 13.3):  28.91 dB
+    <= 44.3% time (30.0 fps from 13.3):  28.24 dB
+    <= 40.0% time (33.2 fps from 13.3):  26.98 dB
+    <= 30.0% time (44.3 fps from 13.3):    n/a
+    <= 20.0% time (66.5 fps from 13.3):    n/a
+  causal prev_motion alpha=2: best PSNR at time budget
+    <= 80.0% time (16.6 fps from 13.3):  31.88 dB
+    <= 70.0% time (19.0 fps from 13.3):  31.22 dB
+    <= 60.0% time (22.2 fps from 13.3):  29.73 dB
+    <= 55.4% time (24.0 fps from 13.3):  29.18 dB
+    <= 50.0% time (26.6 fps from 13.3):  28.45 dB
+    <= 44.3% time (30.0 fps from 13.3):  28.08 dB
+    <= 40.0% time (33.2 fps from 13.3):  26.78 dB
+    <= 30.0% time (44.3 fps from 13.3):    n/a
+    <= 20.0% time (66.5 fps from 13.3):    n/a
+## target/ld-work/4k30-block.tsv: 1620 bricks, full decode 631.7 s single-threaded
+  mode block-samples: 367 bricks, 16.0% of time, 30.5 MB
+  mode keyed-block-samples: 1011 bricks, 59.6% of time, 211.1 MB
+  mode programme: 242 bricks, 24.4% of time, 113.9 MB
+  segments per brick: mean 6.7; mean segment 8.9 frames
+  uniform prefix (level j keeps ceil(j/8) of every segment; programme bricks whole):
+    level  time%   PSNR dB   bricks exact
+    1       50.9    28.91    242/1620
+    2       56.7    31.51    242/1620
+    3       63.2    32.23    242/1620
+    4       68.8    32.96    242/1620
+    5       82.5    38.05    290/1620
+    6       88.5    39.68    328/1620
+    7       94.7    42.61    424/1620
+    8      100.0      inf    1620/1620
+  level 1 keeps 11.2% of frames (about one per segment) for 50.9% of time
+  oracle prefix (>=1), = per-brick encoder hints: best PSNR at time budget
+    <= 80.0% time (16.6 fps from 13.3):  55.93 dB
+    <= 70.0% time (19.0 fps from 13.3):  51.22 dB
+    <= 60.0% time (22.2 fps from 13.3):  39.58 dB
+    <= 55.4% time (24.0 fps from 13.3):  36.94 dB
+    <= 50.0% time (26.6 fps from 13.3):    n/a
+    <= 44.3% time (30.0 fps from 13.3):    n/a
+    <= 40.0% time (33.2 fps from 13.3):    n/a
+    <= 30.0% time (44.3 fps from 13.3):    n/a
+    <= 20.0% time (66.5 fps from 13.3):    n/a
+  oracle prefix + skip: best PSNR at time budget
+    <= 80.0% time (16.6 fps from 13.3):  55.61 dB
+    <= 70.0% time (19.0 fps from 13.3):  51.39 dB
+    <= 60.0% time (22.2 fps from 13.3):  46.45 dB
+    <= 55.4% time (24.0 fps from 13.3):  42.51 dB
+    <= 50.0% time (26.6 fps from 13.3):  37.26 dB
+    <= 44.3% time (30.0 fps from 13.3):  33.92 dB
+    <= 40.0% time (33.2 fps from 13.3):  31.36 dB
+    <= 30.0% time (44.3 fps from 13.3):  27.48 dB
+    <= 20.0% time (66.5 fps from 13.3):  23.85 dB
+  causal motion alpha=0: best PSNR at time budget
+    <= 80.0% time (16.6 fps from 13.3):  35.51 dB
+    <= 70.0% time (19.0 fps from 13.3):  34.61 dB
+    <= 60.0% time (22.2 fps from 13.3):  33.27 dB
+    <= 55.4% time (24.0 fps from 13.3):  31.64 dB
+    <= 50.0% time (26.6 fps from 13.3):    n/a
+    <= 44.3% time (30.0 fps from 13.3):    n/a
+    <= 40.0% time (33.2 fps from 13.3):    n/a
+    <= 30.0% time (44.3 fps from 13.3):    n/a
+    <= 20.0% time (66.5 fps from 13.3):    n/a
+  causal motion alpha=1: best PSNR at time budget
+    <= 80.0% time (16.6 fps from 13.3):  35.06 dB
+    <= 70.0% time (19.0 fps from 13.3):  34.11 dB
+    <= 60.0% time (22.2 fps from 13.3):  32.79 dB
+    <= 55.4% time (24.0 fps from 13.3):  30.95 dB
+    <= 50.0% time (26.6 fps from 13.3):    n/a
+    <= 44.3% time (30.0 fps from 13.3):    n/a
+    <= 40.0% time (33.2 fps from 13.3):    n/a
+    <= 30.0% time (44.3 fps from 13.3):    n/a
+    <= 20.0% time (66.5 fps from 13.3):    n/a
+  causal motion alpha=2: best PSNR at time budget
+    <= 80.0% time (16.6 fps from 13.3):  34.72 dB
+    <= 70.0% time (19.0 fps from 13.3):  33.39 dB
+    <= 60.0% time (22.2 fps from 13.3):  31.72 dB
+    <= 55.4% time (24.0 fps from 13.3):  30.33 dB
+    <= 50.0% time (26.6 fps from 13.3):    n/a
+    <= 44.3% time (30.0 fps from 13.3):    n/a
+    <= 40.0% time (33.2 fps from 13.3):    n/a
+    <= 30.0% time (44.3 fps from 13.3):    n/a
+    <= 20.0% time (66.5 fps from 13.3):    n/a
+  causal prev_motion alpha=0: best PSNR at time budget
+    <= 80.0% time (16.6 fps from 13.3):  34.79 dB
+    <= 70.0% time (19.0 fps from 13.3):  33.28 dB
+    <= 60.0% time (22.2 fps from 13.3):  31.61 dB
+    <= 55.4% time (24.0 fps from 13.3):  30.75 dB
+    <= 50.0% time (26.6 fps from 13.3):    n/a
+    <= 44.3% time (30.0 fps from 13.3):    n/a
+    <= 40.0% time (33.2 fps from 13.3):    n/a
+    <= 30.0% time (44.3 fps from 13.3):    n/a
+    <= 20.0% time (66.5 fps from 13.3):    n/a
+  causal prev_motion alpha=1: best PSNR at time budget
+    <= 80.0% time (16.6 fps from 13.3):  33.97 dB
+    <= 70.0% time (19.0 fps from 13.3):  32.72 dB
+    <= 60.0% time (22.2 fps from 13.3):  31.26 dB
+    <= 55.4% time (24.0 fps from 13.3):  30.31 dB
+    <= 50.0% time (26.6 fps from 13.3):    n/a
+    <= 44.3% time (30.0 fps from 13.3):    n/a
+    <= 40.0% time (33.2 fps from 13.3):    n/a
+    <= 30.0% time (44.3 fps from 13.3):    n/a
+    <= 20.0% time (66.5 fps from 13.3):    n/a
+  causal prev_motion alpha=2: best PSNR at time budget
+    <= 80.0% time (16.6 fps from 13.3):  33.23 dB
+    <= 70.0% time (19.0 fps from 13.3):  32.26 dB
+    <= 60.0% time (22.2 fps from 13.3):  30.70 dB
+    <= 55.4% time (24.0 fps from 13.3):  29.90 dB
+    <= 50.0% time (26.6 fps from 13.3):    n/a
+    <= 44.3% time (30.0 fps from 13.3):    n/a
+    <= 40.0% time (33.2 fps from 13.3):    n/a
+    <= 30.0% time (44.3 fps from 13.3):    n/a
+    <= 20.0% time (66.5 fps from 13.3):    n/a
+## target/ld-work/iphone-block.tsv: 96 bricks, full decode 87.6 s single-threaded
+  mode keyed-block-samples: 69 bricks, 63.5% of time, 78.2 MB
+  mode programme: 27 bricks, 36.5% of time, 43.4 MB
+  segments per brick: mean 23.2; mean segment 2.8 frames
+  uniform prefix (level j keeps ceil(j/8) of every segment; programme bricks whole):
+    level  time%   PSNR dB   bricks exact
+    1       74.4    19.34    27/96
+    2       74.4    19.34    27/96
+    3       74.6    19.34    27/96
+    4       74.6    19.34    27/96
+    5       99.8    61.97    86/96
+    6       99.9    65.01    91/96
+    7      100.0      inf    96/96
+    8      100.0      inf    96/96
+  level 1 keeps 36.2% of frames (about one per segment) for 74.4% of time
+  oracle prefix (>=1), = per-brick encoder hints: best PSNR at time budget
+    <= 80.0% time (16.6 fps from 13.3):  20.92 dB
+    <= 70.0% time (19.0 fps from 13.3):    n/a
+    <= 60.0% time (22.2 fps from 13.3):    n/a
+    <= 55.4% time (24.0 fps from 13.3):    n/a
+    <= 50.0% time (26.6 fps from 13.3):    n/a
+    <= 44.3% time (30.0 fps from 13.3):    n/a
+    <= 40.0% time (33.2 fps from 13.3):    n/a
+    <= 30.0% time (44.3 fps from 13.3):    n/a
+    <= 20.0% time (66.5 fps from 13.3):    n/a
+  oracle prefix + skip: best PSNR at time budget
+    <= 80.0% time (16.6 fps from 13.3):  18.85 dB
+    <= 70.0% time (19.0 fps from 13.3):  18.85 dB
+    <= 60.0% time (22.2 fps from 13.3):  17.42 dB
+    <= 55.4% time (24.0 fps from 13.3):  16.16 dB
+    <= 50.0% time (26.6 fps from 13.3):  15.15 dB
+    <= 44.3% time (30.0 fps from 13.3):    n/a
+    <= 40.0% time (33.2 fps from 13.3):    n/a
+    <= 30.0% time (44.3 fps from 13.3):    n/a
+    <= 20.0% time (66.5 fps from 13.3):    n/a
+  causal motion alpha=0: best PSNR at time budget
+    <= 80.0% time (16.6 fps from 13.3):  20.81 dB
+    <= 70.0% time (19.0 fps from 13.3):    n/a
+    <= 60.0% time (22.2 fps from 13.3):    n/a
+    <= 55.4% time (24.0 fps from 13.3):    n/a
+    <= 50.0% time (26.6 fps from 13.3):    n/a
+    <= 44.3% time (30.0 fps from 13.3):    n/a
+    <= 40.0% time (33.2 fps from 13.3):    n/a
+    <= 30.0% time (44.3 fps from 13.3):    n/a
+    <= 20.0% time (66.5 fps from 13.3):    n/a
+  causal motion alpha=1: best PSNR at time budget
+    <= 80.0% time (16.6 fps from 13.3):  20.81 dB
+    <= 70.0% time (19.0 fps from 13.3):    n/a
+    <= 60.0% time (22.2 fps from 13.3):    n/a
+    <= 55.4% time (24.0 fps from 13.3):    n/a
+    <= 50.0% time (26.6 fps from 13.3):    n/a
+    <= 44.3% time (30.0 fps from 13.3):    n/a
+    <= 40.0% time (33.2 fps from 13.3):    n/a
+    <= 30.0% time (44.3 fps from 13.3):    n/a
+    <= 20.0% time (66.5 fps from 13.3):    n/a
+  causal motion alpha=2: best PSNR at time budget
+    <= 80.0% time (16.6 fps from 13.3):  20.81 dB
+    <= 70.0% time (19.0 fps from 13.3):    n/a
+    <= 60.0% time (22.2 fps from 13.3):    n/a
+    <= 55.4% time (24.0 fps from 13.3):    n/a
+    <= 50.0% time (26.6 fps from 13.3):    n/a
+    <= 44.3% time (30.0 fps from 13.3):    n/a
+    <= 40.0% time (33.2 fps from 13.3):    n/a
+    <= 30.0% time (44.3 fps from 13.3):    n/a
+    <= 20.0% time (66.5 fps from 13.3):    n/a
+  causal prev_motion alpha=0: best PSNR at time budget
+    <= 80.0% time (16.6 fps from 13.3):  21.12 dB
+    <= 70.0% time (19.0 fps from 13.3):    n/a
+    <= 60.0% time (22.2 fps from 13.3):    n/a
+    <= 55.4% time (24.0 fps from 13.3):    n/a
+    <= 50.0% time (26.6 fps from 13.3):    n/a
+    <= 44.3% time (30.0 fps from 13.3):    n/a
+    <= 40.0% time (33.2 fps from 13.3):    n/a
+    <= 30.0% time (44.3 fps from 13.3):    n/a
+    <= 20.0% time (66.5 fps from 13.3):    n/a
+  causal prev_motion alpha=1: best PSNR at time budget
+    <= 80.0% time (16.6 fps from 13.3):  21.12 dB
+    <= 70.0% time (19.0 fps from 13.3):    n/a
+    <= 60.0% time (22.2 fps from 13.3):    n/a
+    <= 55.4% time (24.0 fps from 13.3):    n/a
+    <= 50.0% time (26.6 fps from 13.3):    n/a
+    <= 44.3% time (30.0 fps from 13.3):    n/a
+    <= 40.0% time (33.2 fps from 13.3):    n/a
+    <= 30.0% time (44.3 fps from 13.3):    n/a
+    <= 20.0% time (66.5 fps from 13.3):    n/a
+  causal prev_motion alpha=2: best PSNR at time budget
+    <= 80.0% time (16.6 fps from 13.3):  21.12 dB
+    <= 70.0% time (19.0 fps from 13.3):    n/a
+    <= 60.0% time (22.2 fps from 13.3):    n/a
+    <= 55.4% time (24.0 fps from 13.3):    n/a
+    <= 50.0% time (26.6 fps from 13.3):    n/a
+    <= 44.3% time (30.0 fps from 13.3):    n/a
+    <= 40.0% time (33.2 fps from 13.3):    n/a
+    <= 30.0% time (44.3 fps from 13.3):    n/a
+    <= 20.0% time (66.5 fps from 13.3):    n/a
