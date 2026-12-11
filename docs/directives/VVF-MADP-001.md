@@ -1,5 +1,7 @@
 # VVF — Moving Average Driven Planning (MADP)
 
+> **In short:** The idea: in each tile, reuse the encoding method that won in the previous time window and skip the other. On 4K footage the winner changed 22% of the time, so the shortcut made files 1.25% larger, above its 0.1% limit. It is off by default (`--winner-ranking` turns it on).
+
 **Directive:** VVF-MADP-001 (proposal as submitted)
 **Classification:** Encoder optimisation (decision frequency)
 **Status (2026-12-02):** **P1 fails its 30 s 4K bytes gate.** On 945 full-frame 4K transitions, the winner changed 22% of the time, and the >2% rule costs +1.25% bytes ([QQDE Phase 0 §6.3](../evidence/qqde-phase0.md)). **Switched off by default at the user's request.** It is opt-in under `--winner-ranking`; `--no-winner-ranking` still wins. The code and tests are kept, and `--rank-log` records the data to revisit it.

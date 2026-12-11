@@ -1,5 +1,7 @@
 # Exact global RGB gain experiment
 
+> **In short:** This tries describing a whole-clip change in brightness or colour as one multiplier per channel, applied over the detail of frame zero. It is kept only if the whole file gets smaller and still decodes exactly. On by default; `--no-gain-curves` turns it off. Regional gain is not implemented.
+
 This adds a bounded multiplicative model to the previous additive and fitted
 curve candidates. A source-frame-zero detail field is retained while one
 global Q8 RGB gain curve changes its appearance. Coefficient 256 means unity;

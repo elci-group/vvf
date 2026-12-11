@@ -1,5 +1,7 @@
 # DX-1 Luna sprint
 
+> **In short:** A historical record of the first networked-worker sprint: persistent identities, mutual TLS, LAN discovery, and one remote exact brick encode over TCP. The [networking guide](networking.md) supersedes it and has the current commands.
+
 Historical TCP-first sprint record. The subsequent [networking guide](networking.md)
 supersedes its transport/pairing limitations and documents current commands.
 

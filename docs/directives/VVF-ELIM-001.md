@@ -1,5 +1,7 @@
 # VVF — Eliminate computation, not accelerate it
 
+> **In short:** The aim: remove work rather than speed it up. Two changes were kept: in-place reconstruction (on by default, about 17% fewer decode cycles at 4K) and `--profile playback`, which skips a candidate that took 60% of encode CPU for at most 0.016% of bytes. Sparse residuals and superinstructions were not admitted.
+
 **Directive:** VVF-ELIM-001. From the user's pasted proposal of 2026-12-10: "VVF's next major performance gains are likely to come from eliminating entire classes of computation rather than simply accelerating existing operations". It carried no identifier; this record assigns one.
 **Classification:** Decoder and encoder work elimination. Phase 0 is a reconciliation against the code, plus measurements taken on the evening of 2026-12-10.
 **Status:** Phase 0 measured on 2026-12-10. **The baseline has moved past the proposal's.** P1 built the same evening (§7):

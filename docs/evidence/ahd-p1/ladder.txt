@@ -1,0 +1,45 @@
+== 2026-12-10T23:46:46+00:00 battery=9% Charging
+-- target/ahd/4k-e128.vvf lanes<=8 pkg=57C
+file=target/ahd/4k-e128.vvf lanes=8 bricks=8 tile=128x128 max_frames=64 pixels=8388608 coded_bytes=73772 skipped={}
+exactness: frame_hashes_wrong=0/512 last_frame_pixels_wrong=0 lanes_with_coder_errors=0 (verify pass 1.663 s, hashing on)
+gpu lanes=8 batch=1 workgroup=1 wall_s=1.513 (min 1.509, max 1.521) pixels_per_second=5542858 uhd_frame_equivalents_per_s=0.668 us_per_pixel_per_lane=1.443 lane_frames_per_s=42.29 dispatch_median_ms=19.95 dispatch_max_ms=59.89
+-- target/ahd/4k-e128.vvf lanes<=32 pkg=57C
+file=target/ahd/4k-e128.vvf lanes=32 bricks=32 tile=128x128 max_frames=64 pixels=33554432 coded_bytes=596188 skipped={}
+exactness: frame_hashes_wrong=0/2048 last_frame_pixels_wrong=0 lanes_with_coder_errors=0 (verify pass 2.489 s, hashing on)
+gpu lanes=32 batch=1 workgroup=1 wall_s=2.311 (min 2.303, max 2.372) pixels_per_second=14520968 uhd_frame_equivalents_per_s=1.751 us_per_pixel_per_lane=2.204 lane_frames_per_s=27.70 dispatch_median_ms=37.63 dispatch_max_ms=108.61
+-- target/ahd/4k-e128.vvf lanes<=128 pkg=57C
+file=target/ahd/4k-e128.vvf lanes=128 bricks=128 tile=128x128 max_frames=64 pixels=134217728 coded_bytes=5684772 skipped={"programme (mode 0)": 2}
+exactness: frame_hashes_wrong=0/8192 last_frame_pixels_wrong=0 lanes_with_coder_errors=0 (verify pass 4.325 s, hashing on)
+gpu lanes=128 batch=1 workgroup=1 wall_s=4.116 (min 4.104, max 4.125) pixels_per_second=32608628 uhd_frame_equivalents_per_s=3.931 us_per_pixel_per_lane=3.925 lane_frames_per_s=15.55 dispatch_median_ms=63.12 dispatch_max_ms=126.60
+-- target/ahd/4k-e128.vvf lanes<=510 pkg=57C
+file=target/ahd/4k-e128.vvf lanes=505 bricks=505 tile=128x128 max_frames=64 pixels=525598720 coded_bytes=24338200 skipped={"programme (mode 0)": 5}
+exactness: frame_hashes_wrong=0/32320 last_frame_pixels_wrong=0 lanes_with_coder_errors=0 (verify pass 4.661 s, hashing on)
+gpu lanes=505 batch=1 workgroup=1 wall_s=4.418 (min 4.415, max 4.488) pixels_per_second=118964148 uhd_frame_equivalents_per_s=14.343 us_per_pixel_per_lane=4.213 lane_frames_per_s=14.49 dispatch_median_ms=66.82 dispatch_max_ms=132.26
+-- target/ahd/4k-e256.vvf lanes<=8 pkg=59C
+file=target/ahd/4k-e256.vvf lanes=8 bricks=8 tile=256x256 max_frames=64 pixels=33554432 coded_bytes=319396 skipped={}
+exactness: frame_hashes_wrong=0/512 last_frame_pixels_wrong=0 lanes_with_coder_errors=0 (verify pass 5.815 s, hashing on)
+gpu lanes=8 batch=1 workgroup=1 wall_s=5.123 (min 5.068, max 5.144) pixels_per_second=6550068 uhd_frame_equivalents_per_s=0.790 us_per_pixel_per_lane=1.221 lane_frames_per_s=12.49 dispatch_median_ms=71.05 dispatch_max_ms=160.59
+-- target/ahd/4k-e256.vvf lanes<=32 pkg=56C
+file=target/ahd/4k-e256.vvf lanes=32 bricks=32 tile=256x256 max_frames=64 pixels=134217728 coded_bytes=4640952 skipped={}
+exactness: frame_hashes_wrong=0/2048 last_frame_pixels_wrong=0 lanes_with_coder_errors=0 (verify pass 13.412 s, hashing on)
+gpu lanes=32 batch=1 workgroup=1 wall_s=12.740 (min 12.690, max 12.752) pixels_per_second=10534776 uhd_frame_equivalents_per_s=1.270 us_per_pixel_per_lane=3.038 lane_frames_per_s=5.02 dispatch_median_ms=196.68 dispatch_max_ms=277.76
+-- target/ahd/4k-e256.vvf lanes<=128 pkg=54C
+file=target/ahd/4k-e256.vvf lanes=128 bricks=128 tile=256x256 max_frames=64 pixels=517996544 coded_bytes=24585244 skipped={}
+exactness: frame_hashes_wrong=0/8192 last_frame_pixels_wrong=0 lanes_with_coder_errors=0 (verify pass 14.604 s, hashing on)
+gpu lanes=128 batch=1 workgroup=1 wall_s=13.757 (min 13.730, max 13.760) pixels_per_second=37654290 uhd_frame_equivalents_per_s=4.540 us_per_pixel_per_lane=3.280 lane_frames_per_s=4.65 dispatch_median_ms=210.12 dispatch_max_ms=277.98
+-- target/ahd/4k-e256.vvf lanes<=135 pkg=57C
+file=target/ahd/4k-e256.vvf lanes=135 bricks=135 tile=256x256 max_frames=64 pixels=530841600 coded_bytes=24790196 skipped={}
+exactness: frame_hashes_wrong=0/8640 last_frame_pixels_wrong=0 lanes_with_coder_errors=0 (verify pass 14.581 s, hashing on)
+gpu lanes=135 batch=1 workgroup=1 wall_s=13.743 (min 13.731, max 13.752) pixels_per_second=38626098 uhd_frame_equivalents_per_s=4.657 us_per_pixel_per_lane=3.277 lane_frames_per_s=4.66 dispatch_median_ms=209.99 dispatch_max_ms=277.20
+-- e128 510 lanes workgroup 8 pkg=56C
+exactness: frame_hashes_wrong=0/32320 last_frame_pixels_wrong=0 lanes_with_coder_errors=0 (verify pass 7.855 s, hashing on)
+gpu lanes=505 batch=1 workgroup=8 wall_s=7.580 (min 7.570, max 7.584) pixels_per_second=69342471 uhd_frame_equivalents_per_s=8.360 us_per_pixel_per_lane=7.229 lane_frames_per_s=8.44 dispatch_median_ms=115.70 dispatch_max_ms=180.86
+-- e128 510 lanes workgroup 32 pkg=58C
+exactness: frame_hashes_wrong=0/32320 last_frame_pixels_wrong=0 lanes_with_coder_errors=0 (verify pass 7.874 s, hashing on)
+gpu lanes=505 batch=1 workgroup=32 wall_s=7.603 (min 7.548, max 7.607) pixels_per_second=69126835 uhd_frame_equivalents_per_s=8.334 us_per_pixel_per_lane=7.251 lane_frames_per_s=8.42 dispatch_median_ms=116.23 dispatch_max_ms=184.71
+-- e128 both windows (1020 lanes) pkg=57C
+file=target/ahd/4k-e128.vvf lanes=1014 bricks=1014 tile=128x128 max_frames=64 pixels=1055391744 coded_bytes=47952964 skipped={"programme (mode 0)": 6}
+exactness: frame_hashes_wrong=0/64896 last_frame_pixels_wrong=0 lanes_with_coder_errors=0 (verify pass 6.677 s, hashing on)
+gpu lanes=1014 batch=1 workgroup=1 wall_s=6.146 (min 6.125, max 6.146) pixels_per_second=171733518 uhd_frame_equivalents_per_s=20.705 us_per_pixel_per_lane=5.861 lane_frames_per_s=10.41 dispatch_median_ms=86.46 dispatch_max_ms=194.41
+-- CPU reference, one thread, e128 window 0 (unpinned)
+cpu_reference decode_samples_range one thread: seconds=0.471 ns_per_pixel=7.02 pixels_per_second=142466226

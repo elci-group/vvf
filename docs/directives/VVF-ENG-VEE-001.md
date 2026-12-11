@@ -1,5 +1,7 @@
 # VVF — Worker-Level Virtual Execution Environments and Halide Integration (VEE)
 
+> **In short:** The idea: give workers sandboxed execution environments and generate fast kernels with Halide. Measured, the regular arithmetic Halide speeds up is a small part of VVF's time; the planner search and the range coder dominate. Even a free accelerator would cap the gain at 1.10× encode and 1.24× decode. Not admitted.
+
 **Directive:** VVF-ENG-VEE-001 (proposed for implementation, P0 as submitted)
 **Classification:** Execution infrastructure (encoder, decoder, local and distributed workers)
 **Status:** Phase 0 measured ([evidence](../evidence/vee-phase0.md)). **Halide integration (Phases 2–4) is not admitted.** Regular arithmetic is a small minority of VVF's time. Long bricks are bound by per-pixel planner search (70–78% of brick encode), short bricks by the range coder, and decoding by range decoding (65–94%). Even a free accelerator for every regular stage caps 4K-shaped bricks at 1.10× encode and 1.24× decode. Most of the governance layer it asks for already exists without Halide. One data-parallel target, samples-mode predictor selection, is proposed for safe-Rust vectorisation (§4, V1) and awaits a decision.

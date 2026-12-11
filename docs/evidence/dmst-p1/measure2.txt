@@ -1,0 +1,30 @@
+== start 2026-12-11 20:16:16 pkg=82C load=2.40 4.42 4.99 (part 1 stopped before phase C)
+== B2. shift encodes 8, 16, 32 20:16:16
+  4k-e8.vvf bytes=21075914 wall/user/rss_kib=72.02 384.31 636484 error=8
+  verify 4k-e8.vvf: max_error=8 mse=2.9587354432408213 psnr=43.41974226622191 valid: reconstruction within max_error=8 of the source 
+  4k-e16.vvf bytes=14754310 wall/user/rss_kib=55.33 334.32 638380 error=16
+  verify 4k-e16.vvf: max_error=16 mse=7.797757287045075 psnr=39.21110647653475 valid: reconstruction within max_error=16 of the source 
+  4k-e32.vvf bytes=8716451 wall/user/rss_kib=55.79 338.26 634436 error=32
+  verify 4k-e32.vvf: max_error=32 mse=26.54092920813541 psnr=33.89164237256546 valid: reconstruction within max_error=32 of the source 
+  iphone-e8.vvf bytes=86310609 wall/user/rss_kib=32.21 208.51 519376 error=8
+  verify iphone-e8.vvf: max_error=8 mse=3.851473658055435 psnr=42.27453428994014 valid: reconstruction within max_error=8 of the source 
+  iphone-e16.vvf bytes=78934731 wall/user/rss_kib=34.68 223.97 518952 error=16
+  verify iphone-e16.vvf: max_error=16 mse=13.432314018908842 psnr=36.84929524738721 valid: reconstruction within max_error=16 of the source 
+  iphone-e32.vvf bytes=72574371 wall/user/rss_kib=34.52 216.24 520652 error=32
+  verify iphone-e32.vvf: max_error=32 mse=43.352062742445206 psnr=31.760705943186874 valid: reconstruction within max_error=32 of the source 
+  4k30-e8.vvf bytes=143792877 wall/user/rss_kib=570.57 2634.47 639960 error=8
+  verify 4k30-e8.vvf: max_error=8 mse=2.3441477624014952 psnr=44.43095377082856 valid: reconstruction within max_error=8 of the source 
+  4k30-e16.vvf bytes=100817315 wall/user/rss_kib=540.33 2472.63 637748 error=16
+  verify 4k30-e16.vvf: max_error=16 mse=6.367598080398287 psnr=40.09104717723392 valid: reconstruction within max_error=16 of the source 
+  4k30-e32.vvf bytes=61008799 wall/user/rss_kib=325.97 1998.42 637564 error=32
+  verify 4k30-e32.vvf: max_error=32 mse=21.852995234178525 psnr=34.73569389834923 valid: reconstruction within max_error=32 of the source 
+== R. renders 21:05:05
+[vost#0:0/rawvideo @ 0x5c61adede7c0] Error submitting a packet to the muxer: Broken pipe
+[out#0/rawvideo @ 0x5c61adeea340] Error muxing a packet
+[out#0/rawvideo @ 0x5c61adeea340] Error writing trailer: Broken pipe
+[out#0/rawvideo @ 0x5c61adeea340] Error closing file: Broken pipe
+  frame 100 e2: mean |err| 0.299, share of samples off 24.1%, max 2
+  frame 100 e4: mean |err| 0.552, share of samples off 36.0%, max 4
+  frame 100 e8: mean |err| 0.832, share of samples off 42.8%, max 8
+  frame 100 e16: mean |err| 1.207, share of samples off 46.5%, max 16
+  frame 100 e32: mean |err| 1.838, share of samples off 48.4%, max 32

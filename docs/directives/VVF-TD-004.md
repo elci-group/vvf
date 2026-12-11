@@ -1,5 +1,7 @@
 # VVF — Entropy-Coded Container
 
+> **In short:** Version 13: predict each value from what the decoder already has and range-code the remainder with adaptive models. This is what makes real footage small: crops 19–146× smaller than before, and 28–59% smaller than FFV1 and lossless x264.
+
 **Directive:** VVF-TD-004
 **Classification:** Container coding (wire format and encoder selection)
 **Status:** Phases 1–5 implemented (uncommitted; evidence for [Phase 1](../evidence/td004-phase1.md), [Phase 2](../evidence/td004-phase2.md), [Phase 3](../evidence/td004-phase3.md), [Phase 4](../evidence/td004-phase4.md) and [Phase 5](../evidence/td004-phase5.md)). Phase 2's gate was met only with Phase 3, which made programme mode win every whole-frame crop.

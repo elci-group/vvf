@@ -1,0 +1,18 @@
+prediction: each frame lasts as long as its slowest lane, at the one-lane chain cost (no contention term)
+heavy50     lanes= 50 predicted_s=3.677 measured_s=3.991 measured/predicted=1.09
+median50    lanes= 50 predicted_s=1.552 measured_s=2.396 measured/predicted=1.54
+light50     lanes= 50 predicted_s=0.623 measured_s=1.223 measured/predicted=1.96
+natural505  lanes=505 predicted_s=3.765 measured_s=4.211 measured/predicted=1.12
+rep-H       lanes=  1 predicted_s=2.805 measured_s=2.805 measured/predicted=1.00
+rep-M       lanes=  1 predicted_s=0.684 measured_s=0.846 measured/predicted=1.24
+rep-L       lanes=  1 predicted_s=0.393 measured_s=0.393 measured/predicted=1.00
+
+lightest-k GPU share in lockstep (prediction x contention 1.0-1.3 from the replicate runs at 128-505 lanes)
+k=100 cpu_share= 6.9% lane_fps= 77.2.. 59.4 cpu_thread_equiv=0.51..0.39
+k=150 cpu_share=11.7% lane_fps= 64.1.. 49.3 cpu_thread_equiv=0.72..0.55
+k=200 cpu_share=17.8% lane_fps= 52.2.. 40.2 cpu_thread_equiv=0.89..0.68
+k=253 cpu_share=25.4% lane_fps= 42.8.. 33.0 cpu_thread_equiv=1.04..0.80
+k=300 cpu_share=33.3% lane_fps= 38.4.. 29.5 cpu_thread_equiv=1.23..0.94
+k=350 cpu_share=43.4% lane_fps= 30.8.. 23.7 cpu_thread_equiv=1.28..0.99
+k=400 cpu_share=55.9% lane_fps= 25.7.. 19.7 cpu_thread_equiv=1.38..1.06
+k=505 cpu_share=100.0% lane_fps= 17.0.. 13.1 cpu_thread_equiv=1.63..1.25

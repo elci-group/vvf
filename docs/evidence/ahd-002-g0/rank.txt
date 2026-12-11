@@ -1,0 +1,9 @@
+lanes=505 frames=64
+heaviest: lane=95 brick=95 px=1048576 bits_per_px=4.09 coded=51.4% copied=7.8% bytes=308738 cpu_ms=49.48
+median: lane=385 brick=390 px=1048576 bits_per_px=0.55 coded=5.7% copied=73.3% bytes=28000 cpu_ms=14.53
+lightest: lane=110 brick=112 px=1048576 bits_per_px=0.06 coded=1.6% copied=98.3% bytes=134 cpu_ms=3.05
+bits per pixel per lane: p0=0.06 p10=0.15 p25=0.27 p50=0.55 p75=1.05 p90=1.73 p99=3.24 max=4.09 mean=0.79
+lockstep imbalance (sum over frames of max lane bits / mean lane bits) = 7.25
+key frame: max lane bits 98470, against a mean frame's max 93175
+cpu ms per lane (64 frames, one thread): median=9.58 max=49.48 total=6.140 s
+spearman(bits, cpu time) = 0.997

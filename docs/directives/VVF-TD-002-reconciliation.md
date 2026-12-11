@@ -1,5 +1,7 @@
 # VVF-TD-002 Reconciliation — Directive vs. Current Implementation
 
+> **In short:** An audit of the TD-002 architecture directive against the code: which parts exist, which were built (versions 6–9, version 15 zone trees), and which remain.
+
 Status: implementation in progress. The audit below describes the original
 baseline; DCSS/scene null references (v6) and restricted rectangular schedule
 sharing (v7) now exist in the working tree. See [zonal scope and evidence](../zonalism.md).

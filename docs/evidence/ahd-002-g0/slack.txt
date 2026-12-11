@@ -1,0 +1,18 @@
+== env 2026-12-11T16:13:11+00:00 ac=0 battery=50% frame slack: frames per dispatch, sel,rows,batch, natural window
+round=1 wg=1 batch=1 | frame_hashes_wrong=0 coder_errors=0 px_per_s=122849840 us_per_px=4.080 lane_fps=14.96 dispatch_med_ms=60.54 max_ms=107.49 
+round=1 wg=1 batch=2 | frame_hashes_wrong=0 coder_errors=0 px_per_s=111283127 us_per_px=4.504 lane_fps=13.55 dispatch_med_ms=162.25 max_ms=195.60 
+round=1 wg=1 batch=4 | frame_hashes_wrong=0 coder_errors=0 px_per_s=106288580 us_per_px=4.716 lane_fps=12.94 dispatch_med_ms=322.73 max_ms=372.05 
+round=1 wg=1 batch=8 | frame_hashes_wrong=0 coder_errors=0 px_per_s=99004429 us_per_px=5.063 lane_fps=12.06 dispatch_med_ms=681.30 max_ms=741.07 
+round=1 wg=2 batch=1 | frame_hashes_wrong=0 coder_errors=0 px_per_s=148577647 us_per_px=3.374 lane_fps=18.09 dispatch_med_ms=54.55 max_ms=63.58 
+round=1 wg=2 batch=2 | frame_hashes_wrong=0 coder_errors=0 px_per_s=152035186 us_per_px=3.297 lane_fps=18.51 dispatch_med_ms=106.16 max_ms=123.89 
+round=1 wg=2 batch=4 | frame_hashes_wrong=0 coder_errors=0 px_per_s=155094951 us_per_px=3.232 lane_fps=18.89 dispatch_med_ms=208.84 max_ms=239.69 
+round=1 wg=2 batch=8 | frame_hashes_wrong=0 coder_errors=0 px_per_s=158417192 us_per_px=3.164 lane_fps=19.29 dispatch_med_ms=418.52 max_ms=471.40 
+round=2 wg=1 batch=1 | frame_hashes_wrong=0 coder_errors=0 px_per_s=129629896 us_per_px=3.867 lane_fps=15.78 dispatch_med_ms=54.92 max_ms=98.51 
+round=2 wg=1 batch=2 | frame_hashes_wrong=0 coder_errors=0 px_per_s=111266684 us_per_px=4.505 lane_fps=13.55 dispatch_med_ms=163.00 max_ms=190.97 
+round=2 wg=1 batch=4 | frame_hashes_wrong=0 coder_errors=0 px_per_s=104805040 us_per_px=4.783 lane_fps=12.76 dispatch_med_ms=319.87 max_ms=365.03 
+round=2 wg=1 batch=8 | frame_hashes_wrong=0 coder_errors=0 px_per_s=99039854 us_per_px=5.061 lane_fps=12.06 dispatch_med_ms=687.03 max_ms=727.05 
+round=2 wg=2 batch=1 | frame_hashes_wrong=0 coder_errors=0 px_per_s=147621771 us_per_px=3.396 lane_fps=17.98 dispatch_med_ms=55.28 max_ms=68.69 
+round=2 wg=2 batch=2 | frame_hashes_wrong=0 coder_errors=0 px_per_s=152064818 us_per_px=3.296 lane_fps=18.52 dispatch_med_ms=106.46 max_ms=123.67 
+round=2 wg=2 batch=4 | frame_hashes_wrong=0 coder_errors=0 px_per_s=154772582 us_per_px=3.239 lane_fps=18.85 dispatch_med_ms=208.63 max_ms=242.61 
+round=2 wg=2 batch=8 | frame_hashes_wrong=0 coder_errors=0 px_per_s=158226827 us_per_px=3.168 lane_fps=19.27 dispatch_med_ms=415.94 max_ms=478.65 
+EXIT 2026-12-11T19:26:48+00:00

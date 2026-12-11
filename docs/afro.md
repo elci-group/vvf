@@ -1,5 +1,7 @@
 # Adaptive Frame Request Orchestration (AFRO)
 
+> **In short:** AFRO paces how fast a program asks the tiled decoder for frames. It backs off when a batch is late and speeds up when there is slack, so a device that shows only N frames a second is not flooded. Pixels, timestamps and order never change. It is slower than a plain decode for exporting a file, and `vvf play` does not use it ([why](cli-reference.md#playing)).
+
 AFRO is an opt-in host-side scheduler for exact-source-tick reconstruction.
 It adjusts how quickly the host asks the tiled decoder for work, without
 changing decoded pixels, timestamps, order, or the VVF wire format. The hard

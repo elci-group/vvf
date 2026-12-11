@@ -1,5 +1,7 @@
 # VVF Dynamic Budgeting: shadow expenditure ledger
 
+> **In short:** An optional ledger that records what each encode, decode or verify operation cost (time, memory, work) to a JSONL file, without changing any decision the codec makes. It is groundwork for a future controller that could choose by measured cost.
+
 The first VDB increment observes work and emits an advisory JSONL sidecar. It
 does not skip candidates, change search order, change memory admission, relax
 fidelity, resize windows or enforce deadlines. Exact snapshots and the existing

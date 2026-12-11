@@ -1,0 +1,103 @@
+== start 2026-12-11T19:54:29+00:00 head=3efb142 new=d47db259b3706fd1 ac=1 bat=37% MemAvailable: 2938340 kB
+== X. 4k30-g dyn 60e02026d96e893e (want 60e02026d96e893e) frames-only=5f03ea6ee894d047 | dme target=1199252618 target_min=1199252618 target_max=2045497501 ledger_peak=1226628562 outstanding_end=0 uncertainty_peak=979546689 baseline_rss=4374528 rss_peak=1313337344 leases=3254 optional_admitted=11 optional_denied=0 mandatory=3 mandatory_over=0 debt_end=0 debt_peak=0 debt_episodes=0 debt_longest_ms=0 pressure=green pressure_changes=g1/a0/r0/c0 calibration=3.96 calibration_samples=182 peak_input=146915862 peak_cpu_state=1033964027 peak_frames=24883200 peak_output=50814976 ahead_max=4
+== Y. play under the envelope, full resolution, player idle 20 s 19:55:18
+  exit=0 wall=51.88 play_rss_mib=402 hash=5f03ea6ee894d047 (want frames-only above)
+  playing 4k30-g.vvf: 3840x2160, 720 frames at 24.000 fps
+  playing from frame 0: 0 buffered, decoding at 0.0 fps (buffer full)
+  buffer ran dry at frame 64; rebuffering
+  playing from frame 64: 0 buffered, decoding at 3.0 fps (buffer full)
+  buffer ran dry at frame 256; rebuffering
+  playing from frame 256: 0 buffered, decoding at 9.5 fps (buffer full)
+  buffer ran dry at frame 256; rebuffering
+  playing from frame 256: 0 buffered, decoding at 9.5 fps (buffer full)
+  buffer ran dry at frame 320; rebuffering
+  playing from frame 320: 0 buffered, decoding at 10.8 fps (buffer full)
+  buffer ran dry at frame 320; rebuffering
+  playing from frame 320: 0 buffered, decoding at 10.7 fps (buffer full)
+  buffer ran dry at frame 320; rebuffering
+  playing from frame 320: 0 buffered, decoding at 10.6 fps (buffer full)
+  buffer ran dry at frame 320; rebuffering
+  playing from frame 320: 0 buffered, decoding at 10.6 fps (buffer full)
+  buffer ran dry at frame 323; rebuffering
+  playing from frame 323: 0 buffered, decoding at 10.6 fps (buffer full)
+  buffer ran dry at frame 327; rebuffering
+  playing from frame 327: 0 buffered, decoding at 10.7 fps (buffer full)
+  buffer ran dry at frame 329; rebuffering
+  playing from frame 329: 0 buffered, decoding at 10.7 fps (buffer full)
+  buffer ran dry at frame 330; rebuffering
+  playing from frame 330: 0 buffered, decoding at 10.7 fps (buffer full)
+  buffer ran dry at frame 333; rebuffering
+  playing from frame 333: 0 buffered, decoding at 10.8 fps (buffer full)
+  buffer ran dry at frame 340; rebuffering
+  playing from frame 340: 0 buffered, decoding at 10.9 fps (buffer full)
+  buffer ran dry at frame 346; rebuffering
+  playing from frame 346: 0 buffered, decoding at 11.0 fps (buffer full)
+  buffer ran dry at frame 347; rebuffering
+  playing from frame 347: 0 buffered, decoding at 11.0 fps (buffer full)
+  buffer ran dry at frame 348; rebuffering
+  playing from frame 348: 0 buffered, decoding at 11.0 fps (buffer full)
+  buffer ran dry at frame 350; rebuffering
+  playing from frame 350: 0 buffered, decoding at 11.0 fps (buffer full)
+  buffer ran dry at frame 356; rebuffering
+  playing from frame 356: 0 buffered, decoding at 11.1 fps (buffer full)
+  buffer ran dry at frame 357; rebuffering
+  playing from frame 357: 0 buffered, decoding at 11.1 fps (buffer full)
+  buffer ran dry at frame 361; rebuffering
+  playing from frame 361: 0 buffered, decoding at 11.1 fps (buffer full)
+  buffer ran dry at frame 364; rebuffering
+  playing from frame 364: 0 buffered, decoding at 11.2 fps (buffer full)
+  buffer ran dry at frame 366; rebuffering
+  playing from frame 366: 0 buffered, decoding at 11.2 fps (buffer full)
+  buffer ran dry at frame 369; rebuffering
+  playing from frame 369: 0 buffered, decoding at 11.3 fps (buffer full)
+  buffer ran dry at frame 373; rebuffering
+  playing from frame 373: 0 buffered, decoding at 11.3 fps (buffer full)
+  buffer ran dry at frame 377; rebuffering
+  playing from frame 377: 0 buffered, decoding at 11.4 fps (buffer full)
+  buffer ran dry at frame 384; rebuffering
+  playing from frame 384: 0 buffered, decoding at 11.5 fps (buffer full)
+  buffer ran dry at frame 384; rebuffering
+  playing from frame 384: 0 buffered, decoding at 11.4 fps (buffer full)
+  buffer ran dry at frame 384; rebuffering
+  playing from frame 384: 0 buffered, decoding at 11.4 fps (buffer full)
+  buffer ran dry at frame 512; rebuffering
+  playing from frame 512: 0 buffered, decoding at 12.9 fps (buffer full)
+  buffer ran dry at frame 512; rebuffering
+  playing from frame 512: 0 buffered, decoding at 12.9 fps (buffer full)
+  buffer ran dry at frame 576; rebuffering
+  playing from frame 576: 0 buffered, decoding at 13.3 fps (buffer full)
+  buffer ran dry at frame 579; rebuffering
+  playing from frame 579: 0 buffered, decoding at 13.3 fps (buffer full)
+  buffer ran dry at frame 580; rebuffering
+  playing from frame 580: 0 buffered, decoding at 13.3 fps (buffer full)
+  buffer ran dry at frame 582; rebuffering
+  playing from frame 582: 0 buffered, decoding at 13.3 fps (buffer full)
+  buffer ran dry at frame 633; rebuffering
+  playing from frame 633: 0 buffered, decoding at 13.7 fps (buffer full)
+  buffer ran dry at frame 636; rebuffering
+  playing from frame 636: 0 buffered, decoding at 13.6 fps (buffer full)
+  buffer ran dry at frame 640; rebuffering
+  playing from frame 640: 0 buffered, decoding at 13.6 fps (buffer full)
+  buffer ran dry at frame 640; rebuffering
+  playing from frame 640: 0 buffered, decoding at 13.5 fps (buffer full)
+  buffer ran dry at frame 640; rebuffering
+  playing from frame 640: 0 buffered, decoding at 13.5 fps (buffer full)
+  buffer ran dry at frame 690; rebuffering
+  playing from frame 690: 0 buffered, decoding at 13.8 fps (buffer full)
+  buffer ran dry at frame 692; rebuffering
+  playing from frame 692: 0 buffered, decoding at 13.8 fps (buffer full)
+  buffer ran dry at frame 693; rebuffering
+  playing from frame 693: 0 buffered, decoding at 13.8 fps (buffer full)
+  buffer ran dry at frame 696; rebuffering
+  playing from frame 696: 0 buffered, decoding at 13.8 fps (buffer full)
+  buffer ran dry at frame 700; rebuffering
+  playing from frame 700: 0 buffered, decoding at 13.8 fps (buffer full)
+  buffer ran dry at frame 702; rebuffering
+  playing from frame 702: 0 buffered, decoding at 13.8 fps (buffer full)
+  buffer ran dry at frame 704; rebuffering
+  playing from frame 704: 0 buffered, decoding at 13.9 fps (buffer full)
+  dme target=0 target_min=0 target_max=0 ledger_peak=397821957 outstanding_end=0 uncertainty_peak=243835110 baseline_rss=4333568 rss_peak=422543360 leases=3254 optional_admitted=0 optional_denied=11 mandatory=14 mandatory_over=14 debt_end=34140737 debt_peak=592842319 debt_episodes=1 debt_longest_ms=51817 pressure=green pressure_changes=g1/a0/r10/c9 calibration=2.83 calibration_samples=206 peak_input=49360233 peak_cpu_state=273309033 peak_frames=24883200 peak_output=50814976 ahead_max=4
+  play buffer dme target=0 target_min=0 target_max=0 ledger_peak=124416000 outstanding_end=0 uncertainty_peak=49905664 baseline_rss=4116480 rss_peak=153563136 leases=721 optional_admitted=0 optional_denied=793 mandatory=721 mandatory_over=721 debt_end=147456 debt_peak=174321664 debt_episodes=1 debt_longest_ms=51732 pressure=green pressure_changes=g1/a0/r11/c10 calibration=1.50 calibration_samples=206 peak_frames=99532800 peak_output=24883200
+  played 720 frames: waited 0.0 s before starting, rebuffered 46 times
+== L. ladder 4k30-g, cool start 20:06:12
+none start_C=63 load=2.40 waited=602s wall=31.02 user=179.89 rss_mib=402 end_C=71 | pacer frames=720/720 first=0.176 total=31.002 startup_for_24=1.413 late_24_at_1s=25 startup_for_30=7.043 late_30_at_1s=378 worst_30frame_fps=11.1 mean_fps=23.3 |  | others=30529 ffplay -hide_banner -loglevel warning -autoexit -window_title 4k-c8.vvf -f;1507487 /usr/bin/time -f %e %U %M -o /home/sal/vvf/target/dmst/4k-e8.vvf.time /h;1507489 /home/sal/vvf/target/dmst/vvf encode - -o /home/sal/vvf/target/dmst/4k-e;

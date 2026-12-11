@@ -1,5 +1,7 @@
 # VVF — Padagonia Memory-Bounded Incremental Encoding Architecture
 
+> **In short:** Make encoding memory-bounded however long the video: stream the source in, keep one memory ledger, cut the clip into tiled bricks, and use a lossless spill for a second pass. All phases are built. 15 s of native 4K encodes exactly in 288 MiB under a 512 MiB budget.
+
 **Directive:** VVF-TD-003
 **Classification:** Encoder execution architecture (major encoder revision)
 **Status:** All roadmap phases (0–6) implemented. Phases 0 (measurement) and 0b (accounting quick wins) are complete. Phase 0c's per-pixel planner work, Phase 1 (streaming ingestion, windowed verification), Phase 2 (one memory ledger per encode), Phase 3 (v12 tiled bricks), Phase 4 (two-pass encoding through a lossless spill) and Phase 5 (scene stages in bricks with a per-brick search; cross-brick merges measured but not built) are implemented. Phase 6 met the primary objective: the 15 s native-4K clip encodes exactly at 288 MiB peak RSS under a 512 MiB budget. Everything after Phase 0 is uncommitted.

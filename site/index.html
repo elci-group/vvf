@@ -37,9 +37,9 @@
   </div></div>
   <div class="wrap figs">
     <div><span class="big win">−49%</span><span>bytes against lossless AV1 (libaom) on a 960×540, 32-frame crop of real footage, both exact</span></div>
-    <div><span class="big win">2.13%</span><span>of raw RGB for 30 s of native 4K (381 MB), decoded SHA-256 equal to the source</span></div>
-    <div><span class="big loss">74×</span><span>larger than lossy SVT-AV1 at 4K (38.5 dB). VVF is not a consumer lossy codec</span></div>
-    <div><span class="big loss">0.26 fps</span><span>4K decode, about 490× slower than dav1d on the same machine</span></div>
+    <div><span class="big win">1.88%</span><span>of raw RGB for 30 s of native 4K (338 MB), decoded SHA-256 equal to the source</span></div>
+    <div><span class="big loss">65×</span><span>larger than lossy SVT-AV1 at 4K (38.5 dB). VVF is not a consumer lossy codec</span></div>
+    <div><span class="big win">45.8 fps</span><span>4K decode from a cool start, so 30 s of 4K plays in real time; dav1d is still about 2.8× faster</span></div>
   </div>
 </header>
 
@@ -69,7 +69,7 @@
     <div>
       <h3>Native 4K, 30 s, 720 frames</h3>
       <div class="scroll"><table class="stack" id="k4"><thead><tr><th></th><th class="r">VVF tiled, exact</th><th class="r">SVT-AV1 p8 crf 35</th></tr></thead><tbody></tbody></table></div>
-      <p class="note">VVF: <code>--tiled --memory-profile consumer</code>, 8 workers, ledger high-water 494 MiB under the 512 MiB declaration. The source is itself a 9.15 MB YouTube AV1 file, so no lossless coder can be expected to beat AV1 on these pixels.</p>
+      <p class="note">VVF: <code>--tiled --memory-profile consumer --workers 8 --copy-edge 8 --cut-rule none --golomb --no-programme</code>, ledger high-water 501 MiB under the 512 MiB declaration; decode is the progressive decoder with 8 workers (VVF-ELIM-001 §7). The source is itself a 9.15 MB YouTube AV1 file, so no lossless coder can be expected to beat AV1 on these pixels.</p>
     </div>
     <div>
       <h3>Lossless audio, 60 s stereo, 48 kHz, 16-bit</h3>
@@ -81,7 +81,7 @@
   <h3>Where VVF loses: tiny synthetic clips</h3>
   <p>The first benchmark (16×12 RGB8, 32 frames) is kept because it is unfavourable: temporal AV1 beats VVF on four of five structured clips, and noise expands VVF 21% past raw. These files predate the entropy-coded container.</p>
   <div class="scroll"><table class="stack" id="syn"><thead><tr><th>Clip</th><th class="r">Raw RGB</th><th class="r">VVF</th><th class="r">FFV1</th><th class="r">AV1 crf 0</th><th class="r">VVF against AV1</th></tr></thead><tbody></tbody></table></div>
-  <p class="note">Evidence: <a href="https://github.com/elci-group/vvf/blob/main/docs/evidence/vmt-phase0.md">VMT Phase 0</a> (lossless and matched-PSNR AV1), <a href="https://github.com/elci-group/vvf/blob/main/docs/evidence/merge-measurement.md">merge measurement</a> (4K and clip rivals), <a href="https://github.com/elci-group/vvf/blob/main/docs/evidence/audio-corpus-nba.json">audio corpus run</a>, <a href="https://github.com/elci-group/vvf/blob/main/docs/benchmark.md">foundational benchmark</a>, <a href="https://github.com/elci-group/vvf/blob/main/docs/evidence/codec-compare-crop960-20261208.tsv">scripted 960 crop run</a>.</p>
+  <p class="note">Evidence: <a href="https://github.com/elci-group/vvf/blob/main/docs/evidence/vmt-phase0.md">VMT Phase 0</a> (lossless and matched-PSNR AV1), <a href="https://github.com/elci-group/vvf/blob/main/docs/evidence/merge-measurement.md">merge measurement</a> (4K and clip rivals), <a href="https://github.com/elci-group/vvf/blob/main/docs/directives/VVF-ELIM-001.md">VVF-ELIM-001</a> (current 4K encode and decode), <a href="https://github.com/elci-group/vvf/blob/main/docs/evidence/audio-corpus-nba.json">audio corpus run</a>, <a href="https://github.com/elci-group/vvf/blob/main/docs/benchmark.md">foundational benchmark</a>, <a href="https://github.com/elci-group/vvf/blob/main/docs/evidence/codec-compare-crop960-20261208.tsv">scripted 960 crop run</a>.</p>
 </section>
 
 <section id="decoder" class="band" style="background:var(--panel);border-block:1px solid var(--rule)"><div class="wrap">
@@ -197,11 +197,11 @@ document.querySelector('#lossy tbody').innerHTML = lossy.map(r =>
   `<tr><td>${r[0]}</td><td><code>--max-error ${r[1]}</code></td><td class="r">${fmt(r[2])}</td><td class="r">${r[3].toFixed(2)} dB</td><td class="r">${r[4]}</td><td class="r ${r[6] ? 'win' : 'loss'}"><b>${r[5]}</b></td></tr>`).join('');
 
 const k4 = [
-  ['Bytes', '381,332,048 (2.13% of raw)', '5,183,393'],
+  ['Bytes', '337,561,799 (1.88% of raw)', '5,183,393'],
   ['Fidelity', 'exact', '38.48 dB pooled PSNR'],
-  ['Encode wall time', '17,137 s', '67.3 s'],
-  ['Decode wall time', '2,802 s', '5.73 s (dav1d)'],
-  ['Peak RSS', '694 MiB', '4.2 GiB'],
+  ['Encode wall time', '386 s', '67.3 s'],
+  ['Decode wall time', '15.9 s (45.8 fps)', '5.73 s (dav1d)'],
+  ['Peak RSS', '631 MiB encode, 333 MiB decode', '4.2 GiB'],
 ];
 document.querySelector('#k4 tbody').innerHTML = k4.map(r => `<tr><td>${r[0]}</td><td class="r">${r[1]}</td><td class="r">${r[2]}</td></tr>`).join('');
 

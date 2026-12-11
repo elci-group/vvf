@@ -1,5 +1,7 @@
 # Foundational benchmark protocol
 
+> **In short:** The first, pinned benchmark: five tiny synthetic clips coded by VVF, FFV1 and lossless AV1, each of which must decode exactly. It is kept because it is unfavourable (AV1 wins four of the five), and because it predates the entropy-coded container. The real-footage comparison script is described further down.
+
 Evidence: Benchmarked for the retained synthetic run only. Run the CLI in release mode, then:
 
 ```sh

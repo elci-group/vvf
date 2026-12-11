@@ -66,7 +66,9 @@ const OVERLAY_PERIOD: Duration = Duration::from_millis(500);
 /// mainstream Linux architecture).
 const USER_HZ: f64 = 100.0;
 
-pub(crate) const USAGE: &str = "vvf play input.vvf [--workers 1..64 (tiled)] [--window-frames N (tiled)] [--max-output-bytes N] [--no-progressive (tiled)] [--buffer-bytes N | --no-buffer] [--full-resolution] [--fullscreen] [--overlay] [--player PATH (default ffplay)]";
+/// `--start`/`--end` TIME: seconds (`12.5`), `MM:SS(.frac)`,
+/// `HH:MM:SS(.frac)`, or a frame index (`300f`).
+pub(crate) const USAGE: &str = "vvf play input.vvf [--workers 1..64 (tiled)] [--window-frames N (tiled)] [--max-output-bytes N] [--start TIME] [--end TIME] [--no-progressive (tiled)] [--buffer-bytes N | --no-buffer] [--memory-envelope 64MiB..64GiB|dynamic [--host-reserve SIZE]] [--full-resolution] [--fullscreen] [--overlay] [--player PATH (default ffplay)]";
 
 pub(crate) fn run(path: &str, args: &[String], limits: &Limits) -> Result<(), Error> {
     validate_options(
@@ -76,15 +78,25 @@ pub(crate) fn run(path: &str, args: &[String], limits: &Limits) -> Result<(), Er
             ("--window-frames", true),
             ("--max-output-bytes", true),
             ("--no-progressive", false),
+            ("--start", true),
+            ("--end", true),
             ("--buffer-bytes", true),
             ("--no-buffer", false),
             ("--full-resolution", false),
             ("--fullscreen", false),
             ("--overlay", false),
             ("--player", true),
+            ("--memory-envelope", true),
+            ("--host-reserve", true),
         ],
     )?;
     let no_buffer = args.iter().any(|a| a == "--no-buffer");
+    // VVF-DME-001: one envelope policy for the decoder (forwarded) and the
+    // buffer (its frames lease from an envelope in this process).
+    let envelope = tiled::envelope_settings(args)?.map(|settings| settings.policy);
+    if envelope.is_some() && no_buffer {
+        return Err(Error::Invalid("--memory-envelope sizes the buffer; it excludes --no-buffer"));
+    }
     let buffer_bytes = positive_limit(args, "--buffer-bytes", "--buffer-bytes must be positive")?;
     if no_buffer && buffer_bytes.is_some() {
         return Err(Error::Invalid("--buffer-bytes and --no-buffer exclude each other"));
@@ -103,10 +115,13 @@ pub(crate) fn run(path: &str, args: &[String], limits: &Limits) -> Result<(), Er
         // Full screen may be larger than the window box: keep every pixel.
         full_resolution: fullscreen || args.iter().any(|a| a == "--full-resolution"),
         buffer: (!no_buffer).then(|| {
-            buffer_bytes.unwrap_or_else(|| {
-                available_system_memory().map_or(FALLBACK_BUFFER_BYTES, |free| free / BUFFER_SHARE)
+            buffer_bytes.unwrap_or_else(|| match envelope {
+                // The envelope bounds the buffer below its ceiling.
+                Some(policy) => usize::try_from(policy.ceiling).unwrap_or(usize::MAX),
+                None => available_system_memory().map_or(FALLBACK_BUFFER_BYTES, |free| free / BUFFER_SHARE),
             })
         }),
+        envelope,
         decode_window: 1,
         overlay,
         decoder: None,
@@ -117,11 +132,46 @@ pub(crate) fn run(path: &str, args: &[String], limits: &Limits) -> Result<(), Er
         "--max-output-bytes must be positive",
     )?;
     let exe = std::env::current_exe().map_err(io_error)?;
-    let mut decode = Command::new(exe);
-    decode.arg("decode").arg(path).arg("-o");
-
-    decode.arg("-");
-    if !tiled::is_tiled_file(path)? {
+    let moments = (
+        option(args, "--start").map(parse_moment).transpose()?,
+        option(args, "--end").map(parse_moment).transpose()?,
+    );
+    let tiled = tiled::is_tiled_file(path)?;
+    let shape = tiled.then(|| tiled::frame_shape(path, limits)).transpose()?;
+    let mut decode = Command::new(&exe);
+    decode.arg("decode").arg(path).arg("-o").arg("-");
+    if moments != (None, None) {
+        // A tiled file's index holds its timebase; another file is asked
+        // for one frame, whose RGBV header carries it.
+        let timebase = match (&shape, moments) {
+            (Some(shape), _) => shape.timebase,
+            (None, (None | Some(Moment::Frame(_)), None | Some(Moment::Frame(_)))) => (1, 1),
+            (None, _) => probe_timebase(&exe, path)?,
+        };
+        let (start, end) = (
+            moments.0.map(|m| frame_at(m, timebase)),
+            moments.1.map(|m| frame_at(m, timebase)),
+        );
+        if let (Some(start), Some(end)) = (start, end) {
+            if end <= start {
+                return Err(Error::Invalid("--end must come after --start"));
+            }
+        }
+        if let Some(shape) = &shape {
+            if start.is_some_and(|s| s >= shape.frames) || end.is_some_and(|e| e > shape.frames) {
+                eprintln!("the clip has {} frames", shape.frames);
+                return Err(Error::Invalid("--start or --end is past the end of the clip"));
+            }
+        }
+        if let Some(start) = start {
+            eprintln!("starting at frame {start}");
+            decode.arg("--start").arg(start.to_string());
+        }
+        if let Some(end) = end {
+            decode.arg("--end").arg(end.to_string());
+        }
+    }
+    let Some(shape) = shape else {
         if args
             .iter()
             .any(|a| a == "--workers" || a == "--window-frames" || a == "--no-progressive")
@@ -134,9 +184,8 @@ pub(crate) fn run(path: &str, args: &[String], limits: &Limits) -> Result<(), Er
             decode.arg("--max-output-bytes").arg(bytes.to_string());
         }
         return stream(decode, view);
-    }
-
-    let (frame, file_window) = tiled::frame_shape(path, limits)?;
+    };
+    let (frame, file_window) = (shape.frame_bytes, shape.window);
     let requested_window =
         positive_limit(args, "--window-frames", "--window-frames must be positive")?;
     if args.iter().any(|a| a == "--no-progressive") {
@@ -174,6 +223,16 @@ pub(crate) fn run(path: &str, args: &[String], limits: &Limits) -> Result<(), Er
     }
     if let Some(workers) = option(args, "--workers") {
         decode.arg("--workers").arg(workers);
+    }
+    if envelope.is_some() {
+        if args.iter().any(|a| a == "--no-progressive") {
+            return Err(Error::Invalid("--memory-envelope decodes progressively; it excludes --no-progressive"));
+        }
+        for name in ["--memory-envelope", "--host-reserve"] {
+            if let Some(value) = option(args, name) {
+                decode.arg(name).arg(value);
+            }
+        }
     }
     stream(decode, view)
 }
@@ -213,6 +272,9 @@ struct View {
     overlay: bool,
     /// The decoder's process, while it streams.
     decoder: Option<u32>,
+    /// `--memory-envelope`: the buffer's frames lease from an envelope under
+    /// this policy, instead of filling a fixed capacity.
+    envelope: Option<vvf_execution::dme::Policy>,
 }
 
 /// Whether the player took every frame, or was closed first.
@@ -340,7 +402,42 @@ fn show(mut source: impl Read + Send + 'static, view: &View) -> Result<Shown, Er
                     .filter_map(|(name, pid)| pid.map(|pid| (name, pid)))
                     .collect(),
             });
-            buffered(source, &mut sink, geometry, factor, capacity, view.decode_window, overlay).map(|played| {
+            let envelope = view.envelope.map(|policy| {
+                use vvf_execution::dme::{Class, Envelope, Governor};
+                let envelope = Envelope::new(0);
+                // Frames are exact allocations: no calibration before the
+                // resident set is read.
+                envelope.set_prior_calibration(1.0);
+                // The decoder (its own process and envelope) starts at what
+                // the host can give; the buffer starts at the policy's start
+                // and grows only in steps after green intervals, so the two
+                // never claim the same free memory at once. They see each
+                // other only through the host's available memory.
+                let policy = vvf_execution::dme::Policy {
+                    start_from_host: false,
+                    ..policy
+                };
+                let governor = Governor::start(envelope.clone(), policy, None);
+                // The raw frames between the pipe and the downscaler.
+                let raw = (geometry.width * geometry.height * 3 * (RAW_FRAMES_IN_FLIGHT + 2)) as u64;
+                let lease = envelope.lease(Class::Frames, raw);
+                (envelope, governor, lease)
+            });
+            let played = buffered(
+                source,
+                &mut sink,
+                geometry,
+                factor,
+                capacity,
+                view.decode_window,
+                overlay,
+                envelope.as_ref().map(|(envelope, _, _)| envelope.clone()),
+            );
+            if let Some((envelope, governor, lease)) = envelope {
+                drop((governor, lease));
+                eprintln!("play buffer {}", envelope.report());
+            }
+            played.map(|played| {
                 eprintln!(
                     "played {} frames: waited {:.1} s before starting, rebuffered {} times",
                     played.frames,
@@ -378,6 +475,9 @@ struct Played {
 #[derive(Default)]
 struct Buffer {
     frames: VecDeque<Vec<u8>>,
+    /// Each buffered frame's lease under `--memory-envelope`, in step with
+    /// `frames`.
+    leases: VecDeque<Option<vvf_execution::dme::Lease>>,
     bytes: usize,
     /// Frames read from the decoder so far, and when each arrived.
     decoded: u32,
@@ -395,6 +495,9 @@ struct Buffer {
 }
 
 /// Feeds the player from a buffer that a reader thread fills from `source`.
+/// Under an `envelope`, each frame beyond the first also needs a lease
+/// (`try_lease`): the buffer holds while the envelope has no room.
+#[allow(clippy::too_many_arguments)]
 fn buffered(
     mut source: impl Read + Send + 'static,
     sink: &mut impl Write,
@@ -403,6 +506,7 @@ fn buffered(
     capacity: usize,
     window: usize,
     overlay: Option<Overlay>,
+    envelope: Option<vvf_execution::dme::Envelope>,
 ) -> Result<Played, Fed> {
     let started = Instant::now();
     let shared = Arc::new((Mutex::new(Buffer::default()), Condvar::new()));
@@ -436,7 +540,9 @@ fn buffered(
     }
     let reader = {
         let shared = Arc::clone(&shared);
+        let envelope = envelope.clone();
         std::thread::spawn(move || {
+            use vvf_execution::dme::Class;
             let (lock, ready) = &*shared;
             for frame in raw_frames {
                 let picture = if factor == 1 {
@@ -447,19 +553,34 @@ fn buffered(
                     picture
                 };
                 let mut buffer = lock.lock().unwrap();
-                // Hold at capacity (the decoder waits on its pipe), but
-                // always take a frame into an empty buffer.
-                while !buffer.closed
-                    && !buffer.frames.is_empty()
-                    && buffer.bytes + picture.len() > capacity
-                {
+                // Hold at capacity, or while the envelope has no room (the
+                // decoder waits on its pipe), but always take a frame into
+                // an empty buffer.
+                let bytes = picture.len() as u64;
+                let lease = loop {
+                    if buffer.closed {
+                        return;
+                    }
+                    if buffer.frames.is_empty() {
+                        break envelope.as_ref().map(|e| e.lease(Class::Output, bytes));
+                    }
+                    if buffer.bytes + picture.len() <= capacity {
+                        match envelope.as_ref().map(|e| e.try_lease(Class::Output, bytes)) {
+                            None => break None,
+                            Some(Some(lease)) => break Some(lease),
+                            // The target can move without a frame leaving:
+                            // look again shortly.
+                            Some(None) => {
+                                buffer = ready.wait_timeout(buffer, Duration::from_millis(100)).unwrap().0;
+                                continue;
+                            }
+                        }
+                    }
                     buffer = ready.wait(buffer).unwrap();
-                }
-                if buffer.closed {
-                    return;
-                }
+                };
                 buffer.bytes += picture.len();
                 buffer.frames.push_back(picture);
+                buffer.leases.push_back(lease);
                 buffer.decoded += 1;
                 let decoded = buffer.decoded;
                 buffer.arrivals.push((Instant::now(), decoded));
@@ -476,7 +597,7 @@ fn buffered(
         let stop = Arc::clone(&stop);
         std::thread::spawn(move || monitor(&shared, &overlay, geometry, capacity, started, &stop))
     });
-    let fed = feed(&shared, sink, geometry, frame_bytes, capacity, window, started);
+    let fed = feed(&shared, sink, geometry, frame_bytes, capacity, window, started, envelope.as_ref());
     let (lock, ready) = &*shared;
     lock.lock().unwrap().closed = true;
     ready.notify_all();
@@ -494,6 +615,7 @@ fn buffered(
 
 /// Hands frames to the player in order, pausing whenever the buffer cannot
 /// yet carry playback to the end.
+#[allow(clippy::too_many_arguments)]
 fn feed(
     shared: &(Mutex<Buffer>, Condvar),
     sink: &mut impl Write,
@@ -502,6 +624,7 @@ fn feed(
     capacity: usize,
     window: usize,
     started: Instant,
+    envelope: Option<&vvf_execution::dme::Envelope>,
 ) -> Result<Played, Fed> {
     let (lock, ready) = shared;
     let mut played = Played::default();
@@ -526,7 +649,8 @@ fn feed(
                 if !playing {
                     let now = Instant::now();
                     let rate = decode_rate(&buffer.arrivals, buffer.decoded, started, now);
-                    let full = buffer.bytes + frame_bytes > capacity;
+                    let full = buffer.bytes + frame_bytes > capacity
+                        || envelope.is_some_and(|e| e.room() < frame_bytes as u64);
                     if buffer.ended
                         || full
                         || can_play(geometry.frames, buffer.decoded, fed, geometry.fps, window, rate)
@@ -553,6 +677,8 @@ fn feed(
                 if playing {
                     if let Some(picture) = buffer.frames.pop_front() {
                         buffer.bytes -= picture.len();
+                        // Its lease ends when the frame goes to the player.
+                        drop(buffer.leases.pop_front());
                         buffer.shown = fed + 1;
                         ready.notify_all();
                         break picture;
@@ -573,6 +699,71 @@ fn feed(
     status.finish();
     played.frames = fed;
     Ok(played)
+}
+
+/// A position in the clip: a time in microseconds, or a frame index.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Moment {
+    Micros(u128),
+    Frame(u32),
+}
+
+/// Parses `--start`/`--end`: `Nf` is a frame index; otherwise seconds,
+/// `MM:SS` or `HH:MM:SS`, each with an optional fraction.
+fn parse_moment(text: &str) -> Result<Moment, Error> {
+    const BAD: Error = Error::Invalid("--start/--end: seconds, MM:SS, HH:MM:SS (each with .fraction) or Nf");
+    let digits = |part: &str| !part.is_empty() && part.bytes().all(|b| b.is_ascii_digit());
+    if let Some(frame) = text.strip_suffix('f') {
+        return if digits(frame) { frame.parse().map(Moment::Frame).map_err(|_| BAD) } else { Err(BAD) };
+    }
+    let (whole, fraction) = text.split_once('.').unwrap_or((text, ""));
+    let parts: Vec<&str> = whole.split(':').collect();
+    if parts.len() > 3 || !parts.iter().all(|p| digits(p)) || !fraction.bytes().all(|b| b.is_ascii_digit()) {
+        return Err(BAD);
+    }
+    let mut seconds: u128 = 0;
+    for (i, part) in parts.iter().enumerate() {
+        let value: u128 = part.parse().map_err(|_| BAD)?;
+        // Minutes and seconds after the first field stay below 60.
+        if i > 0 && value >= 60 {
+            return Err(BAD);
+        }
+        seconds = seconds.checked_mul(60).and_then(|s| s.checked_add(value)).ok_or(BAD)?;
+    }
+    // Microseconds: the first six digits of the fraction.
+    let micros: u128 = format!("{:0<6}", &fraction[..fraction.len().min(6)]).parse().map_err(|_| BAD)?;
+    seconds.checked_mul(1_000_000).and_then(|s| s.checked_add(micros)).map(Moment::Micros).ok_or(BAD)
+}
+
+/// The frame shown at `moment` for a timebase of `num/den` seconds per
+/// frame: the last frame starting at or before it, in integer arithmetic.
+fn frame_at(moment: Moment, (num, den): (u32, u32)) -> u32 {
+    match moment {
+        Moment::Frame(frame) => frame,
+        Moment::Micros(micros) => {
+            let frame = micros * u128::from(den) / (u128::from(num.max(1)) * 1_000_000);
+            u32::try_from(frame).unwrap_or(u32::MAX)
+        }
+    }
+}
+
+/// The timebase of an untiled file, from the RGBV header of its first frame.
+fn probe_timebase(exe: &Path, path: &str) -> Result<(u32, u32), Error> {
+    let mut child = Command::new(exe)
+        .args(["decode", path, "-o", "-", "--start", "0", "--end", "1"])
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .map_err(io_error)?;
+    let header = child
+        .stdout
+        .take()
+        .ok_or(Error::Io("decoder stdout".into()))
+        .and_then(|mut out| read_header(&mut out));
+    let _ = child.kill();
+    let _ = child.wait();
+    let geometry = header?;
+    Ok((geometry.rate.1, geometry.rate.0))
 }
 
 /// Where the overlay is written and the processes it reports.
@@ -1097,7 +1288,7 @@ mod tests {
         let mut source = Decoder { bytes, at: 0, frame, started: None };
         let geometry = read_header(&mut source).unwrap();
         let mut player = Player(Vec::new(), 0);
-        let played = match buffered(source, &mut player, geometry, 1, 1 << 20, 4, None) {
+        let played = match buffered(source, &mut player, geometry, 1, 1 << 20, 4, None, None) {
             Ok(played) => played,
             Err(Fed::Io(e)) => panic!("{e}"),
         };
@@ -1108,6 +1299,69 @@ mod tests {
         // the difference, never the whole decode.
         assert!(played.lead > Duration::from_millis(600), "{played:?}");
         assert!(played.lead < Duration::from_millis(1500), "{played:?}");
+    }
+
+    /// VVF-DME-001: under a memory envelope with room for a few frames, the
+    /// buffer holds at the envelope instead of its capacity, every frame
+    /// still reaches the player in order, and every lease is released.
+    #[test]
+    fn an_envelope_bounds_the_buffer_and_releases_every_frame() {
+        use vvf_execution::dme::{Class, Envelope};
+        let (width, height, frames) = (4usize, 2usize, 40u32);
+        let frame = width * height * 3;
+        let mut bytes = b"RGBV".to_vec();
+        for n in [width as u32, height as u32, 1, 50, frames] {
+            bytes.extend_from_slice(&n.to_le_bytes());
+        }
+        let pixels: Vec<u8> = (0..frame * frames as usize).map(|i| (i % 253) as u8).collect();
+        bytes.extend_from_slice(&pixels);
+        let mut source = std::io::Cursor::new(bytes);
+        let geometry = read_header(&mut source).unwrap();
+        // Room for 3 frames; the player is slow, so the buffer would fill.
+        let envelope = Envelope::new(3 * frame as u64);
+        envelope.set_prior_calibration(1.0);
+        struct Player(Vec<u8>);
+        impl Write for Player {
+            fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+                self.0.extend_from_slice(bytes);
+                std::thread::sleep(Duration::from_millis(2));
+                Ok(bytes.len())
+            }
+            fn flush(&mut self) -> std::io::Result<()> {
+                Ok(())
+            }
+        }
+        let mut player = Player(Vec::new());
+        let played = match buffered(source, &mut player, geometry, 1, 1 << 20, 4, None, Some(envelope.clone())) {
+            Ok(played) => played,
+            Err(Fed::Io(e)) => panic!("{e}"),
+        };
+        assert_eq!(player.0, pixels);
+        assert_eq!(played.frames, frames);
+        let report = envelope.report();
+        assert_eq!(report.outstanding, 0, "{report}");
+        // At most the 3 frames the envelope admits, plus one taken into an
+        // empty buffer.
+        assert!(report.peak_of(Class::Output) <= 4 * frame as u64, "{report}");
+        assert!(report.optional_denied > 0, "the envelope held the buffer: {report}");
+    }
+
+    #[test]
+    fn start_and_end_times_parse_to_exact_frames() {
+        assert_eq!(parse_moment("300f").unwrap(), Moment::Frame(300));
+        assert_eq!(parse_moment("12.5").unwrap(), Moment::Micros(12_500_000));
+        assert_eq!(parse_moment("1:02.25").unwrap(), Moment::Micros(62_250_000));
+        assert_eq!(parse_moment("1:00:00").unwrap(), Moment::Micros(3_600_000_000));
+        assert_eq!(parse_moment("0.1234567").unwrap(), Moment::Micros(123_456));
+        for bad in ["", "f", "1:60", "1:2:3:4", "-1", "1.2.3", "a", "12s", ":5"] {
+            assert!(parse_moment(bad).is_err(), "{bad}");
+        }
+        // 24 fps: 12.5 s is frame 300 exactly, not 299 by rounding.
+        assert_eq!(frame_at(Moment::Micros(12_500_000), (1, 24)), 300);
+        assert_eq!(frame_at(Moment::Micros(12_499_999), (1, 24)), 299);
+        // The phone clip's 7487/224400 s per frame (29.97 fps): 10 s.
+        assert_eq!(frame_at(Moment::Micros(10_000_000), (7487, 224_400)), 299);
+        assert_eq!(frame_at(Moment::Frame(7), (1, 24)), 7);
     }
 
     #[test]

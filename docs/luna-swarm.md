@@ -1,5 +1,7 @@
 # VVF-TD-002: Luna swarm development increment
 
+> **In short:** A record of the TD-002 increment that three agents built in parallel: the property runtime, the field reconstruction cache and measured expert selection, with the commands to try each.
+
 This increment was implemented by three `gpt-6-luna` agents working on
 separate files, with integration and review by the primary agent. Their
 assignments were the property runtime, field reconstruction cache, and

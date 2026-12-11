@@ -1,0 +1,19 @@
+# VVF-DME-001 brick memory probe: the heap each brick of a tiled file holds
+# while it decodes, under a counting allocator, against the progressive
+# decoder's lease estimate. Standalone, not a workspace member, because the
+# counting allocator needs `unsafe impl GlobalAlloc` and the workspace
+# forbids unsafe code.
+#   CARGO_TARGET_DIR=target/dme-heap cargo build --release --offline --manifest-path tools/dme-heap/Cargo.toml
+#   target/dme-heap/release/dme-heap FILE.vvf [--every N] [--lookahead L] > bricks.tsv
+[package]
+name = "dme-heap"
+version = "0.0.1"
+edition = "2021"
+publish = false
+
+[dependencies]
+vvf-core = { path = "../../crates/vvf-core" }
+vvf-container = { path = "../../crates/vvf-container" }
+vvf-decoder = { path = "../../crates/vvf-decoder" }
+
+[workspace]

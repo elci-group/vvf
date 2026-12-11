@@ -1,5 +1,7 @@
 # VVF — Pass-2 span tail protocol
 
+> **In short:** The end of each encoding span waits for its slowest brick. Starting the most expensive bricks first, and letting idle workers join a running brick, cut pass 2 by about 15% on a 4K strip, with identical files. Both are on by default; a third measure (tail lookahead) gained nothing and is opt-in.
+
 **Directive:** VVF-TAIL-001
 **Status:** T0–T3 implemented and tested; measured in [tail-protocol.md](../evidence/tail-protocol.md). T1 and T2 are on by default: on a full-width 4K strip they cut pass 2 by about 15% and its tail by half, byte-identically. T3 is opt-in: it gained nothing beside T2. One brick per worker (a 1024×512 crop) gains nothing; the span is its slowest brick's serial chain.
 **Related:** [PAR-001](VVF-PAR-001.md) (parallel bricks), [DTS-001](VVF-DTS-001.md) P2 (planner helpers), [ASYNC-001](VVF-ASYNC-001.md) (span pipeline), [MCRFLD-001](VVF-MCRFLD-001.md) P1 (re-plan skip).

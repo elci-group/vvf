@@ -1,5 +1,7 @@
 # VVF — GPU Swarm Execution Optimisation (GSEO)
 
+> **In short:** The idea: keep the GPU fed so it is never idle. Measured, GPU idleness is not what limits VVF: the eligible arithmetic is 0.4–1.7% of encode and at most 35% of decode, and the existing GPU path was 34% slower than the CPU. Nothing beyond reconciliation was admitted.
+
 **Directive:** VVF-GSEO-001 (proposed architecture, priority P0 as submitted)
 **Classification:** Core execution infrastructure (encoder and decoder; heterogeneous asynchronous swarm)
 **Status:** Reconciled against the tree as of 2026-12-01. **Phase 0 (GSEO-G00) is substantially already done**: the profiling it demands exists in [VEE Phase 0](../evidence/vee-phase0.md), the [acceleration benchmark](../evidence/acceleration-benchmark.json), [PAR-001](../evidence/par001.md) and [merge measurement](../evidence/merge-measurement.md). Those measurements **contradict the directive's central premise**: GPU idle and under-supply are not the dominant cause of current underperformance. Eligible regular arithmetic is 0.4–1.7% of brick encode and 6–35% of decode (range decoding is 65–94%), a perfect accelerator caps v13 decode at 1.24–1.40×, and the existing wgpu backend measured **34% slower** end to end than scalar. No phase beyond reconciliation is admitted; see §4.

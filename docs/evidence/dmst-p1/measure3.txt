@@ -1,0 +1,12 @@
+== start 2026-12-11 22:00:20 pkg=56C load=3.34 4.27 3.74
+  4k-e64.vvf bytes=4496073 wall/user/rss_kib=57.49 347.35 635368 error=64
+  verify 4k-e64.vvf: max_error=64 mse=114.4007934234368 psnr=27.54651324363479 valid: reconstruction within max_error=64 of the source 
+  4k-e128.vvf bytes=2703976 wall/user/rss_kib=58.81 355.37 634572 error=128
+  verify 4k-e128.vvf: max_error=128 mse=515.5238635583571 psnr=21.008315873262813 valid: reconstruction within max_error=128 of the source 
+  4k30-e64.vvf bytes=30839488 wall/user/rss_kib=346.00 2079.90 637420 error=64
+  verify 4k30-e64.vvf: max_error=64 mse=85.43393609197727 psnr=28.814499453319726 valid: reconstruction within max_error=64 of the source 
+[vost#0:0/rawvideo @ 0x5ee1f199b700] Error submitting a packet to the muxer: Broken pipe
+[out#0/rawvideo @ 0x5ee1f1988680] Error muxing a packet
+[out#0/rawvideo @ 0x5ee1f1988680] Error writing trailer: Broken pipe
+[out#0/rawvideo @ 0x5ee1f1988680] Error closing file: Broken pipe
+== stopped before 4k30-e128 at 22:13:10: N above 64 not admitted by the user's review

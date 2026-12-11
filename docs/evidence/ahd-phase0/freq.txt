@@ -1,0 +1,4 @@
+A fps=40.43 P_core_MHz=3378 E_core_MHz=2304 gpu_MHz=8 samples=36
+G1 fps=35.25 P_core_MHz=2664 E_core_MHz=1940 gpu_MHz=1191 samples=41
+G1 fps=36.56 P_core_MHz=2816 E_core_MHz=1992 gpu_MHz=1218 samples=39
+A fps=40.54 P_core_MHz=3377 E_core_MHz=2364 gpu_MHz=44 samples=35

@@ -56,6 +56,14 @@ const MODE_LEAN8_KEYED: u8 = 10;
 /// as 8 tree decisions (VVF-RT30-001, `set_golomb`, [`code_residual_sized`]).
 const MODE_GOLOMB8: u8 = 11;
 const MODE_GOLOMB8_KEYED: u8 = 12;
+/// As modes 11 and 12, lossy (VVF-DMST-001 P1, `set_shift_error`): a copy
+/// region is copied when every sample is within the encoder's tolerance of
+/// the previous frame, and a region not copied may be "shifted": the
+/// previous frame plus one coded change per RGB channel (green, then red
+/// and blue less green), clamped to 0..=255. Key frames and coded pixels
+/// stay exact. Not part of the version 13 format.
+const MODE_SHIFT8: u8 = 13;
+const MODE_SHIFT8_KEYED: u8 = 14;
 /// Block edge of the research block-samples modes.
 const BLOCK_EDGE: usize = 16;
 
@@ -106,6 +114,26 @@ pub fn set_golomb(on: bool) {
     GOLOMB.store(on, std::sync::atomic::Ordering::Relaxed);
 }
 
+static SHIFT_ERROR: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
+
+/// Research switch (VVF-DMST-001 P1): a tolerance of 1..=255 (the CLI
+/// admits 1..=64, the human review's ceiling) makes every
+/// samples encoder in the process that codes modes 11 and 12 (8×8 copy
+/// regions with `set_golomb`) code the lossy modes 13 and 14 instead, with
+/// every sample within `error` of the source; 0 is off. Encoders that must
+/// stay exact use [`encode_samples_exact`].
+#[doc(hidden)]
+pub fn set_shift_error(error: u8) {
+    SHIFT_ERROR.store(error, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// The tolerance [`set_shift_error`] set (0: off): the largest channel error
+/// a samples brick may then carry.
+#[doc(hidden)]
+pub fn shift_error() -> u8 {
+    SHIFT_ERROR.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 static CUT_RULE: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
 
 /// Research switch (VVF-RT30-001): how block-samples encoders choose cuts.
@@ -127,6 +155,7 @@ fn single_segment(mode: u8) -> bool {
         || mode == MODE_COPY8
         || mode == MODE_LEAN8
         || mode == MODE_GOLOMB8
+        || mode == MODE_SHIFT8
 }
 
 /// Whether a `coded_mode` name is a samples mode (version 13 or research),
@@ -145,6 +174,8 @@ pub fn is_samples_mode(name: &str) -> bool {
             | "lean8-block-samples"
             | "keyed-lean8-block-samples"
             | "golomb8-block-samples"
+            | "shift8-block-samples"
+            | "keyed-shift8-block-samples"
             | "keyed-golomb8-block-samples"
     )
 }
@@ -1993,6 +2024,10 @@ struct Samples {
     bias: bool,
     /// The sized residual code (modes 11 and 12).
     sized: bool,
+    /// Lossy shift regions (modes 13 and 14, with 8×8 copy regions and the
+    /// sized code): `Some(tolerance)`, the encoder's largest channel error
+    /// (the decoder's is unused); `None` in every exact mode.
+    shift: Option<u8>,
 }
 
 /// The block-samples models (VVF-MSC-001 P1): the block choice's
@@ -2011,6 +2046,14 @@ struct BlockModels {
     copy: [u16; 4],
     copied: Vec<u8>,
     row_copy: Vec<u8>,
+    /// Shift modes (13 and 14): the shift bit's probabilities, each
+    /// region's last shift bit, the current choice-block row's changes
+    /// (indexed like `row_copy`, where a shifted region is 2), and the
+    /// change models (green, red less green, blue less green).
+    shift: [u16; 4],
+    shifted: Vec<u8>,
+    row_shift: Vec<[i32; 3]>,
+    delta: Vec<[u16; SIZED_MODEL]>,
     /// The transformed (`rct`) frame and its change rows (see
     /// [`TransformedRows`]).
     rows: TransformedRows,
@@ -2117,6 +2160,11 @@ impl BlockModels {
         let edge = copy_edge.max(1);
         self.copied.clear();
         self.copied.resize(width.div_ceil(edge) * (pixels / width.max(1)).div_ceil(edge), 0);
+        self.shift = [PROBABILITY_ONE / 2; 4];
+        self.shifted.clear();
+        self.shifted.resize(self.copied.len(), 0);
+        self.delta.clear();
+        self.delta.resize(3, [PROBABILITY_ONE / 2; SIZED_MODEL]);
     }
 }
 
@@ -2128,6 +2176,59 @@ fn block_unchanged(frame: &[Rgb], previous: &[Rgb], width: usize, height: usize,
         let end = row + (x + edge).min(width);
         frame[row + x..end] == previous[row + x..end]
     })
+}
+
+/// Whether every sample of the `edge`² region at (`x`, `y`) of `frame` is
+/// within `error` of `previous` (a lossy copy, modes 13 and 14).
+fn block_within(frame: &[Rgb], previous: &[Rgb], width: usize, height: usize, x: usize, y: usize, edge: usize, error: u8) -> bool {
+    (y..(y + edge).min(height)).all(|yy| {
+        let row = yy * width;
+        let end = row + (x + edge).min(width);
+        frame[row + x..end]
+            .iter()
+            .zip(&previous[row + x..end])
+            .all(|(a, b)| (0..3).all(|c| a[c].abs_diff(b[c]) <= error))
+    })
+}
+
+/// The previous frame's sample plus a shift change, clamped.
+#[inline(always)]
+fn shifted(then: Rgb, delta: [i32; 3]) -> Rgb {
+    std::array::from_fn(|c| (i32::from(then[c]) + delta[c]).clamp(0, 255) as u8)
+}
+
+/// The encoder's shift for the `edge`² region at (`x`, `y`): the rounded
+/// mean change from `previous` to `frame` per channel, when it reconstructs
+/// every sample within `error` and its coded values (green, red and blue
+/// less green) each fit a signed byte. `None` otherwise.
+fn shift_delta(frame: &[Rgb], previous: &[Rgb], width: usize, height: usize, x: usize, y: usize, edge: usize, error: u8) -> Option<[i32; 3]> {
+    let (mut sum, mut count) = ([0i64; 3], 0i64);
+    for yy in y..(y + edge).min(height) {
+        let row = yy * width;
+        for i in row + x..row + (x + edge).min(width) {
+            for c in 0..3 {
+                sum[c] += i64::from(frame[i][c]) - i64::from(previous[i][c]);
+            }
+            count += 1;
+        }
+    }
+    let delta: [i32; 3] = std::array::from_fn(|c| (2 * sum[c] + count).div_euclid(2 * count) as i32);
+    let fits = |v: i32| (-128..128).contains(&v);
+    if delta == [0; 3] || !fits(delta[1]) || !fits(delta[0] - delta[1]) || !fits(delta[2] - delta[1]) {
+        return None;
+    }
+    let within = (y..(y + edge).min(height)).all(|yy| {
+        let row = yy * width;
+        (row + x..row + (x + edge).min(width))
+            .all(|i| (0..3).all(|c| shifted(previous[i], delta)[c].abs_diff(frame[i][c]) <= error))
+    });
+    within.then_some(delta)
+}
+
+/// A shift change's value from its coded (mod 256) form.
+#[inline]
+fn signed_byte(value: u32) -> i32 {
+    if value < 128 { value as i32 } else { value as i32 - 256 }
 }
 
 /// Decay of the per-pixel selection code lengths: a memory of about 8
@@ -2152,6 +2253,7 @@ impl Samples {
             estimate: 0,
             bias: true,
             sized: false,
+            shift: None,
         }
     }
 
@@ -2266,6 +2368,10 @@ impl Samples {
         let (shift, mask) = (edge.trailing_zeros(), edge - 1);
         self.blocks.row_copy.clear();
         self.blocks.row_copy.resize(sub * cols, 0);
+        if self.shift.is_some() {
+            self.blocks.row_shift.clear();
+            self.blocks.row_shift.resize(sub * cols, [0; 3]);
+        }
         // In place (VVF-ELIM-001 P1a): `previous` becomes this frame. The
         // encoder's choices read the whole previous frame, so it keeps a
         // copy in `current`; the decoder keeps none.
@@ -2302,14 +2408,42 @@ impl Samples {
                                 continue;
                             }
                             let r = (cy / edge) * cols + cx / edge;
-                            let want = given
-                                .is_some_and(|f| block_unchanged(f, &self.current, width, height, cx, cy, edge));
+                            let want = given.is_some_and(|f| match self.shift {
+                                Some(error) if error > 0 => block_within(f, &self.current, width, height, cx, cy, edge, error),
+                                _ => block_unchanged(f, &self.current, width, height, cx, cy, edge),
+                            });
                             let left = if cx > 0 { self.blocks.copied[r - 1] } else { self.blocks.copied[r] };
                             let ctx = usize::from(self.blocks.copied[r]) * 2 + usize::from(left);
                             let c = coder.bit(&mut self.blocks.copy[ctx], want)?;
                             self.blocks.copied[r] = u8::from(c);
                             self.blocks.row_copy[sy * cols + cx / edge] = u8::from(c);
-                            all_copied &= c;
+                            let mut moved = false;
+                            if let Some(error) = self.shift {
+                                // Shift modes: a region not copied codes a
+                                // shift bit (context: its last shift bit and
+                                // its left neighbour's), then its change.
+                                if c {
+                                    self.blocks.shifted[r] = 0;
+                                } else {
+                                    let delta = given.and_then(|f| {
+                                        shift_delta(f, &self.current, width, height, cx, cy, edge, error)
+                                    });
+                                    let left = if cx > 0 { self.blocks.shifted[r - 1] } else { self.blocks.shifted[r] };
+                                    let ctx = usize::from(self.blocks.shifted[r]) * 2 + usize::from(left);
+                                    moved = coder.bit(&mut self.blocks.shift[ctx], delta.is_some())?;
+                                    self.blocks.shifted[r] = u8::from(moved);
+                                    if moved {
+                                        let d = delta.unwrap_or([0; 3]);
+                                        let models = &mut self.blocks.delta;
+                                        let g = signed_byte(code_residual_sized(coder, &mut models[0], d[1].rem_euclid(256) as u32)?);
+                                        let r = signed_byte(code_residual_sized(coder, &mut models[1], (d[0] - d[1]).rem_euclid(256) as u32)?);
+                                        let b = signed_byte(code_residual_sized(coder, &mut models[2], (d[2] - d[1]).rem_euclid(256) as u32)?);
+                                        self.blocks.row_copy[sy * cols + cx / edge] = 2;
+                                        self.blocks.row_shift[sy * cols + cx / edge] = [r + g, g, b + g];
+                                    }
+                                }
+                            }
+                            all_copied &= c || moved;
                         }
                     }
                 }
@@ -2337,7 +2471,27 @@ impl Samples {
                 }
             }
             let copy_row = ((y % BLOCK_EDGE) >> shift) * cols;
-            if self.copy_edge > 0 && self.blocks.row_copy[copy_row + (x >> shift)] == 1 {
+            let region = if self.copy_edge > 0 { self.blocks.row_copy[copy_row + (x >> shift)] } else { 0 };
+            if region == 2 {
+                // A shifted region's span of this row (modes 13 and 14): the
+                // previous frame plus the region's change; no choice,
+                // prediction, flag or learning.
+                let delta = self.blocks.row_shift[copy_row + (x >> shift)];
+                let stop = ((x | mask) + 1).min(width);
+                for column in x..stop {
+                    let i = index + column - x;
+                    let then = self.previous[i];
+                    let now = shifted(then, delta);
+                    self.previous[i] = now;
+                    self.blocks.rows.set(column, rct(then), rct(now));
+                    self.blocks.zeros[i] = 1;
+                }
+                left_zero = 1;
+                index += stop - x;
+                x = stop;
+                continue;
+            }
+            if region == 1 {
                 // A copied region's span of this row, copied whole (spans
                 // start at a region edge): no choice, prediction, flag or
                 // learning. Consecutive copied regions join one span, so a
@@ -2880,6 +3034,10 @@ impl SamplesEncoder {
         encoder.samples.copy_edge = if block { COPY_EDGE.load(std::sync::atomic::Ordering::Relaxed) } else { 0 };
         if encoder.samples.copy_edge == 8 && GOLOMB.load(std::sync::atomic::Ordering::Relaxed) {
             encoder.samples.with_sized();
+            let error = SHIFT_ERROR.load(std::sync::atomic::Ordering::Relaxed);
+            if error > 0 {
+                encoder.samples.shift = Some(error);
+            }
         } else if encoder.samples.copy_edge == 8 && LEAN.load(std::sync::atomic::Ordering::Relaxed) {
             encoder.samples.without_bias();
         }
@@ -2998,7 +3156,9 @@ impl SamplesEncoder {
         }
         self.header.frame_count = self.frames;
         self.close_segment();
-        let (single, keyed) = if self.samples.copy_edge == 8 && self.samples.sized {
+        let (single, keyed) = if self.samples.copy_edge == 8 && self.samples.shift.is_some() {
+            (MODE_SHIFT8, MODE_SHIFT8_KEYED)
+        } else if self.samples.copy_edge == 8 && self.samples.sized {
             (MODE_GOLOMB8, MODE_GOLOMB8_KEYED)
         } else if self.samples.copy_edge == 8 && !self.samples.bias {
             (MODE_LEAN8, MODE_LEAN8_KEYED)
@@ -3029,6 +3189,27 @@ impl SamplesEncoder {
 /// otherwise mode 2).
 pub fn encode_samples(video: &Video, limits: &Limits) -> Result<Vec<u8>, Error> {
     encode_samples_with(video, KeyPolicy::CUTS, limits)
+}
+
+/// [`encode_samples`], exact whatever [`set_shift_error`] holds: for
+/// encodes that must reconstruct their samples (the tiled spill).
+pub fn encode_samples_exact(video: &Video, limits: &Limits) -> Result<Vec<u8>, Error> {
+    vvf_core::expenditure::measure_bytes(vvf_core::expenditure::Operation::SamplesCandidate, || {
+    video.validate(limits)?;
+    let mut encoder = SamplesEncoder::new(
+        video.width,
+        video.height,
+        video.timebase_num,
+        video.timebase_den,
+        KeyPolicy::CUTS,
+        limits,
+    )?;
+    encoder.samples.shift = None;
+    for frame in &video.frames {
+        encoder.push(frame)?;
+    }
+    encoder.finish()
+    })
 }
 
 /// Encodes a video's samples under an explicit key policy.
@@ -3265,6 +3446,8 @@ pub fn coded_mode(bytes: &[u8]) -> Option<&'static str> {
         Some(&MODE_LEAN8_KEYED) => Some("keyed-lean8-block-samples"),
         Some(&MODE_GOLOMB8) => Some("golomb8-block-samples"),
         Some(&MODE_GOLOMB8_KEYED) => Some("keyed-golomb8-block-samples"),
+        Some(&MODE_SHIFT8) => Some("shift8-block-samples"),
+        Some(&MODE_SHIFT8_KEYED) => Some("keyed-shift8-block-samples"),
         _ => None,
     }
 }
@@ -3303,7 +3486,7 @@ fn framing<'a>(bytes: &'a [u8], limits: &Limits) -> Result<(Header, u8, &'a [u8]
     }
     header.check(limits)?;
     let mode = bytes[HEADER_BYTES];
-    if mode > MODE_GOLOMB8_KEYED {
+    if mode > MODE_SHIFT8_KEYED {
         return Err(Error::Invalid("coded mode"));
     }
     let length = u64_at(bytes, HEADER_BYTES + 1);
@@ -3464,9 +3647,13 @@ fn decode_range(
     samples.block = mode >= MODE_BLOCK;
     samples.copy_edge = match mode {
         MODE_COPY | MODE_COPY_KEYED => BLOCK_EDGE,
-        MODE_COPY8 | MODE_COPY8_KEYED | MODE_LEAN8 | MODE_LEAN8_KEYED | MODE_GOLOMB8 | MODE_GOLOMB8_KEYED => 8,
+        MODE_COPY8 | MODE_COPY8_KEYED | MODE_LEAN8 | MODE_LEAN8_KEYED | MODE_GOLOMB8 | MODE_GOLOMB8_KEYED
+        | MODE_SHIFT8 | MODE_SHIFT8_KEYED => 8,
         _ => 0,
     };
+    if mode >= MODE_SHIFT8 {
+        samples.shift = Some(0);
+    }
     if mode >= MODE_GOLOMB8 {
         samples.with_sized();
     } else if mode >= MODE_LEAN8 {
@@ -3832,6 +4019,92 @@ mod tests {
                         predict_at(&current, prev, width, index % width, index / width),
                         predict_sample(&current, prev, width, index)
                     );
+                }
+            }
+        }
+    }
+
+    /// Modes 13 and 14 (VVF-DMST-001 P1): every decoded sample within the
+    /// tolerance, keys exact, any start decoding the same frames, shift
+    /// regions taken where a region drifts as one, and exact content still
+    /// exact.
+    #[test]
+    fn shift_regions_stay_within_the_tolerance_and_seek_identically() {
+        let limits = Limits::default();
+        let mut state = 0x2545_f491_u32;
+        let mut rng = move || {
+            state ^= state << 13;
+            state ^= state >> 17;
+            state ^= state << 5;
+            state
+        };
+        // 37×21: regions that straddle both edges.
+        let (width, height, frames) = (37u32, 21u32, 12usize);
+        let pixels = (width * height) as usize;
+        for kind in 0..4 {
+            let video = Video {
+                width, height, timebase_num: 1, timebase_den: 24,
+                frames: (0..frames).map(|t| (0..pixels).map(|p| {
+                    let (x, y, t) = (p % 37, p / 37, t as i32);
+                    let base = [(x * 6) as i32, (y * 11) as i32, 128];
+                    match kind {
+                        // A texture whose regions brighten together, with
+                        // ±1 grain: shiftable within 2, not copyable.
+                        0 => base.map(|v| (v + 3 * t + (rng() % 3) as i32 - 1).clamp(0, 255) as u8),
+                        // Saturating drift: the clamp at 255.
+                        1 => base.map(|v| (v + 40 * t).clamp(0, 255) as u8),
+                        // Noise: nothing to shift.
+                        2 => [0, 1, 2].map(|_| rng() as u8),
+                        // Static: exact copies.
+                        _ => base.map(|v| v as u8),
+                    }
+                }).collect()).collect(),
+            };
+            for error in [1u8, 2, 4] {
+                for policy in [KeyPolicy::CUTS, KeyPolicy { cuts: false, max_interval: Some(5) }] {
+                    let encode = |shift: Option<u8>| {
+                        let mut encoder = SamplesEncoder::with_scheme(width, height, 1, 24, policy, true, &limits).unwrap();
+                        encoder.samples.copy_edge = 8;
+                        encoder.samples.with_sized();
+                        encoder.samples.shift = shift;
+                        let mut keys = Vec::new();
+                        for (t, frame) in video.frames.iter().enumerate() {
+                            if encoder.push(frame).unwrap() {
+                                keys.push(t);
+                            }
+                        }
+                        (encoder.finish().unwrap(), keys)
+                    };
+                    let (bytes, keys) = encode(Some(error));
+                    assert!(matches!(coded_mode(&bytes), Some("shift8-block-samples" | "keyed-shift8-block-samples")));
+                    let mut whole = Vec::new();
+                    decode_samples_range(&bytes, 0, frames as u32, &limits, |_, frame| {
+                        whole.push(frame.to_vec());
+                        Ok(())
+                    })
+                    .unwrap();
+                    for (t, (got, want)) in whole.iter().zip(&video.frames).enumerate() {
+                        let worst = got.iter().zip(want).flat_map(|(a, b)| (0..3).map(move |c| a[c].abs_diff(b[c]))).max().unwrap();
+                        assert!(worst <= error, "kind {kind} error {error} frame {t}: {worst}");
+                        if keys.contains(&t) || kind == 3 {
+                            assert_eq!(got, want, "kind {kind} frame {t}: keys and static content stay exact");
+                        }
+                    }
+                    for start in 1..frames as u32 {
+                        let mut got = Vec::new();
+                        decode_samples_range(&bytes, start, frames as u32, &limits, |_, frame| {
+                            got.push(frame.to_vec());
+                            Ok(())
+                        })
+                        .unwrap();
+                        assert_eq!(got, whole[start as usize..], "kind {kind} error {error} from {start}");
+                    }
+                    let (exact, _) = encode(None);
+                    // ±1 grain changes by up to ±2 between frames: a
+                    // tolerance of 2 covers it.
+                    if kind == 0 && error >= 2 {
+                        assert!(bytes.len() * 3 < exact.len() * 2, "kind 0 error {error}: {} vs exact {}", bytes.len(), exact.len());
+                    }
                 }
             }
         }

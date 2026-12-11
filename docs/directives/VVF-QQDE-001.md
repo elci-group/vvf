@@ -1,5 +1,7 @@
 # VVF — Quantitative–Qualitative Declarative Encoding (QQDE) and the competitive framework
 
+> **In short:** The idea: deliver an exact file early, then keep improving it. VVF already works that way: pass 1 makes a verified exact file in 34–42% of the encode time, and pass 2 shrinks it 16–18%. `--snapshot` now publishes the playable pass-1 result early. A lossy-first variant and confidence scores were not admitted.
+
 **Directive:** VVF-QQDE-001 (proposal as submitted, with a companion competitive framework: grades E–S, milestones M1–M8)
 **Classification:** Encoder architecture (acceptance and refinement) and benchmark method
 **Status:** Phase 0 measured ([evidence](../evidence/qqde-phase0.md)). **Partly admitted.**

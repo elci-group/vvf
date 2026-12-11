@@ -1,5 +1,7 @@
 # Experimental native lossless audio
 
+> **In short:** `vvf-audio` stores WAV or raw PCM losslessly, in blocks that can each be decoded on their own, so you can seek without reading from the start. On the measured NBA recording the archival profile is 0.65% smaller than FLAC -8 and 0.5% larger than FLAC -12, but it encodes slowly. Release qualification (an original-lossless corpus, other platforms, sustained fuzzing) is not done.
+
 The completion programme is [VVF-AUD-002](directives/VVF-AUD-002.md), with
 an [execution and qualification ledger](evidence/audio-completion.md). It separates
 implemented audio compression from release qualification. Original-lossless corpus,

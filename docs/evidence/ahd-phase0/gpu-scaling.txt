@@ -1,0 +1,45 @@
+pkg=57000
+exact: 8847360 pixels and 135 cursors equal the Rust reference
+gpu streams=135 workgroup=1 frames=1 dispatches=3 median_s=0.2016 min_s=0.2010 pixels_per_second=43875278 ns_per_pixel_per_lane=3076.9 uhd_frame_equivalents_per_s=5.290 sustained_pixels_per_second=43909638
+pkg=58000
+exact: 17694720 pixels and 270 cursors equal the Rust reference
+gpu streams=270 workgroup=1 frames=1 dispatches=3 median_s=0.2088 min_s=0.2079 pixels_per_second=84731559 ns_per_pixel_per_lane=3186.5 uhd_frame_equivalents_per_s=10.216 sustained_pixels_per_second=84826144
+pkg=59000
+exact: 35389440 pixels and 540 cursors equal the Rust reference
+gpu streams=540 workgroup=1 frames=1 dispatches=3 median_s=0.2416 min_s=0.2411 pixels_per_second=146509740 ns_per_pixel_per_lane=3685.8 uhd_frame_equivalents_per_s=17.664 sustained_pixels_per_second=146473170
+pkg=59000
+exact: 70778880 pixels and 1080 cursors equal the Rust reference
+gpu streams=1080 workgroup=1 frames=1 dispatches=3 median_s=0.6528 min_s=0.6499 pixels_per_second=108426830 ns_per_pixel_per_lane=9960.6 uhd_frame_equivalents_per_s=13.072 sustained_pixels_per_second=105125402
+pkg=60000
+exact: 141557760 pixels and 2160 cursors equal the Rust reference
+gpu streams=2160 workgroup=1 frames=1 dispatches=3 median_s=1.5324 min_s=1.4685 pixels_per_second=92374157 ns_per_pixel_per_lane=23383.2 uhd_frame_equivalents_per_s=11.137 sustained_pixels_per_second=93328974
+pkg=63000
+exact: 8847360 pixels and 135 cursors equal the Rust reference
+gpu streams=135 workgroup=8 frames=1 dispatches=3 median_s=0.2244 min_s=0.2242 pixels_per_second=39432991 ns_per_pixel_per_lane=3423.5 uhd_frame_equivalents_per_s=4.754 sustained_pixels_per_second=39439168
+pkg=61000
+exact: 17694720 pixels and 270 cursors equal the Rust reference
+gpu streams=270 workgroup=8 frames=1 dispatches=3 median_s=0.2380 min_s=0.2380 pixels_per_second=74344409 ns_per_pixel_per_lane=3631.7 uhd_frame_equivalents_per_s=8.963 sustained_pixels_per_second=68060152
+pkg=61000
+exact: 35389440 pixels and 540 cursors equal the Rust reference
+gpu streams=540 workgroup=8 frames=1 dispatches=3 median_s=0.2702 min_s=0.2685 pixels_per_second=130994730 ns_per_pixel_per_lane=4122.3 uhd_frame_equivalents_per_s=15.793 sustained_pixels_per_second=131184239
+pkg=61000
+exact: 70778880 pixels and 1080 cursors equal the Rust reference
+gpu streams=1080 workgroup=8 frames=1 dispatches=3 median_s=0.3740 min_s=0.3683 pixels_per_second=189233511 ns_per_pixel_per_lane=5707.2 uhd_frame_equivalents_per_s=22.815 sustained_pixels_per_second=189750700
+pkg=63000
+exact: 141557760 pixels and 2160 cursors equal the Rust reference
+gpu streams=2160 workgroup=8 frames=1 dispatches=3 median_s=1.7311 min_s=1.6953 pixels_per_second=81773636 ns_per_pixel_per_lane=26414.4 uhd_frame_equivalents_per_s=9.859 sustained_pixels_per_second=80405762
+pkg=61000
+exact: 8847360 pixels and 135 cursors equal the Rust reference
+gpu streams=135 workgroup=32 frames=1 dispatches=3 median_s=0.2530 min_s=0.2507 pixels_per_second=34972632 ns_per_pixel_per_lane=3860.2 uhd_frame_equivalents_per_s=4.216 sustained_pixels_per_second=32258409
+pkg=60000
+exact: 17694720 pixels and 270 cursors equal the Rust reference
+gpu streams=270 workgroup=32 frames=1 dispatches=3 median_s=0.2648 min_s=0.2640 pixels_per_second=66825849 ns_per_pixel_per_lane=4040.4 uhd_frame_equivalents_per_s=8.057 sustained_pixels_per_second=61497310
+pkg=60000
+exact: 35389440 pixels and 540 cursors equal the Rust reference
+gpu streams=540 workgroup=32 frames=1 dispatches=3 median_s=0.3236 min_s=0.3139 pixels_per_second=109353147 ns_per_pixel_per_lane=4938.1 uhd_frame_equivalents_per_s=13.184 sustained_pixels_per_second=110433206
+pkg=64000
+exact: 70778880 pixels and 1080 cursors equal the Rust reference
+gpu streams=1080 workgroup=32 frames=1 dispatches=3 median_s=0.3851 min_s=0.3845 pixels_per_second=183774764 ns_per_pixel_per_lane=5876.8 uhd_frame_equivalents_per_s=22.156 sustained_pixels_per_second=183761918
+pkg=61000
+exact: 141557760 pixels and 2160 cursors equal the Rust reference
+gpu streams=2160 workgroup=32 frames=1 dispatches=3 median_s=2.1190 min_s=1.5018 pixels_per_second=66803905 ns_per_pixel_per_lane=32333.4 uhd_frame_equivalents_per_s=8.054 sustained_pixels_per_second=73672195

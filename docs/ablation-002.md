@@ -1,5 +1,7 @@
 # Dictionary, motion and SS-1 feature ablation
 
+> **In short:** Each storage feature (dictionaries, motion, SS-1 row sharing) is turned on and off over tiny synthetic clips, and the bytes are recorded, losses included. The clips are 16×12 pixels × 32 frames, so this shows what each mechanism can do, not how it performs on real video.
+
 This is a synthetic lossless experiment, not production qualification or a
 comparison against a conventional video codec. The initially empty retained
 report was regenerated on 2026-11-27 with the maintained release CLI:

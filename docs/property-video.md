@@ -1,5 +1,7 @@
 # Property-backed video (experimental v9)
 
+> **In short:** Format version 9 stores shared *properties* (named curves with breaks) and maps rectangles of the picture onto them, so a colour trajectory shared by a whole region is stored once. Explicit profiles consider it alongside the other experts; `--no-property-video` turns it off.
+
 The property runtime is now connected to a video bitstream and decoder. A
 version-9 file stores generic scope, definition, curve and break records in
 `PROP`. A `PMAP` partition binds three property keys to each rectangle's RGB8

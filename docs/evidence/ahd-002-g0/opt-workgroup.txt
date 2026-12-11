@@ -1,0 +1,18 @@
+== env 2026-12-11T14:49:10+00:00 ac=1 workgroup packing with and without sel
+wg=1 baseline window0 | frame_hashes_wrong=0 lanes=505 px_per_s=97287383 us_per_px=5.152 lane_fps=11.85 
+wg=1 baseline --all | frame_hashes_wrong=0 lanes=1014 px_per_s=109516069 us_per_px=9.190 lane_fps=6.64 
+wg=1 --opt sel window0 | frame_hashes_wrong=0 lanes=505 px_per_s=126957231 us_per_px=3.948 lane_fps=15.46 
+wg=1 --opt sel --all | frame_hashes_wrong=0 lanes=1014 px_per_s=157932460 us_per_px=6.373 lane_fps=9.58 
+wg=2 baseline window0 | frame_hashes_wrong=0 lanes=505 px_per_s=118444922 us_per_px=4.232 lane_fps=14.42 
+wg=2 baseline --all | frame_hashes_wrong=0 lanes=1014 px_per_s=137939654 us_per_px=7.297 lane_fps=8.36 
+wg=2 --opt sel window0 | frame_hashes_wrong=0 lanes=505 px_per_s=134439132 us_per_px=3.728 lane_fps=16.37 
+wg=2 --opt sel --all | frame_hashes_wrong=0 lanes=1014 px_per_s=160308637 us_per_px=6.279 lane_fps=9.72 
+wg=4 baseline window0 | frame_hashes_wrong=0 lanes=505 px_per_s=101680872 us_per_px=4.930 lane_fps=12.38 
+wg=4 baseline --all | frame_hashes_wrong=0 lanes=1014 px_per_s=175927953 us_per_px=5.721 lane_fps=10.67 
+wg=4 --opt sel window0 | frame_hashes_wrong=0 lanes=505 px_per_s=117381545 us_per_px=4.270 lane_fps=14.29 
+wg=4 --opt sel --all | frame_hashes_wrong=0 lanes=1014 px_per_s=195203665 us_per_px=5.156 lane_fps=11.84 
+wg=8 baseline window0 | frame_hashes_wrong=0 lanes=505 px_per_s=86503781 us_per_px=5.795 lane_fps=10.53 
+wg=8 baseline --all | frame_hashes_wrong=0 lanes=1014 px_per_s=159616745 us_per_px=6.306 lane_fps=9.68 
+wg=8 --opt sel window0 | frame_hashes_wrong=0 lanes=505 px_per_s=98264340 us_per_px=5.101 lane_fps=11.97 
+wg=8 --opt sel --all | frame_hashes_wrong=0 lanes=1014 px_per_s=164917157 us_per_px=6.103 lane_fps=10.00 
+EXIT 2026-12-11T15:14:31+00:00

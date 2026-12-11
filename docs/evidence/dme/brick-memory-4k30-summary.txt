@@ -1,0 +1,2 @@
+stream: bricks=536 (peak - coded) bytes per tile pixel: min=19.1 p50=19.1 p90=20.5 p99=20.5 max=20.5
+parsed: bricks=4 (peak - coded) bytes per tile pixel: min=300.4 p50=358.3 p90=392.7 p99=392.7 max=392.7

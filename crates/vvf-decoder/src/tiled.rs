@@ -24,6 +24,12 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{mpsc, Mutex};
 use vvf_core::tiled::{BrickJob, BrickSource, Expanded, TilePlan, TileRect};
 use vvf_core::{Error, Limits, Rgb, Video};
+use vvf_execution::dme::{Class, Lease};
+/// The memory envelope [`TiledDecoder::with_envelope`] takes (VVF-DME-001).
+pub use vvf_execution::dme::Envelope;
+/// The envelope's module (governor, policy, host readings) and the scene
+/// residency count the brick leases use, for probes and tools.
+pub use vvf_execution::{dme, scene_bytes};
 
 /// Scratch a parallel brick decode is allowed per tile pixel, besides twice
 /// its raw samples (a parsed scene and its decoded frames) and its coded
@@ -39,6 +45,9 @@ pub struct TiledDecoder<S> {
     /// Progressive decode only: where parsed bricks' frames go instead of
     /// keeping the parsed scene resident (see `with_progressive_spill`).
     progressive_spill: Option<std::path::PathBuf>,
+    /// Progressive decode only: the memory envelope that admits windows
+    /// beyond the one due (VVF-DME-001, see `with_envelope`).
+    envelope: Option<Envelope>,
 }
 
 /// One brick's part of a decode request.
@@ -73,6 +82,7 @@ impl<S: BrickSource> TiledDecoder<S> {
             workers: 1,
             serial_fallbacks: 0,
             progressive_spill: None,
+            envelope: None,
         })
     }
 
@@ -87,6 +97,19 @@ impl<S: BrickSource> TiledDecoder<S> {
     /// The frames are the same either way.
     pub fn with_progressive_spill(mut self, dir: Option<std::path::PathBuf>) -> Self {
         self.progressive_spill = dir;
+        self
+    }
+
+    /// Progressive decode under a memory envelope (VVF-DME-001 D2). Every
+    /// window's bricks take leases: the window due is always admitted, and
+    /// each further window (up to `ahead`) only when the envelope has room
+    /// for it, so anticipation grows and shrinks with the memory the host
+    /// gives. Each brick's lease is released when its thread ends. Each
+    /// brick's allocation cap is then the headroom over one window's tiles,
+    /// not over `tiles × ahead`: the envelope bounds the total. The frames
+    /// are the same with or without an envelope.
+    pub fn with_envelope(mut self, envelope: Option<Envelope>) -> Self {
+        self.envelope = envelope;
         self
     }
 
@@ -408,10 +431,20 @@ impl<S: BrickSource> TiledDecoder<S> {
             .max_output_bytes
             .checked_sub(frame_bytes)
             .ok_or(Error::Limit("sequence output bytes"))?;
+        // Under an envelope, the envelope bounds the windows in flight, so
+        // each brick may use one window's share of the headroom.
+        let per_brick = match self.envelope {
+            Some(_) => tiles.max(1),
+            None => tiles.saturating_mul(ahead).max(1),
+        };
         let cap = Limits {
-            max_output_bytes: headroom / tiles.saturating_mul(ahead).max(1),
+            max_output_bytes: headroom / per_brick,
             ..self.limits
         };
+        let envelope = self.envelope.clone();
+        let _frame_lease = envelope
+            .as_ref()
+            .map(|e| e.lease(Class::Frames, frame_bytes as u64));
         let width = plan.width as usize;
         let shares = self.shares(start, end);
         let windows: Vec<&[Share]> = shares.chunks(tiles).collect();
@@ -432,8 +465,43 @@ impl<S: BrickSource> TiledDecoder<S> {
             let mut frame = vec![[0u8; 3]; pixels];
             for (index, window) in windows.iter().enumerate() {
                 while spawned < windows.len() && spawned < index + ahead {
+                    // The window due is admitted whatever the envelope
+                    // holds; a later one only if it fits, else it waits
+                    // for the next window boundary.
+                    let mut window_lease = match &envelope {
+                        None => None,
+                        Some(envelope) => {
+                            let bytes = windows[spawned]
+                                .iter()
+                                .map(|share| brick_estimate(source, share, lookahead))
+                                .fold(0u64, u64::saturating_add);
+                            if spawned == index {
+                                Some(envelope.lease(Class::CpuState, bytes))
+                            } else {
+                                match envelope.try_lease(Class::CpuState, bytes) {
+                                    Some(lease) => Some(lease),
+                                    None => break,
+                                }
+                            }
+                        }
+                    };
                     let mut receivers = Vec::with_capacity(tiles);
                     for share in windows[spawned] {
+                        // This brick's part of the window lease: its coded
+                        // bytes, then its decode state.
+                        let leases = window_lease.as_mut().map(|lease| {
+                            let coded = source.brick_cost(share.brick).unwrap_or(0);
+                            let mut input = lease.split(Class::Input, coded);
+                            input.commit();
+                            let state = lease.split(
+                                Class::CpuState,
+                                brick_estimate(source, share, lookahead).saturating_sub(coded),
+                            );
+                            let handover = (share.rect.pixels() as u64)
+                                .saturating_mul(std::mem::size_of::<Rgb>() as u64)
+                                .saturating_mul(lookahead as u64 + 1);
+                            BrickLeases { state, handover, _input: input }
+                        });
                         let job = match source.fetch_brick(share.brick, &cap) {
                             Some(job) => job?,
                             None => {
@@ -448,10 +516,23 @@ impl<S: BrickSource> TiledDecoder<S> {
                         let (share, priority) = (*share, spawned);
                         scope.spawn(move || {
                             let _context = context.clone().map(|context| context.enter());
+                            let mut leases = leases;
                             time(Stage::WorkerPermit, || permits.acquire(priority));
-                            let result =
-                                progressive_brick(share, job, cap, permits, priority, spill, &send, hold);
+                            let result = progressive_brick(
+                                share,
+                                job,
+                                cap,
+                                permits,
+                                priority,
+                                spill,
+                                &send,
+                                hold,
+                                leases.as_mut(),
+                            );
                             permits.release();
+                            // Retired as soon as the brick's last frame is
+                            // handed over (or it failed).
+                            drop(leases);
                             if let Err(error) = result {
                                 let _ = send.send(Err(error));
                             }
@@ -488,6 +569,56 @@ impl<S: BrickSource> TiledDecoder<S> {
 
 /// Frames of a parsed brick evaluated at once by [`TiledDecoder::decode_progressive`].
 const PROGRESSIVE_CHUNK: u32 = 4;
+
+/// Decode state a streaming brick holds per tile pixel, besides its coded
+/// bytes and the frames it hands over. Measured (VVF-DME-001,
+/// `tools/dme-heap`, 536 bricks of the 30 s 4K clip): peak heap minus coded
+/// bytes is 19.1–20.5 B/px including one 3 B/px hand-over copy, so
+/// 16.1–17.5 B/px of state. What the ledger still misses (allocator
+/// retention, stacks) shows as uncertainty.
+const STREAM_STATE_PER_PIXEL: u64 = 18;
+
+/// A parsed brick peaks at its scene and coded bytes plus a chunk of
+/// frames, ×1.18–1.24 while parsing (measured as above): 5/4.
+const PARSE_PEAK_NUM: u64 = 5;
+const PARSE_PEAK_DEN: u64 = 4;
+
+/// What a progressive brick is expected to hold before it is parsed: its
+/// coded bytes, its decode state and the tile frames it may run ahead
+/// (`lookahead` queued and one in hand).
+fn brick_estimate<S: BrickSource>(source: &S, share: &Share, lookahead: usize) -> u64 {
+    let pixels = share.rect.pixels() as u64;
+    let handover = pixels
+        .saturating_mul(std::mem::size_of::<Rgb>() as u64)
+        .saturating_mul(lookahead as u64 + 1);
+    source
+        .brick_cost(share.brick)
+        .unwrap_or(0)
+        .saturating_add(pixels.saturating_mul(STREAM_STATE_PER_PIXEL))
+        .saturating_add(handover)
+}
+
+/// A progressive brick's leases under an envelope.
+struct BrickLeases {
+    state: Lease,
+    /// Bytes of the tile frames it may have queued or in hand.
+    handover: u64,
+    _input: Lease,
+}
+
+impl BrickLeases {
+    /// A parsed (non-streaming) brick: its scene, the chunk of frames it
+    /// evaluates at once, and what it hands over.
+    fn parsed(&mut self, scene: &vvf_core::Scene, share: &Share) {
+        let handover = self.handover;
+        let chunk = (share.rect.pixels() as u64)
+            .saturating_mul(std::mem::size_of::<Rgb>() as u64)
+            .saturating_mul(u64::from(PROGRESSIVE_CHUNK));
+        let scene = vvf_execution::scene_bytes(scene).map_or(u64::MAX, |b| b as u64);
+        let peak = scene.saturating_add(chunk).saturating_mul(PARSE_PEAK_NUM) / PARSE_PEAK_DEN;
+        self.state.resize(peak.saturating_add(handover));
+    }
+}
 
 /// Receives each published frame of [`TiledDecoder::decode_progressive`]:
 /// its index and its pixels.
@@ -562,6 +693,7 @@ fn progressive_brick(
     spill: Option<&std::path::Path>,
     send: &mpsc::SyncSender<Result<Vec<Rgb>, Error>>,
     hold: bool,
+    mut leases: Option<&mut BrickLeases>,
 ) -> Result<(), Error> {
     let (lo, hi) = (share.lo, share.hi);
     let hand_over = |tile: Vec<Rgb>| {
@@ -594,6 +726,9 @@ fn progressive_brick(
         Expanded::Streamed if streamed == hi - lo => Ok(()),
         Expanded::Streamed => Err(Error::Invalid("streamed brick frames")),
         Expanded::Scene(scene) if spill.is_some() => {
+            if let Some(leases) = leases.as_deref_mut() {
+                leases.parsed(&scene, &share);
+            }
             use std::io::{Read, Write};
             let io = |e: std::io::Error| Error::Io(e.to_string());
             let dir = spill.ok_or(Error::Invalid("progressive spill"))?;
@@ -624,6 +759,9 @@ fn progressive_brick(
                 out.flush().map_err(io)?;
             }
             drop(decoder);
+            if let Some(leases) = leases.as_deref_mut() {
+                leases.state.resize(leases.handover);
+            }
             std::io::Seek::rewind(&mut file).map_err(io)?;
             let mut reader = std::io::BufReader::with_capacity(1 << 20, file);
             let pixels = share.rect.pixels();
@@ -636,6 +774,9 @@ fn progressive_brick(
             Ok(())
         }
         Expanded::Scene(scene) => {
+            if let Some(leases) = leases.as_deref_mut() {
+                leases.parsed(&scene, &share);
+            }
             let decoder = Decoder::new_scene(*scene, *cap)?;
             let mut tick = lo;
             while tick < hi {

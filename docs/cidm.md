@@ -1,5 +1,7 @@
 # Chroma-Inferred Depth Mapping: first experimental profile
 
+> **In short:** CIDM describes a scene as flat textured layers at different depths, which a camera slides and zooms across, so a camera move costs almost nothing to store. You must supply the depth guesses: it does not find geometry in ordinary video. No advantage over AV1 has been measured.
+
 CIDM moves a persistent RGB texture into an approximate scene-space predictor.
 This implementation supplies a restricted, opt-in CIDM-0/CIDM-1 experiment:
 ordered opaque frontoparallel planes, shared lateral camera translation and

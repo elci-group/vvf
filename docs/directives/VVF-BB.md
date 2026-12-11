@@ -1,5 +1,7 @@
 # VVF — Progressive Body Blocking (BB)
 
+> **In short:** The idea: pixels that look alike are cheap to plan together. Measured, that is false in space: similar-looking pixels still take most of the planner's time. It holds in time: 15–24% of moving 4K pixels follow exactly the same timeline as another pixel, offset by a constant colour. Their plans can simply be reused. Plan reuse is built and on by default (`--no-plan-reuse` turns it off).
+
 **Directive:** VVF-BB (implementation directive as submitted). It also covers the follow-on RGC note ("Rotational Geometric Compression": canonicalise, look up a solution dictionary, fit only on a miss).
 **Classification:** Encoder optimisation (computational elimination)
 **Status:** Phase 0 measured ([evidence](../evidence/bb-phase0.md)). **The spatial body architecture is not admitted.** Pixels that look alike in one frame are not cheaper to plan: on 4K footage, the pixels within ±2 of a 16×16 block's anchor colour hold 46–66% of planner time. **The governing principle is supported in its exact, temporal form.** On 4K footage, 15–24% of non-static pixels share a timeline shape with another pixel of their brick, up to a constant colour offset (`S(q, t) = S(p, t) + D`). In every case each member's plan was its group's plan shifted by `D`: 517,797 members checked, 0 mismatches. An oracle reusing those plans skips 14% (crop) and 27% (full-width strip) of planner time. P1, exact plan reuse in the planner, is **built** (`vvf_compiler::plan_reuse`, `--no-plan-reuse`) and measured in [VVF-BB2](VVF-BB2.md).

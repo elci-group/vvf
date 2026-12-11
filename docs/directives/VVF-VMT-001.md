@@ -1,5 +1,7 @@
 # VVF — Value for Money Test (VMT)
 
+> **In short:** A proposed value-for-money benchmark against AV1. Its premises did not hold: there is no uncompressed source, and VVF had no snapshots, resolution ladder or rate control. What was measured: lossless VVF is 41–49% smaller than lossless AV1, but far larger than lossy AV1.
+
 **Directive:** VVF-VMT-001 (benchmark proposal as submitted, with a companion "ten problems VVF faces" assessment)
 **Classification:** Benchmark methodology and competitive position
 **Status:** Phase 0 measured ([evidence](../evidence/vmt-phase0.md)). **Benchmark not admitted as specified.** Its premises do not hold for VVF today:

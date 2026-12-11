@@ -1,5 +1,7 @@
 # VVF — Downscale-Informed Arbitration (DIA)
 
+> **In short:** The idea: try both encoder candidates on a shrunken copy of a brick and run only the winner at full size. A downscaled brick did not pick the winner reliably enough to pay for itself; reusing the previous window's winner (VVF-MADP-001) worked better. Not admitted.
+
 **Directive:** VVF-DIA-001 (follow-up to [VVF-DDAR-001](VVF-DDAR-001.md), proposal as submitted)
 **Classification:** Encoder optimisation (candidate arbitration)
 **Status:** Phase 0 measured ([evidence](../evidence/dia-phase0.md)). **Not admitted.** On 40 4K bricks, a downscaled brick did not identify the winning pass-2 candidate cheaply:

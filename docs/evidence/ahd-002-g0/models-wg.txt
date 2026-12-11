@@ -1,0 +1,12 @@
+== env 2026-12-11T14:12:37+00:00 ac=1 models in workgroup memory vs device memory, exact
+sel=95x1 device | frame_hashes_wrong=0 us_per_pixel_per_lane=2.670 lane_frames_per_s=22.86 dispatch_median_ms=44.70 
+sel=95x1 --models-wg | frame_hashes_wrong=0 us_per_pixel_per_lane=2.714 lane_frames_per_s=22.49 dispatch_median_ms=45.41 
+sel=95x8 device | frame_hashes_wrong=0 us_per_pixel_per_lane=2.670 lane_frames_per_s=22.86 dispatch_median_ms=44.72 
+sel=95x8 --models-wg | frame_hashes_wrong=0 us_per_pixel_per_lane=2.719 lane_frames_per_s=22.44 dispatch_median_ms=45.50 
+sel=385x1 device | frame_hashes_wrong=0 us_per_pixel_per_lane=0.806 lane_frames_per_s=75.74 dispatch_median_ms=6.47 
+sel=385x1 --models-wg | frame_hashes_wrong=0 us_per_pixel_per_lane=0.893 lane_frames_per_s=68.34 dispatch_median_ms=7.17 
+sel=385x8 device | frame_hashes_wrong=0 us_per_pixel_per_lane=0.806 lane_frames_per_s=75.77 dispatch_median_ms=6.34 
+sel=385x8 --models-wg | frame_hashes_wrong=0 us_per_pixel_per_lane=0.891 lane_frames_per_s=68.52 dispatch_median_ms=7.17 
+natural505 device | frame_hashes_wrong=0 us_per_pixel_per_lane=3.611 lane_frames_per_s=16.90 dispatch_median_ms=58.46 
+natural505 --models-wg | frame_hashes_wrong=0 us_per_pixel_per_lane=14.474 lane_frames_per_s=4.22 dispatch_median_ms=227.45 
+EXIT 2026-12-11T14:16:06+00:00

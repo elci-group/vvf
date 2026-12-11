@@ -1,5 +1,7 @@
 # VVF — Progressive Decoding and Resegmentation (start-up latency)
 
+> **In short:** Make the first 4K frame appear sooner. The progressive decoder publishes each frame as soon as every tile has it, instead of after a whole window. It is kept, and it is what `vvf play` uses for tiled files. Seeds, spill and running several windows ahead were not admitted.
+
 **Directive:** VVF-PDR-001. Assembled from the user's requests and pasted analyses of 2026-12-09; the analyses proposed "VVF-PDR", PDR-001 to PDR-018.
 **Classification:** Decoder execution; post-encoding tooling.
 **Status:** Phase 0 measured on 2026-12-09 ([evidence](../evidence/pdr-phase0.md)).

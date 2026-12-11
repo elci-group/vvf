@@ -1,5 +1,7 @@
 # VVF — Recover Two Seconds (4K progressive decode to 4.69 s)
 
+> **In short:** The aim: take two seconds off a 4K progressive decode. The baseline turned out to include the measuring harness's own hashing; the decoder alone took 5.6–5.7 s. The remaining cost is decoding work inside bricks, not data movement or scheduling.
+
 **Directive:** VVF-R2S-001. From the user's pasted proposal of 2026-12-10, "VVF: Recovering another two seconds", phases P0 to P7.
 **Classification:** Decoder engineering. P0 adds opt-in timers only (`VVF_DECODE_PROFILE=1`); no file and no decoded sample changes.
 **Status:** P0 measured on 2026-12-10. **The baseline is not what the proposal assumed.** Its 6.69 s included the measuring harness's consumer, which hashes 2.97 GiB in Python; with output discarded, today's decoder already takes 5.63–5.71 s (22.4–22.7 fps). Of that, the publishing thread waits 72% of the time for tile frames: **the remaining cost is decode CPU work in the bricks, not data movement or scheduling.** Three of the six candidates are bounded below their budgets by P0 or by earlier evidence (§3).

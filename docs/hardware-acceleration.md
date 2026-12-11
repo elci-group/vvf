@@ -1,5 +1,7 @@
 # Hardware acceleration microbenchmark
 
+> **In short:** A microbenchmark of one exact reconstruction step (linear gates) on scalar CPU, packed CPU and the GPU. It measures that step alone on synthetic data. Why GPU decoding of real files was not admitted is in [VVF-IGPU-001](directives/VVF-IGPU-001.md) and [VVF-AHD-001](directives/VVF-AHD-001.md).
+
 `vvf-accelerators` exposes exact RGB8 linear reconstruction through three
 backends: scalar CPU, portable packed CPU, and optional wgpu compute. The
 benchmark example compares these backends using the existing 240×135

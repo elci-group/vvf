@@ -1,0 +1,62 @@
+== env 2026-12-11T15:57:05+00:00 ac=0 gpu=83a473a79564e131
+round=1 opt=none | SIMD8 instr=2511 sends=210
+  H pkg_C=61 gpu_busy_MHz=1220 | frame_hashes_wrong=0 coder_errors=0 lanes=1 wg=1 px_per_s=339595 us_per_px=2.945 lane_fps=20.73 
+  M pkg_C=61 gpu_busy_MHz=1206 | frame_hashes_wrong=0 coder_errors=0 lanes=1 wg=1 px_per_s=1123889 us_per_px=0.890 lane_fps=68.60 
+  L pkg_C=61 gpu_busy_MHz=1072 | frame_hashes_wrong=0 coder_errors=0 lanes=8 wg=1 px_per_s=21619337 us_per_px=0.370 lane_fps=164.94 
+  natural505 pkg_C=64 gpu_busy_MHz=1245 | frame_hashes_wrong=0 coder_errors=0 lanes=505 wg=1 px_per_s=97617568 us_per_px=5.135 lane_fps=11.89 
+  natural505-wg2 pkg_C=64 gpu_busy_MHz=1239 | frame_hashes_wrong=0 coder_errors=0 lanes=505 wg=2 px_per_s=116991737 us_per_px=4.284 lane_fps=14.25 
+round=1 opt=sel,rows | SIMD8 instr=2390 sends=162
+  H pkg_C=63 gpu_busy_MHz=1242 | frame_hashes_wrong=0 coder_errors=0 lanes=1 wg=1 px_per_s=437996 us_per_px=2.283 lane_fps=26.73 
+  M pkg_C=63 gpu_busy_MHz=1094 | frame_hashes_wrong=0 coder_errors=0 lanes=1 wg=1 px_per_s=1435917 us_per_px=0.696 lane_fps=87.64 
+  L pkg_C=64 gpu_busy_MHz=1031 | frame_hashes_wrong=0 coder_errors=0 lanes=8 wg=1 px_per_s=23572264 us_per_px=0.339 lane_fps=179.84 
+  natural505 pkg_C=64 gpu_busy_MHz=1230 | frame_hashes_wrong=0 coder_errors=0 lanes=505 wg=1 px_per_s=133889286 us_per_px=3.744 lane_fps=16.30 
+  natural505-wg2 pkg_C=65 gpu_busy_MHz=1248 | frame_hashes_wrong=0 coder_errors=0 lanes=505 wg=2 px_per_s=148590672 us_per_px=3.373 lane_fps=18.09 
+round=1 opt=sel,rows,batch | SIMD8 instr=2482 sends=178
+  H pkg_C=63 gpu_busy_MHz=1226 | frame_hashes_wrong=0 coder_errors=0 lanes=1 wg=1 px_per_s=417056 us_per_px=2.398 lane_fps=25.46 
+  M pkg_C=63 gpu_busy_MHz=1139 | frame_hashes_wrong=0 coder_errors=0 lanes=1 wg=1 px_per_s=1543370 us_per_px=0.648 lane_fps=94.20 
+  L pkg_C=63 gpu_busy_MHz=1108 | frame_hashes_wrong=0 coder_errors=0 lanes=8 wg=1 px_per_s=37647015 us_per_px=0.213 lane_fps=287.22 
+  natural505 pkg_C=64 gpu_busy_MHz=1245 | frame_hashes_wrong=0 coder_errors=0 lanes=505 wg=1 px_per_s=133448309 us_per_px=3.756 lane_fps=16.25 
+  natural505-wg2 pkg_C=64 gpu_busy_MHz=1233 | frame_hashes_wrong=0 coder_errors=0 lanes=505 wg=2 px_per_s=150793736 us_per_px=3.324 lane_fps=18.36 
+round=1 opt=sel,rows,carry | SIMD8 instr=2430 sends=163
+  H pkg_C=62 gpu_busy_MHz=1221 | frame_hashes_wrong=0 coder_errors=0 lanes=1 wg=1 px_per_s=430981 us_per_px=2.320 lane_fps=26.30 
+  M pkg_C=64 gpu_busy_MHz=1171 | frame_hashes_wrong=0 coder_errors=0 lanes=1 wg=1 px_per_s=1398403 us_per_px=0.715 lane_fps=85.35 
+  L pkg_C=64 gpu_busy_MHz=1250 | frame_hashes_wrong=0 coder_errors=0 lanes=8 wg=1 px_per_s=23616284 us_per_px=0.339 lane_fps=180.18 
+  natural505 pkg_C=65 gpu_busy_MHz=1248 | frame_hashes_wrong=0 coder_errors=0 lanes=505 wg=1 px_per_s=133418678 us_per_px=3.757 lane_fps=16.25 
+  natural505-wg2 pkg_C=65 gpu_busy_MHz=1215 | frame_hashes_wrong=0 coder_errors=0 lanes=505 wg=2 px_per_s=145590351 us_per_px=3.443 lane_fps=17.73 
+round=1 opt=sel,rows,batch,carry | SIMD8 instr=2522 sends=179
+  H pkg_C=63 gpu_busy_MHz=1229 | frame_hashes_wrong=0 coder_errors=0 lanes=1 wg=1 px_per_s=428646 us_per_px=2.333 lane_fps=26.16 
+  M pkg_C=64 gpu_busy_MHz=1132 | frame_hashes_wrong=0 coder_errors=0 lanes=1 wg=1 px_per_s=1571566 us_per_px=0.636 lane_fps=95.92 
+  L pkg_C=64 gpu_busy_MHz=1200 | frame_hashes_wrong=0 coder_errors=0 lanes=8 wg=1 px_per_s=36619264 us_per_px=0.218 lane_fps=279.38 
+  natural505 pkg_C=68 gpu_busy_MHz=1228 | frame_hashes_wrong=0 coder_errors=0 lanes=505 wg=1 px_per_s=132666644 us_per_px=3.778 lane_fps=16.15 
+  natural505-wg2 pkg_C=65 gpu_busy_MHz=1198 | frame_hashes_wrong=0 coder_errors=0 lanes=505 wg=2 px_per_s=145990356 us_per_px=3.433 lane_fps=17.78 
+round=2 opt=none | SIMD8 instr=2511 sends=210
+  H pkg_C=63 gpu_busy_MHz=1244 | frame_hashes_wrong=0 coder_errors=0 lanes=1 wg=1 px_per_s=339044 us_per_px=2.949 lane_fps=20.69 
+  M pkg_C=65 gpu_busy_MHz=1133 | frame_hashes_wrong=0 coder_errors=0 lanes=1 wg=1 px_per_s=1107432 us_per_px=0.903 lane_fps=67.59 
+  L pkg_C=65 gpu_busy_MHz=1128 | frame_hashes_wrong=0 coder_errors=0 lanes=8 wg=1 px_per_s=21958816 us_per_px=0.364 lane_fps=167.53 
+  natural505 pkg_C=67 gpu_busy_MHz=1238 | frame_hashes_wrong=0 coder_errors=0 lanes=505 wg=1 px_per_s=96831163 us_per_px=5.177 lane_fps=11.79 
+  natural505-wg2 pkg_C=66 gpu_busy_MHz=1235 | frame_hashes_wrong=0 coder_errors=0 lanes=505 wg=2 px_per_s=115068181 us_per_px=4.356 lane_fps=14.01 
+round=2 opt=sel,rows | SIMD8 instr=2390 sends=162
+  H pkg_C=63 gpu_busy_MHz=1248 | frame_hashes_wrong=0 coder_errors=0 lanes=1 wg=1 px_per_s=435081 us_per_px=2.298 lane_fps=26.56 
+  M pkg_C=66 gpu_busy_MHz=1186 | frame_hashes_wrong=0 coder_errors=0 lanes=1 wg=1 px_per_s=1408072 us_per_px=0.710 lane_fps=85.94 
+  L pkg_C=67 gpu_busy_MHz=1132 | frame_hashes_wrong=0 coder_errors=0 lanes=8 wg=1 px_per_s=22882094 us_per_px=0.350 lane_fps=174.58 
+  natural505 pkg_C=82 gpu_busy_MHz=1239 | frame_hashes_wrong=0 coder_errors=0 lanes=505 wg=1 px_per_s=114490893 us_per_px=4.378 lane_fps=13.94 
+  natural505-wg2 pkg_C=72 gpu_busy_MHz=1220 | frame_hashes_wrong=0 coder_errors=0 lanes=505 wg=2 px_per_s=145914391 us_per_px=3.435 lane_fps=17.77 
+round=2 opt=sel,rows,batch | SIMD8 instr=2482 sends=178
+  H pkg_C=68 gpu_busy_MHz=1179 | frame_hashes_wrong=0 coder_errors=0 lanes=1 wg=1 px_per_s=409046 us_per_px=2.445 lane_fps=24.97 
+  M pkg_C=74 gpu_busy_MHz=1177 | frame_hashes_wrong=0 coder_errors=0 lanes=1 wg=1 px_per_s=1543823 us_per_px=0.648 lane_fps=94.23 
+  L pkg_C=77 gpu_busy_MHz=886 | frame_hashes_wrong=0 coder_errors=0 lanes=8 wg=1 px_per_s=39320494 us_per_px=0.203 lane_fps=299.99 
+  natural505 pkg_C=76 gpu_busy_MHz=1223 | frame_hashes_wrong=0 coder_errors=0 lanes=505 wg=1 px_per_s=120370301 us_per_px=4.164 lane_fps=14.66 
+  natural505-wg2 pkg_C=73 gpu_busy_MHz=1219 | frame_hashes_wrong=0 coder_errors=0 lanes=505 wg=2 px_per_s=147199247 us_per_px=3.405 lane_fps=17.92 
+round=2 opt=sel,rows,carry | SIMD8 instr=2430 sends=163
+  H pkg_C=78 gpu_busy_MHz=1203 | frame_hashes_wrong=0 coder_errors=0 lanes=1 wg=1 px_per_s=416733 us_per_px=2.400 lane_fps=25.44 
+  M pkg_C=74 gpu_busy_MHz=1171 | frame_hashes_wrong=0 coder_errors=0 lanes=1 wg=1 px_per_s=1352851 us_per_px=0.739 lane_fps=82.57 
+  L pkg_C=72 gpu_busy_MHz=1131 | frame_hashes_wrong=0 coder_errors=0 lanes=8 wg=1 px_per_s=23307795 us_per_px=0.343 lane_fps=177.82 
+  natural505 pkg_C=71 gpu_busy_MHz=1235 | frame_hashes_wrong=0 coder_errors=0 lanes=505 wg=1 px_per_s=129139136 us_per_px=3.881 lane_fps=15.72 
+  natural505-wg2 pkg_C=70 gpu_busy_MHz=1218 | frame_hashes_wrong=0 coder_errors=0 lanes=505 wg=2 px_per_s=146172930 us_per_px=3.429 lane_fps=17.80 
+round=2 opt=sel,rows,batch,carry | SIMD8 instr=2522 sends=179
+  H pkg_C=66 gpu_busy_MHz=1190 | frame_hashes_wrong=0 coder_errors=0 lanes=1 wg=1 px_per_s=439745 us_per_px=2.274 lane_fps=26.84 
+  M pkg_C=66 gpu_busy_MHz=1188 | frame_hashes_wrong=0 coder_errors=0 lanes=1 wg=1 px_per_s=1610328 us_per_px=0.621 lane_fps=98.29 
+  L pkg_C=68 gpu_busy_MHz=1100 | frame_hashes_wrong=0 coder_errors=0 lanes=8 wg=1 px_per_s=36838897 us_per_px=0.217 lane_fps=281.06 
+  natural505 pkg_C=69 gpu_busy_MHz=1233 | frame_hashes_wrong=0 coder_errors=0 lanes=505 wg=1 px_per_s=143632579 us_per_px=3.490 lane_fps=17.49 
+  natural505-wg2 pkg_C=67 gpu_busy_MHz=1240 | frame_hashes_wrong=0 coder_errors=0 lanes=505 wg=2 px_per_s=148989187 us_per_px=3.364 lane_fps=18.14 
+EXIT 2026-12-11T16:12:57+00:00

@@ -1,5 +1,7 @@
 # VVF — Lossy Decoding of Exact Files (scalable reconstruction fidelity)
 
+> **In short:** The idea: decode an exact file at lower quality when speed matters. Today's format has no quality layers to skip: a decoder can only leave out whole bricks or segment tails, which freezes tiles rather than softening them. A base layer for that purpose would add 10–45% to the file. Not admitted as specified.
+
 **Directive:** VVF-LD-001. From the user's pasted proposal of 2026-12-09, "VVF Lossy Decoding research programme", phases LD-0 to LD-5.
 **Classification:** Decoder research. Phase 0 changes no file and no decoder.
 **Status:** LD-0 measured on 2026-12-09 ([evidence](../evidence/ld-phase0.md)). **Not admitted as specified.** Today's format has no reconstruction layers to skip: the only work a decoder can leave out is the tail of a key segment or a whole brick, and the output is then frozen tiles, not reduced precision. LD-1 to LD-5 wait on the user's choice in §4. **LD-2 base-layer cost measured** on 2026-12-09 at the user's request ([evidence](../evidence/ld-phase0.md) §6). A redundant base costs +15–17% at 4× and +45% at 2×; a non-redundant (lifting) base is bounded at +10–12% and +22–24%. Exact decoding becomes 1.3–1.6× slower.

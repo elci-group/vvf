@@ -1,5 +1,7 @@
 # VVF — Inverse Work Compilation (encoder-recorded reconstruction work)
 
+> **In short:** The idea: have the encoder record the decoder's work, so decoding just replays it. That is already VVF's design. One new shortcut paid: a *copy block*, an area that equals the previous frame's and is copied with no other work. Built as a research mode (`--copy-blocks`, `--copy-edge 8`): 4K decode 1.23–1.41× faster, files 0.5% smaller, exact.
+
 **Directive:** VVF-IWC-001. From the user's pasted proposal of 2026-12-09, "Inverse Work Compilation (IWC)", benchmark variants IWC-0 to IWC-5.
 **Classification:** Decoder research. Phase 0 changes no file and no decoder; the probe is research code behind the `microprofile` feature.
 **Status:** Phase 0 measured on 2026-12-09 ([evidence](../evidence/iwc-phase0.md)). **The principle is admitted; it is already VVF's design** (programme gates, MSC P1). **IWC-2/3, compressing the decision log, is not admitted:** at 4K the log is redundant but already nearly free in bytes (−1–2% of flag bytes). One new inverse work unit is worth a build: **copy block**, exact, 1.6× on 4K block-samples bricks at −0.4% to −1.2% bytes, nothing on the phone clip. **P1 built and measured (§5):** 4K whole-file decode 1.23–1.41× faster, files −0.5% to −0.6%, exact, nothing on the phone clip. 8×8 regions beat 16×16 (§6). Batched copy adds 1.11× to standard decode (§7). P2 census done (§8).

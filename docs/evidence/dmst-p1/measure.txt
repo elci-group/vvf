@@ -1,0 +1,21 @@
+== start 2026-12-11 19:48:09 pkg=54C load=2.25 1.84 1.78
+== A. lossless identity 19:48:09
+  4k-e0.vvf bytes=48441734 wall/user/rss_kib=60.14 369.32 638560 error=0
+  identical to target/nx/4k-np.vvf
+== B. shift encodes 19:49:09
+  4k lossless bytes=48441734
+  4k-e2.vvf bytes=37082622 wall/user/rss_kib=69.14 398.92 641396 error=2
+  verify 4k-e2.vvf: max_error=2 mse=0.4052347699703012 psnr=52.05373659228048 valid: reconstruction within max_error=2 of the source 
+  4k-e4.vvf bytes=28180719 wall/user/rss_kib=64.40 383.49 640352 error=4
+  verify 4k-e4.vvf: max_error=4 mse=1.1114322172565225 psnr=47.67197379275184 valid: reconstruction within max_error=4 of the source 
+  iphone lossless bytes=119593905
+  iphone-e2.vvf bytes=112811948 wall/user/rss_kib=36.29 240.46 519204 error=2
+  verify iphone-e2.vvf: max_error=2 mse=0.17662167961214795 psnr=55.66036350425599 valid: reconstruction within max_error=2 of the source 
+  iphone-e4.vvf bytes=98236586 wall/user/rss_kib=42.34 260.11 513932 error=4
+  verify iphone-e4.vvf: max_error=4 mse=0.9380504824791426 psnr=48.40854149704015 valid: reconstruction within max_error=4 of the source 
+  4k30 lossless bytes=337561799
+  4k30-e2.vvf bytes=261989298 wall/user/rss_kib=352.18 2174.12 646160 error=2
+  verify 4k30-e2.vvf: max_error=2 mse=0.35719226783086133 psnr=52.60178311756484 valid: reconstruction within max_error=2 of the source 
+  4k30-e4.vvf bytes=196713810 wall/user/rss_kib=358.49 2183.75 644640 error=4
+  verify 4k30-e4.vvf: max_error=4 mse=0.9499277681438794 psnr=48.353897777781924 valid: reconstruction within max_error=4 of the source 
+== C1. pacer 4K 128 f 20:16:13

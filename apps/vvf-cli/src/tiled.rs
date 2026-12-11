@@ -17,7 +17,7 @@ mod snapshot;
 #[path = "span_pipeline.rs"]
 mod span_pipeline;
 use super::{
-    hex, io_error, positive_limit, verify_windowed, Held, Ledger, Reference, Sequence, SourceInput,
+    hex, io_error, positive_limit, resolve_range, verify_windowed, Held, Ledger, Reference, Sequence, SourceInput,
     SourceStream, STREAM_BUFFER_BYTES,
 };
 use std::fs;
@@ -66,15 +66,30 @@ pub(crate) fn is_tiled_file(path: &str) -> Result<bool, Error> {
 }
 
 /// `workers` bricks decode at once; the frames are the same for any count.
-/// The RGB bytes of one decoded frame of a tiled file and the frames of its
-/// windows (`vvf play` sizes its decode windows from them).
-pub(crate) fn frame_shape(path: &str, limits: &Limits) -> Result<(usize, u32), Error> {
-    let plan = open_decoder(path, limits, 1)?.plan();
-    let frame = (plan.width as usize)
+/// What `vvf play` needs of a tiled file before decoding it.
+pub(crate) struct TiledShape {
+    /// RGB bytes of one decoded frame.
+    pub frame_bytes: usize,
+    /// Frames in each of the file's windows.
+    pub window: u32,
+    pub frames: u32,
+    /// Seconds per frame as numerator and denominator.
+    pub timebase: (u32, u32),
+}
+
+pub(crate) fn frame_shape(path: &str, limits: &Limits) -> Result<TiledShape, Error> {
+    let decoder = open_decoder(path, limits, 1)?;
+    let plan = decoder.plan();
+    let frame_bytes = (plan.width as usize)
         .checked_mul(plan.height as usize)
         .and_then(|pixels| pixels.checked_mul(std::mem::size_of::<Rgb>()))
         .ok_or(Error::Limit("frame bytes"))?;
-    Ok((frame, plan.window_frames.min(plan.frame_count).max(1)))
+    Ok(TiledShape {
+        frame_bytes,
+        window: plan.window_frames.min(plan.frame_count).max(1),
+        frames: plan.frame_count,
+        timebase: decoder.source().timebase(),
+    })
 }
 
 fn open_decoder(path: &str, limits: &Limits, workers: usize) -> Result<FileDecoder, Error> {
@@ -460,7 +475,9 @@ fn compile_and_verify_ranked(
         paths,
         time: started.elapsed(),
     };
-    let error = verify_brick(&brick, samples, options.pixels.max_error, &verify)?;
+    // `--shift-error` (VVF-DMST-001 P1): samples bricks may carry that error.
+    let bound = options.pixels.max_error.max(vvf_container::coded::shift_error());
+    let error = verify_brick(&brick, samples, bound, &verify)?;
     Ok((brick, error, measured, compiled))
 }
 
@@ -972,7 +989,9 @@ fn write_windows<W: Write>(
 /// exact by construction, decoded and checked against them all the same so
 /// that the chain from source to output stays verified.
 fn spill_and_verify(samples: &vvf_core::Video, limits: &Limits) -> Compiled {
-    let brick = expenditure::measure(Operation::SpillEncode, None, || vvf_container::coded::encode_samples(samples, limits))?;
+    // Exact whatever `--shift-error` sets: pass 2 rebuilds its samples from
+    // the spill, so a lossy spill would add its error to the output's.
+    let brick = expenditure::measure(Operation::SpillEncode, None, || vvf_container::coded::encode_samples_exact(samples, limits))?;
     let verify = Limits {
         max_output_bytes: limits.max_output_bytes.saturating_sub(brick.capacity()),
         ..*limits
@@ -1440,18 +1459,32 @@ fn decode_windows(plan: TilePlan, window: Option<u32>) -> Vec<(u32, u32)> {
 }
 
 /// `vvf decode` of a tiled file: one decode window of frames at a time to
-/// RGBV.
+/// RGBV, or the frames `requested` (`--start`/`--end`) only.
 pub(crate) fn decode(
     path: &str,
     destination: &str,
     window: Option<u32>,
     workers: usize,
     afro_device_fps: Option<u32>,
+    requested: (Option<u32>, Option<u32>),
+    envelope: Option<EnvelopeSettings>,
     limits: &Limits,
 ) -> Result<(), Error> {
     let mut decoder = open_decoder(path, limits, workers)?;
     let plan = decoder.plan();
     let (num, den) = decoder.source().timebase();
+    let (first, last) = resolve_range(requested, plan.frame_count)?;
+    if afro_device_fps.is_some() && (first, last) != (0, plan.frame_count) {
+        return Err(Error::Invalid("--afro-device-fps decodes whole files"));
+    }
+    // The decode windows, cut to the requested frames.
+    let windows: Vec<(u32, u32)> = decode_windows(plan, window)
+        .into_iter()
+        .filter_map(|(start, end)| {
+            let (start, end) = (start.max(first), end.min(last));
+            (start < end).then_some((start, end))
+        })
+        .collect();
     let mut afro = afro_device_fps
         .map(|cap| {
             // Keep at least half the configured decoder allocation ceiling
@@ -1471,15 +1504,18 @@ pub(crate) fn decode(
             vvf_execution::afro::Controller::new(plan.frame_count, initial, cap, max_batch)
         })
         .transpose()?;
-    if afro.is_some() && std::env::var_os("VVF_PROGRESSIVE").is_some_and(|v| v != "0") {
+    let progressive =
+        envelope.is_some() || std::env::var_os("VVF_PROGRESSIVE").is_some_and(|v| v != "0");
+    if afro.is_some() && progressive {
         return Err(Error::Invalid(
-            "AFRO and VVF_PROGRESSIVE are separate decode modes",
+            "AFRO and progressive decoding (VVF_PROGRESSIVE, --memory-envelope) are separate decode modes",
         ));
     }
     // `-o -` streams RGBV to stdout (for a player or another encoder); a file
     // is created exclusively and removed again unless decoding completes.
-    let (sink, mut pending): (Box<dyn Write>, _) = if destination == "-" {
-        (Box::new(std::io::stdout().lock()), None)
+    // `Send`, so a writer thread can own it (`VVF_OUTPUT=thread`).
+    let (sink, mut pending): (Box<dyn Write + Send>, _) = if destination == "-" {
+        (Box::new(std::io::stdout()), None)
     } else {
         let file = fs::OpenOptions::new()
             .write(true)
@@ -1496,7 +1532,7 @@ pub(crate) fn decode(
     };
     let mut out = BufWriter::with_capacity(STREAM_BUFFER_BYTES, sink);
     out.write_all(b"RGBV").map_err(io_error)?;
-    for n in [plan.width, plan.height, num, den, plan.frame_count] {
+    for n in [plan.width, plan.height, num, den, last - first] {
         out.write_all(&n.to_le_bytes()).map_err(io_error)?;
     }
     let mut row = Vec::new();
@@ -1553,7 +1589,10 @@ pub(crate) fn decode(
 
     // VVF-PDR prototype, opt-in: publish each frame as soon as every tile
     // has it, instead of after its window (`decode_progressive`).
-    if std::env::var_os("VVF_PROGRESSIVE").is_some_and(|v| v != "0") {
+    // `--memory-envelope` (VVF-DME-001 D2) implies it: windows beyond the
+    // one due are admitted while the envelope has room, up to
+    // `VVF_PROGRESSIVE_AHEAD` (default 4 under an envelope, else 1).
+    if progressive {
         let lookahead = std::env::var("VVF_PROGRESSIVE_LOOKAHEAD")
             .ok()
             .and_then(|v| v.parse().ok())
@@ -1561,7 +1600,33 @@ pub(crate) fn decode(
         let ahead = std::env::var("VVF_PROGRESSIVE_AHEAD")
             .ok()
             .and_then(|v| v.parse().ok())
-            .unwrap_or(1);
+            .unwrap_or(if envelope.is_some() { DME_DEFAULT_AHEAD } else { 1 });
+        let dme = envelope
+            .map(|settings| -> Result<_, Error> {
+                let log: Option<Box<dyn Write + Send>> = match &settings.log {
+                    Some(path) => Some(Box::new(
+                        fs::OpenOptions::new()
+                            .write(true)
+                            .create_new(true)
+                            .open(path)
+                            .map_err(io_error)?,
+                    )),
+                    None => None,
+                };
+                let envelope = vvf_execution::dme::Envelope::new(0);
+                let governor =
+                    vvf_execution::dme::Governor::start(envelope.clone(), settings.policy, log);
+                // The writer thread's buffer and the frames between it and
+                // the decoder.
+                let frame = u64::from(plan.width) * u64::from(plan.height) * 3;
+                let output = envelope.lease(
+                    vvf_execution::dme::Class::Output,
+                    frame * 2 + STREAM_BUFFER_BYTES as u64,
+                );
+                Ok((envelope, governor, output))
+            })
+            .transpose()?;
+        decoder = decoder.with_envelope(dme.as_ref().map(|(envelope, _, _)| envelope.clone()));
         // Write-and-retrieve for parsed bricks (VVF_PROGRESSIVE_SPILL=DIR).
         if let Some(dir) = std::env::var_os("VVF_PROGRESSIVE_SPILL") {
             decoder = decoder.with_progressive_spill(Some(dir.into()));
@@ -1569,28 +1634,87 @@ pub(crate) fn decode(
         // One request over the whole file, so windows can overlap; with
         // `--window-frames`, one request per range as before.
         let ranges = match window {
-            None => vec![(0, plan.frame_count)],
-            Some(_) => decode_windows(plan, window),
+            None => vec![(first, last)],
+            Some(_) => windows.clone(),
         };
-        for (start, end) in ranges {
-            decoder.decode_progressive(start, end, lookahead, ahead, &mut |_, frame| {
-                row.clear();
-                row.extend(frame.iter().flatten());
-                out.write_all(&row).map_err(io_error)?;
-                out.flush().map_err(io_error)
-            })?;
-        }
+        // VVF-R2S-001 P1, output path (`VVF_OUTPUT`, an ablation switch):
+        // `thread` (default) hands each frame's bytes to a writer thread
+        // through a rendezvous channel, so the next frame is assembled
+        // while this one is written (two frame buffers at most); `direct`
+        // writes the frame's own bytes on this thread; `flatten` is the
+        // earlier byte-by-byte copy, then a write.
+        use vvf_decoder::profile::{time, Stage};
+        let mode = std::env::var("VVF_OUTPUT").unwrap_or_default();
+        let mut out = if mode == "flatten" || mode == "direct" {
+            for &(start, end) in &ranges {
+                decoder.decode_progressive(start, end, lookahead, ahead, &mut |_, frame| {
+                    let bytes: &[u8] = if mode == "flatten" {
+                        time(Stage::CliFlatten, || {
+                            row.clear();
+                            row.extend(frame.iter().flatten());
+                        });
+                        &row
+                    } else {
+                        frame.as_flattened()
+                    };
+                    time(Stage::CliWrite, || {
+                        out.write_all(bytes).map_err(io_error)?;
+                        out.flush().map_err(io_error)
+                    })
+                })?;
+            }
+            out
+        } else {
+            std::thread::scope(|scope| -> Result<_, Error> {
+                let (to_writer, frames) = mpsc::sync_channel::<Vec<u8>>(0);
+                let (recycle, spare) = mpsc::channel::<Vec<u8>>();
+                let writer = scope.spawn(move || -> Result<_, Error> {
+                    for bytes in frames {
+                        out.write_all(&bytes).map_err(io_error)?;
+                        out.flush().map_err(io_error)?;
+                        let _ = recycle.send(bytes);
+                    }
+                    Ok(out)
+                });
+                let decoded = (|| -> Result<(), Error> {
+                    for &(start, end) in &ranges {
+                        decoder.decode_progressive(start, end, lookahead, ahead, &mut |_, frame| {
+                            let mut bytes = spare.try_recv().unwrap_or_default();
+                            time(Stage::CliFlatten, || {
+                                bytes.clear();
+                                bytes.extend_from_slice(frame.as_flattened());
+                            });
+                            time(Stage::CliWrite, || {
+                                to_writer.send(bytes).map_err(|_| Error::Io("output writer ended".into()))
+                            })
+                        })?;
+                    }
+                    Ok(())
+                })();
+                drop(to_writer);
+                // A write error ends the writer first; report it rather
+                // than the send failure it caused.
+                let out = writer.join().map_err(|_| Error::Invalid("output writer panicked"))??;
+                decoded?;
+                Ok(out)
+            })?
+        };
         out.flush().map_err(io_error)?;
+        if let Some((envelope, governor, output)) = dme {
+            drop((governor, output));
+            eprintln!("{} ahead_max={ahead}", envelope.report());
+        }
+        if vvf_decoder::profile::on() {
+            eprint!("{}", vvf_decoder::profile::report());
+        }
         if let Some(pending) = pending.as_mut() {
             pending.complete = true;
         }
         return Ok(());
     }
-    for (start, end) in decode_windows(plan, window) {
+    for (start, end) in windows {
         for frame in decoder.decode_sequence(start, end)?.frames {
-            row.clear();
-            row.extend(frame.iter().flatten());
-            out.write_all(&row).map_err(io_error)?;
+            out.write_all(frame.as_flattened()).map_err(io_error)?;
         }
     }
     out.flush().map_err(io_error)?;
@@ -1598,6 +1722,54 @@ pub(crate) fn decode(
         pending.complete = true;
     }
     Ok(())
+}
+
+/// Windows a progressive decode under `--memory-envelope` may have in
+/// flight when `VVF_PROGRESSIVE_AHEAD` is not set.
+const DME_DEFAULT_AHEAD: usize = 4;
+
+/// `vvf decode --memory-envelope SIZE|dynamic [--host-reserve SIZE]
+/// [--dme-log PATH]` (VVF-DME-001 D2).
+pub(crate) struct EnvelopeSettings {
+    pub policy: vvf_execution::dme::Policy,
+    pub log: Option<String>,
+}
+
+/// Reads the envelope options of `vvf decode`; `None` without
+/// `--memory-envelope`.
+pub(crate) fn envelope_settings(args: &[String]) -> Result<Option<EnvelopeSettings>, Error> {
+    use vvf_execution::dme::{parse_size, Policy, GIB, MIB};
+    let value = |name: &str| {
+        args.iter()
+            .position(|a| a == name)
+            .and_then(|i| args.get(i + 1))
+            .map(String::as_str)
+    };
+    let Some(envelope) = value("--memory-envelope") else {
+        if value("--host-reserve").is_some() || value("--dme-log").is_some() {
+            return Err(Error::Invalid("--host-reserve and --dme-log need --memory-envelope"));
+        }
+        return Ok(None);
+    };
+    let mut policy = if envelope == "dynamic" {
+        Policy::default()
+    } else {
+        let bytes = parse_size(envelope)
+            .filter(|b| (64 * MIB..=64 * GIB).contains(b))
+            .ok_or(Error::Invalid(
+                "--memory-envelope must be dynamic or N[KiB|MiB|GiB] between 64MiB and 64GiB",
+            ))?;
+        Policy::fixed(bytes)
+    };
+    if let Some(reserve) = value("--host-reserve") {
+        // Only ever stricter than the policy's own reserve.
+        policy.reserve_user =
+            parse_size(reserve).ok_or(Error::Invalid("--host-reserve must be N[KiB|MiB|GiB]"))?;
+    }
+    Ok(Some(EnvelopeSettings {
+        policy,
+        log: value("--dme-log").map(str::to_string),
+    }))
 }
 
 /// `vvf inspect`/`verify` of a tiled file.

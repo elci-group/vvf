@@ -573,7 +573,8 @@ pub fn encode_tiled(
             limits,
         )?;
         let brick = compile_brick(&samples, options, limits)?;
-        verify_brick(&brick, &samples, options.pixels.max_error, limits)?;
+        let bound = options.pixels.max_error.max(vvf_container::coded::shift_error());
+        verify_brick(&brick, &samples, bound, limits)?;
         writer.append_brick(&brick)?;
     }
     writer.finish()

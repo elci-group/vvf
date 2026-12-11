@@ -1,5 +1,7 @@
 # VVF — Downscale-Derived Anchor Resolution (DDAR)
 
+> **In short:** The idea: code each block from a downscaled anchor colour. Measured, anchors leave 1.7–5.6× more to code than VVF's existing predictors, and no scheme won any of 40 4K bricks. The planning cost it meant to remove does not exist. Not admitted.
+
 **Directive:** VVF-DDAR-001 (proposal as submitted)
 **Classification:** Encoder representation and planning
 **Status:** Phase 0 measured ([evidence](../evidence/ddar-phase0.md)). **Not admitted.** Block-mean anchors leave more to code than the version 13 predictors do:

@@ -1,0 +1,20 @@
+== env 2026-12-11T19:27:19+00:00 ac=0 battery=42% lane order: natural vs heavy paired with light, sel,rows,batch, natural window
+round=1 wg=2 order=natural | frame_hashes_wrong=0 coder_errors=0 lanes=505 px_per_s=147889671 us_per_px=3.389 lane_fps=18.01 dispatch_med_ms=54.73 
+round=1 wg=2 order=paired | frame_hashes_wrong=0 coder_errors=0 lanes=505 px_per_s=158037303 us_per_px=3.172 lane_fps=19.24 dispatch_med_ms=52.07 
+round=1 wg=2 order=heavyfirst | frame_hashes_wrong=0 coder_errors=0 lanes=505 px_per_s=149973970 us_per_px=3.342 lane_fps=18.26 dispatch_med_ms=54.77 
+round=1 wg=1 order=natural | frame_hashes_wrong=0 coder_errors=0 lanes=505 px_per_s=123869545 us_per_px=4.047 lane_fps=15.08 dispatch_med_ms=58.13 
+round=1 wg=1 order=paired | frame_hashes_wrong=0 coder_errors=0 lanes=505 px_per_s=117538702 us_per_px=4.265 lane_fps=14.31 dispatch_med_ms=62.16 
+round=1 wg=1 order=heavyfirst | frame_hashes_wrong=0 coder_errors=0 lanes=505 px_per_s=111266500 us_per_px=4.505 lane_fps=13.55 dispatch_med_ms=72.38 
+round=1 wg=4 order=natural | frame_hashes_wrong=0 coder_errors=0 lanes=505 px_per_s=117102087 us_per_px=4.280 lane_fps=14.26 dispatch_med_ms=65.16 
+round=1 wg=4 order=paired | frame_hashes_wrong=0 coder_errors=0 lanes=505 px_per_s=137553387 us_per_px=3.644 lane_fps=16.75 dispatch_med_ms=59.60 
+round=1 wg=4 order=heavyfirst | frame_hashes_wrong=0 coder_errors=0 lanes=505 px_per_s=131336516 us_per_px=3.817 lane_fps=15.99 dispatch_med_ms=62.62 
+round=2 wg=2 order=natural | frame_hashes_wrong=0 coder_errors=0 lanes=505 px_per_s=148012945 us_per_px=3.387 lane_fps=18.02 dispatch_med_ms=54.83 
+round=2 wg=2 order=paired | frame_hashes_wrong=0 coder_errors=0 lanes=505 px_per_s=158316298 us_per_px=3.166 lane_fps=19.28 dispatch_med_ms=52.07 
+round=2 wg=2 order=heavyfirst | frame_hashes_wrong=0 coder_errors=0 lanes=505 px_per_s=150668413 us_per_px=3.327 lane_fps=18.35 dispatch_med_ms=54.32 
+round=2 wg=1 order=natural | frame_hashes_wrong=0 coder_errors=0 lanes=505 px_per_s=126683138 us_per_px=3.957 lane_fps=15.43 dispatch_med_ms=56.83 
+round=2 wg=1 order=paired | frame_hashes_wrong=0 coder_errors=0 lanes=505 px_per_s=127454294 us_per_px=3.933 lane_fps=15.52 dispatch_med_ms=54.96 
+round=2 wg=1 order=heavyfirst | frame_hashes_wrong=0 coder_errors=0 lanes=505 px_per_s=133505725 us_per_px=3.755 lane_fps=16.26 dispatch_med_ms=58.99 
+round=2 wg=4 order=natural | frame_hashes_wrong=0 coder_errors=0 lanes=505 px_per_s=125643511 us_per_px=3.989 lane_fps=15.30 dispatch_med_ms=65.00 
+round=2 wg=4 order=paired | frame_hashes_wrong=0 coder_errors=0 lanes=505 px_per_s=138004766 us_per_px=3.632 lane_fps=16.80 dispatch_med_ms=59.79 
+round=2 wg=4 order=heavyfirst | frame_hashes_wrong=0 coder_errors=0 lanes=505 px_per_s=131122613 us_per_px=3.823 lane_fps=15.97 dispatch_med_ms=62.70 
+EXIT 2026-12-11T19:34:24+00:00

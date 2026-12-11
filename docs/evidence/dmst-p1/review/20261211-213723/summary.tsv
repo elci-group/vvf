@@ -1,0 +1,3 @@
+run	N	view	bytes	vs_lossless	psnr_db	frames	wait_s	rebuffers	wall_s	user_s	max_rss_mib	start_C	end_C	load1	exit
+run-01-e32-zoom	32	zoom	8716451	-82.0%	33.9	128	1.4	0	7.21	10.81	1142	52	54	1.06	0
+run-02-e32-full	32	full	8716451	-82.0%	33.9	128	1.0	0	6.50	12.90	291	56	57	1.05	0

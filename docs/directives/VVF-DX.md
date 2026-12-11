@@ -1,5 +1,7 @@
 # VVF-DX — Distributed Execution & Network Capacity Awareness
 
+> **In short:** Groundwork for spreading encode and decode work across machines on a local network. Built: dependency planning, leases, checkpoints, a durable result cache, and an authenticated QUIC/TCP worker that can encode and decode bricks remotely. Automatic distributed encode and play, and release qualification, are not done.
+
 Submitted 2026-11-30. Classification: core infrastructure; priority P0;
 encoder, decoder, runtime and networking; cross-platform, LAN-first.
 Status: local foundations and experimental authenticated QUIC/TCP LAN encode/decode networking implemented.

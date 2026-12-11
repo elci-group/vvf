@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 230" width="640" height="230" role="img" aria-label="Lossless file size, real footage"><title>Lossless file size, real footage</title><style>
+.s{fill:#ffffff}.t{fill:#191919;font:600 15px system-ui,-apple-system,Segoe UI,sans-serif}
+.l{fill:#191919;font:13px system-ui,-apple-system,Segoe UI,sans-serif}
+.m{fill:#666666;font:12px system-ui,-apple-system,Segoe UI,sans-serif}
+.v{fill:#191919;font:600 12px system-ui,-apple-system,Segoe UI,sans-serif;font-variant-numeric:tabular-nums}
+.g{stroke:#e7e7e7;stroke-width:1}.a{stroke:#c2c2c2;stroke-width:1}
+.c1{fill:#257de0}.c1s{stroke:#257de0}.c2{fill:#f47230}.c2s{stroke:#f47230}.c0{fill:#c2c2c2}
+.box{fill:#f9f9f9;stroke:#c2c2c2;stroke-width:1}.hl{fill:#cce3fd;stroke:#257de0;stroke-width:1}
+.arr{stroke:#666666;stroke-width:1.5;fill:none}.ah{fill:#666666}
+@media (prefers-color-scheme: dark){
+.s{fill:#191919}.t,.l,.v{fill:#efefef}.m{fill:#9c9c9c}.g{stroke:#303030}.a{stroke:#474747}
+.c1{fill:#338ced}.c1s{stroke:#338ced}.c2{fill:#e76624}.c2s{stroke:#e76624}.c0{fill:#474747}
+.box{fill:#0b0b0b;stroke:#474747}.hl{fill:#0f4a96;stroke:#338ced}.arr{stroke:#9c9c9c}.ah{fill:#9c9c9c}}
+</style><rect class="s" width="640" height="230" rx="8"/><text class="t" x="16" y="26">Lossless file size, real footage</text><text class="m" x="16" y="45">960×540 crop, 32 frames (49.8 MB as raw RGB); every file decodes exactly</text><text class="l" x="140" y="77.5" text-anchor="end">VVF</text><path class="c1" d="M150,62 h160.3 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-160.3 z"/><text class="v" x="322.3" y="77.5">1.09 MB</text><text class="l" x="140" y="109.5" text-anchor="end">AV1 (libaom, lossless)</text><path class="c0" d="M150,94 h318.3 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-318.3 z"/><text class="v" x="480.3" y="109.5">2.14 MB</text><text class="l" x="140" y="141.5" text-anchor="end">FFV1</text><path class="c0" d="M150,126 h333.8 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-333.8 z"/><text class="v" x="495.8" y="141.5">2.24 MB</text><text class="l" x="140" y="173.5" text-anchor="end">x264 (lossless)</text><path class="c0" d="M150,158 h336.0 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-336.0 z"/><text class="v" x="498.0" y="173.5">2.25 MB</text><line class="a" x1="150" y1="56" x2="150" y2="186"/><text class="m" x="16" y="216">Source: docs/evidence/codec-compare-crop960-20261208.tsv</text></svg>

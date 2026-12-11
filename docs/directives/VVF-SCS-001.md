@@ -1,5 +1,7 @@
 # VVF — Structural Correctness Separation (SCS)
 
+> **In short:** The idea: separate deciding a brick's coding from certifying it. VVF already resolves, certifies, commits and retires each brick. One redundancy was found: spill bricks are decoded twice (9% of brick work), and a digest certificate is proposed in place of the second decode. The directional solvers (ADS) were not admitted.
+
 **Directive:** VVF-SCS-001 (proposal as submitted). It also covers the follow-on ADS note ("Adaptive Directional Solving": Push–Pull and Jump curve solvers).
 **Classification:** Encoder optimisation (work lifecycle)
 **Status:** Phase 0 measured ([evidence](../evidence/scs-phase0.md)). **The lifecycle architecture is not admitted as new work: VVF already resolves, certifies, commits and retires per brick.** One redundancy was found: pass 1 decodes every spill brick to check it, and pass 2 decodes the same bytes again. That check is 9.0% of brick work on the 4K crop. P1 (a digest certificate in its place) is proposed and **awaiting go-ahead**. **ADS is not admitted.** The planner is an exact backward DP, and its cost is the piecewise ("jump") fits that almost never win ([planner profile](../evidence/planner-profile.md)).

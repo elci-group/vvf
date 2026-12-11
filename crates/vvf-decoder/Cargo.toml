@@ -5,7 +5,7 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
-vvf-execution = { workspace = true, optional = true, features = ["mesut"] }
+vvf-execution = { workspace = true }
 vvf-core = { workspace = true }
 vvf-accelerators = { workspace = true, optional = true }
 
@@ -13,7 +13,7 @@ vvf-accelerators = { workspace = true, optional = true }
 default = []
 acceleration = ["dep:vvf-accelerators"]
 gpu = ["acceleration", "vvf-accelerators/gpu"]
-mesut = ["dep:vvf-execution"]
+mesut = ["vvf-execution/mesut"]
 
 [dev-dependencies]
 vvf-container = { workspace = true }

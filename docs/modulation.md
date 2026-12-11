@@ -1,5 +1,7 @@
 # Additive curve and differential-group experiment
 
+> **In short:** This tests sharing one brightness-change curve among many pixels over detail that stays put, such as a light dimming over a still scene. A candidate is kept only if it decodes exactly and makes the whole file smaller. It was measured on constructed sources, not real footage.
+
 This experiment tests shared temporal RGB functions over persistent local
 detail. It was developed with three GPT-6 Luna agents responsible for core
 arithmetic/decoding, the version-4 container, and compiler candidate selection;

@@ -1,0 +1,22 @@
+== env 2026-12-11T14:35:35+00:00 ac=1 gpu=1cf83ee8262b2f61
+opt=none | SIMD8 instr=2511 loops=56 spills=0 sends=210
+  95x1 | frame_hashes_wrong=0 coder_errors=0 lanes=1 px_per_s=336500 us_per_px=2.972 lane_fps=20.54 
+  385x1 | frame_hashes_wrong=0 coder_errors=0 lanes=1 px_per_s=1135993 us_per_px=0.880 lane_fps=69.34 
+  natural505 | frame_hashes_wrong=0 coder_errors=0 lanes=505 px_per_s=105382088 us_per_px=4.757 lane_fps=12.83 
+opt=compact | SIMD8 instr=1355 loops=25 spills=0 sends=98
+  95x1 | frame_hashes_wrong=0 coder_errors=0 lanes=1 px_per_s=286672 us_per_px=3.488 lane_fps=17.50 
+  385x1 | frame_hashes_wrong=0 coder_errors=0 lanes=1 px_per_s=1116164 us_per_px=0.896 lane_fps=68.13 
+  natural505 | frame_hashes_wrong=0 coder_errors=0 lanes=505 px_per_s=98742008 us_per_px=5.076 lane_fps=12.02 
+opt=sel,compact | SIMD8 instr=1326 loops=25 spills=0 sends=93
+  95x1 | frame_hashes_wrong=0 coder_errors=0 lanes=1 px_per_s=328606 us_per_px=3.043 lane_fps=20.06 
+  385x1 | frame_hashes_wrong=0 coder_errors=0 lanes=1 px_per_s=1261498 us_per_px=0.793 lane_fps=77.00 
+  natural505 | frame_hashes_wrong=0 coder_errors=0 lanes=505 px_per_s=85044240 us_per_px=5.894 lane_fps=10.36 
+opt=sel,word,compact | SIMD8 instr=1401 loops=25 spills=0 sends=93
+  95x1 | frame_hashes_wrong=0 coder_errors=0 lanes=1 px_per_s=306457 us_per_px=3.263 lane_fps=18.70 
+  385x1 | frame_hashes_wrong=0 coder_errors=0 lanes=1 px_per_s=1182174 us_per_px=0.846 lane_fps=72.15 
+  natural505 | frame_hashes_wrong=0 coder_errors=0 lanes=505 px_per_s=76748983 us_per_px=6.531 lane_fps=9.35 
+opt=sel,word,mul,compact | SIMD8 instr=1396 loops=25 spills=0 sends=93
+  95x1 | frame_hashes_wrong=0 coder_errors=0 lanes=1 px_per_s=330525 us_per_px=3.025 lane_fps=20.17 
+  385x1 | frame_hashes_wrong=0 coder_errors=0 lanes=1 px_per_s=1247771 us_per_px=0.801 lane_fps=76.16 
+  natural505 | frame_hashes_wrong=0 coder_errors=0 lanes=505 px_per_s=88221416 us_per_px=5.682 lane_fps=10.74 
+EXIT 2026-12-11T14:41:42+00:00

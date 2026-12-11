@@ -1,0 +1,29 @@
+== stand-in chain on the CPU, 2026-12-10T23:11:43+00:00, battery=25%
+pinned P-core 2, start_C=54
+cpu_reference streams=4 frames=40 seconds=0.363 pixels_per_second=28907814 ns_per_pixel=34.59
+pinned E-core 6, start_C=56
+cpu_reference streams=4 frames=40 seconds=0.692 pixels_per_second=15161121 ns_per_pixel=65.96
+8 processes (unpinned), start_C=54
+  cpu_reference streams=16 frames=64 seconds=3.846 pixels_per_second=17449190 ns_per_pixel=57.31
+  cpu_reference streams=16 frames=64 seconds=4.176 pixels_per_second=16068316 ns_per_pixel=62.23
+  cpu_reference streams=16 frames=64 seconds=2.985 pixels_per_second=22481335 ns_per_pixel=44.48
+  cpu_reference streams=16 frames=64 seconds=4.031 pixels_per_second=16649013 ns_per_pixel=60.06
+  cpu_reference streams=16 frames=64 seconds=2.420 pixels_per_second=27731050 ns_per_pixel=36.06
+  cpu_reference streams=16 frames=64 seconds=3.671 pixels_per_second=18279221 ns_per_pixel=54.71
+  cpu_reference streams=16 frames=64 seconds=3.451 pixels_per_second=19445660 ns_per_pixel=51.43
+  cpu_reference streams=16 frames=64 seconds=4.270 pixels_per_second=15715159 ns_per_pixel=63.63
+  total: 125328259 px/s over 4.283717930 s (whole-batch wall) end_C=61
+12 processes (unpinned), start_C=56
+  cpu_reference streams=16 frames=64 seconds=4.493 pixels_per_second=14935736 ns_per_pixel=66.95
+  cpu_reference streams=16 frames=64 seconds=4.544 pixels_per_second=14769713 ns_per_pixel=67.71
+  cpu_reference streams=16 frames=64 seconds=4.352 pixels_per_second=15421756 ns_per_pixel=64.84
+  cpu_reference streams=16 frames=64 seconds=4.750 pixels_per_second=14126867 ns_per_pixel=70.79
+  cpu_reference streams=16 frames=64 seconds=4.214 pixels_per_second=15926647 ns_per_pixel=62.79
+  cpu_reference streams=16 frames=64 seconds=4.811 pixels_per_second=13949158 ns_per_pixel=71.69
+  cpu_reference streams=16 frames=64 seconds=4.092 pixels_per_second=16400665 ns_per_pixel=60.97
+  cpu_reference streams=16 frames=64 seconds=4.747 pixels_per_second=14136238 ns_per_pixel=70.74
+  cpu_reference streams=16 frames=64 seconds=4.519 pixels_per_second=14850792 ns_per_pixel=67.34
+  cpu_reference streams=16 frames=64 seconds=4.001 pixels_per_second=16771192 ns_per_pixel=59.63
+  cpu_reference streams=16 frames=64 seconds=3.417 pixels_per_second=19638412 ns_per_pixel=50.92
+  cpu_reference streams=16 frames=64 seconds=3.706 pixels_per_second=18106704 ns_per_pixel=55.23
+  total: 167111712 px/s over 4.818970223 s (whole-batch wall) end_C=63

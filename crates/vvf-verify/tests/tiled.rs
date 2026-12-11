@@ -545,3 +545,59 @@ fn progressive_decode_publishes_the_serial_frames_in_order() {
         .decode_progressive(0, 23, 2, 2, &mut |_, _| Ok(()))
         .is_err());
 }
+
+/// VVF-DME-001 D2: under any envelope, from none to ample, the progressive
+/// decoder publishes the serial frames; windows beyond the one due are
+/// admitted only when they fit, and every lease is released at the end.
+#[test]
+fn progressive_decode_under_a_memory_envelope_is_exact_and_releases_its_leases() {
+    use vvf_decoder::tiled::Envelope;
+    let limits = Limits::default();
+    let video = procedural(37, 29, 23);
+    let plan = TilePlan::new(37, 29, 23, 16, 16, 10, &limits).unwrap();
+    let file = mixed_bricks(&video, plan, &limits);
+    // Its own directory: spill files are named by process and brick, and
+    // the other progressive test spills at the same time.
+    let spill = std::env::temp_dir().join(format!("vvf-dme-test-{}", std::process::id()));
+    std::fs::create_dir_all(&spill).unwrap();
+    for target in [0u64, 40_000, 1 << 30] {
+        for (workers, spill) in [(1, None), (4, None), (8, Some(&spill))] {
+            for (lookahead, ahead) in [(1, 1), (2, 3), (3, 9)] {
+                let envelope = Envelope::new(target);
+                let mut decoder = TiledDecoder::new(
+                    TiledFile::open(Cursor::new(&file[..]), &limits).unwrap(),
+                    limits,
+                )
+                .unwrap()
+                .with_workers(workers)
+                .with_progressive_spill(spill.cloned())
+                .with_envelope(Some(envelope.clone()));
+                for (start, end) in [(0, 23), (4, 9), (7, 21)] {
+                    let mut frames = Vec::new();
+                    decoder
+                        .decode_progressive(start, end, lookahead, ahead, &mut |_, frame| {
+                            frames.push(frame.to_vec());
+                            Ok(())
+                        })
+                        .unwrap();
+                    assert_eq!(
+                        frames,
+                        video.frames[start as usize..end as usize],
+                        "target {target}, {workers} workers, lookahead {lookahead}, ahead {ahead}"
+                    );
+                    assert_eq!(envelope.outstanding(), 0, "every lease released");
+                }
+                let report = envelope.report();
+                assert!(report.mandatory > 0 && report.peak_total > 0, "{report}");
+                if target == 0 {
+                    assert_eq!(report.optional_admitted, 0, "{report}");
+                    assert!(report.mandatory_over > 0, "{report}");
+                }
+                if target == 1 << 30 && ahead > 1 {
+                    assert!(report.optional_admitted > 0, "{report}");
+                    assert_eq!(report.mandatory_over, 0, "{report}");
+                }
+            }
+        }
+    }    let _ = std::fs::remove_dir_all(&spill);
+}

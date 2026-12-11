@@ -1,5 +1,7 @@
 # VVF — Multi-Crystal Reflective Filtered Lens Decomposition (MC-RFLD)
 
+> **In short:** The idea: split each brick into colour "crystals" and use what they reveal to choose its coding. Measured on camera footage, they predict nothing useful. The principle behind it (skip work that cannot pay) held: one candidate that never won at 4K is now skipped, halving 4K crop encode time with identical files.
+
 **Directive:** VVF-MCRFLD-001, revision 1.0 (proposed architecture as submitted)
 **Classification:** Encoder acceleration (encoder-side analysis; no wire change)
 **Status:** Phase 0 measured ([evidence](../evidence/mcrfld-phase0.md)). **The crystal architecture (Phases 1–2 and 4–6, a `vvf-mcrfld` crate) is not admitted.** On camera footage the per-channel observations predict nothing that decides a brick's encoding. The directive's governing principle (§9, §25: skip work that analysis shows cannot pay) **is supported**: at the 4K brick geometry, an oracle saves 83% of brick work at no byte cost. A narrower follow-up (§4, P1) is proposed and awaits a decision.

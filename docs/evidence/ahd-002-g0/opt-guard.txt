@@ -1,0 +1,26 @@
+== env 2026-12-11T14:42:04+00:00 ac=1 gpu=aee328c730f39fb3
+opt=none | SIMD8 instr=2511 loops=56 spills=0 sends=210
+  95x1 | frame_hashes_wrong=0 coder_errors=0 lanes=1 px_per_s=330114 us_per_px=3.029 lane_fps=20.15 
+  385x1 | frame_hashes_wrong=0 coder_errors=0 lanes=1 px_per_s=1062975 us_per_px=0.941 lane_fps=64.88 
+  natural505 | frame_hashes_wrong=0 coder_errors=0 lanes=505 px_per_s=86970129 us_per_px=5.763 lane_fps=10.59 
+opt=sel | SIMD8 instr=2377 loops=56 spills=0 sends=180
+  95x1 | frame_hashes_wrong=0 coder_errors=0 lanes=1 px_per_s=422745 us_per_px=2.365 lane_fps=25.80 
+  385x1 | frame_hashes_wrong=0 coder_errors=0 lanes=1 px_per_s=1359539 us_per_px=0.736 lane_fps=82.98 
+  natural505 | frame_hashes_wrong=0 coder_errors=0 lanes=505 px_per_s=125542591 us_per_px=3.993 lane_fps=15.29 
+opt=guard | SIMD8 instr=2679 loops=56 spills=0 sends=210
+  95x1 | frame_hashes_wrong=0 coder_errors=0 lanes=1 px_per_s=331827 us_per_px=3.014 lane_fps=20.25 
+  385x1 | frame_hashes_wrong=0 coder_errors=0 lanes=1 px_per_s=1067728 us_per_px=0.937 lane_fps=65.17 
+  natural505 | frame_hashes_wrong=0 coder_errors=0 lanes=505 px_per_s=96730221 us_per_px=5.182 lane_fps=11.78 
+opt=sel,guard | SIMD8 instr=2555 loops=56 spills=0 sends=180
+  95x1 | frame_hashes_wrong=0 coder_errors=0 lanes=1 px_per_s=419380 us_per_px=2.384 lane_fps=25.60 
+  385x1 | frame_hashes_wrong=0 coder_errors=0 lanes=1 px_per_s=1358068 us_per_px=0.736 lane_fps=82.89 
+  natural505 | frame_hashes_wrong=0 coder_errors=0 lanes=505 px_per_s=123102096 us_per_px=4.072 lane_fps=14.99 
+opt=none | SIMD8 instr=2511 loops=56 spills=0 sends=210
+  95x1 | frame_hashes_wrong=0 coder_errors=0 lanes=1 px_per_s=331309 us_per_px=3.018 lane_fps=20.22 
+  385x1 | frame_hashes_wrong=0 coder_errors=0 lanes=1 px_per_s=1121000 us_per_px=0.892 lane_fps=68.42 
+  natural505 | frame_hashes_wrong=0 coder_errors=0 lanes=505 px_per_s=95014792 us_per_px=5.275 lane_fps=11.57 
+opt=sel,guard | SIMD8 instr=2555 loops=56 spills=0 sends=180
+  95x1 | frame_hashes_wrong=0 coder_errors=0 lanes=1 px_per_s=418466 us_per_px=2.390 lane_fps=25.54 
+  385x1 | frame_hashes_wrong=0 coder_errors=0 lanes=1 px_per_s=1340505 us_per_px=0.746 lane_fps=81.82 
+  natural505 | frame_hashes_wrong=0 coder_errors=0 lanes=505 px_per_s=123122848 us_per_px=4.071 lane_fps=14.99 
+EXIT 2026-12-11T14:48:46+00:00

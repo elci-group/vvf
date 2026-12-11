@@ -1,5 +1,7 @@
 # VVF — Parallel tiled bricks
 
+> **In short:** Encode several tiled bricks at once, with output identical at every worker count. Built: crops encode 1.5–4.3× faster at 2–8 workers. Its exit gate is not met: on native 4K the process peaked at 694 MiB against a declared 512 MiB budget. The ledger stays inside the budget, but resident memory it does not see pushes the process over.
+
 **Directive:** VVF-PAR-001
 **Classification:** Execution scaling (TD-002 Phases 07–08, TD-003 §9 Pass 2)
 **Status:** Phase 1 implemented (uncommitted, [evidence](../evidence/par001.md)). Byte-identity holds at every worker count tested. Crops encode 1.5–4.3× faster at 2–8 workers. **The exit gate is not met on native 4K:** the 30 s clip encoded exactly at 8 workers, but its peak RSS was 694 MiB against the declared 512 MiB ([merged measurement](../evidence/merge-measurement.md) §3). Later phases are not implemented.

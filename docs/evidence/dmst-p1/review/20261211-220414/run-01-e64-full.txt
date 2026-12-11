@@ -1,0 +1,26 @@
+== run-01-e64-full  2026-12-11 22:04:14
+file=/home/sal/vvf/target/dmst/4k-e64.vvf bytes=4496073 vs_lossless=-90.7% psnr_db=27.5 view=full
+start_C=69 load=10.28 6.54 4.75 mem_available_mib=1872
+command: /home/sal/vvf/target/dmst/vvf play /home/sal/vvf/target/dmst/4k-e64.vvf --overlay --buffer-bytes 1073741824 --player /home/sal/vvf/tools/review_shift.sh
+== vvf play output
+playing 4k-e64.vvf: 3840x2160, 128 frames at 24.000 fps, buffered at 1280x720
+
+buffering: 0/128 frames decoded, 0 buffered, decoding at 0.0 fps
+buffering: 22/128 frames decoded, 22 buffered, decoding at 22.0 fps
+playing from frame 0: 44 buffered, decoding at 44.0 fps
+played 128 frames: waited 1.0 s before starting, rebuffered 0 times
+== HUD samples (every 0.5 s)
+[22:04:15.121] buffering
+[22:04:15.627] frame   0/128  buffering  0.0 fps shown | decode  21/128  21.0 fps | buffer  21 frames  0.9 s  55 of 1024 MB  rebuffers 0 | cpu     decoder 2.5  play 1.2  ffplay 0.3  system 6.2 of 12 cores | memory  decoder 286 MB  play 131 MB  ffplay 67 MB  available 1.5 GB | package 71 °C
+[22:04:16.134] frame   2/128  playing  4.0 fps shown | decode  44/128  43.9 fps | buffer  42 frames  1.8 s  111 of 1024 MB  rebuffers 0 | cpu     decoder 2.6  play 1.1  ffplay 0.2  system 6.6 of 12 cores | memory  decoder 287 MB  play 189 MB  ffplay 119 MB  available 1.5 GB | package 68 °C
+[22:04:16.641] frame   21/128  playing  37.9 fps shown | decode  64/128  42.6 fps | buffer  43 frames  1.8 s  113 of 1024 MB  rebuffers 0 | cpu     decoder 3.2  play 1.0  ffplay 0.4  system 7.5 of 12 cores | memory  decoder 225 MB  play 191 MB  ffplay 157 MB  available 1.5 GB | package 72 °C
+[22:04:17.171] frame   33/128  playing  23.9 fps shown | decode  74/128  36.9 fps | buffer  41 frames  1.7 s  108 of 1024 MB  rebuffers 0 | cpu     decoder 2.3  play 0.7  ffplay 0.2  system 11.4 of 12 cores | memory  decoder 299 MB  play 188 MB  ffplay 157 MB  available 1.4 GB | package 71 °C
+[22:04:17.679] frame   45/128  playing  23.9 fps shown | decode  89/128  35.5 fps | buffer  44 frames  1.8 s  116 of 1024 MB  rebuffers 0 | cpu     decoder 1.9  play 1.1  ffplay 0.2  system 11.3 of 12 cores | memory  decoder 301 MB  play 196 MB  ffplay 157 MB  available 1.4 GB | package 71 °C
+[22:04:18.188] frame   57/128  playing  24.0 fps shown | decode  103/128  34.2 fps | buffer  46 frames  1.9 s  121 of 1024 MB  rebuffers 0 | cpu     decoder 1.7  play 1.0  ffplay 0.2  system 11.3 of 12 cores | memory  decoder 302 MB  play 225 MB  ffplay 159 MB  available 1.3 GB | package 70 °C
+[22:04:18.700] frame   70/128  playing  25.7 fps shown | decode  120/128  34.1 fps | buffer  50 frames  2.1 s  132 of 1024 MB  rebuffers 0 | cpu     decoder 2.5  play 1.1  ffplay 0.2  system 8.7 of 12 cores | memory  decoder 303 MB  play 238 MB  ffplay 154 MB  available 1.3 GB | package 70 °C
+[22:04:19.207] frame   81/128  playing  21.9 fps shown | decode  128/128  31.9 fps | buffer  47 frames  2.0 s  124 of 1024 MB  rebuffers 0 | cpu     decoder 0.4  play 0.4  ffplay 0.2  system 3.4 of 12 cores | memory  decoder done  play 152 MB  ffplay 157 MB  available 1.7 GB | package 67 °C
+[22:04:19.713] frame   93/128  playing  24.0 fps shown | decode  128/128  28.3 fps | buffer  35 frames  1.5 s  92 of 1024 MB  rebuffers 0 | cpu     decoder 0.0  play 0.0  ffplay 0.2  system 5.0 of 12 cores | memory  decoder done  play 152 MB  ffplay 154 MB  available 1.7 GB | package 71 °C
+[22:04:20.221] frame   106/128  playing  25.9 fps shown | decode  128/128  25.5 fps | buffer  22 frames  0.9 s  58 of 1024 MB  rebuffers 0 | cpu     decoder 0.0  play 0.0  ffplay 0.2  system 9.1 of 12 cores | memory  decoder done  play 152 MB  ffplay 157 MB  available 1.7 GB | package 70 °C
+[22:04:20.727] frame   118/128  playing  24.0 fps shown | decode  128/128  23.2 fps | buffer  10 frames  0.4 s  26 of 1024 MB  rebuffers 0 | cpu     decoder 0.0  play 0.0  ffplay 0.2  system 9.2 of 12 cores | memory  decoder done  play 152 MB  ffplay 157 MB  available 1.7 GB | package 69 °C
+[22:04:21.233] frame   128/128  playing  20.0 fps shown | decode  128/128  21.3 fps | buffer  0 frames  0.0 s  0 of 1024 MB  rebuffers 0 | cpu     decoder 0.0  play 0.0  ffplay 0.2  system 3.4 of 12 cores | memory  decoder done  play 67 MB  ffplay 157 MB  available 1.7 GB | package 66 °C
+== end 22:04:21 wall_s=6.58 user_s=11.21 max_rss_mib=301 end_C=68 exit=0

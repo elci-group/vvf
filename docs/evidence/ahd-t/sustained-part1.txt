@@ -1,0 +1,3 @@
+== env 2026-12-11T01:26:58+00:00 ac=0 battery=65% profile=balanced pl1_uw=15000000 pl2_uw=48000000 DUR=360
+decoder=a731b311e582344c gpu=c0b4d5392e32716b
+A seconds=362 cpu_fps=35.01 gpu_fe_per_s=0.00 total=35.01 cpu_fps_first_min=34.13 cpu_fps_last_min=36.27 pkg_mean=78C pkg_max=92C P_MHz=2392 E_MHz=1781 gpu_MHz=16 battery_W=27.28 mains=0.00 start_C=54 waited=56s

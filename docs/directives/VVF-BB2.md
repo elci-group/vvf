@@ -1,5 +1,7 @@
 # VVF — Spatiotemporal Body Blocking and Interlayer Vectoral Propagation (BB2)
 
+> **In short:** A follow-up to body blocking: group pixels whose plans are the same after motion, not only in place. Today's format cannot reuse a motion-shifted plan. A probe was built, but its results were never recorded, so this stays open until it is re-run.
+
 **Directive:** VVF-BB2 (supersedes [VVF-BB](VVF-BB.md)'s spatial proposal)
 **Classification:** Encoder optimisation (planner elimination), with proposed geometric records
 **Status:** reconciled; Phase 0 probe built (`crates/vvf-verify/examples/bb2_probe.rs`, gate BB2-G03). **Its results were never recorded.** §3 and §4 stay open until the probe is re-run. The reconciliation below already shows that today's format cannot reuse motion-normalised plans.

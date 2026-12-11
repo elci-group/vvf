@@ -1,0 +1,30 @@
+== env 2026-12-11T14:25:37+00:00 ac=1 gpu=99a0cf764f65c601
+opt=none | SIMD8 instr=2511 loops=56 spills=0 sends=210
+  95x1 | frame_hashes_wrong=0 coder_errors=0 lanes=1 px_per_s=361505 us_per_px=2.766 lane_fps=22.06 
+  385x1 | frame_hashes_wrong=0 coder_errors=0 lanes=1 px_per_s=1213766 us_per_px=0.824 lane_fps=74.08 
+  natural505 | frame_hashes_wrong=0 coder_errors=0 lanes=505 px_per_s=107339369 us_per_px=4.670 lane_fps=13.07 
+opt=pre | SIMD8 instr=2691 loops=56 spills=0 sends=222
+  95x1 | frame_hashes_wrong=0 coder_errors=0 lanes=1 px_per_s=339526 us_per_px=2.945 lane_fps=20.72 
+  385x1 | frame_hashes_wrong=0 coder_errors=0 lanes=1 px_per_s=1151992 us_per_px=0.868 lane_fps=70.31 
+  natural505 | frame_hashes_wrong=0 coder_errors=0 lanes=505 px_per_s=98012198 us_per_px=5.114 lane_fps=11.93 
+opt=sel | SIMD8 instr=2377 loops=56 spills=0 sends=180
+  95x1 | frame_hashes_wrong=0 coder_errors=0 lanes=1 px_per_s=421062 us_per_px=2.375 lane_fps=25.70 
+  385x1 | frame_hashes_wrong=0 coder_errors=0 lanes=1 px_per_s=1383616 us_per_px=0.723 lane_fps=84.45 
+  natural505 | frame_hashes_wrong=0 coder_errors=0 lanes=505 px_per_s=123375351 us_per_px=4.063 lane_fps=15.02 
+opt=norm | SIMD8 instr=5544 loops=20 spills=0 sends=420
+  95x1 | frame_hashes_wrong=0 coder_errors=0 lanes=1 px_per_s=332354 us_per_px=3.009 lane_fps=20.29 
+  385x1 | frame_hashes_wrong=0 coder_errors=0 lanes=1 px_per_s=1101274 us_per_px=0.908 lane_fps=67.22 
+  natural505 | frame_hashes_wrong=0 coder_errors=0 lanes=505 px_per_s=97037455 us_per_px=5.166 lane_fps=11.82 
+opt=word | SIMD8 instr=2761 loops=56 spills=0 sends=210
+  95x1 | frame_hashes_wrong=0 coder_errors=0 lanes=1 px_per_s=376072 us_per_px=2.659 lane_fps=22.95 
+  385x1 | frame_hashes_wrong=0 coder_errors=0 lanes=1 px_per_s=1231530 us_per_px=0.812 lane_fps=75.17 
+  natural505 | frame_hashes_wrong=0 coder_errors=0 lanes=505 px_per_s=105159650 us_per_px=4.767 lane_fps=12.80 
+opt=mul | SIMD8 instr=2481 loops=56 spills=0 sends=210
+  95x1 | frame_hashes_wrong=0 coder_errors=0 lanes=1 px_per_s=362427 us_per_px=2.759 lane_fps=22.12 
+  385x1 | frame_hashes_wrong=0 coder_errors=0 lanes=1 px_per_s=1198774 us_per_px=0.834 lane_fps=73.17 
+  natural505 | frame_hashes_wrong=0 coder_errors=0 lanes=505 px_per_s=106340629 us_per_px=4.714 lane_fps=12.95 
+opt=pre,sel,norm,word,mul | SIMD8 instr=6342 loops=20 spills=0 sends=360
+  95x1 | frame_hashes_wrong=0 coder_errors=0 lanes=1 px_per_s=357472 us_per_px=2.797 lane_fps=21.82 
+  385x1 | frame_hashes_wrong=0 coder_errors=0 lanes=1 px_per_s=1138664 us_per_px=0.878 lane_fps=69.50 
+  natural505 | frame_hashes_wrong=0 coder_errors=0 lanes=505 px_per_s=101136013 us_per_px=4.956 lane_fps=12.31 
+EXIT 2026-12-11T14:33:27+00:00

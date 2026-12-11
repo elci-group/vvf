@@ -1,5 +1,7 @@
 # VVF — Native Execution (hardware kernels and a reconstruction IR)
 
+> **In short:** The idea: hand-written SIMD, assembly or GPU kernels for the decoder. A profile of the real decoder shows it is a chain of serial steps, each pixel depending on the last; the only parallel work is small or already vectorised. Not admitted. A small batched-copy fix found on the way was kept.
+
 **Directive:** VVF-NX-001. From the user's pasted proposal of 2026-12-10, "VVF Native Execution". It carried no identifier; this record takes NX from its profile names (VVF-NX-R, -X, -A, -G).
 **Classification:** Decoder execution and language policy.
 **Status:** Phase 0 reconciled on 2026-12-10, then measured the same day at the user's go-ahead (§11): a sampling profile of the real decoder, and the knockout ladder. **Not admitted.** On the current decoder and coding ([RT30](VVF-RT30-001.md)), four serial stages each take 12–31% of the cycles. The only data-parallel work is prediction's row-above part (prediction is 12–16% in total) and libc memcpy (2–10%, already SIMD). No stage meets the reopen rule. RT30 had already found that AVX2 and LTO builds give nothing (§3a there).

@@ -1,5 +1,7 @@
 # VVF — Revised Architecture Technical Directive
 
+> **In short:** The architecture directive behind format versions 6 to 9 and the zone trees of version 15: shared scalar properties, zones, temporal curves and breaks. What was built, and what remains, is tracked in the reconciliation.
+
 **Directive:** VVF-TD-002
 **Classification:** Core architecture and implementation mandate
 **Status:** Proposed for implementation. Implemented increments are tracked in the [reconciliation](VVF-TD-002-reconciliation.md): v6–v9 (Phases 02 and 04 in part) and v15 zone trees (Phase 03, 2026-12-01).

@@ -1,0 +1,10 @@
+== env 2026-12-11T01:36:12+00:00 ac=0 battery=56% profile=balanced pl1_uw=15000000 pl2_uw=48000000 DUR=360
+decoder=a731b311e582344c gpu=c0b4d5392e32716b
+C seconds=360 cpu_fps=24.52 gpu_fe_per_s=11.15 total=35.67 cpu_fps_first_min=25.60 cpu_fps_last_min=25.60 pkg_mean=73C pkg_max=92C P_MHz=1675 E_MHz=1205 gpu_MHz=939 battery_W=25.62 mains=0.00 start_C=56 waited=20s
+T1 seconds=362 cpu_fps=30.42 gpu_fe_per_s=2.52 total=32.94 cpu_fps_first_min=32.00 cpu_fps_last_min=32.00 pkg_mean=74C pkg_max=89C P_MHz=2136 E_MHz=1678 gpu_MHz=219 battery_W=26.66 mains=0.00 start_C=56 waited=25s
+R1 seconds=363 cpu_fps=31.41 gpu_fe_per_s=0.00 total=31.41 cpu_fps_first_min=32.00 cpu_fps_last_min=32.00 pkg_mean=75C pkg_max=89C P_MHz=2262 E_MHz=1892 gpu_MHz=0 battery_W=26.92 mains=0.00 start_C=54 waited=30s
+T4 seconds=371 cpu_fps=30.39 gpu_fe_per_s=2.48 total=32.87 cpu_fps_first_min=32.00 cpu_fps_last_min=29.87 pkg_mean=75C pkg_max=89C P_MHz=2163 E_MHz=1681 gpu_MHz=202 battery_W=27.01 mains=0.00 start_C=56 waited=30s
+R4 seconds=374 cpu_fps=31.50 gpu_fe_per_s=0.00 total=31.50 cpu_fps_first_min=34.13 cpu_fps_last_min=32.00 pkg_mean=75C pkg_max=92C P_MHz=2233 E_MHz=1896 gpu_MHz=0 battery_W=27.19 mains=0.00 start_C=54 waited=35s
+A seconds=362 cpu_fps=35.76 gpu_fe_per_s=0.00 total=35.76 cpu_fps_first_min=36.27 cpu_fps_last_min=36.27 pkg_mean=76C pkg_max=88C P_MHz=2378 E_MHz=1801 gpu_MHz=0 battery_W=27.67 mains=0.00 start_C=54 waited=30s
+G seconds=38980 cpu_fps=0.00 gpu_fe_per_s=0.11 total=0.11 cpu_fps_first_min=0.00 cpu_fps_last_min=0.00 pkg_mean=62C pkg_max=67C P_MHz=553 E_MHz=790 gpu_MHz=1216 battery_W=18.23 mains=0.00 start_C=56 waited=30s
+EXIT 2026-12-11T13:06:32+00:00

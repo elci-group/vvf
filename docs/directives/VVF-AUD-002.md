@@ -1,5 +1,7 @@
 # VVF-AUD-002 — Lossless audio compression completion programme
 
+> **In short:** A programme to finish VVF's lossless audio coder (`vvf-audio`, `.vvfa`) and qualify it for release. The coder, reviews and measurements are done. Release still waits on an original-lossless test corpus, sustained fuzzing, other platforms and repository-quality checks.
+
 Date: 2026-12-02. Owner: VVF maintainers. Execution: sequential Luna swarms,
 with three `gpt-6-luna` lanes per swarm and a central integration owner.
 Status: execution authorised by the user; qualification is evidence-gated.

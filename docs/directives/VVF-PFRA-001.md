@@ -1,5 +1,7 @@
 # VVF — Photonic Force Resolution Approximation and Photonic Confidence Propagation (PFRA / PCP)
 
+> **In short:** The idea: predict each pixel from more "photonic" neighbours and propagate confidence. The confidence mechanism already exists in the version 13 samples coder. A larger predictor set removed only 2.3% of residual entropy at +58% selection time. Not admitted.
+
 **Directive:** VVF-PFRA-001 (proposed architecture as submitted)
 **Classification:** Encoder optimisation (spatial prediction with decoder-repeatable predictor confidence)
 **Status:** Phase 0 measured ([evidence](../evidence/pfra-phase0.md)). **Not admitted.** The confidence mechanism (§6, §8, §10.3) already exists as normative v13 samples mode. A larger predictor inventory under that mechanism removes only 2.3% of residual entropy on 4K camera footage (an order-0 proxy), and costs +58% per-sample selection time in both encoder and decoder. It also cannot accelerate the encoder: the expensive search in VVF is the temporal per-pixel planner, which spatial prediction does not touch.

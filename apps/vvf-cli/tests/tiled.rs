@@ -658,65 +658,6 @@ fn worker_counts_never_change_the_file() -> Result<()> {
     Ok(())
 }
 
-#[test]
-fn afro_keeps_exact_rgbv_and_reports_to_stderr() -> Result<()> {
-    let dir = scratch()?;
-    let source = path(&dir, "source.rgbv");
-    let input = path(&dir, "tiled.vvf");
-    let decoded = path(&dir, "decoded.rgbv");
-    assert!(vvf(&["generate", "moving", "-o", &source], None)?
-        .status
-        .success());
-    let encoded = vvf(
-        &[
-            "encode",
-            &source,
-            "-o",
-            &input,
-            "--tiled",
-            "--tile-edge",
-            "8",
-            "--window-frames",
-            "7",
-        ],
-        None,
-    )?;
-    assert!(encoded.status.success(), "{:?}", encoded.stderr);
-    let normal = vvf(&["decode", &input, "-o", &decoded], None)?;
-    assert!(normal.status.success());
-    let afro = vvf(
-        &[
-            "decode",
-            &input,
-            "-o",
-            "-",
-            "--afro-device-fps",
-            "120",
-            "--workers",
-            "2",
-            "--window-frames",
-            "2",
-        ],
-        None,
-    )?;
-    assert!(
-        afro.status.success(),
-        "{}",
-        String::from_utf8_lossy(&afro.stderr)
-    );
-    assert_eq!(afro.stdout, std::fs::read(decoded)?);
-    assert_eq!(afro.stdout, std::fs::read(source)?);
-    assert!(String::from_utf8_lossy(&afro.stderr).contains("afro_frames=32"));
-    let refused = vvf(
-        &["decode", &input, "-o", "-", "--afro-device-fps", "0"],
-        None,
-    )?;
-    assert!(!refused.status.success());
-    assert!(refused.stdout.is_empty());
-    std::fs::remove_dir_all(dir)?;
-    Ok(())
-}
-
 /// `vvf play` hands the player exactly the decoded frames, without the RGBV
 /// header, at the file's size and rate, tiled (progressive or windowed) or
 /// not. The player here is a script that records both.
@@ -779,6 +720,65 @@ fn play_hands_the_player_the_exact_frames_and_their_geometry() -> Result<()> {
     Ok(())
 }
 
+#[test]
+fn afro_keeps_exact_rgbv_and_reports_to_stderr() -> Result<()> {
+    let dir = scratch()?;
+    let source = path(&dir, "source.rgbv");
+    let input = path(&dir, "tiled.vvf");
+    let decoded = path(&dir, "decoded.rgbv");
+    assert!(vvf(&["generate", "moving", "-o", &source], None)?
+        .status
+        .success());
+    let encoded = vvf(
+        &[
+            "encode",
+            &source,
+            "-o",
+            &input,
+            "--tiled",
+            "--tile-edge",
+            "8",
+            "--window-frames",
+            "7",
+        ],
+        None,
+    )?;
+    assert!(encoded.status.success(), "{:?}", encoded.stderr);
+    let normal = vvf(&["decode", &input, "-o", &decoded], None)?;
+    assert!(normal.status.success());
+    let afro = vvf(
+        &[
+            "decode",
+            &input,
+            "-o",
+            "-",
+            "--afro-device-fps",
+            "120",
+            "--workers",
+            "2",
+            "--window-frames",
+            "2",
+        ],
+        None,
+    )?;
+    assert!(
+        afro.status.success(),
+        "{}",
+        String::from_utf8_lossy(&afro.stderr)
+    );
+    assert_eq!(afro.stdout, std::fs::read(decoded)?);
+    assert_eq!(afro.stdout, std::fs::read(source)?);
+    assert!(String::from_utf8_lossy(&afro.stderr).contains("afro_frames=32"));
+    let refused = vvf(
+        &["decode", &input, "-o", "-", "--afro-device-fps", "0"],
+        None,
+    )?;
+    assert!(!refused.status.success());
+    assert!(refused.stdout.is_empty());
+    std::fs::remove_dir_all(dir)?;
+    Ok(())
+}
+
 /// `decode -o -` writes the same RGBV to stdout as to a file on every
 /// untiled path, and keeps its reports off stdout, so `vvf play` can stream
 /// any file.
@@ -815,6 +815,57 @@ fn untiled_decodes_stream_the_same_rgbv_to_stdout() -> Result<()> {
     }
     // The whole clip decodes back to the source.
     assert_eq!(std::fs::read(path(&dir, "default.rgbv"))?, std::fs::read(&source)?);
+    std::fs::remove_dir_all(dir)?;
+    Ok(())
+}
+
+/// A tiled decode takes `--start`/`--end` (progressive and windowed) and
+/// `vvf play --start/--end` hands the player exactly those frames, from a
+/// time or a frame index, tiled or not.
+#[cfg(unix)]
+#[test]
+fn ranges_decode_and_play_exactly_the_requested_frames() -> Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = scratch()?;
+    let source = path(&dir, "moving.rgbv");
+    assert!(vvf(&["generate", "moving", "-o", &source], None)?.status.success());
+    let bytes = std::fs::read(&source)?;
+    let frame = (u32::from_le_bytes(bytes[4..8].try_into()?) * u32::from_le_bytes(bytes[8..12].try_into()?) * 3) as usize;
+    // Frames 3..9 of the 24 fps source.
+    let wanted = &bytes[24 + 3 * frame..24 + 9 * frame];
+    let tiled = path(&dir, "moving.tiled.vvf");
+    let plain = path(&dir, "moving.vvf");
+    assert!(vvf(&["encode", &source, "-o", &tiled, "--tiled", "--tile-edge", "8", "--window-frames", "7"], None)?.status.success());
+    assert!(vvf(&["encode", &source, "-o", &plain], None)?.status.success());
+    for extra in [&[][..], &["--window-frames", "2"][..]] {
+        for progressive in ["0", "1"] {
+            let mut args = vec!["decode", tiled.as_str(), "-o", "-", "--start", "3", "--end", "9"];
+            args.extend(extra);
+            let output = Command::new(env!("CARGO_BIN_EXE_vvf"))
+                .env("VVF_PROGRESSIVE", progressive)
+                .args(&args)
+                .output()?;
+            assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+            assert_eq!(u32::from_le_bytes(output.stdout[20..24].try_into()?), 6);
+            assert_eq!(&output.stdout[24..], wanted, "{args:?} progressive={progressive}");
+        }
+    }
+    let player = dir.join("player.sh");
+    std::fs::write(&player, "#!/bin/sh\ncat > \"$0.bytes\"\n")?;
+    std::fs::set_permissions(&player, std::fs::Permissions::from_mode(0o755))?;
+    let player = player.to_string_lossy().into_owned();
+    for input in [&tiled, &plain] {
+        for (start, end) in [("0.125", "9f"), ("3f", "0.375"), ("0:00.125", "0:00.375")] {
+            let output = vvf(&["play", input, "--player", &player, "--start", start, "--end", end], None)?;
+            assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+            assert_eq!(std::fs::read(format!("{player}.bytes"))?, wanted, "{input} {start}..{end}");
+        }
+    }
+    for bad in [["--start", "9f"], ["--start", "1:75"]] {
+        let mut args = vec!["play", tiled.as_str(), "--player", player.as_str(), "--end", "3f"];
+        args.extend(bad);
+        assert!(!vvf(&args, None)?.status.success(), "{args:?}");
+    }
     std::fs::remove_dir_all(dir)?;
     Ok(())
 }

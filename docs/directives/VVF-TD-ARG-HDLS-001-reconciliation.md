@@ -1,5 +1,7 @@
 # VVF-TD-ARG-HDLS-001 — repository reconciliation
 
+> **In short:** How the hybrid dot–line (HDLS) directive maps onto existing code, and what the first increment (format version 10: still pixels stored once, changing pixels as schedules) built.
+
 Date: 2026-11-29. Phase 0 inventory of the current working tree, including
 uncommitted TD-003 and Mesut work. This is an engineering increment against
 the supplied proposed directive, not release qualification of all its phases.

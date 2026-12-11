@@ -1,5 +1,7 @@
 # VVF — Source-relative asynchronous execution
 
+> **In short:** Let encoding steps start as soon as their inputs are ready, instead of in fixed stages. What was built: bounded parallel dispatch of tiled bricks, and a span pipeline that keeps intermediate data in RAM first and spills to disk only when it must. Running arbitrary task graphs is not integrated.
+
 **Directive:** VVF-ASYNC-001  
 **Status:** Execution foundations, bounded tiled dispatch and a bounded RAM-first span pipeline implemented. Full arbitrary graph execution remains to be integrated and qualified.  
 **Related:** [DTS](VVF-DTS-001.md), [parallel bricks](VVF-PAR-001.md), [distributed execution](VVF-DX.md).

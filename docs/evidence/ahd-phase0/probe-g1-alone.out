@@ -1,0 +1,3 @@
+adapter: Intel(R) Graphics (RPL-U) (Vulkan, IntegratedGpu, driver Intel open-source Mesa driver Mesa 25.2.8-0ubuntu0.24.04.1)
+exact: 8847360 pixels and 135 cursors equal the Rust reference
+gpu streams=135 workgroup=1 frames=1 dispatches=120 median_s=0.2020 min_s=0.2010 pixels_per_second=43801228 ns_per_pixel_per_lane=3082.1 uhd_frame_equivalents_per_s=5.281 sustained_pixels_per_second=42380483

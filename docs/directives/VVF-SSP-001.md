@@ -1,5 +1,7 @@
 # VVF — Shot-Spliced Prioritisation (SSP)
 
+> **In short:** The idea: reuse whole earlier shots, as broadcasts repeat them. On a synthetic corpus of exact repeats it saves 31.75%, meeting its gate; a long-term-reference format (v15) is authorised. Its one real-footage win, coding scene cuts from scratch, became part of version 13.
+
 **Directive:** VVF-SSP-001 (proposed architecture, priority high as submitted)
 **Classification:** Structural-temporal encoding optimisation
 **Status:** Phase P0 measurement done ([probe](../evidence/ssp-probe.md)). **Phase A gate met** on a synthetic exact-recurrence corpus ([corpus evidence](../evidence/ssp-corpus.md)): the P1 entry condition (≥10% real-coder whole-file saving, clean negative control, ≥5 admitted shots) holds on `ssp-broadcast` at 31.75%. **Phase B1 (v15 long-term-reference wrapper, presentation order = structural order, flat references, lossless reuse only) is authorized and in implementation**, gated on the same economic rule at emission time. The probe's one measured real-footage win, intra coding at cuts, landed as [VVF-TD-004](VVF-TD-004.md) Phase 4.

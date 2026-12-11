@@ -907,6 +907,11 @@ fn report(p: &Programme, size: usize) {
     }
     println!("dimensions={}x{} frames={} gates={} constant={} linear={} piecewise={} raw={} gate_bytes={} logical_coefficient_payload_bytes={} container_bytes={}",p.width,p.height,p.frame_count,gates,modes[0],modes[1],modes[2],modes[3],gates*12,coefficient_bytes,size);
 }
+/// The largest `--shift-error` (VVF-DMST-001 human review, 2026-12-11):
+/// 0 perfect, 2-8 near UHD, 16 economic, 32-64 reserved for skip and
+/// freeze avoidance; beyond 64 the damage is too great.
+const MAX_SHIFT_ERROR: u8 = 64;
+
 fn requested_profile(args: &[String]) -> Result<Option<ExpertProfile>, Error> {
     args.windows(2)
         .find(|pair| pair[0] == "--profile")
@@ -1572,7 +1577,7 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
         println!("File-backed v10 decoding: vvf decode input.vvf -o output.rgbv --hdls-cache-bytes N [--max-output-bytes N] [--max-work N]");
         println!("Optional exact field acceleration: vvf decode input.vvf -o output.rgbv --backend scalar|packed|gpu|auto (build with acceleration or gpu feature)");
         println!("CIDM experiment: vvf encode-cidm input.rgbv --geometry seed.vvf -o output.vvf [--max-error 0..255] [--max-work N] [--max-output-bytes N]");
-        println!("VVF 0.0.1 experimental Sprint002 + SS-1 + modulation + DCSS/nulls\nvvf generate static|gradient|flash|cut|noise|repeat|moving|overlap|two-objects|illumination|exceptions|correlated|exposure|colour-gain|columns|baseshift -o input.rgbv\nvvf encode input.rgbv|- -o output.vvf [--max-error 0..255] [--max-work N] [--max-output-bytes N] [--profile balanced|lossless|storage|playback (playback: --tiled, lossless)] [--animation] [--no-shared-functions] [--no-motion] [--no-subspacing] [--no-regions] [--no-curve-fitting] [--no-gain-curves] [--zones] [--no-property-video] [--no-temporal-breaks] [--no-hdls] [--no-hdls-scopes] [--no-entropy-coding] [--no-dcss] [--no-null-classing] [--max-break-diff-depth 0..2] [--memory-budget N[KiB|MiB|GiB] (512MiB..8GiB, default 1GiB) | --memory-budget dynamic | --memory-profile consumer|balanced|performance|workstation] [--key-interval N] [--zone-tree] [--tiled [--tile-edge N] [--window-frames N] [--span-frames N] [--spill-dir DIR] [--spill-quota BYTES] [--spill-memory BYTES] [--no-span-overlap] [--no-tail-order] [--tail-lookahead] [--no-late-help] [--no-plan-reuse] [--no-spill] [--workers 1..64] [--no-candidate-exclusion] [--winner-ranking | --no-winner-ranking] [--rank-log PATH] [--footprint-quota active|proven|projected] [--snapshot PATH [--snapshot-interleave]] [--piecewise] [--block-samples] [--copy-blocks] [--copy-edge 8|16] [--cut-rule estimate|none|calibrated] [--lean] [--golomb] [--no-programme]]\nvvf decode input.vvf -o reconstructed.rgbv|- [--cache-zones] [--window-frames N (tiled)] [--workers 1..64 (tiled)] [--start N] [--end N]\nvvf inspect input.vvf|input.rgbv|- [--gates] [--functions] [--motion] [--max-work N] [--max-output-bytes N]\nvvf verify input.vvf [--conformance] [--source input.rgbv|- [--max-error 0..255]] [--max-work N] [--max-output-bytes N] [--window-frames N (tiled)] [--workers 1..64 (tiled)]\nvvf benchmark input.rgbv [--profile balanced|lossless|storage] [--animation] [--cache-zones] [--max-error 0..255] [--max-work N] [--max-output-bytes N] [--no-shared-functions] [--no-motion] [--no-subspacing] [--no-regions] [--no-curve-fitting] [--no-gain-curves] [--zones] [--no-property-video] [--no-temporal-breaks] [--no-hdls] [--no-hdls-scopes] [--no-entropy-coding] [--no-dcss] [--no-null-classing] [--max-break-diff-depth 0..2] [--piecewise]\nConventional lossless comparison: python3 tools/benchmark.py --vvf PATH --output DIR");
+        println!("VVF 0.0.1 experimental Sprint002 + SS-1 + modulation + DCSS/nulls\nvvf generate static|gradient|flash|cut|noise|repeat|moving|overlap|two-objects|illumination|exceptions|correlated|exposure|colour-gain|columns|baseshift -o input.rgbv\nvvf encode input.rgbv|- -o output.vvf [--max-error 0..255] [--max-work N] [--max-output-bytes N] [--profile balanced|lossless|storage|playback (playback: --tiled, lossless)] [--animation] [--no-shared-functions] [--no-motion] [--no-subspacing] [--no-regions] [--no-curve-fitting] [--no-gain-curves] [--zones] [--no-property-video] [--no-temporal-breaks] [--no-hdls] [--no-hdls-scopes] [--no-entropy-coding] [--no-dcss] [--no-null-classing] [--max-break-diff-depth 0..2] [--memory-budget N[KiB|MiB|GiB] (512MiB..8GiB, default 1GiB) | --memory-budget dynamic | --memory-profile consumer|balanced|performance|workstation] [--key-interval N] [--zone-tree] [--tiled [--tile-edge N] [--window-frames N] [--span-frames N] [--spill-dir DIR] [--spill-quota BYTES] [--spill-memory BYTES] [--no-span-overlap] [--no-tail-order] [--tail-lookahead] [--no-late-help] [--no-plan-reuse] [--no-spill] [--workers 1..64] [--no-candidate-exclusion] [--winner-ranking | --no-winner-ranking] [--rank-log PATH] [--footprint-quota active|proven|projected] [--snapshot PATH [--snapshot-interleave]] [--piecewise] [--block-samples] [--copy-blocks] [--copy-edge 8|16] [--cut-rule estimate|none|calibrated] [--lean] [--golomb] [--shift-error 1..64 (lossy; with --copy-edge 8 --golomb)] [--no-programme]]\nvvf decode input.vvf -o reconstructed.rgbv|- [--cache-zones] [--window-frames N (tiled)] [--workers 1..64 (tiled)] [--start N] [--end N] [--memory-envelope 64MiB..64GiB|dynamic [--host-reserve SIZE] [--dme-log PATH] (tiled, progressive)]\nvvf inspect input.vvf|input.rgbv|- [--gates] [--functions] [--motion] [--max-work N] [--max-output-bytes N]\nvvf verify input.vvf [--conformance] [--source input.rgbv|- [--max-error 0..255]] [--max-work N] [--max-output-bytes N] [--window-frames N (tiled)] [--workers 1..64 (tiled)]\nvvf benchmark input.rgbv [--profile balanced|lossless|storage] [--animation] [--cache-zones] [--max-error 0..255] [--max-work N] [--max-output-bytes N] [--no-shared-functions] [--no-motion] [--no-subspacing] [--no-regions] [--no-curve-fitting] [--no-gain-curves] [--zones] [--no-property-video] [--no-temporal-breaks] [--no-hdls] [--no-hdls-scopes] [--no-entropy-coding] [--no-dcss] [--no-null-classing] [--max-break-diff-depth 0..2] [--piecewise]\nConventional lossless comparison: python3 tools/benchmark.py --vvf PATH --output DIR");
         return Ok(());
     }
     if args.len() < 2 {
@@ -1702,6 +1707,7 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
                     ("--cut-rule", true),
                     ("--lean", false),
                     ("--golomb", false),
+                    ("--shift-error", true),
                     ("--no-programme", false),
                     ("--span-frames", true),
                     ("--workers", true),
@@ -1733,6 +1739,22 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
             // 12, with --copy-edge 8; no bias correction).
             if tail.iter().any(|a| a == "--golomb") {
                 vvf_container::coded::set_golomb(true);
+            }
+            // Research (VVF-DMST-001 P1): lossy shift regions (modes 13 and
+            // 14) with every sample within N of the source. Tiled, with
+            // --copy-edge 8 --golomb; the spill stays exact. N is at most
+            // 64: past it the user's review found the damage too great
+            // (stale content persists as ghost trails).
+            if let Some(i) = tail.iter().position(|a| a == "--shift-error") {
+                let error = tail
+                    .get(i + 1)
+                    .and_then(|v| v.parse::<u8>().ok())
+                    .filter(|&e| (1..=MAX_SHIFT_ERROR).contains(&e))
+                    .ok_or(Error::Invalid("--shift-error must be 1..64"))?;
+                if copy_edge != 8 || !tail.iter().any(|a| a == "--golomb") || !tail.iter().any(|a| a == "--tiled") {
+                    return Err(Error::Invalid("--shift-error requires --tiled --copy-edge 8 --golomb"));
+                }
+                vvf_container::coded::set_shift_error(error);
             }
             // VVF-ELIM-001 P1b: lossless bricks never plan; only the samples
             // candidate is coded. Files grow where a programme would have
@@ -1984,10 +2006,17 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
                     ("--backend", true),
                     ("--workers", true),
                     ("--afro-device-fps", true),
+                    ("--memory-envelope", true),
+                    ("--host-reserve", true),
+                    ("--dme-log", true),
                 ],
             )?;
             let limits = compile_limits(tail, &limits)?;
             let requested = frame_range(tail)?;
+            let envelope = tiled::envelope_settings(tail)?;
+            if envelope.is_some() && !tiled::is_tiled_file(&args[1])? {
+                return Err(Error::Invalid("--memory-envelope applies to tiled files"));
+            }
             let decode_window = tiled::decode_window(&args[1], tail)?;
             let decode_workers = tiled::decode_workers(&args[1], tail)?;
             let afro = positive_limit(
@@ -2005,13 +2034,8 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
                     "--afro-device-fps requires unpaged tiled decode",
                 ));
             }
-            if requested != (None, None)
-                && (tail.iter().any(|a| a == "--hdls-cache-bytes")
-                    || tiled::is_tiled_file(&args[1])?)
-            {
-                return Err(Error::Invalid(
-                    "--start and --end apply to untiled, unpaged decoding",
-                ));
+            if requested != (None, None) && tail.iter().any(|a| a == "--hdls-cache-bytes") {
+                return Err(Error::Invalid("--start and --end apply to unpaged decoding"));
             }
             if let Some(cache_bytes) = positive_limit(
                 tail,
@@ -2040,6 +2064,8 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
                     decode_window,
                     decode_workers,
                     afro,
+                    requested,
+                    envelope,
                     &limits,
                 );
             }

@@ -1,5 +1,7 @@
 # Exact fitting of shared RGB curves
 
+> **In short:** When many pixels share one brightness curve ([modulation](modulation.md)), this pass tries to describe the curve with fewer points while every decoded colour stays exact. It is on by default and changes no wire format; `--no-curve-fitting` turns it off.
+
 This extends the [shared-curve experiment](modulation.md) with an optional
 compiler pass. It keeps the existing v4 wire layout and decoder arithmetic.
 The pass starts from an already selected, verified dense modulation scene;

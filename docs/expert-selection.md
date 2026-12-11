@@ -1,5 +1,7 @@
 # Expert selection
 
+> **In short:** With an explicit `--profile`, several alternative encoders (*experts*) each build a complete file, and the smallest that reconstructs exactly is kept. So the result is never larger than the plain native file, and the work spent searching stays within the configured cap.
+
 The compiler exposes a deterministic selector over an already compiled VVF
 `Scene`. The current versioned registry contains `native-reference` (v1–v6)
 `zonal-sharing` (v7), `property-video` (v9) and `temporal-breaks` (v8).

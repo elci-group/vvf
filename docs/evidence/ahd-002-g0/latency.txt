@@ -1,0 +1,27 @@
+== env 2026-12-11T14:11:06+00:00 ac=1 gpu_max_MHz=1250
+kind=ro words=256 kib_per_lane=1 lanes=1 steps=200000 wall_s=0.0299 ns_per_step=149.4 wrong_lanes=0
+kind=ro words=4096 kib_per_lane=16 lanes=1 steps=200000 wall_s=0.0303 ns_per_step=151.3 wrong_lanes=0
+kind=ro words=65536 kib_per_lane=256 lanes=1 steps=200000 wall_s=0.0311 ns_per_step=155.6 wrong_lanes=0
+kind=ro words=1048576 kib_per_lane=4096 lanes=1 steps=200000 wall_s=0.0526 ns_per_step=263.1 wrong_lanes=0
+kind=rw words=256 kib_per_lane=1 lanes=1 steps=200000 wall_s=0.0307 ns_per_step=153.3 wrong_lanes=0
+kind=rw words=4096 kib_per_lane=16 lanes=1 steps=200000 wall_s=0.0301 ns_per_step=150.3 wrong_lanes=0
+kind=rw words=65536 kib_per_lane=256 lanes=1 steps=200000 wall_s=0.0301 ns_per_step=150.6 wrong_lanes=0
+kind=rw words=1048576 kib_per_lane=4096 lanes=1 steps=200000 wall_s=0.0468 ns_per_step=233.9 wrong_lanes=0
+kind=rmw words=256 kib_per_lane=1 lanes=1 steps=200000 wall_s=0.0324 ns_per_step=162.1 wrong_lanes=0
+kind=rmw words=4096 kib_per_lane=16 lanes=1 steps=200000 wall_s=0.0319 ns_per_step=159.3 wrong_lanes=0
+kind=rmw words=65536 kib_per_lane=256 lanes=1 steps=200000 wall_s=0.0318 ns_per_step=159.2 wrong_lanes=0
+kind=rmw words=1048576 kib_per_lane=4096 lanes=1 steps=200000 wall_s=0.0480 ns_per_step=239.8 wrong_lanes=0
+kind=wg words=256 kib_per_lane=1 lanes=1 steps=1000000 wall_s=0.0878 ns_per_step=87.8 wrong_lanes=0
+kind=private words=256 kib_per_lane=1 lanes=1 steps=1000000 wall_s=0.1755 ns_per_step=175.5 wrong_lanes=0
+kind=wg words=4096 kib_per_lane=16 lanes=1 steps=1000000 wall_s=0.0886 ns_per_step=88.6 wrong_lanes=0
+kind=private words=4096 kib_per_lane=16 lanes=1 steps=1000000 wall_s=0.1782 ns_per_step=178.2 wrong_lanes=0
+kind=rmw words=4096 kib_per_lane=16 lanes=8 steps=100000 wall_s=0.0162 ns_per_step=161.5 wrong_lanes=0
+kind=rmw words=4096 kib_per_lane=16 lanes=128 steps=100000 wall_s=0.0207 ns_per_step=206.6 wrong_lanes=0
+kind=rmw words=4096 kib_per_lane=16 lanes=505 steps=100000 wall_s=0.0481 ns_per_step=480.6 wrong_lanes=0
+kind=wg words=4096 kib_per_lane=16 lanes=8 steps=100000 wall_s=0.0100 ns_per_step=99.8 wrong_lanes=0
+kind=wg words=4096 kib_per_lane=16 lanes=128 steps=100000 wall_s=0.0399 ns_per_step=399.2 wrong_lanes=0
+kind=wg words=4096 kib_per_lane=16 lanes=505 steps=100000 wall_s=0.1281 ns_per_step=1280.7 wrong_lanes=0
+kind=private words=4096 kib_per_lane=16 lanes=8 steps=100000 wall_s=0.0195 ns_per_step=195.1 wrong_lanes=0
+kind=private words=4096 kib_per_lane=16 lanes=128 steps=100000 wall_s=0.0478 ns_per_step=477.9 wrong_lanes=0
+kind=private words=4096 kib_per_lane=16 lanes=505 steps=100000 wall_s=0.2580 ns_per_step=2579.5 wrong_lanes=0
+EXIT 2026-12-11T14:11:17+00:00

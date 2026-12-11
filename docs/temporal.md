@@ -1,5 +1,7 @@
 # Temporal scenes (experimental v8)
 
+> **In short:** Format version 8 wraps an unchanged base file and adds curves that shift the whole scene, or rectangular zones of it, over time, plus *break* rules for sparse exceptions. A candidate is kept only if it decodes exactly and the whole file is strictly smaller.
+
 Version 8 implements the directive VVF-TD-002 Phase 04 temporal curve engine
 and break-rule profile. A v8 file wraps an unchanged version 1–7 base file and
 adds two length-bounded sections: `CURV`, holding an optional scene root

@@ -1,5 +1,7 @@
 # Dynamic Zonalism: first storage increment
 
+> **In short:** `--zones` lets rectangles of pixels with identical schedules share one copy. It is kept only when the file gets smaller. In a constructed test a 3,816-byte file fell to 191 bytes. That shows the mechanism, not a real-footage result.
+
 The opt-in `--zones` encoder shares complete temporal schedules across
 rectangles. It compares the complete candidate against the established
 v1–v6 encoding and retains the reference unless the candidate is smaller.

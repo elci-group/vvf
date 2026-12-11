@@ -1,5 +1,7 @@
 # VVF LAN networking
 
+> **In short:** How to pair two machines and send exact encode and decode work between them, over QUIC or over TLS on TCP, with pinned fingerprints, single-use pairing codes and live revocation. It is an optional package: default builds contain no network code.
+
 The optional vvf-network package provides authenticated LAN requests over QUIC,
 with TLS TCP fallback, discovery, enrollment, revocation and canonical control
 messages. The worker and controller must both use this version: ALPN

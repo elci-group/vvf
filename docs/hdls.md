@@ -1,5 +1,7 @@
 # Hybrid dot–line storage
 
+> **In short:** HDLS (format version 10) splits a clip into pixels that never change, stored once as a packed picture, and pixels that do change, stored as schedules. Explicit profiles consider it and keep it only if the file gets smaller. A paged decoder can stream it with bounded memory.
+
 The [ARG-HDLS reconciliation](directives/VVF-TD-ARG-HDLS-001-reconciliation.md)
 maps the supplied directive onto the existing working tree before any wire or
 source changes. The first implementation adds experimental
