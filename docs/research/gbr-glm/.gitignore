@@ -1,0 +1,8 @@
+# Private raw provider responses and durable budget state remain local.
+/traces/
+/results/authorized-programme.sqlite*
+# Generated per-strip canonical tasks for the 512/1024 runs (~1.3 MB each).
+# Their SHA-256 hashes are recorded in each plan.json/execution-plan.json; the
+# probe scripts regenerate them offline without API calls.
+/results/p0-512-split32-*/part*.task.json
+/results/p0-1024-*/part*.task.json

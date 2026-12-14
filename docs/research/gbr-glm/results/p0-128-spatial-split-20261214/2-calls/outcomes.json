@@ -1,0 +1,106 @@
+[
+  {
+    "calls": 2,
+    "part": 0,
+    "y0": 0,
+    "dimensions": [
+      128,
+      64,
+      1
+    ],
+    "task": "docs/research/gbr-glm/results/p0-128-spatial-split-20261214/2-calls/part0.task.json",
+    "manifest": "docs/research/gbr-glm/results/p0-128-spatial-split-20261214/2-calls/part0.manifest.json",
+    "request_bytes": 5244,
+    "request_id": "b15e804c-867d-4e3c-933a-5bd71c78aed2",
+    "pipeline_status": "V2_exact",
+    "usage": {
+      "prompt_tokens": 796,
+      "completion_tokens": 1744,
+      "total_tokens": 2540,
+      "cost": 0.0009914,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0009914,
+        "upstream_inference_prompt_cost": 0.0001194,
+        "upstream_inference_completions_cost": 0.000872
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 43,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "transport_ns": 4192807096,
+    "admitted": false,
+    "measurement": {
+      "task_id": "affine-split2-part0-y0",
+      "pixels": 8192,
+      "matching_channels": 24576,
+      "total_channels": 24576,
+      "exact": true,
+      "execution_ns": 30601,
+      "reference_ns": 820059,
+      "comparison_ns": 43334,
+      "validation": "V2_full_canonical_decode",
+      "live_accelerator_eligible": false
+    }
+  },
+  {
+    "calls": 2,
+    "part": 1,
+    "y0": 64,
+    "dimensions": [
+      128,
+      64,
+      1
+    ],
+    "task": "docs/research/gbr-glm/results/p0-128-spatial-split-20261214/2-calls/part1.task.json",
+    "manifest": "docs/research/gbr-glm/results/p0-128-spatial-split-20261214/2-calls/part1.manifest.json",
+    "request_bytes": 5249,
+    "request_id": "31d26a7a-d972-43e6-a184-2177107e05b0",
+    "pipeline_status": "V2_exact",
+    "usage": {
+      "prompt_tokens": 796,
+      "completion_tokens": 1780,
+      "total_tokens": 2576,
+      "cost": 0.0010094,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0010094,
+        "upstream_inference_prompt_cost": 0.0001194,
+        "upstream_inference_completions_cost": 0.00089
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 79,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "transport_ns": 4187037203,
+    "admitted": false,
+    "measurement": {
+      "task_id": "affine-split2-part1-y64",
+      "pixels": 8192,
+      "matching_channels": 24576,
+      "total_channels": 24576,
+      "exact": true,
+      "execution_ns": 16588,
+      "reference_ns": 429928,
+      "comparison_ns": 28802,
+      "validation": "V2_full_canonical_decode",
+      "live_accelerator_eligible": false
+    }
+  }
+]

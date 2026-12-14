@@ -1,0 +1,20 @@
+[
+  {
+    "case": "constant",
+    "task": "docs/research/gbr-glm/results/p0-128-jump-20261214/constant.task.json",
+    "manifest": "docs/research/gbr-glm/results/p0-128-jump-20261214/constant.manifest.json",
+    "input_encoding": "shared_gate_v1",
+    "max_tokens": 4096,
+    "request_bytes": 5214,
+    "source_bytes": 606283
+  },
+  {
+    "case": "affine",
+    "task": "docs/research/gbr-glm/results/p0-128-jump-20261214/affine.task.json",
+    "manifest": "docs/research/gbr-glm/results/p0-128-jump-20261214/affine.manifest.json",
+    "input_encoding": "spatial_affine_v1",
+    "max_tokens": 16384,
+    "request_bytes": 5242,
+    "source_bytes": 622168
+  }
+]

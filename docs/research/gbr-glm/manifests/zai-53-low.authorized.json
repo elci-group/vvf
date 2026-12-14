@@ -1,0 +1,18 @@
+{
+  "programme": "VVF-GBR-002",
+  "provider": "Z.ai",
+  "endpoint": "https://api.z.ai/api/paas/v4/chat/completions",
+  "model": "glm-5.3-flash",
+  "checkpoint_revision": null,
+  "tokenizer": null,
+  "quantisation": null,
+  "reasoning_effort": "low",
+  "access_confirmed": false,
+  "network_authorized": true,
+  "authorized_budget_usd": 25,
+  "scope": "synthetic 2x2 P0 access probes; P1 conditional on G0",
+  "reference_pricing_usd_per_million": {"input": 0.15, "cached_input": 0.03, "output": 0.5},
+  "pricing_source": "https://docs.z.ai/guides/overview/pricing",
+  "parameters_source": "https://docs.z.ai/guides/overview/concept-param",
+  "source_checked_date": "2026-12-13"
+}

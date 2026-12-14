@@ -1,0 +1,40 @@
+{
+  "id": "constant-2x2-f1",
+  "width": 2,
+  "height": 2,
+  "frames": 1,
+  "gates": [
+    {
+      "kind": "constant",
+      "rgb": [
+        12,
+        34,
+        56
+      ]
+    },
+    {
+      "kind": "constant",
+      "rgb": [
+        12,
+        34,
+        56
+      ]
+    },
+    {
+      "kind": "constant",
+      "rgb": [
+        12,
+        34,
+        56
+      ]
+    },
+    {
+      "kind": "constant",
+      "rgb": [
+        12,
+        34,
+        56
+      ]
+    }
+  ]
+}

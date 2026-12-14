@@ -1,0 +1,20 @@
+[
+  {
+    "manifest": "docs/research/gbr-glm/results/p0-schema-zai-recovery-20261213/zai-47-nonthinking-json.authorized.json",
+    "key_name": "zai",
+    "representation": "r1",
+    "payload_sha256": "b8e424af00c534097dd4f98d92c1cf0b6a6c4d562e2c1e353c6d508e4fc0db38"
+  },
+  {
+    "manifest": "docs/research/gbr-glm/results/p0-schema-zai-recovery-20261213/zai-47-nonthinking-json.authorized.json",
+    "key_name": "zai",
+    "representation": "r0",
+    "payload_sha256": "a7722707936d6bfb98c892331501d9bcc5333275a94d7bffc542ecb892079593"
+  },
+  {
+    "manifest": "docs/research/gbr-glm/results/p0-schema-zai-recovery-20261213/zai-47-nonthinking-json.authorized.json",
+    "key_name": "zai",
+    "representation": "r3",
+    "payload_sha256": "1b60f0d1b08c05518fe11ce20bf94191b2ee57b88393e57a709d16e852cb05f5"
+  }
+]

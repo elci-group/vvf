@@ -1,0 +1,43 @@
+{
+  "programme": "VVF-GBR-002",
+  "provider": "Mistral via OpenRouter",
+  "endpoint": "https://openrouter.ai/api/v1/chat/completions",
+  "model": "z-ai/glm-5.3-flash",
+  "checkpoint_revision": null,
+  "provider_endpoint_label": "Mistral | z-ai/glm-5.3-flash-20260826",
+  "tokenizer": null,
+  "quantisation": "fp8",
+  "provenance_source": "https://openrouter.ai/api/v1/models/z-ai/glm-5.3-flash/endpoints",
+  "reasoning_effort": "high",
+  "structured_json": true,
+  "network_authorized": true,
+  "authorized_budget_usd": 25,
+  "scope": "user-authorised 512x512/32 High; stop on first provider failure",
+  "reference_pricing_usd_per_million": {
+    "input": 0.15,
+    "cached_input": 0.03,
+    "output": 0.5
+  },
+  "source_checked_date": "2026-12-13",
+  "response_contract": "schema_v2",
+  "task_encoding": "spatial_affine_mod256_v1",
+  "max_tokens": 16384,
+  "affine_contract": {
+    "origin": [
+      0,
+      224,
+      255
+    ],
+    "step_x": [
+      1,
+      0,
+      -1
+    ],
+    "step_y": [
+      0,
+      1,
+      0
+    ]
+  },
+  "reservation_profile": "mistral_flash_bounded_20mill_v1"
+}

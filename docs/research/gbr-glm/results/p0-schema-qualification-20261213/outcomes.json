@@ -1,0 +1,152 @@
+[
+  {
+    "manifest": "docs/research/gbr-glm/results/p0-schema-qualification-20261213/openrouter-mistral-53-low.authorized.json",
+    "key_name": "openrouter",
+    "representation": "r1",
+    "payload_sha256": "ab0f12205b5fbb9de2c5f1169ea9b68c8a61a9effd0d2363419316f02be1c19e",
+    "request_id": "fd277585-3dcb-4b54-859f-3fa295275574",
+    "usage": {
+      "prompt_tokens": 719,
+      "completion_tokens": 53,
+      "total_tokens": 772,
+      "cost": 0.00013435,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00013435,
+        "upstream_inference_prompt_cost": 0.00010785,
+        "upstream_inference_completions_cost": 2.65e-05
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "transport_ns": 1230530232,
+    "model": "z-ai/glm-5.3-flash",
+    "pipeline_status": "V2_exact",
+    "admitted": false,
+    "measurement": {
+      "task_id": "constant-2x2-f1",
+      "pixels": 4,
+      "matching_channels": 12,
+      "total_channels": 12,
+      "exact": true,
+      "execution_ns": 856,
+      "reference_ns": 11572,
+      "comparison_ns": 279,
+      "validation": "V2_full_canonical_decode",
+      "live_accelerator_eligible": false
+    }
+  },
+  {
+    "manifest": "docs/research/gbr-glm/results/p0-schema-qualification-20261213/openrouter-mistral-53-low.authorized.json",
+    "key_name": "openrouter",
+    "representation": "r0",
+    "payload_sha256": "520c8b44760ce63bd5b65a04596c7980926b33deeb4e58c57706234f989ee249",
+    "request_id": "f5282ca3-17a2-45f2-abac-236d576aa4f0",
+    "usage": {
+      "prompt_tokens": 391,
+      "completion_tokens": 61,
+      "total_tokens": 452,
+      "cost": 8.915e-05,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 8.915e-05,
+        "upstream_inference_prompt_cost": 5.865e-05,
+        "upstream_inference_completions_cost": 3.05e-05
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "transport_ns": 960490639,
+    "model": "z-ai/glm-5.3-flash",
+    "pipeline_status": "V2_exact",
+    "admitted": false,
+    "measurement": {
+      "task_id": "constant-2x2-f1",
+      "pixels": 4,
+      "matching_channels": 12,
+      "total_channels": 12,
+      "exact": true,
+      "execution_ns": 1148,
+      "reference_ns": 15338,
+      "comparison_ns": 332,
+      "validation": "V2_full_canonical_decode",
+      "live_accelerator_eligible": false
+    }
+  },
+  {
+    "manifest": "docs/research/gbr-glm/results/p0-schema-qualification-20261213/openrouter-mistral-53-low.authorized.json",
+    "key_name": "openrouter",
+    "representation": "r3",
+    "payload_sha256": "d9f9baeb627c2823d2ecae5c119d4c22bd4f9951c86b142c2e75bcafcc463871",
+    "request_id": "b5c7b148-b4ff-4ea5-a09a-00895d314e13",
+    "usage": {
+      "prompt_tokens": 509,
+      "completion_tokens": 50,
+      "total_tokens": 559,
+      "cost": 0.00010135,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00010135,
+        "upstream_inference_prompt_cost": 7.635e-05,
+        "upstream_inference_completions_cost": 2.5e-05
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "transport_ns": 1099743486,
+    "model": "z-ai/glm-5.3-flash",
+    "pipeline_status": "V2_exact",
+    "admitted": false,
+    "measurement": {
+      "task_id": "constant-2x2-f1",
+      "pixels": 4,
+      "matching_channels": 12,
+      "total_channels": 12,
+      "exact": true,
+      "execution_ns": 1127,
+      "reference_ns": 8498,
+      "comparison_ns": 383,
+      "validation": "V2_full_canonical_decode",
+      "live_accelerator_eligible": false
+    }
+  },
+  {
+    "manifest": "docs/research/gbr-glm/results/p0-schema-qualification-20261213/zai-47-nonthinking-json.authorized.json",
+    "key_name": "zai",
+    "representation": "r1",
+    "payload_sha256": "b8e424af00c534097dd4f98d92c1cf0b6a6c4d562e2c1e353c6d508e4fc0db38",
+    "request_id": "fda777ef-8f9b-4623-b42f-ae7bce8296bc",
+    "usage": null,
+    "transport_ns": 343529275,
+    "model": null,
+    "pipeline_status": "request_failed",
+    "admitted": false
+  }
+]

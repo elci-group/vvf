@@ -1,0 +1,12 @@
+{
+  "provider": "Mistral via OpenRouter",
+  "endpoint": "https://openrouter.ai/api/v1/chat/completions",
+  "model": "z-ai/glm-5.3-flash",
+  "checkpoint_revision": null,
+  "tokenizer": null,
+  "quantisation": "fp8",
+  "reasoning_effort": "low",
+  "structured_json": true,
+  "response_contract": "legacy",
+  "scope": "user-authorised single spatial doubling or nonresponse retry, 2026-12-14"
+}

@@ -1,0 +1,16 @@
+{
+  "pipeline_status": "V2_exact",
+  "measurement": {
+    "task_id": "affine-split4-part2-y64",
+    "pixels": 4096,
+    "matching_channels": 12288,
+    "total_channels": 12288,
+    "exact": true,
+    "execution_ns": 22654,
+    "reference_ns": 477324,
+    "comparison_ns": 30750,
+    "validation": "V2_full_canonical_decode",
+    "live_accelerator_eligible": false
+  },
+  "admitted": false
+}

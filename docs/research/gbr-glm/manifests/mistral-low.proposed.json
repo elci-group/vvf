@@ -1,0 +1,18 @@
+{
+  "programme": "VVF-GBR-002",
+  "provider": "Mistral",
+  "endpoint": "https://api.mistral.ai/v1/chat/completions",
+  "model": "zai-glm-5-3-flash",
+  "checkpoint_revision": null,
+  "tokenizer": null,
+  "quantisation": null,
+  "reasoning_effort": "low",
+  "access_confirmed": false,
+  "reference_pricing_usd_per_million": {"input": 0.15, "cached_input": 0.03, "output": 0.50},
+  "pricing_source": "https://docs.mistral.ai/resources/release-notes/2026-10-22-zai-glm-5-3-flash-release",
+  "source_checked_date": "2026-12-13",
+  "billing_semantics_confirmed": false,
+  "network_authorized": false,
+  "authorized_budget_usd": 0,
+  "proposed_budget_usd": 25
+}

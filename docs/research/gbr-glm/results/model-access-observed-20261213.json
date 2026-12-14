@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-13",
+  "g0_complete": false,
+  "reason": "No immutable served checkpoint and precise tokenizer revision attestation",
+  "models": [
+    {
+      "model": "zai-glm-5-3-flash",
+      "provider": "Mistral direct",
+      "access_confirmed": false,
+      "reason": "No credential for this provider"
+    },
+    {
+      "model": "glm-5.3-flash",
+      "provider": "Z.ai direct",
+      "access_confirmed": false,
+      "observed_http_status": 429,
+      "provider_error_code": null
+    },
+    {
+      "model": "glm-4.7-flash",
+      "provider": "Z.ai direct",
+      "access_confirmed": true,
+      "configuration": "non-thinking",
+      "completed_candidates": 2,
+      "strict_protocol_passes": 0,
+      "checkpoint_revision": null,
+      "tokenizer": null,
+      "quantisation": null
+    },
+    {
+      "model": "z-ai/glm-5.3-flash",
+      "provider": "Mistral via OpenRouter",
+      "access_confirmed": true,
+      "configuration": "low",
+      "provider_generation_model": "z-ai/glm-5.3-flash-20260826",
+      "checkpoint_revision": null,
+      "tokenizer": null,
+      "quantisation_advertised": "fp8",
+      "completed_candidates": 1,
+      "strict_protocol_passes": 1,
+      "exact_V2_blocks": 1
+    },
+    {
+      "model": "glm-4.6v-flash",
+      "access_confirmed": false,
+      "status": "not attempted; approximate mode not authorised"
+    },
+    {
+      "model": "self-hosted profiles",
+      "status": "not attempted; no server or local weights provisioned"
+    }
+  ]
+}

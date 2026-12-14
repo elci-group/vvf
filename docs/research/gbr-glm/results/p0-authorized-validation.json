@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-13",
+  "python_version": "3.12.3",
+  "python_tests_passed": 14,
+  "rust_tests_passed": 8,
+  "rust_changed_since_prior_full_workspace_run": false,
+  "prior_workspace_tests": {
+    "passed": 835,
+    "ignored": 1,
+    "failed": 0,
+    "source": "p0-validation.json"
+  },
+  "uni": {
+    "score": 70.23535832580549,
+    "required": 80,
+    "passed": false,
+    "summary": "p0-authorized-uni-summary.json"
+  },
+  "provider_calls_after_authorisation": 6,
+  "new_generation_accounting_gets": 1,
+  "production_admitted": false
+}

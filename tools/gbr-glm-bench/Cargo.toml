@@ -1,0 +1,13 @@
+[package]
+name = "gbr-glm-bench"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[workspace]
+
+[dependencies]
+vvf-gbr = { path = "../../crates/vvf-gbr" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

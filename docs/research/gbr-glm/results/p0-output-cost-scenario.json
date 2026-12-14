@@ -1,0 +1,18 @@
+{
+  "classification": "theoretical_output_tokens_only",
+  "pixels_per_second": 9953280.0,
+  "tokens_per_second": 29859840.0,
+  "usd_per_second": 14.92992,
+  "usd_per_playback_hour": 53747.712,
+  "usd_per_1000_concurrent_sessions_hour": 53747712.0,
+  "usd_per_million_playback_hours": 53747712000.0,
+  "excludes": [
+    "input",
+    "reasoning",
+    "network",
+    "verification",
+    "failures",
+    "infrastructure"
+  ],
+  "measured": false
+}

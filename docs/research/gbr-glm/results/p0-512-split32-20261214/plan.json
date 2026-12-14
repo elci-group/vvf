@@ -1,0 +1,449 @@
+{
+  "classification": "prepared_not_submitted",
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "Mistral via OpenRouter",
+  "requested_reasoning": "medium",
+  "effective_reasoning": "high",
+  "reasoning_mapping": "prior user selected High as native middle level; preference reused",
+  "parent_dimensions": [
+    512,
+    512,
+    1
+  ],
+  "calls": 32,
+  "orientation": "horizontal",
+  "representation": "r1",
+  "gradient": "RGB(x,y)=[x mod 256,y mod 256,255-(x mod 256)]",
+  "content_note": "periodic RGB8 gradient; 2x2 repetition of prior 256x256 fixture, not independent unique pixel content",
+  "execution": "serial",
+  "retries": 0,
+  "reserved_before_usd": 24.25,
+  "reservation_profile": "mistral_flash_bounded_20mill_v1",
+  "planned_reservation_usd": 0.64,
+  "remaining_after_complete_plan_usd": 0.11,
+  "payload_bytes_min_max": [
+    5439,
+    5447
+  ],
+  "oracle_binary_sha256": "3d76e13b19b2009a75e4a29800c6bec1f6ae744cbf2ee0143cba5b3457b17db0",
+  "jobs": [
+    {
+      "part": 0,
+      "x0": 0,
+      "y0": 0,
+      "dimensions": [
+        512,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part0.task.json",
+      "task_sha256": "c6d900d89eb6ef7784fda76ff1d4bee5ee6eedb50698129e6b76da408ce86265",
+      "canonical_pixels_sha256": "9285853c16511e90d3b453cc4d3c7252d593223837354d7fd6374e6ca654feb9"
+    },
+    {
+      "part": 1,
+      "x0": 0,
+      "y0": 16,
+      "dimensions": [
+        512,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part1.task.json",
+      "task_sha256": "e52e34fc476504b474da7658a188433f02557bada379b14d1bed1f2ace86e9ea",
+      "canonical_pixels_sha256": "759c7d43e660478a5cd95b2f81decc0b187e7968cc1eda30af6bdbb32696c5c9"
+    },
+    {
+      "part": 2,
+      "x0": 0,
+      "y0": 32,
+      "dimensions": [
+        512,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part2.task.json",
+      "task_sha256": "e6502552759566ecf4ea5736f41e91efffcb2cd938d22d080288661a5115596c",
+      "canonical_pixels_sha256": "dddaa4ed7ccbb95724a3cb3ddd4faa8a4a366d3a10db8aa6b7293df6d213e27c"
+    },
+    {
+      "part": 3,
+      "x0": 0,
+      "y0": 48,
+      "dimensions": [
+        512,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part3.task.json",
+      "task_sha256": "839a22dd6a98d09f7fdc53d58145a7e6622000f825b8b501a2bde085ce0c6d73",
+      "canonical_pixels_sha256": "bb056d9903fba6396397c59e73718df540ab7b255c8b97c9227ca7beacd2ab53"
+    },
+    {
+      "part": 4,
+      "x0": 0,
+      "y0": 64,
+      "dimensions": [
+        512,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part4.task.json",
+      "task_sha256": "5552b70022e64bb67c828e2355c5afddffc85929572aab671e7f03446aef8c34",
+      "canonical_pixels_sha256": "97330f5ed064f8f8d6145fae3a85ff62d5efb5365331fce8f90460f7796fce41"
+    },
+    {
+      "part": 5,
+      "x0": 0,
+      "y0": 80,
+      "dimensions": [
+        512,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part5.task.json",
+      "task_sha256": "c5839234abb024b545b7c487bec797eb111ed9b9d9bb3782dc388f2797b7e84e",
+      "canonical_pixels_sha256": "96f05cac91d7bd90147cdf9b1ad3d46c59b6a04bce8b9594a5c97f72d002e864"
+    },
+    {
+      "part": 6,
+      "x0": 0,
+      "y0": 96,
+      "dimensions": [
+        512,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part6.task.json",
+      "task_sha256": "6ff1263101f89c43b17a535ae00bc25c3a1c4713a5493f02fe149dd885a9ba1c",
+      "canonical_pixels_sha256": "1ce9e97337c42db20da7ae4de759caba60dffade2780bdc1e20bc40da6e3ace1"
+    },
+    {
+      "part": 7,
+      "x0": 0,
+      "y0": 112,
+      "dimensions": [
+        512,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part7.task.json",
+      "task_sha256": "229ab354423a022cdef217dd515da63250b614fdb3ed369aa4ca84da050dfb57",
+      "canonical_pixels_sha256": "f3a2ee9917b6033b5f177698ad3b42be922901d1cf6b32ad7835036e10073c65"
+    },
+    {
+      "part": 8,
+      "x0": 0,
+      "y0": 128,
+      "dimensions": [
+        512,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part8.task.json",
+      "task_sha256": "5c04308411dd7943d90f92fd14d140725ccf8aee3b740ae0056330f1c2e673ef",
+      "canonical_pixels_sha256": "ed623d877ebfc255c5572d08a639adae65f39e46cf75675b3d83c8ade40aba41"
+    },
+    {
+      "part": 9,
+      "x0": 0,
+      "y0": 144,
+      "dimensions": [
+        512,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part9.task.json",
+      "task_sha256": "07c5d01f3a25f8f02e6b8b8b8acb2d19e0365cd331ddfacaae3db2a902e75e73",
+      "canonical_pixels_sha256": "36b3840a9dcb9f8be0d73a090aec6c429ead3c8ef557795a01191e838f2c2598"
+    },
+    {
+      "part": 10,
+      "x0": 0,
+      "y0": 160,
+      "dimensions": [
+        512,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part10.task.json",
+      "task_sha256": "a121f815beb6217c1d8d4e469c02b6a35d0a92a0017f1210c5188707179dc9ac",
+      "canonical_pixels_sha256": "3fe418bc434d49268ec42077ed9171373fc17dc6ff7055a31bba5fcd7a5eddf9"
+    },
+    {
+      "part": 11,
+      "x0": 0,
+      "y0": 176,
+      "dimensions": [
+        512,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part11.task.json",
+      "task_sha256": "311df7660d8f32a2dd5569d3b440551cac6c4c9e4552c99317fca39caa4568d0",
+      "canonical_pixels_sha256": "4c6635d4b03f3496fc460788c74f9254d33ad8e25226104bbcc29c8ced90012a"
+    },
+    {
+      "part": 12,
+      "x0": 0,
+      "y0": 192,
+      "dimensions": [
+        512,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part12.task.json",
+      "task_sha256": "de3c483e3ac7db60b8fb54d0841f0682e8559ece1b039025902f7266ac66f063",
+      "canonical_pixels_sha256": "a0ad11ebdc006ff5a5111a1ea5f037b7baaae06426ea8b92dd2d5f8c28de2527"
+    },
+    {
+      "part": 13,
+      "x0": 0,
+      "y0": 208,
+      "dimensions": [
+        512,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part13.task.json",
+      "task_sha256": "d67b32b4977856da291176734ffd41fc808be3a1dd68ddcc3c321c5c9efa2c0a",
+      "canonical_pixels_sha256": "8f37b0e5f17bf349ef33604914596b74039f3ed197b1b19be7c3781fedd750e1"
+    },
+    {
+      "part": 14,
+      "x0": 0,
+      "y0": 224,
+      "dimensions": [
+        512,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part14.task.json",
+      "task_sha256": "4d30692c3cc0a3e58317432e89177e05e23a1d7d35f073ecf1bce618d989284a",
+      "canonical_pixels_sha256": "0654e1e6e42b35cd3f43108f80899a353f6bb04dffb8ce95dbafd0c72a3f5104"
+    },
+    {
+      "part": 15,
+      "x0": 0,
+      "y0": 240,
+      "dimensions": [
+        512,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part15.task.json",
+      "task_sha256": "3e4ed4684a7883771b7ef3d0a21f66affb07d42ef4ee626fb992b95da13e9d85",
+      "canonical_pixels_sha256": "7f83a2ec6201a2aa445bcc4529828ba75a802d0539d1994364906b91217f2504"
+    },
+    {
+      "part": 16,
+      "x0": 0,
+      "y0": 256,
+      "dimensions": [
+        512,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part16.task.json",
+      "task_sha256": "9aba133869b124e9bb245a7f281d054d24f7f77ab3bf6942e9b1242302a4919a",
+      "canonical_pixels_sha256": "9285853c16511e90d3b453cc4d3c7252d593223837354d7fd6374e6ca654feb9"
+    },
+    {
+      "part": 17,
+      "x0": 0,
+      "y0": 272,
+      "dimensions": [
+        512,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part17.task.json",
+      "task_sha256": "9686f9cd3b441096a1ef209f388e17045f279f7bdf8273e46ca179e356af4f12",
+      "canonical_pixels_sha256": "759c7d43e660478a5cd95b2f81decc0b187e7968cc1eda30af6bdbb32696c5c9"
+    },
+    {
+      "part": 18,
+      "x0": 0,
+      "y0": 288,
+      "dimensions": [
+        512,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part18.task.json",
+      "task_sha256": "0b2b9950bf2c93aac74a4c29f56d26946a6bf53020f02f65561436342faf912c",
+      "canonical_pixels_sha256": "dddaa4ed7ccbb95724a3cb3ddd4faa8a4a366d3a10db8aa6b7293df6d213e27c"
+    },
+    {
+      "part": 19,
+      "x0": 0,
+      "y0": 304,
+      "dimensions": [
+        512,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part19.task.json",
+      "task_sha256": "85808254e9ad5246b4ed505994b2e9e27e661ef8aee1363b1f1315cb9a751bcb",
+      "canonical_pixels_sha256": "bb056d9903fba6396397c59e73718df540ab7b255c8b97c9227ca7beacd2ab53"
+    },
+    {
+      "part": 20,
+      "x0": 0,
+      "y0": 320,
+      "dimensions": [
+        512,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part20.task.json",
+      "task_sha256": "998c6f049ccf97d6a18a15aec3be80f5ae4ef8fd4a2ef689caac18759dc47eea",
+      "canonical_pixels_sha256": "97330f5ed064f8f8d6145fae3a85ff62d5efb5365331fce8f90460f7796fce41"
+    },
+    {
+      "part": 21,
+      "x0": 0,
+      "y0": 336,
+      "dimensions": [
+        512,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part21.task.json",
+      "task_sha256": "32b485ccf508956edb09cd84793d3c3f9853be3a386b1bd8b909cfb87028cc16",
+      "canonical_pixels_sha256": "96f05cac91d7bd90147cdf9b1ad3d46c59b6a04bce8b9594a5c97f72d002e864"
+    },
+    {
+      "part": 22,
+      "x0": 0,
+      "y0": 352,
+      "dimensions": [
+        512,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part22.task.json",
+      "task_sha256": "b4481ff6de267fb208b8b62fa08a0497e4a87b271505f9e9ac707da2f457a41d",
+      "canonical_pixels_sha256": "1ce9e97337c42db20da7ae4de759caba60dffade2780bdc1e20bc40da6e3ace1"
+    },
+    {
+      "part": 23,
+      "x0": 0,
+      "y0": 368,
+      "dimensions": [
+        512,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part23.task.json",
+      "task_sha256": "68ac3527b80aaf4f113afc723f9a5d4ac647d0ebccaa61ee5b9154577429e143",
+      "canonical_pixels_sha256": "f3a2ee9917b6033b5f177698ad3b42be922901d1cf6b32ad7835036e10073c65"
+    },
+    {
+      "part": 24,
+      "x0": 0,
+      "y0": 384,
+      "dimensions": [
+        512,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part24.task.json",
+      "task_sha256": "6376a0cee02018dc36e2e5085b1441a42247fca7415fbe548770a23f696a5136",
+      "canonical_pixels_sha256": "ed623d877ebfc255c5572d08a639adae65f39e46cf75675b3d83c8ade40aba41"
+    },
+    {
+      "part": 25,
+      "x0": 0,
+      "y0": 400,
+      "dimensions": [
+        512,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part25.task.json",
+      "task_sha256": "cab901261005d67a659c2e550807f10eeb749db0225acbace61e60d339394c23",
+      "canonical_pixels_sha256": "36b3840a9dcb9f8be0d73a090aec6c429ead3c8ef557795a01191e838f2c2598"
+    },
+    {
+      "part": 26,
+      "x0": 0,
+      "y0": 416,
+      "dimensions": [
+        512,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part26.task.json",
+      "task_sha256": "1019f457ae1f1d4896d7df77c64b0043941defe87755819875977087c7a36d8c",
+      "canonical_pixels_sha256": "3fe418bc434d49268ec42077ed9171373fc17dc6ff7055a31bba5fcd7a5eddf9"
+    },
+    {
+      "part": 27,
+      "x0": 0,
+      "y0": 432,
+      "dimensions": [
+        512,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part27.task.json",
+      "task_sha256": "87541bf628df245e91420d8be6f071e0c8e9c631011199f0307c382293af3339",
+      "canonical_pixels_sha256": "4c6635d4b03f3496fc460788c74f9254d33ad8e25226104bbcc29c8ced90012a"
+    },
+    {
+      "part": 28,
+      "x0": 0,
+      "y0": 448,
+      "dimensions": [
+        512,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part28.task.json",
+      "task_sha256": "f48aba644d7864bfd1b1d52f6e772dfcdb2a0b4ead86019f5baef4fdcc969aba",
+      "canonical_pixels_sha256": "a0ad11ebdc006ff5a5111a1ea5f037b7baaae06426ea8b92dd2d5f8c28de2527"
+    },
+    {
+      "part": 29,
+      "x0": 0,
+      "y0": 464,
+      "dimensions": [
+        512,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part29.task.json",
+      "task_sha256": "ad01de75ed4e132106531b04077dadacb54dc002ef5793910462674c31f51bbe",
+      "canonical_pixels_sha256": "8f37b0e5f17bf349ef33604914596b74039f3ed197b1b19be7c3781fedd750e1"
+    },
+    {
+      "part": 30,
+      "x0": 0,
+      "y0": 480,
+      "dimensions": [
+        512,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part30.task.json",
+      "task_sha256": "36f5f096e0f2645e01812142a1073e3df5222a22a1e1bb89598347de1e5044d6",
+      "canonical_pixels_sha256": "0654e1e6e42b35cd3f43108f80899a353f6bb04dffb8ce95dbafd0c72a3f5104"
+    },
+    {
+      "part": 31,
+      "x0": 0,
+      "y0": 496,
+      "dimensions": [
+        512,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part31.task.json",
+      "task_sha256": "fad760f15fa697d50b9b44aba09586e64885eeefe2c3e1f69208134d0f8594ff",
+      "canonical_pixels_sha256": "7f83a2ec6201a2aa445bcc4529828ba75a802d0539d1994364906b91217f2504"
+    }
+  ],
+  "submitted": 0,
+  "production_admitted": false
+}

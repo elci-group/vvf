@@ -1,0 +1,828 @@
+[
+  {
+    "part": 0,
+    "x0": 0,
+    "y0": 0,
+    "dimensions": [
+      512,
+      16,
+      1
+    ],
+    "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part0.task.json",
+    "task_sha256": "c6d900d89eb6ef7784fda76ff1d4bee5ee6eedb50698129e6b76da408ce86265",
+    "canonical_pixels_sha256": "9285853c16511e90d3b453cc4d3c7252d593223837354d7fd6374e6ca654feb9",
+    "orientation": "horizontal",
+    "calls": 32,
+    "manifest": "docs/research/gbr-glm/results/p0-512-split32-20261214/part0.manifest.json",
+    "payload_sha256": "1b05e2df2c511c2c17c80fc2cbe8830d56a6896e082eba70e3151da62e77b3fc",
+    "request_id": "39428bef-642a-4c7d-91b7-b4058fa2bb9a",
+    "pipeline_status": "V2_exact",
+    "usage": {
+      "prompt_tokens": 832,
+      "completion_tokens": 1034,
+      "total_tokens": 1866,
+      "cost": 0.0006418,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0006418,
+        "upstream_inference_prompt_cost": 0.0001248,
+        "upstream_inference_completions_cost": 0.000517
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 364,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "transport_ns": 3010356846,
+    "attempt_index": 0,
+    "retry_of": null,
+    "admitted": false,
+    "measurement": {
+      "task_id": "periodic-512x16-x0-y0",
+      "pixels": 8192,
+      "matching_channels": 24576,
+      "total_channels": 24576,
+      "exact": true,
+      "execution_ns": 16630,
+      "reference_ns": 740045,
+      "comparison_ns": 39530,
+      "validation": "V2_full_canonical_decode",
+      "live_accelerator_eligible": false
+    }
+  },
+  {
+    "part": 1,
+    "x0": 0,
+    "y0": 16,
+    "dimensions": [
+      512,
+      16,
+      1
+    ],
+    "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part1.task.json",
+    "task_sha256": "e52e34fc476504b474da7658a188433f02557bada379b14d1bed1f2ace86e9ea",
+    "canonical_pixels_sha256": "759c7d43e660478a5cd95b2f81decc0b187e7968cc1eda30af6bdbb32696c5c9",
+    "orientation": "horizontal",
+    "calls": 32,
+    "manifest": "docs/research/gbr-glm/results/p0-512-split32-20261214/part1.manifest.json",
+    "payload_sha256": "40999a3b21dbeaa740bd7358823ce22406db1ce1c9158fe764390e5ccb2edaa7",
+    "request_id": "d86a2e1a-2dac-44f7-9f7c-037648153cdd",
+    "pipeline_status": "V2_exact",
+    "usage": {
+      "prompt_tokens": 832,
+      "completion_tokens": 1230,
+      "total_tokens": 2062,
+      "cost": 0.0007398,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0007398,
+        "upstream_inference_prompt_cost": 0.0001248,
+        "upstream_inference_completions_cost": 0.000615
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 560,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "transport_ns": 3584939789,
+    "attempt_index": 0,
+    "retry_of": null,
+    "admitted": false,
+    "measurement": {
+      "task_id": "periodic-512x16-x0-y16",
+      "pixels": 8192,
+      "matching_channels": 24576,
+      "total_channels": 24576,
+      "exact": true,
+      "execution_ns": 34263,
+      "reference_ns": 1733446,
+      "comparison_ns": 155300,
+      "validation": "V2_full_canonical_decode",
+      "live_accelerator_eligible": false
+    }
+  },
+  {
+    "part": 2,
+    "x0": 0,
+    "y0": 32,
+    "dimensions": [
+      512,
+      16,
+      1
+    ],
+    "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part2.task.json",
+    "task_sha256": "e6502552759566ecf4ea5736f41e91efffcb2cd938d22d080288661a5115596c",
+    "canonical_pixels_sha256": "dddaa4ed7ccbb95724a3cb3ddd4faa8a4a366d3a10db8aa6b7293df6d213e27c",
+    "orientation": "horizontal",
+    "calls": 32,
+    "manifest": "docs/research/gbr-glm/results/p0-512-split32-20261214/part2.manifest.json",
+    "payload_sha256": "eebf6ed5d225a46fbe191c996c7833e95082e18eefe8aa631fc968f94213774a",
+    "request_id": "f4958449-7b16-4ab1-9e88-d75a7fdd708b",
+    "pipeline_status": "V2_exact",
+    "usage": {
+      "prompt_tokens": 832,
+      "completion_tokens": 1184,
+      "total_tokens": 2016,
+      "cost": 0.0007168,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0007168,
+        "upstream_inference_prompt_cost": 0.0001248,
+        "upstream_inference_completions_cost": 0.000592
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 514,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "transport_ns": 3815818970,
+    "attempt_index": 0,
+    "retry_of": null,
+    "admitted": false,
+    "measurement": {
+      "task_id": "periodic-512x16-x0-y32",
+      "pixels": 8192,
+      "matching_channels": 24576,
+      "total_channels": 24576,
+      "exact": true,
+      "execution_ns": 33570,
+      "reference_ns": 1756425,
+      "comparison_ns": 77444,
+      "validation": "V2_full_canonical_decode",
+      "live_accelerator_eligible": false
+    }
+  },
+  {
+    "part": 3,
+    "x0": 0,
+    "y0": 48,
+    "dimensions": [
+      512,
+      16,
+      1
+    ],
+    "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part3.task.json",
+    "task_sha256": "839a22dd6a98d09f7fdc53d58145a7e6622000f825b8b501a2bde085ce0c6d73",
+    "canonical_pixels_sha256": "bb056d9903fba6396397c59e73718df540ab7b255c8b97c9227ca7beacd2ab53",
+    "orientation": "horizontal",
+    "calls": 32,
+    "manifest": "docs/research/gbr-glm/results/p0-512-split32-20261214/part3.manifest.json",
+    "payload_sha256": "9ac6ca66f059ad01792fd38bc12fda0d4b2c3ddeab36a762aa545e67e8ce0873",
+    "request_id": "ceeddafe-dfaf-4cd1-89f4-371b4049342b",
+    "pipeline_status": "V1_or_sandbox_rejected",
+    "usage": {
+      "prompt_tokens": 832,
+      "completion_tokens": 1543,
+      "total_tokens": 2375,
+      "cost": 0.0008963,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0008963,
+        "upstream_inference_prompt_cost": 0.0001248,
+        "upstream_inference_completions_cost": 0.0007715
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 674,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "transport_ns": 4134603884,
+    "attempt_index": 0,
+    "retry_of": null,
+    "admitted": false,
+    "measurement": null,
+    "replay_exit_code": 1
+  },
+  {
+    "part": 4,
+    "x0": 0,
+    "y0": 64,
+    "dimensions": [
+      512,
+      16,
+      1
+    ],
+    "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part4.task.json",
+    "task_sha256": "5552b70022e64bb67c828e2355c5afddffc85929572aab671e7f03446aef8c34",
+    "canonical_pixels_sha256": "97330f5ed064f8f8d6145fae3a85ff62d5efb5365331fce8f90460f7796fce41",
+    "orientation": "horizontal",
+    "calls": 32,
+    "manifest": "docs/research/gbr-glm/results/p0-512-split32-20261214/part4.manifest.json",
+    "payload_sha256": "b51dc61f58e967dcbff0f3bf26f1a3319ecbc622eaa62cc4b76d567cec79e526",
+    "request_id": "5f7c1ca1-fb8a-491e-b49b-2dcecbfa9a17",
+    "pipeline_status": "V2_mismatch",
+    "usage": {
+      "prompt_tokens": 832,
+      "completion_tokens": 4239,
+      "total_tokens": 5071,
+      "cost": 0.0022443,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0022443,
+        "upstream_inference_prompt_cost": 0.0001248,
+        "upstream_inference_completions_cost": 0.0021195
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 2949,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "transport_ns": 10819344473,
+    "attempt_index": 0,
+    "retry_of": null,
+    "admitted": false,
+    "measurement": {
+      "task_id": "periodic-512x16-x0-y64",
+      "pixels": 8192,
+      "matching_channels": 16896,
+      "total_channels": 24576,
+      "exact": false,
+      "execution_ns": 12579,
+      "reference_ns": 598259,
+      "comparison_ns": 34236,
+      "validation": "V2_full_canonical_decode",
+      "live_accelerator_eligible": false
+    }
+  },
+  {
+    "part": 5,
+    "x0": 0,
+    "y0": 80,
+    "dimensions": [
+      512,
+      16,
+      1
+    ],
+    "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part5.task.json",
+    "task_sha256": "c5839234abb024b545b7c487bec797eb111ed9b9d9bb3782dc388f2797b7e84e",
+    "canonical_pixels_sha256": "96f05cac91d7bd90147cdf9b1ad3d46c59b6a04bce8b9594a5c97f72d002e864",
+    "orientation": "horizontal",
+    "calls": 32,
+    "manifest": "docs/research/gbr-glm/results/p0-512-split32-20261214/part5.manifest.json",
+    "payload_sha256": "3374b4ff86c5eed3fd78af0becdfad69e595471b27756e969e71076dd96e59c8",
+    "request_id": "34802f15-a4ac-466e-aba2-47501bd84637",
+    "pipeline_status": "V2_mismatch",
+    "usage": {
+      "prompt_tokens": 832,
+      "completion_tokens": 3197,
+      "total_tokens": 4029,
+      "cost": 0.0017233,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0017233,
+        "upstream_inference_prompt_cost": 0.0001248,
+        "upstream_inference_completions_cost": 0.0015985
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1522,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "transport_ns": 7587239413,
+    "attempt_index": 0,
+    "retry_of": null,
+    "admitted": false,
+    "measurement": {
+      "task_id": "periodic-512x16-x0-y80",
+      "pixels": 8192,
+      "matching_channels": 16896,
+      "total_channels": 24576,
+      "exact": false,
+      "execution_ns": 39864,
+      "reference_ns": 1171781,
+      "comparison_ns": 75775,
+      "validation": "V2_full_canonical_decode",
+      "live_accelerator_eligible": false
+    }
+  },
+  {
+    "part": 6,
+    "x0": 0,
+    "y0": 96,
+    "dimensions": [
+      512,
+      16,
+      1
+    ],
+    "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part6.task.json",
+    "task_sha256": "6ff1263101f89c43b17a535ae00bc25c3a1c4713a5493f02fe149dd885a9ba1c",
+    "canonical_pixels_sha256": "1ce9e97337c42db20da7ae4de759caba60dffade2780bdc1e20bc40da6e3ace1",
+    "orientation": "horizontal",
+    "calls": 32,
+    "manifest": "docs/research/gbr-glm/results/p0-512-split32-20261214/part6.manifest.json",
+    "payload_sha256": "0613729ae3b8381e08fb4097f218142e11cb5ef969e06ce15f94ba0e7d2d638d",
+    "request_id": "40183572-5614-4783-8fd3-c14be558da4d",
+    "pipeline_status": "V2_exact",
+    "usage": {
+      "prompt_tokens": 832,
+      "completion_tokens": 1050,
+      "total_tokens": 1882,
+      "cost": 0.0006498,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0006498,
+        "upstream_inference_prompt_cost": 0.0001248,
+        "upstream_inference_completions_cost": 0.000525
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 380,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "transport_ns": 3382503400,
+    "attempt_index": 0,
+    "retry_of": null,
+    "admitted": false,
+    "measurement": {
+      "task_id": "periodic-512x16-x0-y96",
+      "pixels": 8192,
+      "matching_channels": 24576,
+      "total_channels": 24576,
+      "exact": true,
+      "execution_ns": 16809,
+      "reference_ns": 877594,
+      "comparison_ns": 75675,
+      "validation": "V2_full_canonical_decode",
+      "live_accelerator_eligible": false
+    }
+  },
+  {
+    "part": 7,
+    "x0": 0,
+    "y0": 112,
+    "dimensions": [
+      512,
+      16,
+      1
+    ],
+    "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part7.task.json",
+    "task_sha256": "229ab354423a022cdef217dd515da63250b614fdb3ed369aa4ca84da050dfb57",
+    "canonical_pixels_sha256": "f3a2ee9917b6033b5f177698ad3b42be922901d1cf6b32ad7835036e10073c65",
+    "orientation": "horizontal",
+    "calls": 32,
+    "manifest": "docs/research/gbr-glm/results/p0-512-split32-20261214/part7.manifest.json",
+    "payload_sha256": "73a718c5f0bfdafecd7818089ef6263443cc3e139bf26f0777ee90e9ea55e711",
+    "request_id": "81763579-99fb-4420-a98c-9aae6d1ce53b",
+    "pipeline_status": "V2_exact",
+    "usage": {
+      "prompt_tokens": 832,
+      "completion_tokens": 1316,
+      "total_tokens": 2148,
+      "cost": 0.0007828,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0007828,
+        "upstream_inference_prompt_cost": 0.0001248,
+        "upstream_inference_completions_cost": 0.000658
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 445,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "transport_ns": 3808906334,
+    "attempt_index": 0,
+    "retry_of": null,
+    "admitted": false,
+    "measurement": {
+      "task_id": "periodic-512x16-x0-y112",
+      "pixels": 8192,
+      "matching_channels": 24576,
+      "total_channels": 24576,
+      "exact": true,
+      "execution_ns": 52891,
+      "reference_ns": 1420845,
+      "comparison_ns": 75990,
+      "validation": "V2_full_canonical_decode",
+      "live_accelerator_eligible": false
+    }
+  },
+  {
+    "part": 8,
+    "x0": 0,
+    "y0": 128,
+    "dimensions": [
+      512,
+      16,
+      1
+    ],
+    "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part8.task.json",
+    "task_sha256": "5c04308411dd7943d90f92fd14d140725ccf8aee3b740ae0056330f1c2e673ef",
+    "canonical_pixels_sha256": "ed623d877ebfc255c5572d08a639adae65f39e46cf75675b3d83c8ade40aba41",
+    "orientation": "horizontal",
+    "calls": 32,
+    "manifest": "docs/research/gbr-glm/results/p0-512-split32-20261214/part8.manifest.json",
+    "payload_sha256": "1c744328ef6dbd90ca05d7b3ac8277f615406127bc410ecd7b6a280f8ac25afc",
+    "request_id": "176aaa1e-b960-4a67-8894-2dc58cc4d959",
+    "pipeline_status": "V2_exact",
+    "usage": {
+      "prompt_tokens": 832,
+      "completion_tokens": 1127,
+      "total_tokens": 1959,
+      "cost": 0.0006883,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0006883,
+        "upstream_inference_prompt_cost": 0.0001248,
+        "upstream_inference_completions_cost": 0.0005635
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 457,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "transport_ns": 3591142871,
+    "attempt_index": 0,
+    "retry_of": null,
+    "admitted": false,
+    "measurement": {
+      "task_id": "periodic-512x16-x0-y128",
+      "pixels": 8192,
+      "matching_channels": 24576,
+      "total_channels": 24576,
+      "exact": true,
+      "execution_ns": 16310,
+      "reference_ns": 990177,
+      "comparison_ns": 82068,
+      "validation": "V2_full_canonical_decode",
+      "live_accelerator_eligible": false
+    }
+  },
+  {
+    "part": 9,
+    "x0": 0,
+    "y0": 144,
+    "dimensions": [
+      512,
+      16,
+      1
+    ],
+    "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part9.task.json",
+    "task_sha256": "07c5d01f3a25f8f02e6b8b8b8acb2d19e0365cd331ddfacaae3db2a902e75e73",
+    "canonical_pixels_sha256": "36b3840a9dcb9f8be0d73a090aec6c429ead3c8ef557795a01191e838f2c2598",
+    "orientation": "horizontal",
+    "calls": 32,
+    "manifest": "docs/research/gbr-glm/results/p0-512-split32-20261214/part9.manifest.json",
+    "payload_sha256": "bd21732654937d26ea71e3e58d468e42b3b728f53f895b06ac469a90486a91f4",
+    "request_id": "84b265fd-4504-4067-914e-13c238833db3",
+    "pipeline_status": "V2_exact",
+    "usage": {
+      "prompt_tokens": 832,
+      "completion_tokens": 1310,
+      "total_tokens": 2142,
+      "cost": 0.0007798,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0007798,
+        "upstream_inference_prompt_cost": 0.0001248,
+        "upstream_inference_completions_cost": 0.000655
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 439,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "transport_ns": 3669294220,
+    "attempt_index": 0,
+    "retry_of": null,
+    "admitted": false,
+    "measurement": {
+      "task_id": "periodic-512x16-x0-y144",
+      "pixels": 8192,
+      "matching_channels": 24576,
+      "total_channels": 24576,
+      "exact": true,
+      "execution_ns": 49111,
+      "reference_ns": 1353018,
+      "comparison_ns": 117155,
+      "validation": "V2_full_canonical_decode",
+      "live_accelerator_eligible": false
+    }
+  },
+  {
+    "part": 10,
+    "x0": 0,
+    "y0": 160,
+    "dimensions": [
+      512,
+      16,
+      1
+    ],
+    "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part10.task.json",
+    "task_sha256": "a121f815beb6217c1d8d4e469c02b6a35d0a92a0017f1210c5188707179dc9ac",
+    "canonical_pixels_sha256": "3fe418bc434d49268ec42077ed9171373fc17dc6ff7055a31bba5fcd7a5eddf9",
+    "orientation": "horizontal",
+    "calls": 32,
+    "manifest": "docs/research/gbr-glm/results/p0-512-split32-20261214/part10.manifest.json",
+    "payload_sha256": "d3e7924bae7175afd2a666df6089391dc1e73eab0fd0f7590c867615496106cc",
+    "request_id": "fdbc0819-e786-4cc2-a73c-2d1fb898036f",
+    "pipeline_status": "V2_exact",
+    "usage": {
+      "prompt_tokens": 832,
+      "completion_tokens": 1368,
+      "total_tokens": 2200,
+      "cost": 0.0008088,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0008088,
+        "upstream_inference_prompt_cost": 0.0001248,
+        "upstream_inference_completions_cost": 0.000684
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 497,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "transport_ns": 3632844319,
+    "attempt_index": 0,
+    "retry_of": null,
+    "admitted": false,
+    "measurement": {
+      "task_id": "periodic-512x16-x0-y160",
+      "pixels": 8192,
+      "matching_channels": 24576,
+      "total_channels": 24576,
+      "exact": true,
+      "execution_ns": 31638,
+      "reference_ns": 911752,
+      "comparison_ns": 78967,
+      "validation": "V2_full_canonical_decode",
+      "live_accelerator_eligible": false
+    }
+  },
+  {
+    "part": 11,
+    "x0": 0,
+    "y0": 176,
+    "dimensions": [
+      512,
+      16,
+      1
+    ],
+    "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part11.task.json",
+    "task_sha256": "311df7660d8f32a2dd5569d3b440551cac6c4c9e4552c99317fca39caa4568d0",
+    "canonical_pixels_sha256": "4c6635d4b03f3496fc460788c74f9254d33ad8e25226104bbcc29c8ced90012a",
+    "orientation": "horizontal",
+    "calls": 32,
+    "manifest": "docs/research/gbr-glm/results/p0-512-split32-20261214/part11.manifest.json",
+    "payload_sha256": "6bcdb239d281a37c9f18a9e26a70014bcffbdef31cb33ee0f09adf645679d97c",
+    "request_id": "40bcffa6-d822-49b0-962b-be4e51a04297",
+    "pipeline_status": "V2_exact",
+    "usage": {
+      "prompt_tokens": 832,
+      "completion_tokens": 1265,
+      "total_tokens": 2097,
+      "cost": 0.0007573,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0007573,
+        "upstream_inference_prompt_cost": 0.0001248,
+        "upstream_inference_completions_cost": 0.0006325
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 392,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "transport_ns": 3370892848,
+    "attempt_index": 0,
+    "retry_of": null,
+    "admitted": false,
+    "measurement": {
+      "task_id": "periodic-512x16-x0-y176",
+      "pixels": 8192,
+      "matching_channels": 24576,
+      "total_channels": 24576,
+      "exact": true,
+      "execution_ns": 32521,
+      "reference_ns": 843504,
+      "comparison_ns": 81180,
+      "validation": "V2_full_canonical_decode",
+      "live_accelerator_eligible": false
+    }
+  },
+  {
+    "part": 12,
+    "x0": 0,
+    "y0": 192,
+    "dimensions": [
+      512,
+      16,
+      1
+    ],
+    "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part12.task.json",
+    "task_sha256": "de3c483e3ac7db60b8fb54d0841f0682e8559ece1b039025902f7266ac66f063",
+    "canonical_pixels_sha256": "a0ad11ebdc006ff5a5111a1ea5f037b7baaae06426ea8b92dd2d5f8c28de2527",
+    "orientation": "horizontal",
+    "calls": 32,
+    "manifest": "docs/research/gbr-glm/results/p0-512-split32-20261214/part12.manifest.json",
+    "payload_sha256": "bcbef43074c586be443f39673c023cc1b9be573057cfcec967df6d9b8d9e25d2",
+    "request_id": "ceed6cc6-e8fa-4f33-8655-aafdb36e4b70",
+    "pipeline_status": "V2_exact",
+    "usage": {
+      "prompt_tokens": 832,
+      "completion_tokens": 1333,
+      "total_tokens": 2165,
+      "cost": 0.0007913,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0007913,
+        "upstream_inference_prompt_cost": 0.0001248,
+        "upstream_inference_completions_cost": 0.0006665
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 660,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "transport_ns": 3844819816,
+    "attempt_index": 0,
+    "retry_of": null,
+    "admitted": false,
+    "measurement": {
+      "task_id": "periodic-512x16-x0-y192",
+      "pixels": 8192,
+      "matching_channels": 24576,
+      "total_channels": 24576,
+      "exact": true,
+      "execution_ns": 23157,
+      "reference_ns": 1217206,
+      "comparison_ns": 53621,
+      "validation": "V2_full_canonical_decode",
+      "live_accelerator_eligible": false
+    }
+  },
+  {
+    "part": 13,
+    "x0": 0,
+    "y0": 208,
+    "dimensions": [
+      512,
+      16,
+      1
+    ],
+    "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part13.task.json",
+    "task_sha256": "d67b32b4977856da291176734ffd41fc808be3a1dd68ddcc3c321c5c9efa2c0a",
+    "canonical_pixels_sha256": "8f37b0e5f17bf349ef33604914596b74039f3ed197b1b19be7c3781fedd750e1",
+    "orientation": "horizontal",
+    "calls": 32,
+    "manifest": "docs/research/gbr-glm/results/p0-512-split32-20261214/part13.manifest.json",
+    "payload_sha256": "6d629d541ab5714f5a06da937ebfaada1a06812203f71777c06b0b4a222bb672",
+    "request_id": "a04cbf8f-42e4-495d-9717-fb1df0d10877",
+    "pipeline_status": "V2_exact",
+    "usage": {
+      "prompt_tokens": 832,
+      "completion_tokens": 1096,
+      "total_tokens": 1928,
+      "cost": 0.0006728,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0006728,
+        "upstream_inference_prompt_cost": 0.0001248,
+        "upstream_inference_completions_cost": 0.000548
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 423,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "transport_ns": 3688177076,
+    "attempt_index": 0,
+    "retry_of": null,
+    "admitted": false,
+    "measurement": {
+      "task_id": "periodic-512x16-x0-y208",
+      "pixels": 8192,
+      "matching_channels": 24576,
+      "total_channels": 24576,
+      "exact": true,
+      "execution_ns": 16224,
+      "reference_ns": 858721,
+      "comparison_ns": 75700,
+      "validation": "V2_full_canonical_decode",
+      "live_accelerator_eligible": false
+    }
+  },
+  {
+    "part": 14,
+    "x0": 0,
+    "y0": 224,
+    "dimensions": [
+      512,
+      16,
+      1
+    ],
+    "task": "docs/research/gbr-glm/results/p0-512-split32-20261214/part14.task.json",
+    "task_sha256": "4d30692c3cc0a3e58317432e89177e05e23a1d7d35f073ecf1bce618d989284a",
+    "canonical_pixels_sha256": "0654e1e6e42b35cd3f43108f80899a353f6bb04dffb8ce95dbafd0c72a3f5104",
+    "orientation": "horizontal",
+    "calls": 32,
+    "manifest": "docs/research/gbr-glm/results/p0-512-split32-20261214/part14.manifest.json",
+    "payload_sha256": "81446dddfe0234f856f5a983050c11621cba9c4c8ca46633dfa365439759bf7d",
+    "request_id": "ce8ce133-3262-42c3-a93c-a25ac15c92de",
+    "pipeline_status": "request_failed",
+    "usage": null,
+    "transport_ns": 431129581,
+    "attempt_index": 0,
+    "retry_of": null,
+    "admitted": false
+  }
+]

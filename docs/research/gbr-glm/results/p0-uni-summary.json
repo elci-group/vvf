@@ -1,0 +1,101 @@
+{
+  "command": "uni --fail-under 80 --json .",
+  "exit_code": 1,
+  "generated_at": "2026-12-13T12:39:30.194094149+00:00",
+  "overall": {
+    "score": 67.51976947215043,
+    "grade": "D+",
+    "graded_tools": 9,
+    "total_tools": 17,
+    "weights": [
+      [
+        "amber",
+        1.0
+      ],
+      [
+        "chakra",
+        1.0
+      ],
+      [
+        "edwardian",
+        1.0
+      ],
+      [
+        "ferret",
+        1.0
+      ],
+      [
+        "fract",
+        1.0
+      ],
+      [
+        "lwoodz",
+        1.0
+      ],
+      [
+        "tempcheq",
+        1.0
+      ],
+      [
+        "viva-palestina",
+        1.0
+      ],
+      [
+        "wilder",
+        1.0
+      ]
+    ],
+    "provisional": true
+  },
+  "integrity": {
+    "status": "degraded",
+    "score": 92.85714285714286,
+    "grade": "A-",
+    "defects": []
+  },
+  "scope": "entire pre-existing dirty repository plus untracked P0 additions; not a baseline-vs-change comparison",
+  "notable_findings": [
+    {
+      "tool": "bart",
+      "status": "unavailable",
+      "score": null,
+      "summary": "known but not installed"
+    },
+    {
+      "tool": "edwardian",
+      "status": "fail",
+      "score": 56.0,
+      "summary": "Windows readiness 56/100 (BLOCKED), 84 blocker(s), 4/10 dimension(s) below 50, 414 finding(s), 342 remediation directive(s)"
+    },
+    {
+      "tool": "ferret",
+      "status": "fail",
+      "score": 52.0,
+      "summary": "20 review findings across 187 hunks: 0 critical, 4 major, 16 minor, 0 info"
+    },
+    {
+      "tool": "fract",
+      "status": "fail",
+      "score": 84.6530612244898,
+      "summary": "735 modules indexed: 1 excellent, 455 healthy, 276 warning, 3 critical"
+    },
+    {
+      "tool": "isopod",
+      "status": "fail",
+      "score": null,
+      "summary": "1/14 controls assessed (7.1% coverage): 0 pass, 0 warn, 1 fail, 13 unknown"
+    },
+    {
+      "tool": "tempcheq",
+      "status": "fail",
+      "score": 44.44444444444444,
+      "summary": "9 inference actions: 5 material deviations, 3 implicit/default temperatures"
+    },
+    {
+      "tool": "traci",
+      "status": "fail",
+      "score": null,
+      "summary": "657 files, 9377 observability diagnostics: 3962 critical, 4582 error-severity, 833 warning-severity, 0 info"
+    }
+  ]
+}

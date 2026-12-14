@@ -1,0 +1,118 @@
+[
+  {
+    "orientation": "horizontal",
+    "calls": 2,
+    "part": 0,
+    "x0": 0,
+    "y0": 0,
+    "dimensions": [
+      128,
+      64,
+      1
+    ],
+    "task": "docs/research/gbr-glm/results/p0-strip-orientation-20261214/horizontal-2/part0.task.json",
+    "manifest": "docs/research/gbr-glm/results/p0-strip-orientation-20261214/horizontal-2/part0.manifest.json",
+    "payload_sha256": "24f3b60feb961ea74cbeb3a78c0132b03347bcf43773f42f87df6d62115bca16",
+    "comparison_round": 1,
+    "request_id": "388b5112-e346-4edc-a2a7-db908f0f1ef7",
+    "pipeline_status": "V2_exact",
+    "usage": {
+      "prompt_tokens": 800,
+      "completion_tokens": 1742,
+      "total_tokens": 2542,
+      "cost": 0.000991,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.000991,
+        "upstream_inference_prompt_cost": 0.00012,
+        "upstream_inference_completions_cost": 0.000871
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 39,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "transport_ns": 4184318915,
+    "attempt_index": 0,
+    "retry_of": null,
+    "admitted": false,
+    "measurement": {
+      "task_id": "affine-128x64-x0-y0",
+      "pixels": 8192,
+      "matching_channels": 24576,
+      "total_channels": 24576,
+      "exact": true,
+      "execution_ns": 33809,
+      "reference_ns": 961597,
+      "comparison_ns": 82594,
+      "validation": "V2_full_canonical_decode",
+      "live_accelerator_eligible": false
+    },
+    "repeat": 1
+  },
+  {
+    "orientation": "horizontal",
+    "calls": 2,
+    "part": 1,
+    "x0": 0,
+    "y0": 64,
+    "dimensions": [
+      128,
+      64,
+      1
+    ],
+    "task": "docs/research/gbr-glm/results/p0-strip-orientation-20261214/horizontal-2/part1.task.json",
+    "manifest": "docs/research/gbr-glm/results/p0-strip-orientation-20261214/horizontal-2/part1.manifest.json",
+    "payload_sha256": "1896987f196b67ac66e41ffb7578b4c6294aa5839ec6fdbf406d7ef3a03198da",
+    "comparison_round": 1,
+    "request_id": "9caeacff-b3d7-45c0-8705-1ca3426d958c",
+    "pipeline_status": "V2_exact",
+    "usage": {
+      "prompt_tokens": 800,
+      "completion_tokens": 1765,
+      "total_tokens": 2565,
+      "cost": 0.0010025,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0010025,
+        "upstream_inference_prompt_cost": 0.00012,
+        "upstream_inference_completions_cost": 0.0008825
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 62,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "transport_ns": 4111164851,
+    "attempt_index": 0,
+    "retry_of": null,
+    "admitted": false,
+    "measurement": {
+      "task_id": "affine-128x64-x0-y64",
+      "pixels": 8192,
+      "matching_channels": 24576,
+      "total_channels": 24576,
+      "exact": true,
+      "execution_ns": 51865,
+      "reference_ns": 1688616,
+      "comparison_ns": 140075,
+      "validation": "V2_full_canonical_decode",
+      "live_accelerator_eligible": false
+    },
+    "repeat": 1
+  }
+]

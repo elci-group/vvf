@@ -1,0 +1,596 @@
+[
+  {
+    "operation": "response_retry",
+    "source_request_id": "bf34ccb4-08b2-42da-8186-0144e9b39cfd",
+    "task": "docs/research/gbr-glm/results/p0-doubled-and-retried-20261214/bf34ccb4-08b2-42da-8186-0144e9b39cfd/task.json",
+    "base": null,
+    "manifest": "docs/research/gbr-glm/results/p0-doubled-and-retried-20261214/bf34ccb4-08b2-42da-8186-0144e9b39cfd/manifest.json",
+    "key_name": "zai",
+    "representation": "r1",
+    "dimensions": [
+      2,
+      2,
+      1
+    ],
+    "payload_sha256": "f77a4a803c7d74d0cec6bce89f234945a53409de8f22c3229dfe47858de7e99f",
+    "request_id": "3c27f49b-a6ab-4478-8f3c-cd2626f8beae",
+    "pipeline_status": "request_failed",
+    "admitted": false,
+    "usage": null,
+    "transport_ns": 328720526,
+    "http_status": null,
+    "provider_error_code": null,
+    "network_error_type": "gaierror",
+    "network_errno": -2
+  },
+  {
+    "operation": "response_retry",
+    "source_request_id": "58e96e9c-5f38-47ea-969e-e8ade1114a56",
+    "task": "docs/research/gbr-glm/results/p0-doubled-and-retried-20261214/58e96e9c-5f38-47ea-969e-e8ade1114a56/task.json",
+    "base": null,
+    "manifest": "docs/research/gbr-glm/results/p0-doubled-and-retried-20261214/58e96e9c-5f38-47ea-969e-e8ade1114a56/manifest.json",
+    "key_name": "zai",
+    "representation": "r1",
+    "dimensions": [
+      2,
+      2,
+      1
+    ],
+    "payload_sha256": "dfc9e31f55f091fb179bf2e8041ec590c1a29fd8f5dd0ae6853f6ed70834e4ee",
+    "request_id": "eb6cc292-1efb-4c1e-a7cf-513c32c34f01",
+    "pipeline_status": "request_failed",
+    "admitted": false,
+    "usage": null,
+    "transport_ns": 453765691,
+    "http_status": null,
+    "provider_error_code": null,
+    "network_error_type": "gaierror",
+    "network_errno": -2
+  },
+  {
+    "operation": "spatial_double",
+    "source_request_id": "4f980533-a948-4ca2-9918-e28625d5b6ba",
+    "task": "docs/research/gbr-glm/results/p0-doubled-and-retried-20261214/4f980533-a948-4ca2-9918-e28625d5b6ba/task.json",
+    "base": null,
+    "manifest": "docs/research/gbr-glm/results/p0-doubled-and-retried-20261214/4f980533-a948-4ca2-9918-e28625d5b6ba/manifest.json",
+    "key_name": "openrouter",
+    "representation": "r1",
+    "dimensions": [
+      4,
+      4,
+      1
+    ],
+    "payload_sha256": "fa755b1e1610b3dfe2938baa01d4ecf3b2be8a05dd98c6b704bdf201cf506732",
+    "request_id": "1c658a0b-a50e-4d4f-83c4-90577f53d93d",
+    "pipeline_status": "V2_exact",
+    "admitted": false,
+    "usage": {
+      "prompt_tokens": 483,
+      "completion_tokens": 53,
+      "total_tokens": 536,
+      "cost": 9.895e-05,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 9.895e-05,
+        "upstream_inference_prompt_cost": 7.245e-05,
+        "upstream_inference_completions_cost": 2.65e-05
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "transport_ns": 878271590,
+    "http_status": null,
+    "provider_error_code": null,
+    "network_error_type": null,
+    "network_errno": null,
+    "measurement": {
+      "task_id": "constant-4x4-f1",
+      "pixels": 16,
+      "matching_channels": 48,
+      "total_channels": 48,
+      "exact": true,
+      "execution_ns": 909,
+      "reference_ns": 12274,
+      "comparison_ns": 332,
+      "validation": "V2_full_canonical_decode",
+      "live_accelerator_eligible": false
+    }
+  },
+  {
+    "operation": "spatial_double",
+    "source_request_id": "fd277585-3dcb-4b54-859f-3fa295275574",
+    "task": "docs/research/gbr-glm/results/p0-doubled-and-retried-20261214/fd277585-3dcb-4b54-859f-3fa295275574/task.json",
+    "base": null,
+    "manifest": "docs/research/gbr-glm/results/p0-doubled-and-retried-20261214/fd277585-3dcb-4b54-859f-3fa295275574/manifest.json",
+    "key_name": "openrouter",
+    "representation": "r1",
+    "dimensions": [
+      4,
+      4,
+      1
+    ],
+    "payload_sha256": "dc846ca90696e1e2923c5a3928beafdf9485a43fc20fa1476870564240de64a9",
+    "request_id": "32a96416-b4cb-4a0a-8fe2-174a857ab7e4",
+    "pipeline_status": "V2_exact",
+    "admitted": false,
+    "usage": {
+      "prompt_tokens": 875,
+      "completion_tokens": 53,
+      "total_tokens": 928,
+      "cost": 0.00015775,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00015775,
+        "upstream_inference_prompt_cost": 0.00013125,
+        "upstream_inference_completions_cost": 2.65e-05
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "transport_ns": 1021209654,
+    "http_status": null,
+    "provider_error_code": null,
+    "network_error_type": null,
+    "network_errno": null,
+    "measurement": {
+      "task_id": "constant-4x4-f1",
+      "pixels": 16,
+      "matching_channels": 48,
+      "total_channels": 48,
+      "exact": true,
+      "execution_ns": 1138,
+      "reference_ns": 15156,
+      "comparison_ns": 479,
+      "validation": "V2_full_canonical_decode",
+      "live_accelerator_eligible": false
+    }
+  },
+  {
+    "operation": "spatial_double",
+    "source_request_id": "f5282ca3-17a2-45f2-abac-236d576aa4f0",
+    "task": "docs/research/gbr-glm/results/p0-doubled-and-retried-20261214/f5282ca3-17a2-45f2-abac-236d576aa4f0/task.json",
+    "base": null,
+    "manifest": "docs/research/gbr-glm/results/p0-doubled-and-retried-20261214/f5282ca3-17a2-45f2-abac-236d576aa4f0/manifest.json",
+    "key_name": "openrouter",
+    "representation": "r0",
+    "dimensions": [
+      4,
+      4,
+      1
+    ],
+    "payload_sha256": "8f1cf8788f817ef9f9ed82b00d2220ea009e1c4876342136d294840e8ce9d741",
+    "request_id": "5926357a-0f99-455d-98e6-5b49c840420b",
+    "pipeline_status": "V2_exact",
+    "admitted": false,
+    "usage": {
+      "prompt_tokens": 547,
+      "completion_tokens": 133,
+      "total_tokens": 680,
+      "cost": 0.00014855,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00014855,
+        "upstream_inference_prompt_cost": 8.205e-05,
+        "upstream_inference_completions_cost": 6.65e-05
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "transport_ns": 1014216025,
+    "http_status": null,
+    "provider_error_code": null,
+    "network_error_type": null,
+    "network_errno": null,
+    "measurement": {
+      "task_id": "constant-4x4-f1",
+      "pixels": 16,
+      "matching_channels": 48,
+      "total_channels": 48,
+      "exact": true,
+      "execution_ns": 1077,
+      "reference_ns": 7877,
+      "comparison_ns": 386,
+      "validation": "V2_full_canonical_decode",
+      "live_accelerator_eligible": false
+    }
+  },
+  {
+    "operation": "spatial_double",
+    "source_request_id": "b5c7b148-b4ff-4ea5-a09a-00895d314e13",
+    "task": "docs/research/gbr-glm/results/p0-doubled-and-retried-20261214/b5c7b148-b4ff-4ea5-a09a-00895d314e13/task.json",
+    "base": "docs/research/gbr-glm/results/p0-doubled-and-retried-20261214/b5c7b148-b4ff-4ea5-a09a-00895d314e13/base.json",
+    "manifest": "docs/research/gbr-glm/results/p0-doubled-and-retried-20261214/b5c7b148-b4ff-4ea5-a09a-00895d314e13/manifest.json",
+    "key_name": "openrouter",
+    "representation": "r3",
+    "dimensions": [
+      4,
+      4,
+      1
+    ],
+    "payload_sha256": "1939d78336f5597e0ba65aa3d03eb5194e7a7b22b49baa3e7487f293cb426e6b",
+    "request_id": "aa05c84b-7138-41a3-8e7f-1aed769b5a4b",
+    "pipeline_status": "V2_exact",
+    "admitted": false,
+    "usage": {
+      "prompt_tokens": 737,
+      "completion_tokens": 89,
+      "total_tokens": 826,
+      "cost": 0.00015505,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00015505,
+        "upstream_inference_prompt_cost": 0.00011055,
+        "upstream_inference_completions_cost": 4.45e-05
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "transport_ns": 925509636,
+    "http_status": null,
+    "provider_error_code": null,
+    "network_error_type": null,
+    "network_errno": null,
+    "measurement": {
+      "task_id": "constant-4x4-f1",
+      "pixels": 16,
+      "matching_channels": 48,
+      "total_channels": 48,
+      "exact": true,
+      "execution_ns": 1444,
+      "reference_ns": 14405,
+      "comparison_ns": 522,
+      "validation": "V2_full_canonical_decode",
+      "live_accelerator_eligible": false
+    }
+  },
+  {
+    "operation": "response_retry",
+    "source_request_id": "fda777ef-8f9b-4623-b42f-ae7bce8296bc",
+    "task": "docs/research/gbr-glm/results/p0-doubled-and-retried-20261214/fda777ef-8f9b-4623-b42f-ae7bce8296bc/task.json",
+    "base": null,
+    "manifest": "docs/research/gbr-glm/results/p0-doubled-and-retried-20261214/fda777ef-8f9b-4623-b42f-ae7bce8296bc/manifest.json",
+    "key_name": "zai",
+    "representation": "r1",
+    "dimensions": [
+      2,
+      2,
+      1
+    ],
+    "payload_sha256": "b8e424af00c534097dd4f98d92c1cf0b6a6c4d562e2c1e353c6d508e4fc0db38",
+    "request_id": "66ccdb78-afeb-467d-b5a4-8aa5062df041",
+    "pipeline_status": "request_failed",
+    "admitted": false,
+    "usage": null,
+    "transport_ns": 346767964,
+    "http_status": null,
+    "provider_error_code": null,
+    "network_error_type": "gaierror",
+    "network_errno": -2
+  },
+  {
+    "operation": "spatial_double",
+    "source_request_id": "e5377bb0-708a-4015-8288-8bc8f70422ce",
+    "task": "docs/research/gbr-glm/results/p0-doubled-and-retried-20261214/e5377bb0-708a-4015-8288-8bc8f70422ce/task.json",
+    "base": null,
+    "manifest": "docs/research/gbr-glm/results/p0-doubled-and-retried-20261214/e5377bb0-708a-4015-8288-8bc8f70422ce/manifest.json",
+    "key_name": "openrouter",
+    "representation": "r0",
+    "dimensions": [
+      4,
+      4,
+      2
+    ],
+    "payload_sha256": "c63711e9f4cd2feaa2e2d0544e2c62b88db64cbea8804afef0e16e3ddb706b12",
+    "request_id": "43c55f06-dffd-4b22-a0d9-96ca2162e25d",
+    "pipeline_status": "V2_exact",
+    "admitted": false,
+    "usage": {
+      "prompt_tokens": 675,
+      "completion_tokens": 248,
+      "total_tokens": 923,
+      "cost": 0.00022525,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00022525,
+        "upstream_inference_prompt_cost": 0.00010125,
+        "upstream_inference_completions_cost": 0.000124
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 19,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "transport_ns": 1314488497,
+    "http_status": null,
+    "provider_error_code": null,
+    "network_error_type": null,
+    "network_errno": null,
+    "measurement": {
+      "task_id": "boundary-4x4-f2",
+      "pixels": 32,
+      "matching_channels": 96,
+      "total_channels": 96,
+      "exact": true,
+      "execution_ns": 861,
+      "reference_ns": 13253,
+      "comparison_ns": 455,
+      "validation": "V2_full_canonical_decode",
+      "live_accelerator_eligible": false
+    }
+  },
+  {
+    "operation": "spatial_double",
+    "source_request_id": "cd72b9b5-bcdb-4cab-92d1-65777ea6a312",
+    "task": "docs/research/gbr-glm/results/p0-doubled-and-retried-20261214/cd72b9b5-bcdb-4cab-92d1-65777ea6a312/task.json",
+    "base": "docs/research/gbr-glm/results/p0-doubled-and-retried-20261214/cd72b9b5-bcdb-4cab-92d1-65777ea6a312/base.json",
+    "manifest": "docs/research/gbr-glm/results/p0-doubled-and-retried-20261214/cd72b9b5-bcdb-4cab-92d1-65777ea6a312/manifest.json",
+    "key_name": "openrouter",
+    "representation": "r3",
+    "dimensions": [
+      4,
+      4,
+      2
+    ],
+    "payload_sha256": "9bbdf41dd5c5c370b8ca8de4e8c3fe8f9a7bb593fa04d7858a9995b25b15abca",
+    "request_id": "32ae18f5-9b16-47ab-b5f2-bff5d30f6d13",
+    "pipeline_status": "V2_exact",
+    "admitted": false,
+    "usage": {
+      "prompt_tokens": 965,
+      "completion_tokens": 139,
+      "total_tokens": 1104,
+      "cost": 0.00021425,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00021425,
+        "upstream_inference_prompt_cost": 0.00014475,
+        "upstream_inference_completions_cost": 6.95e-05
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 50,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "transport_ns": 1362470363,
+    "http_status": null,
+    "provider_error_code": null,
+    "network_error_type": null,
+    "network_errno": null,
+    "measurement": {
+      "task_id": "boundary-4x4-f2",
+      "pixels": 32,
+      "matching_channels": 96,
+      "total_channels": 96,
+      "exact": true,
+      "execution_ns": 844,
+      "reference_ns": 8925,
+      "comparison_ns": 476,
+      "validation": "V2_full_canonical_decode",
+      "live_accelerator_eligible": false
+    }
+  },
+  {
+    "operation": "spatial_double",
+    "source_request_id": "15a8a6cf-3ecf-4010-a5cf-4279380102a0",
+    "task": "docs/research/gbr-glm/results/p0-doubled-and-retried-20261214/15a8a6cf-3ecf-4010-a5cf-4279380102a0/task.json",
+    "base": null,
+    "manifest": "docs/research/gbr-glm/results/p0-doubled-and-retried-20261214/15a8a6cf-3ecf-4010-a5cf-4279380102a0/manifest.json",
+    "key_name": "openrouter",
+    "representation": "r1",
+    "dimensions": [
+      4,
+      4,
+      2
+    ],
+    "payload_sha256": "c1158f1768cedda0a81e130d718710414572ff69fdb61800d060115d686bac23",
+    "request_id": "8b6ee470-399c-481a-ab8d-9bc1fb45035e",
+    "pipeline_status": "V2_exact",
+    "admitted": false,
+    "usage": {
+      "prompt_tokens": 1056,
+      "completion_tokens": 120,
+      "total_tokens": 1176,
+      "cost": 0.0002184,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0002184,
+        "upstream_inference_prompt_cost": 0.0001584,
+        "upstream_inference_completions_cost": 6e-05
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 50,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "transport_ns": 1414864571,
+    "http_status": null,
+    "provider_error_code": null,
+    "network_error_type": null,
+    "network_errno": null,
+    "measurement": {
+      "task_id": "boundary-4x4-f2",
+      "pixels": 32,
+      "matching_channels": 96,
+      "total_channels": 96,
+      "exact": true,
+      "execution_ns": 956,
+      "reference_ns": 13538,
+      "comparison_ns": 481,
+      "validation": "V2_full_canonical_decode",
+      "live_accelerator_eligible": false
+    }
+  },
+  {
+    "operation": "spatial_double",
+    "source_request_id": "7c3dd651-48f4-4e04-93d1-adafb3aaa6f1",
+    "task": "docs/research/gbr-glm/results/p0-doubled-and-retried-20261214/7c3dd651-48f4-4e04-93d1-adafb3aaa6f1/task.json",
+    "base": null,
+    "manifest": "docs/research/gbr-glm/results/p0-doubled-and-retried-20261214/7c3dd651-48f4-4e04-93d1-adafb3aaa6f1/manifest.json",
+    "key_name": "openrouter",
+    "representation": "r1",
+    "dimensions": [
+      4,
+      4,
+      4
+    ],
+    "payload_sha256": "640aa595763d3ad12c576306ce702c6f946e4996debe277e9273b21271bf2eb5",
+    "request_id": "764515f7-05c1-491c-af97-e1ee47df415d",
+    "pipeline_status": "V2_mismatch",
+    "admitted": false,
+    "usage": {
+      "prompt_tokens": 1074,
+      "completion_tokens": 317,
+      "total_tokens": 1391,
+      "cost": 0.0003196,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0003196,
+        "upstream_inference_prompt_cost": 0.0001611,
+        "upstream_inference_completions_cost": 0.0001585
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 183,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "transport_ns": 1580028629,
+    "http_status": null,
+    "provider_error_code": null,
+    "network_error_type": null,
+    "network_errno": null,
+    "measurement": {
+      "task_id": "rounding-4x4-f4",
+      "pixels": 64,
+      "matching_channels": 176,
+      "total_channels": 192,
+      "exact": false,
+      "execution_ns": 1093,
+      "reference_ns": 15174,
+      "comparison_ns": 658,
+      "validation": "V2_full_canonical_decode",
+      "live_accelerator_eligible": false
+    }
+  },
+  {
+    "operation": "spatial_double",
+    "source_request_id": "6ced4de5-a8e4-4fe2-aac1-163a5fdf7d60",
+    "task": "docs/research/gbr-glm/results/p0-doubled-and-retried-20261214/6ced4de5-a8e4-4fe2-aac1-163a5fdf7d60/task.json",
+    "base": null,
+    "manifest": "docs/research/gbr-glm/results/p0-doubled-and-retried-20261214/6ced4de5-a8e4-4fe2-aac1-163a5fdf7d60/manifest.json",
+    "key_name": "openrouter",
+    "representation": "r0",
+    "dimensions": [
+      4,
+      4,
+      4
+    ],
+    "payload_sha256": "410990c0bb290292bd4d09d25e2878345e5294f169f8bf5e93d6323e1c84bdcb",
+    "request_id": "e891d17e-8343-47dd-bfb0-33f490f8ec53",
+    "pipeline_status": "V2_exact",
+    "admitted": false,
+    "usage": {
+      "prompt_tokens": 746,
+      "completion_tokens": 572,
+      "total_tokens": 1318,
+      "cost": 0.0003979,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0003979,
+        "upstream_inference_prompt_cost": 0.0001119,
+        "upstream_inference_completions_cost": 0.000286
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 118,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "transport_ns": 2133942781,
+    "http_status": null,
+    "provider_error_code": null,
+    "network_error_type": null,
+    "network_errno": null,
+    "measurement": {
+      "task_id": "rounding-4x4-f4",
+      "pixels": 64,
+      "matching_channels": 192,
+      "total_channels": 192,
+      "exact": true,
+      "execution_ns": 1028,
+      "reference_ns": 14626,
+      "comparison_ns": 678,
+      "validation": "V2_full_canonical_decode",
+      "live_accelerator_eligible": false
+    }
+  }
+]

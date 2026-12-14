@@ -1,0 +1,301 @@
+{
+  "classification": "prepared_not_submitted",
+  "model": "z-ai/glm-5.3-flash",
+  "provider": "Mistral via OpenRouter",
+  "requested_reasoning": "medium",
+  "effective_reasoning": "high",
+  "blocked_by": null,
+  "source": "https://docs.mistral.ai/inference/conversations/reasoning",
+  "parent_dimensions": [
+    256,
+    256,
+    1
+  ],
+  "calls": 16,
+  "orientation": "horizontal",
+  "representation": "r1",
+  "gradient": "RGB(x,y)=[x,y,255-x]",
+  "gradient_change_reason": "prior [x,y,x+y] exceeds RGB8 at 256x256",
+  "execution": "serial",
+  "retries": 0,
+  "reserved_before_usd": 20.25,
+  "planned_reservation_usd": 4,
+  "remaining_after_complete_plan_usd": 0.75,
+  "oracle_binary_sha256": "7b151aa37915ccd6e97a7d0ac693f11fcd1edb47b2992c62faa9c5951f7876bd",
+  "jobs": [
+    {
+      "part": 0,
+      "x0": 0,
+      "y0": 0,
+      "dimensions": [
+        256,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-256-split16-20261214/part0.task.json",
+      "task_sha256": "5021a40b61323a50745ac6b4d446dc514fa117218fc99b7e78d16ccf6bdb24d5",
+      "canonical_pixels_sha256": "1a21dd2ca90a970716e86468beccfa784b2c950d0b063cb0c62547d2de7d7787",
+      "orientation": "horizontal",
+      "calls": 16,
+      "manifest": "docs/research/gbr-glm/results/p0-256-split16-20261214/part0.manifest.json",
+      "payload_sha256": "70b507be9d45f6322cf56957ca492d7af91cfd0e645ef2e3dcf4db70ef0e9ff4"
+    },
+    {
+      "part": 1,
+      "x0": 0,
+      "y0": 16,
+      "dimensions": [
+        256,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-256-split16-20261214/part1.task.json",
+      "task_sha256": "6fa82b1b69748e16ba0ffdffda0b9e126fef46df7b64709435b5b55e7eb2a21a",
+      "canonical_pixels_sha256": "7a280298d2e8e8b68e4ca53f9fedaccb97301e3312be99e383b07684bb050aec",
+      "orientation": "horizontal",
+      "calls": 16,
+      "manifest": "docs/research/gbr-glm/results/p0-256-split16-20261214/part1.manifest.json",
+      "payload_sha256": "5177e1302922359913a969dbb8fad04facef0e0adf453d453db52aab0068e8df"
+    },
+    {
+      "part": 2,
+      "x0": 0,
+      "y0": 32,
+      "dimensions": [
+        256,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-256-split16-20261214/part2.task.json",
+      "task_sha256": "893f0007c936bf999907d6d62ce6fe4f8d26938986effbdd32b641744b62e24e",
+      "canonical_pixels_sha256": "9b945cf73648ac65d7a288b15ee466c62786089b31dbe45c0c13a72d1f875ac7",
+      "orientation": "horizontal",
+      "calls": 16,
+      "manifest": "docs/research/gbr-glm/results/p0-256-split16-20261214/part2.manifest.json",
+      "payload_sha256": "fccc73205068da9f0a7ac51bc3bfa67bbcf45347ca6da505609203f26a9c3f5a"
+    },
+    {
+      "part": 3,
+      "x0": 0,
+      "y0": 48,
+      "dimensions": [
+        256,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-256-split16-20261214/part3.task.json",
+      "task_sha256": "4474cff32de33330f23efbc5be95a85c37d08e40ea2cc6683c70e0625f9786e7",
+      "canonical_pixels_sha256": "dbf0f812c166f00c47f46184808ceac7b7f40c620080d47b9dd4b1e2b6c6a195",
+      "orientation": "horizontal",
+      "calls": 16,
+      "manifest": "docs/research/gbr-glm/results/p0-256-split16-20261214/part3.manifest.json",
+      "payload_sha256": "db89aa887100cc2085747ce0e7d1b622b0843786e744ab39f53e9d95c4f2dd5a"
+    },
+    {
+      "part": 4,
+      "x0": 0,
+      "y0": 64,
+      "dimensions": [
+        256,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-256-split16-20261214/part4.task.json",
+      "task_sha256": "c323226b69b69831dbaa762c0f93c1a9efced2854d3d0c8e27b054530877775e",
+      "canonical_pixels_sha256": "68230e5e9435e9aacfa1b4ec662de004daffc18ff7117a302109eb453bc02d76",
+      "orientation": "horizontal",
+      "calls": 16,
+      "manifest": "docs/research/gbr-glm/results/p0-256-split16-20261214/part4.manifest.json",
+      "payload_sha256": "30af3d16a3de069e70f7c0302092db694de403c07f33ad67bcfd32a6a38b755a"
+    },
+    {
+      "part": 5,
+      "x0": 0,
+      "y0": 80,
+      "dimensions": [
+        256,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-256-split16-20261214/part5.task.json",
+      "task_sha256": "fbfcee3468ac1ffa9abe5d2d4430685fc512f9abf380b0bf0886a2985d051aed",
+      "canonical_pixels_sha256": "6bd1b6c940b63e3237a9be3ed2b4675e7b9f632a253bcacdcfba1a0cc14ad0f4",
+      "orientation": "horizontal",
+      "calls": 16,
+      "manifest": "docs/research/gbr-glm/results/p0-256-split16-20261214/part5.manifest.json",
+      "payload_sha256": "6952baf0ef6af9ca3e039442c484619f25b29fc4ea92dc776940a6f3ea5ddf04"
+    },
+    {
+      "part": 6,
+      "x0": 0,
+      "y0": 96,
+      "dimensions": [
+        256,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-256-split16-20261214/part6.task.json",
+      "task_sha256": "c1f094e0e5a3f948fdd5aeacc86c93b6f874d68b11a9e6922aa8b34c89d1d4a0",
+      "canonical_pixels_sha256": "3700363676215531795f30dedcf4657ab3d795c72c8b65750d3e61a0e04107e6",
+      "orientation": "horizontal",
+      "calls": 16,
+      "manifest": "docs/research/gbr-glm/results/p0-256-split16-20261214/part6.manifest.json",
+      "payload_sha256": "b9bad008728f254421bf13a071fa5febe74d99ec462f6bb335e31c54f9216aab"
+    },
+    {
+      "part": 7,
+      "x0": 0,
+      "y0": 112,
+      "dimensions": [
+        256,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-256-split16-20261214/part7.task.json",
+      "task_sha256": "3100f7cb390df14c68540e5123e4792dbc198b1473b6e0226077551519ea74ab",
+      "canonical_pixels_sha256": "0cf43ade6f1f32c87a5aea200982d8f4ec08c19c3f2b7fa04941e4f110448d7f",
+      "orientation": "horizontal",
+      "calls": 16,
+      "manifest": "docs/research/gbr-glm/results/p0-256-split16-20261214/part7.manifest.json",
+      "payload_sha256": "b20bfec37fcc1fcab589c514480a087f471082e8198864b151a04483e5d7b0c5"
+    },
+    {
+      "part": 8,
+      "x0": 0,
+      "y0": 128,
+      "dimensions": [
+        256,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-256-split16-20261214/part8.task.json",
+      "task_sha256": "77f8bc34ae21ccbf0fc08bbe1eb4417082b31820ec8ee664c826c0faeedd5067",
+      "canonical_pixels_sha256": "4bdef46dcb8c2e11fc423234160c95ff2d9cc35053bd421ae0acf7b0fb98a1c3",
+      "orientation": "horizontal",
+      "calls": 16,
+      "manifest": "docs/research/gbr-glm/results/p0-256-split16-20261214/part8.manifest.json",
+      "payload_sha256": "bfe13e9b7131c17516edfca9b58ad05aa8d1972d6970bad3dfa3a193d7f03de3"
+    },
+    {
+      "part": 9,
+      "x0": 0,
+      "y0": 144,
+      "dimensions": [
+        256,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-256-split16-20261214/part9.task.json",
+      "task_sha256": "6dcb2adfe78c7d99c47b3b9bb8aaff4af99383c6a69c8439368851991a895615",
+      "canonical_pixels_sha256": "76a179aa47c8989c70617ade0c5f45e1dd00473fc2806422b397455987d6e4cc",
+      "orientation": "horizontal",
+      "calls": 16,
+      "manifest": "docs/research/gbr-glm/results/p0-256-split16-20261214/part9.manifest.json",
+      "payload_sha256": "1f9a795439a00dde557984df751be05fbb5dbc8d6477a0875fdfc2d32fb65cb0"
+    },
+    {
+      "part": 10,
+      "x0": 0,
+      "y0": 160,
+      "dimensions": [
+        256,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-256-split16-20261214/part10.task.json",
+      "task_sha256": "afb5b9676d775dad5e5eb104a5e81e713766c612c775c81bd7200393525d6258",
+      "canonical_pixels_sha256": "d72763bffabe159bacece260aa25af233788a7c5d1942713d468838d724ab101",
+      "orientation": "horizontal",
+      "calls": 16,
+      "manifest": "docs/research/gbr-glm/results/p0-256-split16-20261214/part10.manifest.json",
+      "payload_sha256": "8d21f0b56b28ebf6f58870ae057b23ea831e00ea7a511888843fb6b9cef0676b"
+    },
+    {
+      "part": 11,
+      "x0": 0,
+      "y0": 176,
+      "dimensions": [
+        256,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-256-split16-20261214/part11.task.json",
+      "task_sha256": "392bb43d0d132485d9a2e97d577d2c4c0e7919936ac57ed124a5d1208b996fb5",
+      "canonical_pixels_sha256": "841af05c751bec78b7293e1092636e30c8e5eab86d61cd2351de22446a41a1eb",
+      "orientation": "horizontal",
+      "calls": 16,
+      "manifest": "docs/research/gbr-glm/results/p0-256-split16-20261214/part11.manifest.json",
+      "payload_sha256": "ef0b384c78809dc7065fe2720b0db14f0d5e4c82243bda78d22e7ed001eb42e6"
+    },
+    {
+      "part": 12,
+      "x0": 0,
+      "y0": 192,
+      "dimensions": [
+        256,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-256-split16-20261214/part12.task.json",
+      "task_sha256": "1aefbfb43e777fea23016886622ad33b8d6b92ddf561c9fa8ddb0ebc0cfcc47f",
+      "canonical_pixels_sha256": "fa0a0d4b833acb71a6fe243b891855189291260b9914621423ac06c2b4fb5db6",
+      "orientation": "horizontal",
+      "calls": 16,
+      "manifest": "docs/research/gbr-glm/results/p0-256-split16-20261214/part12.manifest.json",
+      "payload_sha256": "76f2208dd6b6f131620f2897b6110a91752c6e03be7fdbbc8aa6496f67eb5af6"
+    },
+    {
+      "part": 13,
+      "x0": 0,
+      "y0": 208,
+      "dimensions": [
+        256,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-256-split16-20261214/part13.task.json",
+      "task_sha256": "3989f9ca7e0e997a18b104e89921ee0dc1e2f4528bf3b099038368336bcab639",
+      "canonical_pixels_sha256": "8088b0eba063ea31efb7aa8ff5125e678ef0ed18e1748c2e12d40353cc6bf728",
+      "orientation": "horizontal",
+      "calls": 16,
+      "manifest": "docs/research/gbr-glm/results/p0-256-split16-20261214/part13.manifest.json",
+      "payload_sha256": "c63adc78f5dfe790c8b52f19143199d7712bcdcd3261fc3f23479b12d9ae8559"
+    },
+    {
+      "part": 14,
+      "x0": 0,
+      "y0": 224,
+      "dimensions": [
+        256,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-256-split16-20261214/part14.task.json",
+      "task_sha256": "bc3c13a54ec9c4ba1c27a166e7b51aa9af75ffa379c98e3212a6cda5328be524",
+      "canonical_pixels_sha256": "3a52ecea520c21ae3203791f5dd43d6a2b627a21189983ec22bc4ca038359f44",
+      "orientation": "horizontal",
+      "calls": 16,
+      "manifest": "docs/research/gbr-glm/results/p0-256-split16-20261214/part14.manifest.json",
+      "payload_sha256": "66e0c9601de9954470e736326b160a0c8462ce7dfa04b7507ef0cf2693f660eb"
+    },
+    {
+      "part": 15,
+      "x0": 0,
+      "y0": 240,
+      "dimensions": [
+        256,
+        16,
+        1
+      ],
+      "task": "docs/research/gbr-glm/results/p0-256-split16-20261214/part15.task.json",
+      "task_sha256": "887081a75d806a2b24cf39e5174ead81cc1478b4ebb319cd5d68c24359c42902",
+      "canonical_pixels_sha256": "6e4c361a392ec96cd2679aec2c0219c222d4d2090d9af0d864bc83615b0265cf",
+      "orientation": "horizontal",
+      "calls": 16,
+      "manifest": "docs/research/gbr-glm/results/p0-256-split16-20261214/part15.manifest.json",
+      "payload_sha256": "7dc122e522a36569926d1c140c7763e32808467f359882dc2835d0a95829605a"
+    }
+  ],
+  "submitted": 0,
+  "production_admitted": false
+}

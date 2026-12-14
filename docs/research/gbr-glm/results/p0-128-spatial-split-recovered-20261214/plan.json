@@ -1,0 +1,58 @@
+[
+  {
+    "calls": 4,
+    "part": 0,
+    "y0": 0,
+    "dimensions": [
+      128,
+      32,
+      1
+    ],
+    "task": "docs/research/gbr-glm/results/p0-128-spatial-split-recovered-20261214/4-calls/part0.task.json",
+    "manifest": "docs/research/gbr-glm/results/p0-128-spatial-split-recovered-20261214/4-calls/part0.manifest.json",
+    "request_bytes": 5244,
+    "payload_sha256": "21e6fb0b270b65c336ac38b7cc094026f7c92235de75603e4cd637ae19c5c995"
+  },
+  {
+    "calls": 4,
+    "part": 1,
+    "y0": 32,
+    "dimensions": [
+      128,
+      32,
+      1
+    ],
+    "task": "docs/research/gbr-glm/results/p0-128-spatial-split-recovered-20261214/4-calls/part1.task.json",
+    "manifest": "docs/research/gbr-glm/results/p0-128-spatial-split-recovered-20261214/4-calls/part1.manifest.json",
+    "request_bytes": 5249,
+    "payload_sha256": "ddad6788f5c1ee00864bb1f3fb6ab4b547aefef7cfe7d87f3290bfb9324d6f66"
+  },
+  {
+    "calls": 4,
+    "part": 2,
+    "y0": 64,
+    "dimensions": [
+      128,
+      32,
+      1
+    ],
+    "task": "docs/research/gbr-glm/results/p0-128-spatial-split-recovered-20261214/4-calls/part2.task.json",
+    "manifest": "docs/research/gbr-glm/results/p0-128-spatial-split-recovered-20261214/4-calls/part2.manifest.json",
+    "request_bytes": 5249,
+    "payload_sha256": "8d7d46e35b13d98b77030874eaab1fde09ad5aa57411feb7da0f28e18e057b45"
+  },
+  {
+    "calls": 4,
+    "part": 3,
+    "y0": 96,
+    "dimensions": [
+      128,
+      32,
+      1
+    ],
+    "task": "docs/research/gbr-glm/results/p0-128-spatial-split-recovered-20261214/4-calls/part3.task.json",
+    "manifest": "docs/research/gbr-glm/results/p0-128-spatial-split-recovered-20261214/4-calls/part3.manifest.json",
+    "request_bytes": 5249,
+    "payload_sha256": "f3ba8b06607ea90c947f1cac91fd0ebe2e17bb6e097d998c7947cc480e81984a"
+  }
+]

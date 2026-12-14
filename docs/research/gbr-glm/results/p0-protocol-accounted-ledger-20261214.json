@@ -1,0 +1,1072 @@
+{
+  "programme": "VVF-GBR-002",
+  "classification": "mixed_protocol_development_not_reliability_evidence",
+  "attempts": 18,
+  "status_counts": {
+    "request_failed": 5,
+    "V1_or_sandbox_rejected": 2,
+    "V2_exact": 9,
+    "V2_mismatch": 2
+  },
+  "known_provider_reported_cost_usd": "0.00167730",
+  "attempts_with_unknown_cost": 7,
+  "complete_invoice_total_usd": null,
+  "generation_accounting_records": 11,
+  "generation_accounting_reported_total_usd": "0.00167730",
+  "reserved_usd": "4.50",
+  "reservation_budget_remaining_usd": "20.50",
+  "missing_final_records": [],
+  "g0_complete": false,
+  "production_admitted": false,
+  "note": "Reasoning tokens are a subset of completion tokens where reported; never charged twice. Known cost includes rejected candidates. Unknown cost is not zero.",
+  "records": [
+    {
+      "request_id": "bf34ccb4-08b2-42da-8186-0144e9b39cfd",
+      "started_unix_ns": 1797166356172251206,
+      "model": "glm-5.3-flash",
+      "provider": "Z.ai",
+      "response_contract": "legacy",
+      "structured_json": false,
+      "task_id": "constant-2x2-f1",
+      "dimensions": [
+        2,
+        2,
+        1
+      ],
+      "representation": "r1",
+      "pipeline_status": "request_failed",
+      "usage": null,
+      "reported_cost_usd": null,
+      "transport_ns": null,
+      "end_to_end_ns": 19424608,
+      "error_type": "URLError",
+      "http_status": null,
+      "provider_error_code": null,
+      "network_error_type": null,
+      "network_errno": null,
+      "measurement": null,
+      "request_sha256": "f77a4a803c7d74d0cec6bce89f234945a53409de8f22c3229dfe47858de7e99f",
+      "generation_accounting": null,
+      "candidate_sha256": null,
+      "admitted": false
+    },
+    {
+      "request_id": "c75c51ca-b560-480f-b248-9992118d251f",
+      "started_unix_ns": 1797166685210176932,
+      "model": "glm-5.3-flash",
+      "provider": "Z.ai",
+      "response_contract": "legacy",
+      "structured_json": false,
+      "task_id": "constant-2x2-f1",
+      "dimensions": [
+        2,
+        2,
+        1
+      ],
+      "representation": "r1",
+      "pipeline_status": "request_failed",
+      "usage": null,
+      "reported_cost_usd": null,
+      "transport_ns": null,
+      "end_to_end_ns": 1581317529,
+      "error_type": "HTTPError",
+      "http_status": 429,
+      "provider_error_code": null,
+      "network_error_type": null,
+      "network_errno": null,
+      "measurement": null,
+      "request_sha256": "f77a4a803c7d74d0cec6bce89f234945a53409de8f22c3229dfe47858de7e99f",
+      "generation_accounting": null,
+      "candidate_sha256": null,
+      "admitted": false
+    },
+    {
+      "request_id": "58e96e9c-5f38-47ea-969e-e8ade1114a56",
+      "started_unix_ns": 1797187330351705768,
+      "model": "glm-4.7-flash",
+      "provider": "Z.ai",
+      "response_contract": "legacy",
+      "structured_json": false,
+      "task_id": "constant-2x2-f1",
+      "dimensions": [
+        2,
+        2,
+        1
+      ],
+      "representation": "r1",
+      "pipeline_status": "request_failed",
+      "usage": null,
+      "reported_cost_usd": null,
+      "transport_ns": 306400274,
+      "end_to_end_ns": 306530803,
+      "error_type": "URLError",
+      "http_status": null,
+      "provider_error_code": null,
+      "network_error_type": null,
+      "network_errno": null,
+      "measurement": null,
+      "request_sha256": "dfc9e31f55f091fb179bf2e8041ec590c1a29fd8f5dd0ae6853f6ed70834e4ee",
+      "generation_accounting": null,
+      "candidate_sha256": null,
+      "admitted": false
+    },
+    {
+      "request_id": "6e63e611-918d-4860-9d19-dc1af9906f3c",
+      "started_unix_ns": 1797187382638363772,
+      "model": "glm-4.7-flash",
+      "provider": "Z.ai",
+      "response_contract": "legacy",
+      "structured_json": false,
+      "task_id": "constant-2x2-f1",
+      "dimensions": [
+        2,
+        2,
+        1
+      ],
+      "representation": "r1",
+      "pipeline_status": "V1_or_sandbox_rejected",
+      "usage": {
+        "completion_tokens": 101,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 320,
+        "prompt_tokens_details": {
+          "cached_tokens": 3
+        },
+        "total_tokens": 421
+      },
+      "reported_cost_usd": null,
+      "transport_ns": 2869279762,
+      "end_to_end_ns": 2869537312,
+      "error_type": null,
+      "http_status": null,
+      "provider_error_code": null,
+      "network_error_type": null,
+      "network_errno": null,
+      "measurement": null,
+      "request_sha256": "dfc9e31f55f091fb179bf2e8041ec590c1a29fd8f5dd0ae6853f6ed70834e4ee",
+      "generation_accounting": null,
+      "candidate_sha256": "d954fedab4bccca0654b4f04d66df31fc866e709f2bc865239993dedcd7be139",
+      "admitted": false
+    },
+    {
+      "request_id": "ce81b01a-2e1b-480b-9446-de5fa676dc61",
+      "started_unix_ns": 1797187437251816661,
+      "model": "glm-4.7-flash",
+      "provider": "Z.ai",
+      "response_contract": "legacy",
+      "structured_json": true,
+      "task_id": "constant-2x2-f1",
+      "dimensions": [
+        2,
+        2,
+        1
+      ],
+      "representation": "r1",
+      "pipeline_status": "V1_or_sandbox_rejected",
+      "usage": {
+        "completion_tokens": 59,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 379,
+        "prompt_tokens_details": {
+          "cached_tokens": 3
+        },
+        "total_tokens": 438
+      },
+      "reported_cost_usd": null,
+      "transport_ns": 2205708201,
+      "end_to_end_ns": 2206400511,
+      "error_type": null,
+      "http_status": null,
+      "provider_error_code": null,
+      "network_error_type": null,
+      "network_errno": null,
+      "measurement": null,
+      "request_sha256": "1e28dd9864b7ab3a18d9471cb5f6ac30d59d1c119ddf80f92cf876a22fa21935",
+      "generation_accounting": null,
+      "candidate_sha256": "a23accdcc24ff25004f03ed977ca657a25fd69770871d5a957598e49e7d3df00",
+      "admitted": false
+    },
+    {
+      "request_id": "4f980533-a948-4ca2-9918-e28625d5b6ba",
+      "started_unix_ns": 1797187508087696811,
+      "model": "z-ai/glm-5.3-flash",
+      "provider": "Mistral via OpenRouter",
+      "response_contract": "legacy",
+      "structured_json": true,
+      "task_id": "constant-2x2-f1",
+      "dimensions": [
+        2,
+        2,
+        1
+      ],
+      "representation": "r1",
+      "pipeline_status": "V2_exact",
+      "usage": {
+        "prompt_tokens": 327,
+        "completion_tokens": 53,
+        "total_tokens": 380,
+        "cost": 7.555e-05,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 7.555e-05,
+          "upstream_inference_prompt_cost": 4.905e-05,
+          "upstream_inference_completions_cost": 2.65e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "reported_cost_usd": 7.555e-05,
+      "transport_ns": 1789590555,
+      "end_to_end_ns": 1790191548,
+      "error_type": null,
+      "http_status": null,
+      "provider_error_code": null,
+      "network_error_type": null,
+      "network_errno": null,
+      "measurement": {
+        "task_id": "constant-2x2-f1",
+        "pixels": 4,
+        "matching_channels": 12,
+        "total_channels": 12,
+        "exact": true,
+        "execution_ns": 486,
+        "reference_ns": 3957,
+        "comparison_ns": 142,
+        "validation": "V2_full_canonical_decode",
+        "live_accelerator_eligible": false,
+        "request_id": "4f980533-a948-4ca2-9918-e28625d5b6ba",
+        "v1_pass": true,
+        "v2_pass": true,
+        "admitted": false
+      },
+      "request_sha256": "c89bb11344222a37f4c0b1971aaf78aac5caaaa70a5943497e656a98ecb8dff9",
+      "generation_accounting": {
+        "model": "z-ai/glm-5.3-flash-20260826",
+        "provider_name": "Mistral",
+        "total_cost": 7.555e-05,
+        "native_tokens_prompt": 327,
+        "native_tokens_completion": 53,
+        "native_tokens_reasoning": 0,
+        "tokens_prompt": 301,
+        "tokens_completion": 36,
+        "latency": 418,
+        "generation_time": 542
+      },
+      "candidate_sha256": "4f54066f7bc9e1b4f1a903f1177e4a03d0f0b61f70f21b4d751a438792ffa52c",
+      "admitted": false
+    },
+    {
+      "request_id": "fd277585-3dcb-4b54-859f-3fa295275574",
+      "started_unix_ns": 1797195308088101416,
+      "model": "z-ai/glm-5.3-flash",
+      "provider": "Mistral via OpenRouter",
+      "response_contract": "schema_v1",
+      "structured_json": true,
+      "task_id": "constant-2x2-f1",
+      "dimensions": [
+        2,
+        2,
+        1
+      ],
+      "representation": "r1",
+      "pipeline_status": "V2_exact",
+      "usage": {
+        "prompt_tokens": 719,
+        "completion_tokens": 53,
+        "total_tokens": 772,
+        "cost": 0.00013435,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00013435,
+          "upstream_inference_prompt_cost": 0.00010785,
+          "upstream_inference_completions_cost": 2.65e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "reported_cost_usd": 0.00013435,
+      "transport_ns": 1230530232,
+      "end_to_end_ns": 1231020212,
+      "error_type": null,
+      "http_status": null,
+      "provider_error_code": null,
+      "network_error_type": null,
+      "network_errno": null,
+      "measurement": {
+        "task_id": "constant-2x2-f1",
+        "pixels": 4,
+        "matching_channels": 12,
+        "total_channels": 12,
+        "exact": true,
+        "execution_ns": 856,
+        "reference_ns": 11572,
+        "comparison_ns": 279,
+        "validation": "V2_full_canonical_decode",
+        "live_accelerator_eligible": false
+      },
+      "request_sha256": "ab0f12205b5fbb9de2c5f1169ea9b68c8a61a9effd0d2363419316f02be1c19e",
+      "generation_accounting": {
+        "model": "z-ai/glm-5.3-flash-20260826",
+        "provider_name": "Mistral",
+        "total_cost": 0.00013435,
+        "native_tokens_prompt": 719,
+        "native_tokens_completion": 53,
+        "native_tokens_reasoning": 0,
+        "tokens_prompt": 681,
+        "tokens_completion": 36,
+        "latency": 552,
+        "generation_time": 649
+      },
+      "candidate_sha256": "4f54066f7bc9e1b4f1a903f1177e4a03d0f0b61f70f21b4d751a438792ffa52c",
+      "admitted": false
+    },
+    {
+      "request_id": "f5282ca3-17a2-45f2-abac-236d576aa4f0",
+      "started_unix_ns": 1797195310097319272,
+      "model": "z-ai/glm-5.3-flash",
+      "provider": "Mistral via OpenRouter",
+      "response_contract": "schema_v1",
+      "structured_json": true,
+      "task_id": "constant-2x2-f1",
+      "dimensions": [
+        2,
+        2,
+        1
+      ],
+      "representation": "r0",
+      "pipeline_status": "V2_exact",
+      "usage": {
+        "prompt_tokens": 391,
+        "completion_tokens": 61,
+        "total_tokens": 452,
+        "cost": 8.915e-05,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 8.915e-05,
+          "upstream_inference_prompt_cost": 5.865e-05,
+          "upstream_inference_completions_cost": 3.05e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "reported_cost_usd": 8.915e-05,
+      "transport_ns": 960490639,
+      "end_to_end_ns": 960881043,
+      "error_type": null,
+      "http_status": null,
+      "provider_error_code": null,
+      "network_error_type": null,
+      "network_errno": null,
+      "measurement": {
+        "task_id": "constant-2x2-f1",
+        "pixels": 4,
+        "matching_channels": 12,
+        "total_channels": 12,
+        "exact": true,
+        "execution_ns": 1148,
+        "reference_ns": 15338,
+        "comparison_ns": 332,
+        "validation": "V2_full_canonical_decode",
+        "live_accelerator_eligible": false
+      },
+      "request_sha256": "520c8b44760ce63bd5b65a04596c7980926b33deeb4e58c57706234f989ee249",
+      "generation_accounting": {
+        "model": "z-ai/glm-5.3-flash-20260826",
+        "provider_name": "Mistral",
+        "total_cost": 8.915e-05,
+        "native_tokens_prompt": 391,
+        "native_tokens_completion": 61,
+        "native_tokens_reasoning": 0,
+        "tokens_prompt": 372,
+        "tokens_completion": 35,
+        "latency": 423,
+        "generation_time": 515
+      },
+      "candidate_sha256": "ad89226235191eb7eda1871f7ede4df474f8d1ca65fdf09ea18e4bd43e2dd486",
+      "admitted": false
+    },
+    {
+      "request_id": "b5c7b148-b4ff-4ea5-a09a-00895d314e13",
+      "started_unix_ns": 1797195312103522381,
+      "model": "z-ai/glm-5.3-flash",
+      "provider": "Mistral via OpenRouter",
+      "response_contract": "schema_v1",
+      "structured_json": true,
+      "task_id": "constant-2x2-f1",
+      "dimensions": [
+        2,
+        2,
+        1
+      ],
+      "representation": "r3",
+      "pipeline_status": "V2_exact",
+      "usage": {
+        "prompt_tokens": 509,
+        "completion_tokens": 50,
+        "total_tokens": 559,
+        "cost": 0.00010135,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00010135,
+          "upstream_inference_prompt_cost": 7.635e-05,
+          "upstream_inference_completions_cost": 2.5e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "reported_cost_usd": 0.00010135,
+      "transport_ns": 1099743486,
+      "end_to_end_ns": 1100392606,
+      "error_type": null,
+      "http_status": null,
+      "provider_error_code": null,
+      "network_error_type": null,
+      "network_errno": null,
+      "measurement": {
+        "task_id": "constant-2x2-f1",
+        "pixels": 4,
+        "matching_channels": 12,
+        "total_channels": 12,
+        "exact": true,
+        "execution_ns": 1127,
+        "reference_ns": 8498,
+        "comparison_ns": 383,
+        "validation": "V2_full_canonical_decode",
+        "live_accelerator_eligible": false
+      },
+      "request_sha256": "d9f9baeb627c2823d2ecae5c119d4c22bd4f9951c86b142c2e75bcafcc463871",
+      "generation_accounting": {
+        "model": "z-ai/glm-5.3-flash-20260826",
+        "provider_name": "Mistral",
+        "total_cost": 0.00010135,
+        "native_tokens_prompt": 509,
+        "native_tokens_completion": 50,
+        "native_tokens_reasoning": 0,
+        "tokens_prompt": 484,
+        "tokens_completion": 33,
+        "latency": 447,
+        "generation_time": 530
+      },
+      "candidate_sha256": "38f1440f574b4d63d5f1750313ebefa266ef4b3b414501f1c39083a96552f87b",
+      "admitted": false
+    },
+    {
+      "request_id": "fda777ef-8f9b-4623-b42f-ae7bce8296bc",
+      "started_unix_ns": 1797195314098497927,
+      "model": "glm-4.7-flash",
+      "provider": "Z.ai",
+      "response_contract": "schema_v1",
+      "structured_json": true,
+      "task_id": "constant-2x2-f1",
+      "dimensions": [
+        2,
+        2,
+        1
+      ],
+      "representation": "r1",
+      "pipeline_status": "request_failed",
+      "usage": null,
+      "reported_cost_usd": null,
+      "transport_ns": 343529275,
+      "end_to_end_ns": 343692079,
+      "error_type": "URLError",
+      "http_status": null,
+      "provider_error_code": null,
+      "network_error_type": "gaierror",
+      "network_errno": -2,
+      "measurement": null,
+      "request_sha256": "b8e424af00c534097dd4f98d92c1cf0b6a6c4d562e2c1e353c6d508e4fc0db38",
+      "generation_accounting": null,
+      "candidate_sha256": null,
+      "admitted": false
+    },
+    {
+      "request_id": "91aa778b-d7d1-478a-b86b-c99ef9870295",
+      "started_unix_ns": 1797195510151765081,
+      "model": "glm-4.7-flash",
+      "provider": "Z.ai",
+      "response_contract": "schema_v1",
+      "structured_json": true,
+      "task_id": "constant-2x2-f1",
+      "dimensions": [
+        2,
+        2,
+        1
+      ],
+      "representation": "r1",
+      "pipeline_status": "request_failed",
+      "usage": null,
+      "reported_cost_usd": null,
+      "transport_ns": 242572659,
+      "end_to_end_ns": 242704025,
+      "error_type": "URLError",
+      "http_status": null,
+      "provider_error_code": null,
+      "network_error_type": "gaierror",
+      "network_errno": -2,
+      "measurement": null,
+      "request_sha256": "b8e424af00c534097dd4f98d92c1cf0b6a6c4d562e2c1e353c6d508e4fc0db38",
+      "generation_accounting": null,
+      "candidate_sha256": null,
+      "admitted": false
+    },
+    {
+      "request_id": "06b47a9b-d369-42e7-9d16-546dd8026755",
+      "started_unix_ns": 1797195624626676651,
+      "model": "z-ai/glm-5.3-flash",
+      "provider": "Mistral via OpenRouter",
+      "response_contract": "schema_v1",
+      "structured_json": true,
+      "task_id": "boundary-2x2-f2",
+      "dimensions": [
+        2,
+        2,
+        2
+      ],
+      "representation": "r1",
+      "pipeline_status": "V2_mismatch",
+      "usage": {
+        "prompt_tokens": 751,
+        "completion_tokens": 200,
+        "total_tokens": 951,
+        "cost": 0.00021265,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00021265,
+          "upstream_inference_prompt_cost": 0.00011265,
+          "upstream_inference_completions_cost": 0.0001
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 84,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "reported_cost_usd": 0.00021265,
+      "transport_ns": 1837986116,
+      "end_to_end_ns": 1838383491,
+      "error_type": null,
+      "http_status": null,
+      "provider_error_code": null,
+      "network_error_type": null,
+      "network_errno": null,
+      "measurement": {
+        "task_id": "boundary-2x2-f2",
+        "pixels": 8,
+        "matching_channels": 12,
+        "total_channels": 24,
+        "exact": false,
+        "execution_ns": 990,
+        "reference_ns": 10472,
+        "comparison_ns": 279,
+        "validation": "V2_full_canonical_decode",
+        "live_accelerator_eligible": false
+      },
+      "request_sha256": "0f5dfe4e5399ae99f7eb9ca2faa9ff18e57c0ffa08a57bf0ba2da9c4d5ca2d80",
+      "generation_accounting": {
+        "model": "z-ai/glm-5.3-flash-20260826",
+        "provider_name": "Mistral",
+        "total_cost": 0.00021265,
+        "native_tokens_prompt": 751,
+        "native_tokens_completion": 200,
+        "native_tokens_reasoning": 84,
+        "tokens_prompt": 697,
+        "tokens_completion": 122,
+        "latency": 1322,
+        "generation_time": 1322
+      },
+      "candidate_sha256": "8cc50ad3b9ee75e2407b217bc1bdf9e88e219428bdf8eb9ad4d89292b185175e",
+      "admitted": false
+    },
+    {
+      "request_id": "e5377bb0-708a-4015-8288-8bc8f70422ce",
+      "started_unix_ns": 1797195626651957767,
+      "model": "z-ai/glm-5.3-flash",
+      "provider": "Mistral via OpenRouter",
+      "response_contract": "schema_v1",
+      "structured_json": true,
+      "task_id": "boundary-2x2-f2",
+      "dimensions": [
+        2,
+        2,
+        2
+      ],
+      "representation": "r0",
+      "pipeline_status": "V2_exact",
+      "usage": {
+        "prompt_tokens": 423,
+        "completion_tokens": 105,
+        "total_tokens": 528,
+        "cost": 0.00011595,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00011595,
+          "upstream_inference_prompt_cost": 6.345e-05,
+          "upstream_inference_completions_cost": 5.25e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 20,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "reported_cost_usd": 0.00011595,
+      "transport_ns": 1143526813,
+      "end_to_end_ns": 1144463243,
+      "error_type": null,
+      "http_status": null,
+      "provider_error_code": null,
+      "network_error_type": null,
+      "network_errno": null,
+      "measurement": {
+        "task_id": "boundary-2x2-f2",
+        "pixels": 8,
+        "matching_channels": 24,
+        "total_channels": 24,
+        "exact": true,
+        "execution_ns": 1613,
+        "reference_ns": 19164,
+        "comparison_ns": 468,
+        "validation": "V2_full_canonical_decode",
+        "live_accelerator_eligible": false
+      },
+      "request_sha256": "74ccf5de796f51c7f431bda2d99721e45e4f47d1f0eaed6cbe033b6ac6aa0fe2",
+      "generation_accounting": {
+        "model": "z-ai/glm-5.3-flash-20260826",
+        "provider_name": "Mistral",
+        "total_cost": 0.00011595,
+        "native_tokens_prompt": 423,
+        "native_tokens_completion": 105,
+        "native_tokens_reasoning": 20,
+        "tokens_prompt": 388,
+        "tokens_completion": 57,
+        "latency": 585,
+        "generation_time": 585
+      },
+      "candidate_sha256": "3ad08d305f92e1ff9d8af46037f157fde62ae5644074dcfbb21f778535f7f13f",
+      "admitted": false
+    },
+    {
+      "request_id": "cd72b9b5-bcdb-4cab-92d1-65777ea6a312",
+      "started_unix_ns": 1797195628639924738,
+      "model": "z-ai/glm-5.3-flash",
+      "provider": "Mistral via OpenRouter",
+      "response_contract": "schema_v1",
+      "structured_json": true,
+      "task_id": "boundary-2x2-f2",
+      "dimensions": [
+        2,
+        2,
+        2
+      ],
+      "representation": "r3",
+      "pipeline_status": "V2_exact",
+      "usage": {
+        "prompt_tokens": 566,
+        "completion_tokens": 88,
+        "total_tokens": 654,
+        "cost": 0.0001289,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001289,
+          "upstream_inference_prompt_cost": 8.49e-05,
+          "upstream_inference_completions_cost": 4.4e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 38,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "reported_cost_usd": 0.0001289,
+      "transport_ns": 1305667959,
+      "end_to_end_ns": 1306073910,
+      "error_type": null,
+      "http_status": null,
+      "provider_error_code": null,
+      "network_error_type": null,
+      "network_errno": null,
+      "measurement": {
+        "task_id": "boundary-2x2-f2",
+        "pixels": 8,
+        "matching_channels": 24,
+        "total_channels": 24,
+        "exact": true,
+        "execution_ns": 2643,
+        "reference_ns": 5527,
+        "comparison_ns": 190,
+        "validation": "V2_full_canonical_decode",
+        "live_accelerator_eligible": false
+      },
+      "request_sha256": "1bbd90bb036e580d1241384a2e36ed661ef1fa831d68932ac71701d15173f8be",
+      "generation_accounting": {
+        "model": "z-ai/glm-5.3-flash-20260826",
+        "provider_name": "Mistral",
+        "total_cost": 0.0001289,
+        "native_tokens_prompt": 566,
+        "native_tokens_completion": 88,
+        "native_tokens_reasoning": 38,
+        "tokens_prompt": 509,
+        "tokens_completion": 53,
+        "latency": 710,
+        "generation_time": 904
+      },
+      "candidate_sha256": "4b3f48074e426331ae3e88a39726ff1815bae1381d1bf283e45029e52f4b1e80",
+      "admitted": false
+    },
+    {
+      "request_id": "15a8a6cf-3ecf-4010-a5cf-4279380102a0",
+      "started_unix_ns": 1797214603578046090,
+      "model": "z-ai/glm-5.3-flash",
+      "provider": "Mistral via OpenRouter",
+      "response_contract": "schema_v2",
+      "structured_json": true,
+      "task_id": "boundary-2x2-f2",
+      "dimensions": [
+        2,
+        2,
+        2
+      ],
+      "representation": "r1",
+      "pipeline_status": "V2_exact",
+      "usage": {
+        "prompt_tokens": 804,
+        "completion_tokens": 96,
+        "total_tokens": 900,
+        "cost": 0.0001686,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001686,
+          "upstream_inference_prompt_cost": 0.0001206,
+          "upstream_inference_completions_cost": 4.8e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 26,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "reported_cost_usd": 0.0001686,
+      "transport_ns": 1195240734,
+      "end_to_end_ns": 1195993231,
+      "error_type": null,
+      "http_status": null,
+      "provider_error_code": null,
+      "network_error_type": null,
+      "network_errno": null,
+      "measurement": {
+        "task_id": "boundary-2x2-f2",
+        "pixels": 8,
+        "matching_channels": 24,
+        "total_channels": 24,
+        "exact": true,
+        "execution_ns": 1223,
+        "reference_ns": 20464,
+        "comparison_ns": 556,
+        "validation": "V2_full_canonical_decode",
+        "live_accelerator_eligible": false
+      },
+      "request_sha256": "239d60be4e499dc88801432c329ad50e4426c737b62ae70a332c2797929bd0b8",
+      "generation_accounting": {
+        "model": "z-ai/glm-5.3-flash-20260826",
+        "provider_name": "Mistral",
+        "total_cost": 0.0001686,
+        "native_tokens_prompt": 804,
+        "native_tokens_completion": 96,
+        "native_tokens_reasoning": 26,
+        "tokens_prompt": 752,
+        "tokens_completion": 60,
+        "latency": 738,
+        "generation_time": 738
+      },
+      "candidate_sha256": "ba0e420dc05e8a0de778f2c8d5916d24be2ad8aaa5085ea6abbc121ab3557c44",
+      "admitted": false
+    },
+    {
+      "request_id": "7c3dd651-48f4-4e04-93d1-adafb3aaa6f1",
+      "started_unix_ns": 1797214710398785609,
+      "model": "z-ai/glm-5.3-flash",
+      "provider": "Mistral via OpenRouter",
+      "response_contract": "schema_v2",
+      "structured_json": true,
+      "task_id": "rounding-2x2-f4",
+      "dimensions": [
+        2,
+        2,
+        4
+      ],
+      "representation": "r1",
+      "pipeline_status": "V2_exact",
+      "usage": {
+        "prompt_tokens": 810,
+        "completion_tokens": 284,
+        "total_tokens": 1094,
+        "cost": 0.0002635,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0002635,
+          "upstream_inference_prompt_cost": 0.0001215,
+          "upstream_inference_completions_cost": 0.000142
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 177,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "reported_cost_usd": 0.0002635,
+      "transport_ns": 1646979661,
+      "end_to_end_ns": 1647318077,
+      "error_type": null,
+      "http_status": null,
+      "provider_error_code": null,
+      "network_error_type": null,
+      "network_errno": null,
+      "measurement": {
+        "task_id": "rounding-2x2-f4",
+        "pixels": 16,
+        "matching_channels": 48,
+        "total_channels": 48,
+        "exact": true,
+        "execution_ns": 929,
+        "reference_ns": 17125,
+        "comparison_ns": 320,
+        "validation": "V2_full_canonical_decode",
+        "live_accelerator_eligible": false
+      },
+      "request_sha256": "b07b9b9ae6031b97c67cd696f810ce03661c4d6efb03abe06d24414dbd74ca03",
+      "generation_accounting": {
+        "model": "z-ai/glm-5.3-flash-20260826",
+        "provider_name": "Mistral",
+        "total_cost": 0.0002635,
+        "native_tokens_prompt": 810,
+        "native_tokens_completion": 284,
+        "native_tokens_reasoning": 177,
+        "tokens_prompt": 757,
+        "tokens_completion": 149,
+        "latency": 397,
+        "generation_time": 1109
+      },
+      "candidate_sha256": "ddb1a4bd7ff10d8f94183c2241d4ef74271d948da4f95cfad6b743352089b481",
+      "admitted": false
+    },
+    {
+      "request_id": "6ced4de5-a8e4-4fe2-aac1-163a5fdf7d60",
+      "started_unix_ns": 1797214712400809420,
+      "model": "z-ai/glm-5.3-flash",
+      "provider": "Mistral via OpenRouter",
+      "response_contract": "schema_v2",
+      "structured_json": true,
+      "task_id": "rounding-2x2-f4",
+      "dimensions": [
+        2,
+        2,
+        4
+      ],
+      "representation": "r0",
+      "pipeline_status": "V2_exact",
+      "usage": {
+        "prompt_tokens": 482,
+        "completion_tokens": 277,
+        "total_tokens": 759,
+        "cost": 0.0002108,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0002108,
+          "upstream_inference_prompt_cost": 7.23e-05,
+          "upstream_inference_completions_cost": 0.0001385
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 135,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "reported_cost_usd": 0.0002108,
+      "transport_ns": 1578371518,
+      "end_to_end_ns": 1578745619,
+      "error_type": null,
+      "http_status": null,
+      "provider_error_code": null,
+      "network_error_type": null,
+      "network_errno": null,
+      "measurement": {
+        "task_id": "rounding-2x2-f4",
+        "pixels": 16,
+        "matching_channels": 48,
+        "total_channels": 48,
+        "exact": true,
+        "execution_ns": 1096,
+        "reference_ns": 12828,
+        "comparison_ns": 408,
+        "validation": "V2_full_canonical_decode",
+        "live_accelerator_eligible": false
+      },
+      "request_sha256": "fa30c8ee0ac976ce7cc34658e956a35df9c033345b9642d5b6574fad138e6147",
+      "generation_accounting": {
+        "model": "z-ai/glm-5.3-flash-20260826",
+        "provider_name": "Mistral",
+        "total_cost": 0.0002108,
+        "native_tokens_prompt": 482,
+        "native_tokens_completion": 277,
+        "native_tokens_reasoning": 135,
+        "tokens_prompt": 447,
+        "tokens_completion": 130,
+        "latency": 424,
+        "generation_time": 1098
+      },
+      "candidate_sha256": "30cc6e9257e266136be4949944b0f784f24f8883d20f8b7f30d9557128707209",
+      "admitted": false
+    },
+    {
+      "request_id": "0a721ce4-79b4-42ea-aa98-c80acca48b5f",
+      "started_unix_ns": 1797214714391645192,
+      "model": "z-ai/glm-5.3-flash",
+      "provider": "Mistral via OpenRouter",
+      "response_contract": "schema_v2",
+      "structured_json": true,
+      "task_id": "rounding-2x2-f4",
+      "dimensions": [
+        2,
+        2,
+        4
+      ],
+      "representation": "r3",
+      "pipeline_status": "V2_mismatch",
+      "usage": {
+        "prompt_tokens": 680,
+        "completion_tokens": 149,
+        "total_tokens": 829,
+        "cost": 0.0001765,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001765,
+          "upstream_inference_prompt_cost": 0.000102,
+          "upstream_inference_completions_cost": 7.45e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 110,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "reported_cost_usd": 0.0001765,
+      "transport_ns": 1340309622,
+      "end_to_end_ns": 1340849205,
+      "error_type": null,
+      "http_status": null,
+      "provider_error_code": null,
+      "network_error_type": null,
+      "network_errno": null,
+      "measurement": {
+        "task_id": "rounding-2x2-f4",
+        "pixels": 16,
+        "matching_channels": 47,
+        "total_channels": 48,
+        "exact": false,
+        "execution_ns": 813,
+        "reference_ns": 7260,
+        "comparison_ns": 410,
+        "validation": "V2_full_canonical_decode",
+        "live_accelerator_eligible": false
+      },
+      "request_sha256": "607d969c7d37778d2d975682ebdf6425f886653d4ecddb5c8e1e7ed8c355b24f",
+      "generation_accounting": {
+        "model": "z-ai/glm-5.3-flash-20260826",
+        "provider_name": "Mistral",
+        "total_cost": 0.0001765,
+        "native_tokens_prompt": 680,
+        "native_tokens_completion": 149,
+        "native_tokens_reasoning": 110,
+        "tokens_prompt": 597,
+        "tokens_completion": 81,
+        "latency": 459,
+        "generation_time": 908
+      },
+      "candidate_sha256": "37dc0ce06cd2ecf1cea6346811358a3179a5c65e3c0efa952888f7b10a9cb900",
+      "admitted": false
+    }
+  ]
+}

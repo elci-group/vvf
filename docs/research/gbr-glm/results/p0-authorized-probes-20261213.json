@@ -1,0 +1,197 @@
+{
+  "programme": "VVF-GBR-002",
+  "classification": "authorised_P0_access_and_protocol_probes",
+  "authorised_budget_usd": 25,
+  "scope": "synthetic 2x2 only",
+  "attempts": 6,
+  "reserved_usd": 1.5,
+  "known_provider_reported_cost_usd": 7.555e-05,
+  "complete_invoice_total_usd": null,
+  "production_admitted": false,
+  "g0_complete": false,
+  "records": [
+    {
+      "request_id": "bf34ccb4-08b2-42da-8186-0144e9b39cfd",
+      "model": "glm-5.3-flash",
+      "provider": "Z.ai",
+      "structured_json": false,
+      "status": "failed",
+      "error_type": "URLError",
+      "http_status": null,
+      "provider_error_code": null,
+      "transport_ns": null,
+      "end_to_end_ns": 19424608,
+      "usage": null,
+      "verification": null,
+      "started_unix_ns": 1797166356172251206,
+      "pipeline_status": "request_failed"
+    },
+    {
+      "request_id": "c75c51ca-b560-480f-b248-9992118d251f",
+      "model": "glm-5.3-flash",
+      "provider": "Z.ai",
+      "structured_json": false,
+      "status": "failed",
+      "error_type": "HTTPError",
+      "http_status": 429,
+      "provider_error_code": null,
+      "transport_ns": null,
+      "end_to_end_ns": 1581317529,
+      "usage": null,
+      "verification": null,
+      "started_unix_ns": 1797166685210176932,
+      "pipeline_status": "request_failed"
+    },
+    {
+      "request_id": "58e96e9c-5f38-47ea-969e-e8ade1114a56",
+      "model": "glm-4.7-flash",
+      "provider": "Z.ai",
+      "structured_json": false,
+      "status": "failed",
+      "error_type": "URLError",
+      "http_status": null,
+      "provider_error_code": null,
+      "transport_ns": 306400274,
+      "end_to_end_ns": 306530803,
+      "usage": null,
+      "verification": null,
+      "started_unix_ns": 1797187330351705768,
+      "pipeline_status": "request_failed"
+    },
+    {
+      "request_id": "6e63e611-918d-4860-9d19-dc1af9906f3c",
+      "model": "glm-4.7-flash",
+      "provider": "Z.ai",
+      "structured_json": false,
+      "status": "candidate_pending_V1_V2",
+      "error_type": null,
+      "http_status": null,
+      "provider_error_code": null,
+      "transport_ns": 2869279762,
+      "end_to_end_ns": 2869537312,
+      "usage": {
+        "completion_tokens": 101,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 320,
+        "prompt_tokens_details": {
+          "cached_tokens": 3
+        },
+        "total_tokens": 421
+      },
+      "verification": {
+        "request_id": "6e63e611-918d-4860-9d19-dc1af9906f3c",
+        "v1_pass": false,
+        "v2_pass": false,
+        "exact": null,
+        "replay_exit_code": 1,
+        "failure": "strict JSON rejects Markdown fences",
+        "admitted": false
+      },
+      "started_unix_ns": 1797187382638363772,
+      "pipeline_status": "V1_rejected"
+    },
+    {
+      "request_id": "ce81b01a-2e1b-480b-9446-de5fa676dc61",
+      "model": "glm-4.7-flash",
+      "provider": "Z.ai",
+      "structured_json": true,
+      "status": "candidate_pending_V1_V2",
+      "error_type": null,
+      "http_status": null,
+      "provider_error_code": null,
+      "transport_ns": 2205708201,
+      "end_to_end_ns": 2206400511,
+      "usage": {
+        "completion_tokens": 59,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 379,
+        "prompt_tokens_details": {
+          "cached_tokens": 3
+        },
+        "total_tokens": 438
+      },
+      "verification": {
+        "request_id": "ce81b01a-2e1b-480b-9446-de5fa676dc61",
+        "v1_pass": false,
+        "v2_pass": false,
+        "exact": null,
+        "admitted": false,
+        "replay_exit_code": 1,
+        "failure": "unexpected answer wrapper"
+      },
+      "started_unix_ns": 1797187437251816661,
+      "pipeline_status": "V1_rejected"
+    },
+    {
+      "request_id": "4f980533-a948-4ca2-9918-e28625d5b6ba",
+      "model": "z-ai/glm-5.3-flash",
+      "provider": "Mistral via OpenRouter",
+      "structured_json": true,
+      "status": "candidate_pending_V1_V2",
+      "error_type": null,
+      "http_status": null,
+      "provider_error_code": null,
+      "transport_ns": 1789590555,
+      "end_to_end_ns": 1790191548,
+      "usage": {
+        "prompt_tokens": 327,
+        "completion_tokens": 53,
+        "total_tokens": 380,
+        "cost": 7.555e-05,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 7.555e-05,
+          "upstream_inference_prompt_cost": 4.905e-05,
+          "upstream_inference_completions_cost": 2.65e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "verification": {
+        "task_id": "constant-2x2-f1",
+        "pixels": 4,
+        "matching_channels": 12,
+        "total_channels": 12,
+        "exact": true,
+        "execution_ns": 486,
+        "reference_ns": 3957,
+        "comparison_ns": 142,
+        "validation": "V2_full_canonical_decode",
+        "live_accelerator_eligible": false,
+        "request_id": "4f980533-a948-4ca2-9918-e28625d5b6ba",
+        "v1_pass": true,
+        "v2_pass": true,
+        "admitted": false
+      },
+      "started_unix_ns": 1797187508087696811,
+      "pipeline_status": "V2_exact_research_candidate"
+    }
+  ],
+  "generation_accounting_confirmation": {
+    "model": "z-ai/glm-5.3-flash-20260826",
+    "provider_name": "Mistral",
+    "total_cost": 7.555e-05,
+    "tokens_prompt": 301,
+    "tokens_completion": 36,
+    "native_tokens_prompt": 327,
+    "native_tokens_completion": 53,
+    "native_tokens_reasoning": 0,
+    "latency": 418,
+    "generation_time": 542,
+    "finish_reason": "stop",
+    "source": "authenticated OpenRouter generation metadata GET; raw retained privately"
+  }
+}

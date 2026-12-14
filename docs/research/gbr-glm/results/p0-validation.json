@@ -1,0 +1,57 @@
+{
+  "programme": "VVF-GBR-002",
+  "date": "2026-12-13",
+  "research_tests": {
+    "rust_passed": 8,
+    "python_passed": 10,
+    "network_requests": 0
+  },
+  "offline_replay": {
+    "checks": 9,
+    "exact": 9,
+    "model_requests": 0
+  },
+  "workspace_tests": {
+    "command": "cargo test --offline --workspace",
+    "exit_code": 0,
+    "passed": 835,
+    "ignored": 1,
+    "failed": 0,
+    "test_groups": 113,
+    "execution": "approved unrestricted rerun to permit local sockets",
+    "log_path": "/tmp/vvf-gbr-workspace-tests-unrestricted.log",
+    "log_sha256": "3e6d50247d94bd54ee972cf2d4a606096c17351153ab0197c9f7ef1c2ee6e2f7"
+  },
+  "sandbox_workspace_attempt": {
+    "exit_code": 101,
+    "failure_count": 6,
+    "cause": "local socket permission denials in vvf-network",
+    "log_path": "/tmp/vvf-gbr-workspace-tests.log"
+  },
+  "format": {
+    "projects": [
+      "crates/vvf-gbr",
+      "tools/gbr-glm-bench"
+    ],
+    "passed": true
+  },
+  "clippy": {
+    "projects": [
+      "crates/vvf-gbr",
+      "tools/gbr-glm-bench"
+    ],
+    "all_targets": true,
+    "deny_warnings": true,
+    "passed": true,
+    "dependency_warning": "existing vvf-decoder BitTree::code dead code"
+  },
+  "uni": {
+    "exit_code": 1,
+    "score": 67.51976947215043,
+    "required_score": 80,
+    "threshold_met": false,
+    "summary": "p0-uni-summary.json"
+  },
+  "provider_spend_usd": 0,
+  "production_admitted": false
+}

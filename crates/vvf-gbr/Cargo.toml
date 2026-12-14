@@ -1,0 +1,15 @@
+[package]
+name = "vvf-gbr"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+# Deliberately isolated from the production workspace and decoder.
+[workspace]
+
+[dependencies]
+vvf-core = { path = "../vvf-core" }
+vvf-decoder = { path = "../vvf-decoder" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

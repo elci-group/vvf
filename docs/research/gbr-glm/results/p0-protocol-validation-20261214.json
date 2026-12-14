@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-14",
+  "python_version": "3.12.3",
+  "python_tests_passed": 27,
+  "prior_rust_tests_passed": 8,
+  "prior_workspace_tests": {
+    "passed": 835,
+    "ignored": 1,
+    "failed": 0,
+    "source": "p0-validation.json"
+  },
+  "production_rust_changed_in_this_continuation": false,
+  "inference_attempts_cumulative": 18,
+  "completed_generation_accounting_records": 11,
+  "private_trace_files": 129,
+  "credential_value_occurrences_in_research_files": 0,
+  "uni": {
+    "score": 71.39541463465143,
+    "threshold": 80,
+    "passed": false,
+    "source": "p0-protocol-uni-20261214.json"
+  },
+  "new_production_dependency": false,
+  "production_admitted": false,
+  "unmeasured": [
+    "P50/P95/P99 scheduling distributions",
+    "cold/warm controlled repeats",
+    "decoder FPS",
+    "CPU cycles displaced",
+    "verification cycles",
+    "client incremental RSS",
+    "server RAM/VRAM",
+    "energy",
+    "provider concurrency limits",
+    "network/fallback/invoice total costs"
+  ]
+}

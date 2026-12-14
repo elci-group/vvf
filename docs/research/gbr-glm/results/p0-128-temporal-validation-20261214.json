@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-14",
+  "python_version": "3.12.3",
+  "python_tests_passed": 36,
+  "experiment_rust_edits": false,
+  "new_inference_attempts": 2,
+  "cumulative_inference_attempts": 34,
+  "completed_generation_accounting_records": 24,
+  "private_trace_files": 289,
+  "credential_value_occurrences_in_research_files": 0,
+  "uni": {
+    "score": 71.68429488719966,
+    "threshold": 80,
+    "passed": false,
+    "source": "p0-128-temporal-uni-20261214.json"
+  },
+  "production_admitted": false,
+  "G0_complete": false,
+  "oracle_binary_sha256_at_validation": "19fe6acc463ba3bd62c133f5f42ce7d73e4ff69434c92b2a45ecebdfb77fdfb2"
+}

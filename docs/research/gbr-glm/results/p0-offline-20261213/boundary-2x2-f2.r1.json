@@ -1,0 +1,1 @@
+{"task_id":"boundary-2x2-f2","width":2,"height":2,"frames":2,"result":{"type":"r1","instructions":[{"op":"span","count":4,"rgb":[255,0,1]},{"op":"span","count":4,"rgb":[0,255,0]}]}}

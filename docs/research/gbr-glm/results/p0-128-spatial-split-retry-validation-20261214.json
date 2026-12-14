@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-14",
+  "python_version": "3.12.3",
+  "python_tests_passed": 43,
+  "experiment_rust_edits": false,
+  "corrected_split_inference_requests": 6,
+  "fresh_four_call_inference_requests": 4,
+  "known_failure_recovery_new_requests": 1,
+  "cumulative_inference_requests": 45,
+  "generation_accounting_records": 35,
+  "private_trace_files": 410,
+  "credential_value_occurrences_in_research_files": 0,
+  "assembly_matching_channel_sum_checks": true,
+  "fresh_payloads_identical_to_previous_four_call_test": true,
+  "retries_preserve_payload": true,
+  "passed_strips_resubmitted_during_recovery": 0,
+  "failed_strip_retry_limit": 1,
+  "uni": {
+    "score": 71.75178225456551,
+    "threshold": 80,
+    "threshold_met": false,
+    "source": "p0-128-spatial-split-retry-uni-20261214.json"
+  },
+  "production_admitted": false
+}

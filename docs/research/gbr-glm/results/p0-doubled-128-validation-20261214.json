@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-14",
+  "python_version": "3.12.3",
+  "python_tests_passed": 35,
+  "prior_isolated_rust_tests_passed": 8,
+  "prior_workspace_tests": {
+    "passed": 835,
+    "ignored": 1,
+    "failed": 0,
+    "source": "p0-validation.json"
+  },
+  "rust_changed_in_this_continuation": false,
+  "new_inference_attempts": 14,
+  "cumulative_inference_attempts": 32,
+  "completed_generation_accounting_records": 22,
+  "private_trace_files": 269,
+  "credential_value_occurrences_in_research_files": 0,
+  "uni": {
+    "score": 71.01374548133015,
+    "threshold": 80,
+    "passed": false,
+    "source": "p0-doubled-128-uni-20261214.json"
+  },
+  "production_admitted": false,
+  "formal_frontier_established": false
+}

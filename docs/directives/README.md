@@ -81,3 +81,16 @@ Most ideas are measured before anything is built, and most are not admitted: the
 | [VVF-VMT-001](VVF-VMT-001.md) | Not admitted | Value for money against AV1 | Not admitted as specified. Lossless VVF is 41–49% smaller than lossless AV1 |
 | [VVF-AUD-002](VVF-AUD-002.md) | In progress | Lossless audio completion programme | Authorised. Qualification is evidence-gated |
 | [VVF-DX](VVF-DX.md) | Opt-in | Distributed execution and network capacity | Local foundations and experimental LAN networking implemented |
+
+## Generative reconstruction research
+
+[VVF-GBR-002](VVF-GBR-002.md): GLM Flash reconstruction programmes, indices and
+corrections. The [Independent Execution Principle](VVF-GBR-002.md#gbr-independent-execution-principle-iep)
+requires uninterrupted conventional execution and credits only independently verified
+completed work; GBR is an optional acceleration contributor. **Paid testing is
+suspended** pending cheap verification. Synthetic P0 ended with
+[four interrupted 1024×1024 runs](../research/gbr-glm/reports/P0-1024.md): 4 exact
+strips of 11 returned, each run stopped by HTTP 402. Across 127 requests, 76
+candidates passed V2; no full block of 256×256 or larger was reconstructed.
+Per-64×64 pixel digests would add 8.3% to lossless 4K files. No accelerator is
+admitted. This preliminary programme is excluded from the outcome counts above.

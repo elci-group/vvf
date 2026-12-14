@@ -1,0 +1,98 @@
+[
+  {
+    "orientation": "horizontal",
+    "calls": 4,
+    "part": 0,
+    "x0": 0,
+    "y0": 0,
+    "dimensions": [
+      128,
+      32,
+      1
+    ],
+    "task": "docs/research/gbr-glm/results/p0-strip-orientation-20261214/horizontal-4/part0.task.json",
+    "manifest": "docs/research/gbr-glm/results/p0-strip-orientation-20261214/horizontal-4/part0.manifest.json",
+    "payload_sha256": "ba7c36a6a38d8919dc218abb2fc61a08cf024ac5f96463ab26c4c5d622564ec1",
+    "comparison_round": 2,
+    "request_id": "c89ebb23-9811-4e31-9604-fa60f56776fe",
+    "pipeline_status": "request_failed",
+    "usage": null,
+    "transport_ns": 563353458,
+    "attempt_index": 0,
+    "retry_of": null,
+    "admitted": false,
+    "repeat": 2
+  },
+  {
+    "orientation": "horizontal",
+    "calls": 4,
+    "part": 1,
+    "x0": 0,
+    "y0": 32,
+    "dimensions": [
+      128,
+      32,
+      1
+    ],
+    "task": "docs/research/gbr-glm/results/p0-strip-orientation-20261214/horizontal-4/part1.task.json",
+    "manifest": "docs/research/gbr-glm/results/p0-strip-orientation-20261214/horizontal-4/part1.manifest.json",
+    "payload_sha256": "ea1e88f38318692d67b69bea91f0b35516cfcd08a1e42cee6b28ccefe21a0a7a",
+    "comparison_round": 2,
+    "request_id": "5c443d95-87a8-48eb-b616-d540b3eeb4d3",
+    "pipeline_status": "request_failed",
+    "usage": null,
+    "transport_ns": 398258792,
+    "attempt_index": 0,
+    "retry_of": null,
+    "admitted": false,
+    "repeat": 2
+  },
+  {
+    "orientation": "horizontal",
+    "calls": 4,
+    "part": 2,
+    "x0": 0,
+    "y0": 64,
+    "dimensions": [
+      128,
+      32,
+      1
+    ],
+    "task": "docs/research/gbr-glm/results/p0-strip-orientation-20261214/horizontal-4/part2.task.json",
+    "manifest": "docs/research/gbr-glm/results/p0-strip-orientation-20261214/horizontal-4/part2.manifest.json",
+    "payload_sha256": "7ae671ecfbc509d3026855a5de93c42ccc64dbe3bb7033e31db4c71b947b1063",
+    "comparison_round": 2,
+    "request_id": "434fd6d5-c8f2-44b8-aa07-11e854aaac34",
+    "pipeline_status": "request_failed",
+    "usage": null,
+    "transport_ns": 444456499,
+    "attempt_index": 0,
+    "retry_of": null,
+    "admitted": false,
+    "repeat": 2
+  },
+  {
+    "orientation": "horizontal",
+    "calls": 4,
+    "part": 3,
+    "x0": 0,
+    "y0": 96,
+    "dimensions": [
+      128,
+      32,
+      1
+    ],
+    "task": "docs/research/gbr-glm/results/p0-strip-orientation-20261214/horizontal-4/part3.task.json",
+    "manifest": "docs/research/gbr-glm/results/p0-strip-orientation-20261214/horizontal-4/part3.manifest.json",
+    "payload_sha256": "7e65b5cc542beaf3659e48954d696a4270146f9739905c3d0e46bd227a4d99ef",
+    "comparison_round": 2,
+    "request_id": "3988801f-9cda-4957-b321-d116a32a3c29",
+    "pipeline_status": "request_failed",
+    "usage": null,
+    "transport_ns": 376263113,
+    "attempt_index": 0,
+    "retry_of": null,
+    "admitted": false,
+    "repeat": 2
+  }
+]

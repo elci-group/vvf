@@ -1,0 +1,20 @@
+[
+  {
+    "manifest": "docs/research/gbr-glm/results/p0-schema-v2-f4-20261214/openrouter-mistral-53-low.authorized.json",
+    "key_name": "openrouter",
+    "representation": "r1",
+    "payload_sha256": "b07b9b9ae6031b97c67cd696f810ce03661c4d6efb03abe06d24414dbd74ca03"
+  },
+  {
+    "manifest": "docs/research/gbr-glm/results/p0-schema-v2-f4-20261214/openrouter-mistral-53-low.authorized.json",
+    "key_name": "openrouter",
+    "representation": "r0",
+    "payload_sha256": "fa30c8ee0ac976ce7cc34658e956a35df9c033345b9642d5b6574fad138e6147"
+  },
+  {
+    "manifest": "docs/research/gbr-glm/results/p0-schema-v2-f4-20261214/openrouter-mistral-53-low.authorized.json",
+    "key_name": "openrouter",
+    "representation": "r3",
+    "payload_sha256": "607d969c7d37778d2d975682ebdf6425f886653d4ecddb5c8e1e7ed8c355b24f"
+  }
+]

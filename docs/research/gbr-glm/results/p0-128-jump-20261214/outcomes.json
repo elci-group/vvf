@@ -1,0 +1,102 @@
+[
+  {
+    "case": "constant",
+    "task": "docs/research/gbr-glm/results/p0-128-jump-20261214/constant.task.json",
+    "manifest": "docs/research/gbr-glm/results/p0-128-jump-20261214/constant.manifest.json",
+    "input_encoding": "shared_gate_v1",
+    "max_tokens": 4096,
+    "request_bytes": 5214,
+    "source_bytes": 606283,
+    "request_id": "8590bded-ea66-4ddf-997a-d82f7d6d0383",
+    "pipeline_status": "V2_exact",
+    "admitted": false,
+    "usage": {
+      "prompt_tokens": 768,
+      "completion_tokens": 54,
+      "total_tokens": 822,
+      "cost": 0.0001422,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0001422,
+        "upstream_inference_prompt_cost": 0.0001152,
+        "upstream_inference_completions_cost": 2.7e-05
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "transport_ns": 1379166454,
+    "error_type": null,
+    "http_status": null,
+    "measurement": {
+      "task_id": "constant-128x128-f1",
+      "pixels": 16384,
+      "matching_channels": 49152,
+      "total_channels": 49152,
+      "exact": true,
+      "execution_ns": 10734,
+      "reference_ns": 2083843,
+      "comparison_ns": 122910,
+      "validation": "V2_full_canonical_decode",
+      "live_accelerator_eligible": false
+    }
+  },
+  {
+    "case": "affine",
+    "task": "docs/research/gbr-glm/results/p0-128-jump-20261214/affine.task.json",
+    "manifest": "docs/research/gbr-glm/results/p0-128-jump-20261214/affine.manifest.json",
+    "input_encoding": "spatial_affine_v1",
+    "max_tokens": 16384,
+    "request_bytes": 5242,
+    "source_bytes": 622168,
+    "request_id": "3e458728-07a3-472d-b708-0c6e35b4191e",
+    "pipeline_status": "V2_mismatch",
+    "admitted": false,
+    "usage": {
+      "prompt_tokens": 791,
+      "completion_tokens": 3411,
+      "total_tokens": 4202,
+      "cost": 0.00182415,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00182415,
+        "upstream_inference_prompt_cost": 0.00011865,
+        "upstream_inference_completions_cost": 0.0017055
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 46,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "transport_ns": 6970955364,
+    "error_type": null,
+    "http_status": null,
+    "measurement": {
+      "task_id": "affine-128x128-f1",
+      "pixels": 16384,
+      "matching_channels": 32896,
+      "total_channels": 49152,
+      "exact": false,
+      "execution_ns": 67512,
+      "reference_ns": 1854287,
+      "comparison_ns": 121547,
+      "validation": "V2_full_canonical_decode",
+      "live_accelerator_eligible": false
+    }
+  }
+]

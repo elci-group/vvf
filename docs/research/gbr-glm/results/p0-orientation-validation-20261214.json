@@ -1,0 +1,38 @@
+{
+  "scope": "offline synthetic GLM-5.3-Flash Low horizontal/vertical R1 strip comparison",
+  "python_tests": {
+    "passed": 49,
+    "failed": 0
+  },
+  "rust_tool_integration_tests": {
+    "passed": 1,
+    "failed": 0
+  },
+  "cargo_fmt_check": true,
+  "git_diff_check": true,
+  "credential_scan": {
+    "files_checked": 1020,
+    "credential_matches": 0
+  },
+  "uni": {
+    "command": "uni --fail-under 80 --json .",
+    "exit_code": 1,
+    "score": 71.36153411811328,
+    "grade": "C-",
+    "provisional": true,
+    "threshold": 80,
+    "threshold_passed": false,
+    "report": "/tmp/vvf-gbr-orientation-uni-20261214.json",
+    "report_sha256": "e196f4d29c0966822f62e4a86914415e9c16061dbe22a9d38f4dafa215c5a88b"
+  },
+  "new_attempts": 36,
+  "completed_candidates": 21,
+  "exact_candidates": 20,
+  "mathematical_rejections": 1,
+  "http_402_failures": 15,
+  "generation_receipts_reconciled": 21,
+  "known_new_cost_usd": "0.0251740",
+  "full_invoice_known": false,
+  "production_admitted": false,
+  "trace_hashes": "p0-orientation-trace-hashes-20261214.json"
+}

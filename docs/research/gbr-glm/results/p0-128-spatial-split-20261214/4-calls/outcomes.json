@@ -1,0 +1,210 @@
+[
+  {
+    "calls": 4,
+    "part": 0,
+    "y0": 0,
+    "dimensions": [
+      128,
+      32,
+      1
+    ],
+    "task": "docs/research/gbr-glm/results/p0-128-spatial-split-20261214/4-calls/part0.task.json",
+    "manifest": "docs/research/gbr-glm/results/p0-128-spatial-split-20261214/4-calls/part0.manifest.json",
+    "request_bytes": 5244,
+    "request_id": "b36d59e0-0898-4062-ab3d-44d02434bf5c",
+    "pipeline_status": "V2_exact",
+    "usage": {
+      "prompt_tokens": 796,
+      "completion_tokens": 922,
+      "total_tokens": 1718,
+      "cost": 0.0005804,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0005804,
+        "upstream_inference_prompt_cost": 0.0001194,
+        "upstream_inference_completions_cost": 0.000461
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 53,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "transport_ns": 2672970312,
+    "admitted": false,
+    "measurement": {
+      "task_id": "affine-split4-part0-y0",
+      "pixels": 4096,
+      "matching_channels": 12288,
+      "total_channels": 12288,
+      "exact": true,
+      "execution_ns": 39795,
+      "reference_ns": 823643,
+      "comparison_ns": 50452,
+      "validation": "V2_full_canonical_decode",
+      "live_accelerator_eligible": false
+    }
+  },
+  {
+    "calls": 4,
+    "part": 1,
+    "y0": 32,
+    "dimensions": [
+      128,
+      32,
+      1
+    ],
+    "task": "docs/research/gbr-glm/results/p0-128-spatial-split-20261214/4-calls/part1.task.json",
+    "manifest": "docs/research/gbr-glm/results/p0-128-spatial-split-20261214/4-calls/part1.manifest.json",
+    "request_bytes": 5249,
+    "request_id": "25290dc8-bc62-459e-8d5e-278f7612f3b2",
+    "pipeline_status": "V2_exact",
+    "usage": {
+      "prompt_tokens": 796,
+      "completion_tokens": 959,
+      "total_tokens": 1755,
+      "cost": 0.0005989,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0005989,
+        "upstream_inference_prompt_cost": 0.0001194,
+        "upstream_inference_completions_cost": 0.0004795
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 90,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "transport_ns": 2985687955,
+    "admitted": false,
+    "measurement": {
+      "task_id": "affine-split4-part1-y32",
+      "pixels": 4096,
+      "matching_channels": 12288,
+      "total_channels": 12288,
+      "exact": true,
+      "execution_ns": 39471,
+      "reference_ns": 819842,
+      "comparison_ns": 50009,
+      "validation": "V2_full_canonical_decode",
+      "live_accelerator_eligible": false
+    }
+  },
+  {
+    "calls": 4,
+    "part": 2,
+    "y0": 64,
+    "dimensions": [
+      128,
+      32,
+      1
+    ],
+    "task": "docs/research/gbr-glm/results/p0-128-spatial-split-20261214/4-calls/part2.task.json",
+    "manifest": "docs/research/gbr-glm/results/p0-128-spatial-split-20261214/4-calls/part2.manifest.json",
+    "request_bytes": 5249,
+    "request_id": "782a523a-bdad-4c34-a9f4-f4ea14871c18",
+    "pipeline_status": "V2_exact",
+    "usage": {
+      "prompt_tokens": 796,
+      "completion_tokens": 959,
+      "total_tokens": 1755,
+      "cost": 0.0005989,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0005989,
+        "upstream_inference_prompt_cost": 0.0001194,
+        "upstream_inference_completions_cost": 0.0004795
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 90,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "transport_ns": 2667104358,
+    "admitted": false,
+    "measurement": {
+      "task_id": "affine-split4-part2-y64",
+      "pixels": 4096,
+      "matching_channels": 12288,
+      "total_channels": 12288,
+      "exact": true,
+      "execution_ns": 31026,
+      "reference_ns": 672971,
+      "comparison_ns": 44178,
+      "validation": "V2_full_canonical_decode",
+      "live_accelerator_eligible": false
+    }
+  },
+  {
+    "calls": 4,
+    "part": 3,
+    "y0": 96,
+    "dimensions": [
+      128,
+      32,
+      1
+    ],
+    "task": "docs/research/gbr-glm/results/p0-128-spatial-split-20261214/4-calls/part3.task.json",
+    "manifest": "docs/research/gbr-glm/results/p0-128-spatial-split-20261214/4-calls/part3.manifest.json",
+    "request_bytes": 5249,
+    "request_id": "d6053ffe-bf06-4f89-9514-c7651299d8f2",
+    "pipeline_status": "V2_mismatch",
+    "usage": {
+      "prompt_tokens": 796,
+      "completion_tokens": 1097,
+      "total_tokens": 1893,
+      "cost": 0.0006679,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0006679,
+        "upstream_inference_prompt_cost": 0.0001194,
+        "upstream_inference_completions_cost": 0.0005485
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 228,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "transport_ns": 3366451772,
+    "admitted": false,
+    "measurement": {
+      "task_id": "affine-split4-part3-y96",
+      "pixels": 4096,
+      "matching_channels": 8224,
+      "total_channels": 12288,
+      "exact": false,
+      "execution_ns": 13312,
+      "reference_ns": 226392,
+      "comparison_ns": 12050,
+      "validation": "V2_full_canonical_decode",
+      "live_accelerator_eligible": false
+    }
+  }
+]

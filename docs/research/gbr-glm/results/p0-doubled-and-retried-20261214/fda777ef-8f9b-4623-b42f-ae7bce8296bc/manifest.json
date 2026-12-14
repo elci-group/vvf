@@ -1,0 +1,14 @@
+{
+  "provider": "Z.ai",
+  "endpoint": "https://api.z.ai/api/paas/v4/chat/completions",
+  "model": "glm-4.7-flash",
+  "checkpoint_revision": null,
+  "tokenizer": null,
+  "quantisation": null,
+  "reasoning_effort": "non-thinking",
+  "structured_json": true,
+  "response_contract": "schema_v1",
+  "provider_endpoint_label": null,
+  "provenance_source": null,
+  "scope": "user-authorised single spatial doubling or nonresponse retry, 2026-12-14"
+}

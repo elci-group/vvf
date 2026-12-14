@@ -1,0 +1,32 @@
+[
+  {
+    "case": "affine",
+    "frames": 2,
+    "dimensions": [
+      128,
+      128,
+      2
+    ],
+    "task": "docs/research/gbr-glm/results/p0-128-affine-temporal-20261214/affine-f2.task.json",
+    "manifest": "docs/research/gbr-glm/results/p0-128-affine-temporal-20261214/affine-f2.manifest.json",
+    "input_encoding": "spatial_affine_repeat_v1",
+    "max_tokens": 16384,
+    "request_bytes": 5441,
+    "source_bytes": 622168
+  },
+  {
+    "case": "affine",
+    "frames": 4,
+    "dimensions": [
+      128,
+      128,
+      4
+    ],
+    "task": "docs/research/gbr-glm/results/p0-128-affine-temporal-20261214/affine-f4.task.json",
+    "manifest": "docs/research/gbr-glm/results/p0-128-affine-temporal-20261214/affine-f4.manifest.json",
+    "input_encoding": "spatial_affine_repeat_v1",
+    "max_tokens": 16384,
+    "request_bytes": 5441,
+    "source_bytes": 622168
+  }
+]

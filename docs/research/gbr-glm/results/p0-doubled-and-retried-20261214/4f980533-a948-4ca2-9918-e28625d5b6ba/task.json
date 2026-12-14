@@ -1,0 +1,136 @@
+{
+  "id": "constant-4x4-f1",
+  "width": 4,
+  "height": 4,
+  "frames": 1,
+  "gates": [
+    {
+      "kind": "constant",
+      "rgb": [
+        12,
+        34,
+        56
+      ]
+    },
+    {
+      "kind": "constant",
+      "rgb": [
+        12,
+        34,
+        56
+      ]
+    },
+    {
+      "kind": "constant",
+      "rgb": [
+        12,
+        34,
+        56
+      ]
+    },
+    {
+      "kind": "constant",
+      "rgb": [
+        12,
+        34,
+        56
+      ]
+    },
+    {
+      "kind": "constant",
+      "rgb": [
+        12,
+        34,
+        56
+      ]
+    },
+    {
+      "kind": "constant",
+      "rgb": [
+        12,
+        34,
+        56
+      ]
+    },
+    {
+      "kind": "constant",
+      "rgb": [
+        12,
+        34,
+        56
+      ]
+    },
+    {
+      "kind": "constant",
+      "rgb": [
+        12,
+        34,
+        56
+      ]
+    },
+    {
+      "kind": "constant",
+      "rgb": [
+        12,
+        34,
+        56
+      ]
+    },
+    {
+      "kind": "constant",
+      "rgb": [
+        12,
+        34,
+        56
+      ]
+    },
+    {
+      "kind": "constant",
+      "rgb": [
+        12,
+        34,
+        56
+      ]
+    },
+    {
+      "kind": "constant",
+      "rgb": [
+        12,
+        34,
+        56
+      ]
+    },
+    {
+      "kind": "constant",
+      "rgb": [
+        12,
+        34,
+        56
+      ]
+    },
+    {
+      "kind": "constant",
+      "rgb": [
+        12,
+        34,
+        56
+      ]
+    },
+    {
+      "kind": "constant",
+      "rgb": [
+        12,
+        34,
+        56
+      ]
+    },
+    {
+      "kind": "constant",
+      "rgb": [
+        12,
+        34,
+        56
+      ]
+    }
+  ]
+}
