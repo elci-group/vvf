@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/vvf-core", "crates/vvf-compiler", "crates/vvf-container", "crates/vvf-decoder", "crates/vvf-execution", "crates/vvf-verify", "crates/vvf-network", "crates/vvf-accelerators", "apps/vvf-cli", "apps/vvfa-convert", "benchmarks/tdqb"]
+members = ["crates/vvf-core", "crates/vvf-compiler", "crates/vvf-container", "crates/vvf-decoder", "crates/vvf-execution", "crates/vvf-verify", "crates/vvf-network", "crates/vvf-accelerators", "crates/vvf-weft", "apps/vvf-cli", "apps/vvfa-convert", "apps/weft", "benchmarks/tdqb"]
 default-members = ["crates/vvf-core", "crates/vvf-compiler", "crates/vvf-container", "crates/vvf-decoder", "crates/vvf-execution", "crates/vvf-verify", "apps/vvf-cli"]
 
 [workspace.package]
@@ -17,6 +17,7 @@ vvf-decoder = { path = "crates/vvf-decoder" }
 vvf-verify = { path = "crates/vvf-verify" }
 vvf-execution = { path = "crates/vvf-execution" }
 vvf-accelerators = { path = "crates/vvf-accelerators" }
+vvf-weft = { path = "crates/vvf-weft" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
