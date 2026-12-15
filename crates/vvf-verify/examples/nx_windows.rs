@@ -23,15 +23,23 @@ use vvf_core::Limits;
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
-    let path = args.get(1).expect("usage: nx_windows FILE.vvf [--keys N]").clone();
-    let sample: usize = args.iter().position(|a| a == "--keys").and_then(|i| args.get(i + 1)).map_or(0, |v| v.parse().expect("N"));
+    let path = args
+        .get(1)
+        .expect("usage: nx_windows FILE.vvf [--keys N]")
+        .clone();
+    let sample: usize = args
+        .iter()
+        .position(|a| a == "--keys")
+        .and_then(|i| args.get(i + 1))
+        .map_or(0, |v| v.parse().expect("N"));
     let limits = Limits {
         max_file_bytes: usize::MAX / 4,
         max_output_bytes: 4 << 30,
         max_work: usize::MAX / 4,
         ..Limits::default()
     };
-    let mut file = TiledFile::open(BufReader::new(File::open(&path).expect("open")), &limits).expect("tiled file");
+    let mut file = TiledFile::open(BufReader::new(File::open(&path).expect("open")), &limits)
+        .expect("tiled file");
     let plan = file.plan();
     println!("window\tframes\tbytes\tbytes_per_frame_MB\tkeys\tmodes");
     for window in 0..plan.window_count() {
@@ -42,17 +50,26 @@ fn main() {
             let brick = window as usize * plan.tile_count() + tile;
             let b = file.brick_bytes(brick, &limits).expect("brick bytes");
             bytes += b.len() as u64;
-            keys += key_frames(&b, &limits).expect("keys").map_or(0, |k| k.len() as u64);
+            keys += key_frames(&b, &limits)
+                .expect("keys")
+                .map_or(0, |k| k.len() as u64);
             *modes.entry(coded_mode(&b).unwrap_or("native")).or_default() += 1;
         }
         let frames = u64::from(end - start);
-        println!("{window}\t{frames}\t{bytes}\t{:.2}\t{keys}\t{modes:?}", bytes as f64 / frames as f64 / 1e6);
+        println!(
+            "{window}\t{frames}\t{bytes}\t{:.2}\t{keys}\t{modes:?}",
+            bytes as f64 / frames as f64 / 1e6
+        );
     }
     if sample == 0 {
         return;
     }
     let samples: Vec<usize> = (0..plan.brick_count())
-        .filter(|&b| key_frames(&file.brick_bytes(b, &limits).expect("brick"), &limits).expect("keys").is_some())
+        .filter(|&b| {
+            key_frames(&file.brick_bytes(b, &limits).expect("brick"), &limits)
+                .expect("keys")
+                .is_some()
+        })
         .collect();
     let step = (samples.len() / sample).max(1);
     let (mut key_ns, mut pred_ns, mut keys, mut preds) = (0u128, 0u128, 0u64, 0u64);

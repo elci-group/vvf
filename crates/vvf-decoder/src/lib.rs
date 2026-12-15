@@ -13,8 +13,9 @@ pub mod hdls_paged;
 pub mod hdls_scoped;
 #[cfg(feature = "mesut")]
 mod mesut_backend;
-pub mod property_video;
+pub mod prepared;
 pub mod profile;
+pub mod property_video;
 pub mod ssp;
 pub mod temporal;
 pub mod tiled;
@@ -36,14 +37,24 @@ pub struct Rect {
     pub height: u32,
 }
 
+/// How [`Decoder::stream_sequence`] reconstructed a request.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SequencePath {
+    /// Frame carry over the whole interval (VVF-WEFT-001, the default for
+    /// field-only programmes).
+    Carry,
+    /// Per-frame evaluation with the gate cursor.
+    PerFrame,
+}
+
 /// A programme is validated once and remains immutable throughout decoding.
 #[derive(Clone)]
 pub struct Decoder {
     scene: std::sync::Arc<Scene>,
     limits: Limits,
     gate_cursor: bool,
-    /// When set, whole-picture field-only sequences use [`carry`] (frame
-    /// carry, VVF-WEFT-001 path D2).
+    /// When set (the default), whole-picture field-only sequences use
+    /// [`carry`]: frame carry, the WEFT reconstruction path (VVF-WEFT-001).
     carry: bool,
     /// When set, full-width field-only requests use [`blocks::BlockPlan`].
     block_headers: bool,
@@ -164,12 +175,13 @@ impl Decoder {
 
     /// Reconstruct the half-open tick interval [start, end).
     pub fn decode_sequence(&self, start: u32, end: u32) -> Result<Video, Error> {
-        let _context = vvf_core::expenditure::current().map(|context| context.with_request(start, end).enter());
+        let _context = vvf_core::expenditure::current()
+            .map(|context| context.with_request(start, end).enter());
         vvf_core::expenditure::measure(vvf_core::expenditure::Operation::Decode, None, || {
-        #[cfg(feature = "mesut")]
-        return mesut_backend::sequence(self, start, end);
-        #[cfg(not(feature = "mesut"))]
-        self.decode_sequence_serial(start, end)
+            #[cfg(feature = "mesut")]
+            return mesut_backend::sequence(self, start, end);
+            #[cfg(not(feature = "mesut"))]
+            self.decode_sequence_serial(start, end)
         })
     }
 
@@ -224,6 +236,76 @@ impl Decoder {
             timebase_den: self.programme().timebase_den,
             frames,
         })
+    }
+
+    /// Reconstructs `[start, end)` of the whole picture and hands each frame
+    /// to `emit` in tick order, holding one frame at a time.
+    ///
+    /// This is the default path for programme bricks (VVF-WEFT-001). A
+    /// field-only scene is reconstructed by frame carry in one pass over the
+    /// whole interval, however long it is. Any other scene is evaluated
+    /// frame by frame with the gate cursor, and so is a carry whose scratch
+    /// would not fit the output byte limit.
+    ///
+    /// The frames, the work charged and the work limit are those of
+    /// [`Self::decode_sequence`]. The output byte limit counts one frame plus
+    /// the path's scratch, not the whole interval, so this accepts every
+    /// request `decode_sequence` accepts. An `emit` error stops the request.
+    pub fn stream_sequence(
+        &self,
+        start: u32,
+        end: u32,
+        mut emit: impl FnMut(u32, &[Rgb]) -> Result<(), Error>,
+    ) -> Result<SequencePath, Error> {
+        if start >= end || end > self.programme().frame_count {
+            return Err(Error::Invalid("sequence interval"));
+        }
+        let frames_count = (end - start) as usize;
+        let pixel_count = checked_mul(
+            self.programme().width as usize,
+            self.programme().height as usize,
+        )?;
+        let samples = checked_mul(pixel_count, frames_count)?;
+        let retained = checked_add(
+            checked_mul(pixel_count, size_of::<Rgb>())?,
+            self.scratch_bytes()?,
+        )?;
+        if retained > self.limits.max_output_bytes {
+            return Err(Error::Limit("sequence output bytes"));
+        }
+        if samples > self.limits.max_work {
+            return Err(Error::Limit("sequence work"));
+        }
+        if self.carry && frames_count >= 2 && self.scene.is_field_only() {
+            let programme = self.programme();
+            if checked_add(retained, carry::scratch_bound(programme)?)?
+                <= self.limits.max_output_bytes
+            {
+                if carry::sequence_work(programme, start, end)? > self.limits.max_work {
+                    return Err(Error::Limit("decode work"));
+                }
+                let mut tick = start;
+                carry::sequence(programme, start, end, |frame| {
+                    emit(tick, frame)?;
+                    tick += 1;
+                    Ok(())
+                })?;
+                return Ok(SequencePath::Carry);
+            }
+        }
+        let rectangle = Rect {
+            x: 0,
+            y: 0,
+            width: self.programme().width,
+            height: self.programme().height,
+        };
+        let mut work = 0;
+        let mut cursor = self.gate_cursor(rectangle, frames_count, retained)?;
+        for timestamp in start..end {
+            let frame = self.region_with(timestamp, rectangle, &mut work, cursor.as_mut())?;
+            emit(timestamp, &frame)?;
+        }
+        Ok(SequencePath::PerFrame)
     }
 
     /// Bounded ordered reconstruction. Each frame is released when the sink

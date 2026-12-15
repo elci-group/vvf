@@ -21,7 +21,7 @@
 #
 # Files: lossless target/nx/<clip>-np.vvf, lossy target/dmst/<clip>-e<N>.vvf
 # (docs/evidence/dmst-p1/measure*.sh). Logs: docs/evidence/dmst-p1/review/<time>/
-#   run-NN-e<N>-<view>.log  header, `vvf play` output, then every HUD sample
+#   run-NN-e<N>-<view>.txt  header, `vvf play` output, then every HUD sample
 #                           (twice a second: frame, rates, buffer, CPU,
 #                           memory, temperature), timestamped
 #   summary.tsv             one row per run
@@ -135,7 +135,7 @@ for n in $levels; do
       "$FFPLAY" -hide_banner -loglevel error -autoexit -window_title "review: next" \
         -f lavfi "color=c=black:s=1280x720:d=2.5,drawtext=font=monospace:textfile='$TMP/card.txt':fontsize=40:fontcolor=white:line_spacing=14:x=(w-tw)/2:y=(h-th)/2" 2>/dev/null
     fi
-    log=$LOGS/$tag.log
+    log=$LOGS/$tag.txt
     t0=$(pkg); l0=$(cut -d' ' -f1 /proc/loadavg)
     { echo "== $tag  $(date '+%F %T')"
       echo "file=$f bytes=$bytes vs_lossless=$pct psnr_db=$psnr view=$view${cropenv:+ crop=$cropenv}"

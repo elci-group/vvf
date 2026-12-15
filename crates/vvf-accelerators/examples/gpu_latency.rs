@@ -70,7 +70,8 @@ fn chase(@builtin(global_invocation_id) gid: vec3<u32>) {
 "#;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let (mut kind, mut words, mut lanes, mut steps, mut repeats) = (String::from("rmw"), 4096u32, 1u32, 200_000u32, 3u32);
+    let (mut kind, mut words, mut lanes, mut steps, mut repeats) =
+        (String::from("rmw"), 4096u32, 1u32, 200_000u32, 3u32);
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
         let mut value = || args.next().ok_or(format!("{a} needs a value"));
@@ -91,7 +92,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "private" => 4,
         _ => return Err("--kind ro|rw|rmw|wg|private".into()),
     };
-    if !words.is_power_of_two() || words > 1 << 22 || (k == 3 && words > 8192) || (k == 4 && words > 4096) {
+    if !words.is_power_of_two()
+        || words > 1 << 22
+        || (k == 3 && words > 8192)
+        || (k == 4 && words > 4096)
+    {
         return Err("--words: a power of two; ≤ 8192 for wg, ≤ 4096 for private".into());
     }
     // One random cycle through all `words` slots per lane (Sattolo), low 16 bits = next index.
@@ -122,7 +127,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         table.extend_from_slice(&next);
     }
 
-    let instance = wgpu::Instance::new(wgpu::InstanceDescriptor { backends: wgpu::Backends::VULKAN, ..Default::default() });
+    let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
+        backends: wgpu::Backends::VULKAN,
+        ..Default::default()
+    });
     let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
         power_preference: wgpu::PowerPreference::HighPerformance,
         compatible_surface: None,
@@ -148,16 +156,38 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .replace("WGWORDS", &(if k == 3 { words } else { 1 }).to_string())
         .replace("PVWORDS", &(if k == 4 { words } else { 1 }).to_string());
     device.push_error_scope(wgpu::ErrorFilter::Validation);
-    let module = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: None, source: wgpu::ShaderSource::Wgsl(source.into()) });
-    let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor { label: None, layout: None, module: &module, entry_point: "chase" });
+    let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+        label: None,
+        source: wgpu::ShaderSource::Wgsl(source.into()),
+    });
+    let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+        label: None,
+        layout: None,
+        module: &module,
+        entry_point: "chase",
+    });
     if let Some(e) = pollster::block_on(device.pop_error_scope()) {
         return Err(format!("shader: {e}").into());
     }
     let bytes = |v: &[u32]| -> Vec<u8> { v.iter().flat_map(|x| x.to_le_bytes()).collect() };
-    let usage = wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC | wgpu::BufferUsages::COPY_DST;
-    let ro = device.create_buffer_init(&wgpu::util::BufferInitDescriptor { label: None, contents: &bytes(&table), usage });
-    let rw = device.create_buffer_init(&wgpu::util::BufferInitDescriptor { label: None, contents: &bytes(&table), usage });
-    let out = device.create_buffer(&wgpu::BufferDescriptor { label: None, size: u64::from(lanes) * 8, usage, mapped_at_creation: false });
+    let usage =
+        wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC | wgpu::BufferUsages::COPY_DST;
+    let ro = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+        label: None,
+        contents: &bytes(&table),
+        usage,
+    });
+    let rw = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+        label: None,
+        contents: &bytes(&table),
+        usage,
+    });
+    let out = device.create_buffer(&wgpu::BufferDescriptor {
+        label: None,
+        size: u64::from(lanes) * 8,
+        usage,
+        mapped_at_creation: false,
+    });
     let params = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
         label: None,
         contents: &bytes(&[lanes, steps, words, 0]),
@@ -167,10 +197,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         label: None,
         layout: &pipeline.get_bind_group_layout(0),
         entries: &[
-            wgpu::BindGroupEntry { binding: 0, resource: params.as_entire_binding() },
-            wgpu::BindGroupEntry { binding: 1, resource: ro.as_entire_binding() },
-            wgpu::BindGroupEntry { binding: 2, resource: rw.as_entire_binding() },
-            wgpu::BindGroupEntry { binding: 3, resource: out.as_entire_binding() },
+            wgpu::BindGroupEntry {
+                binding: 0,
+                resource: params.as_entire_binding(),
+            },
+            wgpu::BindGroupEntry {
+                binding: 1,
+                resource: ro.as_entire_binding(),
+            },
+            wgpu::BindGroupEntry {
+                binding: 2,
+                resource: rw.as_entire_binding(),
+            },
+            wgpu::BindGroupEntry {
+                binding: 3,
+                resource: out.as_entire_binding(),
+            },
         ],
     });
     let mut walls = Vec::new();
@@ -178,9 +220,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         // rmw changes the high bits only; restore anyway so every repeat chases the same cycle.
         queue.write_buffer(&rw, 0, &bytes(&table));
         let t = Instant::now();
-        let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: None });
+        let mut encoder =
+            device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: None });
         {
-            let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor { label: None, timestamp_writes: None });
+            let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
+                label: None,
+                timestamp_writes: None,
+            });
             pass.set_pipeline(&pipeline);
             pass.set_bind_group(0, &bind, &[]);
             pass.dispatch_workgroups(lanes, 1, 1);
@@ -197,7 +243,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
         mapped_at_creation: false,
     });
-    let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: None });
+    let mut encoder =
+        device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: None });
     encoder.copy_buffer_to_buffer(&out, 0, &staging, 0, u64::from(lanes) * 8);
     queue.submit(Some(encoder.finish()));
     let (sender, receiver) = mpsc::channel();
@@ -206,8 +253,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     });
     device.poll(wgpu::Maintain::Wait);
     receiver.recv_timeout(Duration::from_secs(60))??;
-    let got: Vec<u32> = staging.slice(..).get_mapped_range().as_chunks::<4>().0.iter().map(|b| u32::from_le_bytes(*b)).collect();
-    let wrong = (0..lanes as usize).filter(|&l| got[l * 2] != finals[l]).count();
+    let got: Vec<u32> = staging
+        .slice(..)
+        .get_mapped_range()
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .map(|b| u32::from_le_bytes(*b))
+        .collect();
+    let wrong = (0..lanes as usize)
+        .filter(|&l| got[l * 2] != finals[l])
+        .count();
     walls.sort_by(f64::total_cmp);
     let wall = walls[walls.len() / 2];
     println!(

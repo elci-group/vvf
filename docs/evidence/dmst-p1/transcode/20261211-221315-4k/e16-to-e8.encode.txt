@@ -1,0 +1,10 @@
+tiled=v12 width=3840 height=2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2 bricks=270 container_bytes=15234625 payload_bytes=15232401 brick_bytes_min=323 brick_bytes_max=565978 brick_max_error=8
+candidates programme=0/0/0.0s replan=0/0/0.0s samples=270/270/18.7s replan_skipped=0 ranked=0 skipped_planner=0 skipped_samples=0 quota_cancelled=0/0/0
+passes=2 spill_window_frames=8 spill_bricks=2160 spill_bytes=31114758 spans=2 span_frames=64 spill_peak_bytes=15736738
+pipeline=bounded-spans overlapped_pairs=0 ram_spans=0 disk_spans=2 peak_spill_ram_bytes=14680064 max_live_spans=2 tail_lookaheads=0 tail_handovers=0
+verification=bricks+readback source_sha256=0e250ca3996dee51557eaea55409ced79b8de0dd45ebc118906d6b7a5ca7c4fb
+seconds_pass1=36.953 seconds_pass2=25.111 seconds_verify=0.050 frames_per_second=2.0243
+schedule=pass1 bricks=2160 concurrency=8 peak_in_flight=8 worker_busy_percent=96.3 slowest_brick_seconds=0.213 peak_pending=16 reorder_limit=16 tail_seconds=0.338 tail_idle_worker_seconds=1.379
+schedule=pass2 bricks=270 concurrency=8 peak_in_flight=8 worker_busy_percent=98.8 slowest_brick_seconds=1.317 peak_pending=16 reorder_limit=16 tail_seconds=0.254 tail_idle_worker_seconds=1.441
+plan_reuse planned_pixels=0 reused_pixels=0
+memory_budget=536870912 ledger_peak_bytes=522982178 workers=8

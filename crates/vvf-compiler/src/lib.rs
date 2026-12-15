@@ -25,10 +25,10 @@ mod gain_opt;
 mod mesut_backend;
 mod motion;
 
+pub mod advisor;
 pub mod cidm;
 pub mod coded;
 pub mod contest;
-pub mod advisor;
 pub mod experts;
 pub mod hdls;
 pub mod hdls_scoped;

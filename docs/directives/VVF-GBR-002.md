@@ -8,7 +8,7 @@ P0 access probes performed; G0 incomplete, no production admission.
 The user authorised up to USD25 and synthetic-only transmission on 13 December
 2026, and a further USD30 (ceiling USD55) on 14 December. Native/private-media
 transmission and production integration are not authorised.
-**Predecessor:** VVF-GBR-001. **Related:** AFRO, AHD, WEFT, IWC, ACR.
+**Predecessor:** VVF-GBR-001. **Successor proposal:** [VVF-GBR-003](VVF-GBR-003.md) (proposed, not admitted; this suspension stands). **Related:** AFRO, AHD, WEFT ([VVF-WEFT-001](VVF-WEFT-001.md), complete), IWC, ACR.
 
 Latest evidence: [partial 1024×1024 runs at 32 and 64 calls, High](../research/gbr-glm/reports/P0-1024.md),
 14 December 2026. Four runs submitted 15 calls: 4 exact strips, 5 mismatches, 2 sandbox
@@ -173,7 +173,8 @@ Unknown checkpoint/tokenizer/quantisation stay null. G0 remains unmet.
 | R4 | Select deterministic strategies | Medium; never native generative decoding |
 | R5 | Approximate multimodal reconstruction | Secondary; explicitly authorised |
 
-R1 must use a deterministic sandbox, ultimately qualified against WEFT. No
+R1 must use a deterministic sandbox, ultimately qualified against WEFT (WEFT-REF in
+`crates/vvf-weft`, [VVF-WEFT-001](VVF-WEFT-001.md)). No
 general-purpose code, shell, network or unrestricted memory access is permitted.
 R3 requires specified integer semantics and independent validation.
 R4 must compete with heuristics, statistical classifiers and encoder decisions.
@@ -358,7 +359,9 @@ following the repository's isolated probe convention. Neither is a production
 decoder dependency; no bitstream change or default execution path is introduced.
 The canonical oracle calls `vvf_decoder::Decoder`; the experimental IR is a small
 standalone straight-line subset, not a claimed WEFT implementation. AFRO resides
-in `vvf-execution`; WEFT frame-carry is in `vvf-decoder/src/carry.rs`. AHD's earlier
+in `vvf-execution`. WEFT is complete ([VVF-WEFT-001](VVF-WEFT-001.md)): its IR and reference
+executor are `crates/vvf-weft`, and its frame carry (`vvf-decoder/src/carry.rs`)
+is the default path for every programme brick. AHD's earlier
 measurements do not establish a production 15% GPU allocation.
 
 Final deliverables remain the qualified adapter; reproducible reconstruction

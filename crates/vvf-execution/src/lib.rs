@@ -13,14 +13,14 @@ pub mod capacity;
 #[cfg(feature = "distributed")]
 pub mod checkpoint;
 mod delegation;
-/// Dynamic memory envelope: host observation, leases, pressure (VVF-DME-001).
-pub mod dme;
 /// Distributed execution primitives; this feature opens no sockets and grants no trust.
 #[cfg(feature = "distributed")]
 pub mod digest;
 /// Distributed execution primitives; this feature opens no sockets and grants no trust.
 #[cfg(feature = "distributed")]
 pub mod distributed;
+/// Dynamic memory envelope: host observation, leases, pressure (VVF-DME-001).
+pub mod dme;
 mod governor;
 /// Bounded append-only durability primitive; default off.
 #[cfg(feature = "distributed")]

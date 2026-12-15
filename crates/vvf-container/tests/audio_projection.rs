@@ -268,9 +268,7 @@ fn presentation_census_separates_tone_noise_silence_and_stereo() {
         scored.mean_uniform_cosine
     );
     assert_eq!(
-        distribution.all.exact_peak
-            + distribution.all.adjacent_peak
-            + distribution.all.other_peak,
+        distribution.all.exact_peak + distribution.all.adjacent_peak + distribution.all.other_peak,
         distribution.all.scored
     );
     assert!(distribution.all.floor_records <= distribution.all.scored);

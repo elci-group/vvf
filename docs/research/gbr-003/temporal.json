@@ -1,0 +1,461 @@
+{
+  "caches": [
+    "L1 Data: 48K",
+    "L1 Instruction: 32K",
+    "L2 Unified: 1280K",
+    "L3 Unified: 12288K"
+  ],
+  "content": "synthetic persistent background",
+  "cpu": "Intel(R) Core(TM) 5 120U",
+  "delivery": "each callback copies the retained frame into one reusable buffer; the span is not retained",
+  "discovery": "discover_frames still accepts two frames",
+  "first_emit": "captured at the start of the frame-0 callback, before that frame is copied",
+  "loadavg_end": "1.59 1.63 1.65 1/2230 556974",
+  "loadavg_start": "1.59 1.63 1.65 2/2229 556973",
+  "max_frames": 64,
+  "measurement": {
+    "iterations": 30,
+    "median": "even count: mean of the two central samples",
+    "p95": "nearest rank, N=30 selects sorted index 28",
+    "warmup": 3
+  },
+  "native_video": false,
+  "paid_inference": "suspended; no model call",
+  "phase_d": "not started",
+  "probe": "gbr-003-temporal",
+  "production_sandbox": "unchanged; Task::pixels was not consulted",
+  "profile": "release",
+  "rejected": [
+    {
+      "class": "periodic",
+      "error": "VVF resource limit: GBR IR2 pixels",
+      "frames": 32,
+      "height": 1024,
+      "ops": 33,
+      "timed": false,
+      "width": 1024
+    },
+    {
+      "class": "periodic",
+      "error": "VVF resource limit: GBR IR2 pixels",
+      "frames": 64,
+      "height": 1024,
+      "ops": 65,
+      "timed": false,
+      "width": 1024
+    }
+  ],
+  "retained_store": "one frame",
+  "rows": [
+    {
+      "bytes": 118,
+      "class": "constant",
+      "first_emit": {
+        "iterations": 30,
+        "max_ns": 338173,
+        "mean_ns": 259826.43333333332,
+        "median_ns": 257086.5,
+        "min_ns": 250197,
+        "p95_ns": 267646,
+        "warmup": 3
+      },
+      "frames": 1,
+      "height": 256,
+      "label": "affine_field",
+      "ops": 1,
+      "retained_frames": 1,
+      "timed": true,
+      "total": {
+        "iterations": 30,
+        "max_ns": 342585,
+        "mean_ns": 263790.3333333333,
+        "median_ns": 261030.0,
+        "min_ns": 254099,
+        "p95_ns": 271618,
+        "warmup": 3
+      },
+      "width": 256
+    },
+    {
+      "bytes": 158,
+      "class": "constant",
+      "first_emit": {
+        "iterations": 30,
+        "max_ns": 243532,
+        "mean_ns": 237072.0,
+        "median_ns": 235949.5,
+        "min_ns": 235761,
+        "p95_ns": 242869,
+        "warmup": 3
+      },
+      "frames": 2,
+      "height": 256,
+      "label": "affine_field+temporal_copy",
+      "ops": 2,
+      "retained_frames": 1,
+      "timed": true,
+      "total": {
+        "iterations": 30,
+        "max_ns": 268710,
+        "mean_ns": 262259.3,
+        "median_ns": 260969.0,
+        "min_ns": 260709,
+        "p95_ns": 268015,
+        "warmup": 3
+      },
+      "width": 256
+    },
+    {
+      "bytes": 238,
+      "class": "constant",
+      "first_emit": {
+        "iterations": 30,
+        "max_ns": 242666,
+        "mean_ns": 236787.56666666668,
+        "median_ns": 236001.0,
+        "min_ns": 235683,
+        "p95_ns": 242416,
+        "warmup": 3
+      },
+      "frames": 4,
+      "height": 256,
+      "label": "affine_field+temporal_copy+temporal_copy+temporal_copy",
+      "ops": 4,
+      "retained_frames": 1,
+      "timed": true,
+      "total": {
+        "iterations": 30,
+        "max_ns": 281486,
+        "mean_ns": 275658.86666666664,
+        "median_ns": 274626.5,
+        "min_ns": 273976,
+        "p95_ns": 281213,
+        "warmup": 3
+      },
+      "width": 256
+    },
+    {
+      "bytes": 398,
+      "class": "constant",
+      "first_emit": {
+        "iterations": 30,
+        "max_ns": 256238,
+        "mean_ns": 238189.36666666667,
+        "median_ns": 235923.5,
+        "min_ns": 235719,
+        "p95_ns": 247163,
+        "warmup": 3
+      },
+      "frames": 8,
+      "height": 256,
+      "label": "affine_field+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy",
+      "ops": 8,
+      "retained_frames": 1,
+      "timed": true,
+      "total": {
+        "iterations": 30,
+        "max_ns": 322907,
+        "mean_ns": 303474.93333333335,
+        "median_ns": 300818.0,
+        "min_ns": 300397,
+        "p95_ns": 311892,
+        "warmup": 3
+      },
+      "width": 256
+    },
+    {
+      "bytes": 719,
+      "class": "constant",
+      "first_emit": {
+        "iterations": 30,
+        "max_ns": 242245,
+        "mean_ns": 237290.5,
+        "median_ns": 235927.5,
+        "min_ns": 235708,
+        "p95_ns": 242005,
+        "warmup": 3
+      },
+      "frames": 16,
+      "height": 256,
+      "label": "affine_field+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy",
+      "ops": 16,
+      "retained_frames": 1,
+      "timed": true,
+      "total": {
+        "iterations": 30,
+        "max_ns": 370882,
+        "mean_ns": 355486.36666666664,
+        "median_ns": 353660.0,
+        "min_ns": 352693,
+        "p95_ns": 360351,
+        "warmup": 3
+      },
+      "width": 256
+    },
+    {
+      "bytes": 1359,
+      "class": "constant",
+      "first_emit": {
+        "iterations": 30,
+        "max_ns": 277231,
+        "mean_ns": 249869.16666666666,
+        "median_ns": 253061.5,
+        "min_ns": 235723,
+        "p95_ns": 275474,
+        "warmup": 3
+      },
+      "frames": 32,
+      "height": 256,
+      "label": "affine_field+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy",
+      "ops": 32,
+      "retained_frames": 1,
+      "timed": true,
+      "total": {
+        "iterations": 30,
+        "max_ns": 539470,
+        "mean_ns": 478216.86666666664,
+        "median_ns": 477040.0,
+        "min_ns": 457138,
+        "p95_ns": 511645,
+        "warmup": 3
+      },
+      "width": 256
+    },
+    {
+      "bytes": 2639,
+      "class": "constant",
+      "first_emit": {
+        "iterations": 30,
+        "max_ns": 1058320,
+        "mean_ns": 341491.4,
+        "median_ns": 254680.5,
+        "min_ns": 235712,
+        "p95_ns": 607001,
+        "warmup": 3
+      },
+      "frames": 64,
+      "height": 256,
+      "label": "affine_field+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy",
+      "ops": 64,
+      "retained_frames": 1,
+      "timed": true,
+      "total": {
+        "iterations": 30,
+        "max_ns": 2137412,
+        "mean_ns": 967742.4,
+        "median_ns": 729791.0,
+        "min_ns": 666573,
+        "p95_ns": 1839883,
+        "warmup": 3
+      },
+      "width": 256
+    },
+    {
+      "bytes": 152,
+      "class": "periodic",
+      "first_emit": {
+        "iterations": 30,
+        "max_ns": 242348,
+        "mean_ns": 225700.76666666666,
+        "median_ns": 226215.5,
+        "min_ns": 214641,
+        "p95_ns": 239211,
+        "warmup": 3
+      },
+      "frames": 1,
+      "height": 256,
+      "label": "ramp_2d",
+      "ops": 1,
+      "retained_frames": 1,
+      "timed": true,
+      "total": {
+        "iterations": 30,
+        "max_ns": 246222,
+        "mean_ns": 229744.9,
+        "median_ns": 230467.5,
+        "min_ns": 218452,
+        "p95_ns": 243063,
+        "warmup": 3
+      },
+      "width": 256
+    },
+    {
+      "bytes": 2673,
+      "class": "periodic",
+      "first_emit": {
+        "iterations": 30,
+        "max_ns": 239519,
+        "mean_ns": 203832.3,
+        "median_ns": 201943.0,
+        "min_ns": 200454,
+        "p95_ns": 209658,
+        "warmup": 3
+      },
+      "frames": 64,
+      "height": 256,
+      "label": "ramp_2d+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy",
+      "ops": 64,
+      "retained_frames": 1,
+      "timed": true,
+      "total": {
+        "iterations": 30,
+        "max_ns": 700928,
+        "mean_ns": 651911.5333333333,
+        "median_ns": 649259.0,
+        "min_ns": 633763,
+        "p95_ns": 690516,
+        "warmup": 3
+      },
+      "width": 256
+    },
+    {
+      "bytes": 2721,
+      "class": "periodic",
+      "first_emit": {
+        "iterations": 30,
+        "max_ns": 1281025,
+        "mean_ns": 475439.0,
+        "median_ns": 442963.0,
+        "min_ns": 278916,
+        "p95_ns": 681557,
+        "warmup": 3
+      },
+      "frames": 64,
+      "height": 512,
+      "label": "ramp_2d+repeat_2d+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy",
+      "ops": 65,
+      "retained_frames": 1,
+      "timed": true,
+      "total": {
+        "iterations": 30,
+        "max_ns": 6109130,
+        "mean_ns": 4442367.666666667,
+        "median_ns": 4818950.0,
+        "min_ns": 2977372,
+        "p95_ns": 5719419,
+        "warmup": 3
+      },
+      "width": 512
+    },
+    {
+      "bytes": 202,
+      "class": "periodic",
+      "first_emit": {
+        "iterations": 30,
+        "max_ns": 2555529,
+        "mean_ns": 970785.3,
+        "median_ns": 818860.5,
+        "min_ns": 799116,
+        "p95_ns": 1672869,
+        "warmup": 3
+      },
+      "frames": 1,
+      "height": 1024,
+      "label": "ramp_2d+repeat_2d",
+      "ops": 2,
+      "retained_frames": 1,
+      "timed": true,
+      "total": {
+        "iterations": 30,
+        "max_ns": 2922242,
+        "mean_ns": 1141760.1666666667,
+        "median_ns": 983469.0,
+        "min_ns": 935960,
+        "p95_ns": 1843144,
+        "warmup": 3
+      },
+      "width": 1024
+    },
+    {
+      "bytes": 242,
+      "class": "periodic",
+      "first_emit": {
+        "iterations": 30,
+        "max_ns": 1612584,
+        "mean_ns": 659811.5,
+        "median_ns": 570480.5,
+        "min_ns": 557818,
+        "p95_ns": 1343025,
+        "warmup": 3
+      },
+      "frames": 2,
+      "height": 1024,
+      "label": "ramp_2d+repeat_2d+temporal_copy",
+      "ops": 3,
+      "retained_frames": 1,
+      "timed": true,
+      "total": {
+        "iterations": 30,
+        "max_ns": 2799522,
+        "mean_ns": 1354175.6333333333,
+        "median_ns": 1165291.5,
+        "min_ns": 1154424,
+        "p95_ns": 2633503,
+        "warmup": 3
+      },
+      "width": 1024
+    },
+    {
+      "bytes": 482,
+      "class": "periodic",
+      "first_emit": {
+        "iterations": 30,
+        "max_ns": 1564654,
+        "mean_ns": 642320.3,
+        "median_ns": 574308.5,
+        "min_ns": 555675,
+        "p95_ns": 1478695,
+        "warmup": 3
+      },
+      "frames": 8,
+      "height": 1024,
+      "label": "ramp_2d+repeat_2d+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy",
+      "ops": 9,
+      "retained_frames": 1,
+      "timed": true,
+      "total": {
+        "iterations": 30,
+        "max_ns": 5866221,
+        "mean_ns": 2684666.7333333334,
+        "median_ns": 2417149.5,
+        "min_ns": 2191431,
+        "p95_ns": 5591628,
+        "warmup": 3
+      },
+      "width": 1024
+    },
+    {
+      "bytes": 803,
+      "class": "periodic",
+      "first_emit": {
+        "iterations": 30,
+        "max_ns": 2679369,
+        "mean_ns": 942298.0666666667,
+        "median_ns": 618311.0,
+        "min_ns": 562595,
+        "p95_ns": 1534942,
+        "warmup": 3
+      },
+      "frames": 16,
+      "height": 1024,
+      "label": "ramp_2d+repeat_2d+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy+temporal_copy",
+      "ops": 17,
+      "retained_frames": 1,
+      "timed": true,
+      "total": {
+        "iterations": 30,
+        "max_ns": 8655605,
+        "mean_ns": 5736319.766666667,
+        "median_ns": 5457977.0,
+        "min_ns": 3897695,
+        "p95_ns": 8333546,
+        "warmup": 3
+      },
+      "width": 1024
+    }
+  ],
+  "status": "experimental, not admitted",
+  "thermal_zone0_millicelsius_end": 64000,
+  "thermal_zone0_millicelsius_start": 64000,
+  "vm_hwm_kib": 9512
+}

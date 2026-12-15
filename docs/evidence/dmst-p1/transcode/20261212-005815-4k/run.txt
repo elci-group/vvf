@@ -1,0 +1,10 @@
+== start 2026-12-12 00:58:15 clip=4k levels=[0 2 4 8 16 32 64] pkg=60C load=2.24 2.05 1.94 mem_avail_mib=3190
+== e8-to-e2 01:00:37 kind=lower bytes=21638355 (-55.3%) decode wall/user/rss_kib=44.84/9.09/1571992 encode=58.41/308.27/637800
+   vs source: mse=2.9728890956674583 psnr=43.399016528193926 | vs input: mse=0.020844031753854006 psnr=64.94098634767302 | identical to direct: - | sha256 66333d7befe3f14f
+/home/sal/vvf/target/dmst/tx/enc.log:tiled=v12 width=3840 height=2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2 bricks=270 container_bytes=21638355 payload_bytes=21636131 brick_bytes_min=323 brick_bytes_max=785937 brick_max_error=2
+== e8-to-e4 01:02:54 kind=lower bytes=21548930 (-55.5%) decode wall/user/rss_kib=39.65/7.37/1571888 encode=52.94/306.05/638280
+   vs source: mse=3.0971398382618593 psnr=43.22119546336297 | vs input: mse=0.15305894419980148 psnr=56.2822164762635 | identical to direct: - | sha256 2fe9694bbc84e74a
+/home/sal/vvf/target/dmst/tx/enc.log:tiled=v12 width=3840 height=2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2 bricks=270 container_bytes=21548930 payload_bytes=21546706 brick_bytes_min=323 brick_bytes_max=784088 brick_max_error=4
+== e8-to-e8 01:05:10 kind=same bytes=21299419 (-56.0%) decode wall/user/rss_kib=39.48/7.71/1572072 encode=52.82/305.52/638568
+   vs source: mse=4.931721276491267 psnr=41.200818370444516 | vs input: mse=1.8043829939100477 psnr=45.567516355955455 | identical to direct: - | sha256 9b3cb30676fb353e
+/home/sal/vvf/target/dmst/tx/enc.log:tiled=v12 width=3840 height=2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2 bricks=270 container_bytes=21299419 payload_bytes=21297195 brick_bytes_min=323 brick_bytes_max=779676 brick_max_error=8

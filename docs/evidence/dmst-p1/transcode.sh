@@ -9,7 +9,8 @@
 #     RSS). 0 -> t must be byte-identical to the direct encode of the source.
 #  D. decode speed: each level's file, progressive, 8 workers, into pacer;
 #     cool start (package <= 50 C, cap 120 s), 3 rotated rounds.
-# Env: CLIP=4k (128 frames; 4k30 = 30 s), LEVELS="0 2 4 8 16 32 64", PHASES=TD.
+# Env: CLIP=4k (128 frames; 4k30 = 30 s), LEVELS="0 2 4 8 16 32 64", PHASES=TD,
+#      ROWS="s:t ..." to run only those transcodes (e.g. a re-run of rows a busy host spoilt).
 cd /home/sal/vvf
 CLIP=${CLIP:-4k}; LEVELS=${LEVELS:-0 2 4 8 16 32 64}
 N=/home/sal/vvf/target/dmst; X=/home/sal/vvf/target/nx; R=/home/sal/vvf/target/rt30
@@ -51,7 +52,7 @@ quality() { # file, against: a level or "source"; prints max_error psnr
     ( ulimit -v 6291456; $VVF decode $(level_file $2) -o - "${DEC_FLAGS[@]}" 2>/dev/null | $VVF verify $1 --source - --max-error 255 "${DEC_FLAGS[@]}" 2>&1 )
   fi | grep -o 'mse=[0-9.e-]* psnr=[0-9.inf]*' | tail -1
 }
-echo "== start $(date '+%F %T') clip=$CLIP levels=[$LEVELS] pkg=$(pkg)C load=$(cut -d' ' -f1-3 /proc/loadavg) mem_avail_mib=$(( $(awk '/MemAvailable/ {print $2}' /proc/meminfo) / 1024 ))" | tee $OUT/run.log
+echo "== start $(date '+%F %T') clip=$CLIP levels=[$LEVELS] pkg=$(pkg)C load=$(cut -d' ' -f1-3 /proc/loadavg) mem_avail_mib=$(( $(awk '/MemAvailable/ {print $2}' /proc/meminfo) / 1024 ))" | tee $OUT/run.txt
 printf 'from\tto\tkind\tbytes\tvs_lossless\tdec_wall_s\tdec_user_s\tdec_rss_mib\tenc_wall_s\tenc_user_s\tenc_rss_mib\tpsnr_vs_source\tmse_vs_source\tpsnr_vs_input\tmse_vs_input\tidentical_to_direct\tstart_C\tend_C\tsha256_16\n' > $OUT/transcode.tsv
 lossless=$(stat -c %s $(level_file 0))
 if [[ ${PHASES:-TD} == *T* ]]; then
@@ -61,6 +62,7 @@ if [[ ${PHASES:-TD} == *T* ]]; then
       elif [ $t = $s ]; then kind=same
       elif [ $t -lt $s ]; then kind=lower
       else continue; fi
+      if [ -n "${ROWS:-}" ] && [[ " $ROWS " != *" $s:$t "* ]]; then continue; fi
       tag=e$s-to-e$t; o=$N/tx/$tag.vvf; rm -f $o; mkdir -p $N/tx/spill; rm -rf "${N:?}"/tx/spill/*
       extra=(); [ $t != 0 ] && extra=(--shift-error $t)
       t0=$(pkg); trace $OUT/$tag.trace.tsv & tp=$!
@@ -81,15 +83,15 @@ if [[ ${PHASES:-TD} == *T* ]]; then
         $ident $t0 $(pkg) $sha >> $OUT/transcode.tsv
       { echo "== $tag $(date +%T) kind=$kind bytes=$bytes ($pct) decode wall/user/rss_kib=$dw/$du/$dr encode=$ew/$eu/$er"
         echo "   vs source: $qs | vs input: $qi | identical to direct: $ident | sha256 $sha"
-        grep -iE "error|invalid" $N/tx/enc.log $N/tx/dec.err | head -3; } | tee -a $OUT/run.log
-      cp $N/tx/enc.log $OUT/$tag.encode.log
+        grep -iE "error|invalid" $N/tx/enc.log $N/tx/dec.err | head -3; } | tee -a $OUT/run.txt
+      cp $N/tx/enc.log $OUT/$tag.encode.txt
       rm -f $o
     done
   done
   rm -rf "${N:?}"/tx/spill
 fi
 if [[ ${PHASES:-TD} == *D* ]]; then
-  echo "== D. decode speed $(date +%T)" | tee -a $OUT/run.log
+  echo "== D. decode speed $(date +%T)" | tee -a $OUT/run.txt
   printf 'level\tround\tbytes\twall_s\tuser_s\trss_mib\tstart_C\tend_C\tload1\tpacer\n' > $OUT/decode.tsv
   cool() { local t0=$(date +%s); while [ $(pkg) -gt 50 ] && [ $(( $(date +%s) - t0 )) -lt 120 ]; do sleep 5; done; echo $(( $(date +%s) - t0 )); }
   fwd="$LEVELS"; rev=$(echo $LEVELS | tr ' ' '\n' | tac | tr '\n' ' ')
@@ -101,9 +103,9 @@ if [[ ${PHASES:-TD} == *D* ]]; then
       p=$( /usr/bin/time -o $N/tx/pt.txt -f "%e %U %M" /usr/bin/env VVF_PROGRESSIVE=1 $VVF decode $(level_file $e) -o - "${DEC_FLAGS[@]}" 2>/dev/null | $R/tools/pacer )
       read pw pu pr < $N/tx/pt.txt
       printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' $e $r $(stat -c %s $(level_file $e)) $pw $pu $((pr / 1024)) $tc $(pkg) $l "$(echo $p | tr '\t' ' ')" >> $OUT/decode.tsv
-      echo "   e$e round $r waited=${w}s wall=$pw user=$pu rss_kib=$pr start_C=$tc | $p" | tee -a $OUT/run.log
+      echo "   e$e round $r waited=${w}s wall=$pw user=$pu rss_kib=$pr start_C=$tc | $p" | tee -a $OUT/run.txt
     done
   done
 fi
 rm -rf "${N:?}"/tx
-echo "== done $(date '+%F %T') -> $OUT" | tee -a $OUT/run.log
+echo "== done $(date '+%F %T') -> $OUT" | tee -a $OUT/run.txt

@@ -1,0 +1,466 @@
+{
+  "schema": "uni.report/v3",
+  "target": "/home/sal/vvf",
+  "generated_at": "2026-12-14T18:05:30.019282598+00:00",
+  "tools_dir": "/home/sal",
+  "tools": [
+    {
+      "tool": "amber",
+      "purpose": "dependency bloat / replaceability",
+      "status": "warn",
+      "availability": "installed",
+      "execution": "succeeded",
+      "evidence": {
+        "coverage": null,
+        "confidence": null,
+        "observations": 22
+      },
+      "binary": null,
+      "score": 75.45454545454545,
+      "grade": "C",
+      "exit_code": 1,
+      "duration_ms": 39018,
+      "summary": "22 dependencies analyzed: 5 keep/security-block, 9 propose, 8 proceed",
+      "findings": [
+        "quinn: security_block (replaceability 37)",
+        "rustls: security_block (replaceability 20)",
+        "sha2: security_block (replaceability 20)",
+        "tokio: security_block (replaceability 20)",
+        "tokio-rustls: security_block (replaceability 20)"
+      ],
+      "note": null
+    },
+    {
+      "tool": "ami",
+      "purpose": "project profile completeness (market-intelligence readiness)",
+      "status": "skipped",
+      "availability": "not_checked",
+      "execution": "skipped",
+      "evidence": {
+        "coverage": null,
+        "confidence": null,
+        "observations": null
+      },
+      "binary": null,
+      "score": null,
+      "grade": null,
+      "exit_code": null,
+      "duration_ms": null,
+      "summary": "skipped",
+      "findings": [],
+      "note": "ami is opt-in because project profiling is not code health; use `--only ami` when its installed build exposes JSON output"
+    },
+    {
+      "tool": "bart",
+      "purpose": "filesystem size & hotspots (informational)",
+      "status": "unavailable",
+      "availability": "installable",
+      "execution": "not_run",
+      "evidence": {
+        "coverage": null,
+        "confidence": null,
+        "observations": null
+      },
+      "binary": null,
+      "score": null,
+      "grade": null,
+      "exit_code": null,
+      "duration_ms": null,
+      "summary": "known but not installed",
+      "findings": [],
+      "note": "known repository https://github.com/elci-group/bart.git; installation was not attempted (pass --install-missing)"
+    },
+    {
+      "tool": "catskin",
+      "purpose": "verified-equivalent code rewrite candidates (informational)",
+      "status": "ok",
+      "availability": "installed",
+      "execution": "succeeded",
+      "evidence": {
+        "coverage": null,
+        "confidence": null,
+        "observations": 26
+      },
+      "binary": "/home/sal/.local/bin/catskin",
+      "score": null,
+      "grade": null,
+      "exit_code": 0,
+      "duration_ms": 17464,
+      "summary": "26 file(s) parsed, 0 of 0 attempted rewrite(s) verified equivalent",
+      "findings": [],
+      "note": "informational only \u2014 catskin surfaces verified-equivalent rewrite candidates, not a project-health defect"
+    },
+    {
+      "tool": "chakra",
+      "purpose": "data-flow / architecture map coverage",
+      "status": "ok",
+      "availability": "installed",
+      "execution": "succeeded",
+      "evidence": {
+        "coverage": 0.17442719881744273,
+        "confidence": 1.0,
+        "observations": 2386
+      },
+      "binary": "/home/sal/.local/bin/chakra",
+      "score": 100.0,
+      "grade": "A+",
+      "exit_code": 0,
+      "duration_ms": 919,
+      "summary": "727 nodes, 2386 flows; analyzer completeness 100.0% (472/472 supported-language files), 17.4% of all 2706 files, confidence 100.0%",
+      "findings": [
+        "2386 flow(s) with provenance=observed"
+      ],
+      "note": null
+    },
+    {
+      "tool": "edwardian",
+      "purpose": "Windows release-readiness: platform-dependency findings, dimension scores, and remediation directives (analysis; revision/fork commands are opt-in, not run by `uni analyze`)",
+      "status": "fail",
+      "availability": "installed",
+      "execution": "succeeded",
+      "evidence": {
+        "coverage": 0.5,
+        "confidence": 0.56,
+        "observations": 456
+      },
+      "binary": "/home/sal/.local/bin/edwardian",
+      "score": 56.0,
+      "grade": "F",
+      "exit_code": 0,
+      "duration_ms": 36022,
+      "summary": "Windows readiness 56/100 (BLOCKED), 91 blocker(s), 4/10 dimension(s) below 50, 456 finding(s), 375 remediation directive(s)",
+      "findings": [
+        "FND-00056 [blocker/shell] invocation of an absolute unix shell path",
+        "FND-00089 [blocker/shell] script with unix shebang cannot run natively on Windows",
+        "FND-00109 [blocker/shell] script with unix shebang cannot run natively on Windows",
+        "FND-00111 [blocker/shell] script with unix shebang cannot run natively on Windows",
+        "FND-00112 [blocker/shell] script with unix shebang cannot run natively on Windows"
+      ],
+      "note": null
+    },
+    {
+      "tool": "ferret",
+      "purpose": "repository-specific review findings (hunt)",
+      "status": "fail",
+      "availability": "installed",
+      "execution": "succeeded",
+      "evidence": {
+        "coverage": null,
+        "confidence": null,
+        "observations": null
+      },
+      "binary": "/home/sal/.local/bin/ferret",
+      "score": 52.0,
+      "grade": "F",
+      "exit_code": 0,
+      "duration_ms": 841,
+      "summary": "20 review findings across 192 hunks: 0 critical, 4 major, 16 minor, 0 info",
+      "findings": [
+        "[Minor] 2b9de90ab2a18766 \u2014 Large hunk (165 lines) in README.md \u2014 consider splitting",
+        "[Minor] c329df1d57915683 \u2014 Debug print left in apps/vvf-cli/examples/cidm.rs",
+        "[Minor] c329df1d57915683 \u2014 Large hunk (145 lines) in apps/vvf-cli/examples/cidm.rs \u2014 consider splitting",
+        "[Minor] eceae4f7948b6827 \u2014 Large hunk (155 lines) in apps/vvf-cli/examples/mesut_probe.rs \u2014 consider splitting",
+        "[Minor] 13b3e53f18b7029f \u2014 Large hunk (676 lines) in apps/vvf-cli/src/audio.rs \u2014 consider splitting",
+        "[Minor] a8e03c832443d3be \u2014 Large hunk (231 lines) in apps/vvf-cli/src/hdls_source.rs \u2014 consider splitting",
+        "[Minor] 9aaf33827b5a8b0f \u2014 Large hunk (1411 lines) in apps/vvf-cli/src/play.rs \u2014 consider splitting",
+        "[Minor] ee0b238583abfdbe \u2014 Large hunk (236 lines) in apps/vvf-cli/src/prepared_afro.rs \u2014 consider splitting",
+        "[Minor] e5b390683d3d6bc5 \u2014 Large hunk (115 lines) in apps/vvf-cli/src/shadow.rs \u2014 consider splitting",
+        "[Minor] 6c6002a8afc1c917 \u2014 Large hunk (294 lines) in apps/vvf-cli/src/snapshot.rs \u2014 consider splitting"
+      ],
+      "note": "score deducts 20/8/1/0.25 points per critical/major/minor/info finding; findings describe project health, not analyzer execution failure"
+    },
+    {
+      "tool": "fract",
+      "purpose": "module entropy, cohesion, duplication",
+      "status": "fail",
+      "availability": "installed",
+      "execution": "succeeded",
+      "evidence": {
+        "coverage": null,
+        "confidence": null,
+        "observations": null
+      },
+      "binary": "/home/sal/.local/bin/fract",
+      "score": 81.82462356067317,
+      "grade": "B-",
+      "exit_code": 0,
+      "duration_ms": 3103,
+      "summary": "1129 modules indexed: 1 excellent, 618 healthy, 507 warning, 3 critical",
+      "findings": [
+        "apps/vvf-cli/src/tiled.rs: entropy 0.83 \u2014 Critical structural entropy (0.83)",
+        "artifacts/pass-study-20261204/source/crates/vvf-container/src/audio/projection.rs: entropy 0.83 \u2014 Critical structural entropy (0.83)",
+        "crates/vvf-container/src/audio/projection.rs: entropy 0.83 \u2014 Critical structural entropy (0.83)",
+        "tools/audio_qualify.py: entropy 0.82 \u2014 Within entropy budget (0.82)",
+        "artifacts/pass-study-20261204/source/apps/vvf-cli/src/tiled.rs: entropy 0.81 \u2014 Within entropy budget (0.81)"
+      ],
+      "note": null
+    },
+    {
+      "tool": "isopod",
+      "purpose": "ISO27001/27002 compliance posture",
+      "status": "fail",
+      "availability": "installed",
+      "execution": "succeeded",
+      "evidence": {
+        "coverage": 0.07142857142857142,
+        "confidence": 0.07142857142857142,
+        "observations": 1
+      },
+      "binary": "/home/sal/.local/bin/isopod",
+      "score": null,
+      "grade": null,
+      "exit_code": 1,
+      "duration_ms": 6945,
+      "summary": "1/14 controls assessed (7.1% coverage): 0 pass, 0 warn, 1 fail, 13 unknown",
+      "findings": [
+        "FAIL: Logging"
+      ],
+      "note": "coverage is 7.1%; compliance is ungraded below the 80% evidence threshold, and UNKNOWN controls are not treated as failures"
+    },
+    {
+      "tool": "jeenome",
+      "purpose": "behavioural trace analysis (opt-in)",
+      "status": "skipped",
+      "availability": "not_checked",
+      "execution": "skipped",
+      "evidence": {
+        "coverage": null,
+        "confidence": null,
+        "observations": null
+      },
+      "binary": null,
+      "score": null,
+      "grade": null,
+      "exit_code": null,
+      "duration_ms": null,
+      "summary": "skipped",
+      "findings": [],
+      "note": "jeenome is opt-in (needs an strace trace, not just a project path); pass --jeenome to include it"
+    },
+    {
+      "tool": "lwoodz",
+      "purpose": "license / SPDX compliance",
+      "status": "ok",
+      "availability": "installed",
+      "execution": "succeeded",
+      "evidence": {
+        "coverage": null,
+        "confidence": null,
+        "observations": null
+      },
+      "binary": "/home/sal/.local/bin/lwoodz",
+      "score": 93.89830508474576,
+      "grade": "A",
+      "exit_code": 0,
+      "duration_ms": 18433,
+      "summary": "license=MIT, spdx_valid=true, header coverage 280/472, 0 incompatible / 0 warning issues among 130 deps",
+      "findings": [],
+      "note": "advisory warning deductions are proportional to dependency count; missing licenses and incompatible dependencies remain hard findings"
+    },
+    {
+      "tool": "scrawny",
+      "purpose": "review-hostility of current changes",
+      "status": "warn",
+      "availability": "installed",
+      "execution": "succeeded",
+      "evidence": {
+        "coverage": null,
+        "confidence": 0.08676092544987146,
+        "observations": 33
+      },
+      "binary": "/home/sal/.local/bin/scrawny",
+      "score": null,
+      "grade": null,
+      "exit_code": 0,
+      "duration_ms": 1689,
+      "summary": "review load 91/100, cohesion 9%, 5 concern types across 33 files",
+      "findings": [
+        "Behavioural: 691 lines across 86 changes",
+        "Documentation: 425 lines across 30 changes",
+        "Mechanical: 237 lines across 22 changes",
+        "Testing: 190 lines across 8 changes",
+        "Configuration: 13 lines across 3 changes"
+      ],
+      "note": "Advisory only: review difficulty describes the current changes, not project health; excluded from the overall score and failure cap."
+    },
+    {
+      "tool": "tempcheq",
+      "purpose": "LLM sampling-temperature correctness",
+      "status": "warn",
+      "availability": "installed",
+      "execution": "succeeded",
+      "evidence": {
+        "coverage": null,
+        "confidence": null,
+        "observations": 2172
+      },
+      "binary": "/home/sal/.local/bin/tempcheq",
+      "score": 87.93738489871086,
+      "grade": "B+",
+      "exit_code": 0,
+      "duration_ms": 37921,
+      "summary": "2172 inference actions: 262 material deviations, 1794 implicit/default temperatures",
+      "findings": [
+        "content (.uni/snapshot-v1.json:24041): verdict +0.20",
+        "monitor (apps/vvf-cli/src/play.rs:849): verdict -0.50",
+        "source_kind (docs/evidence/igpu-phase0-uni.json:84558): verdict +0.95",
+        "source_kind (docs/evidence/igpu-phase0-uni.json:84577): verdict +0.95",
+        "make_payload (docs/research/gbr-glm/traces/authorized-p0-20261213/06b47a9b-d369-42e7-9d16-546dd8026755.client-source.py:131): verdict -0.44"
+      ],
+      "note": null
+    },
+    {
+      "tool": "traci",
+      "purpose": "observability/telemetry completeness",
+      "status": "fail",
+      "availability": "installed",
+      "execution": "succeeded",
+      "evidence": {
+        "coverage": null,
+        "confidence": null,
+        "observations": 9544
+      },
+      "binary": null,
+      "score": null,
+      "grade": null,
+      "exit_code": 2,
+      "duration_ms": 2625,
+      "summary": "675 files, 9544 observability diagnostics: 4039 critical, 4664 error-severity, 841 warning-severity, 0 info",
+      "findings": [
+        "[observability/critical] TRC007 /home/sal/vvf/apps/vvf-cli/src/main.rs:2553 \u2014 panic path cannot be reconstructed from telemetry",
+        "[observability/critical] TRC007 /home/sal/vvf/apps/vvf-cli/src/main.rs:2565 \u2014 panic path cannot be reconstructed from telemetry",
+        "[observability/critical] TRC007 /home/sal/vvf/apps/vvf-cli/src/main.rs:2569 \u2014 panic path cannot be reconstructed from telemetry",
+        "[observability/critical] TRC007 /home/sal/vvf/apps/vvf-cli/src/play.rs:536 \u2014 panic path cannot be reconstructed from telemetry",
+        "[observability/critical] TRC007 /home/sal/vvf/apps/vvf-cli/src/play.rs:562 \u2014 panic path cannot be reconstructed from telemetry"
+      ],
+      "note": "observability diagnostics are not assigned a project-health score because Traci does not expose a total opportunity/coverage denominator"
+    },
+    {
+      "tool": "vamos",
+      "purpose": "terminal workflow regression coverage",
+      "status": "skipped",
+      "availability": "not_checked",
+      "execution": "skipped",
+      "evidence": {
+        "coverage": null,
+        "confidence": null,
+        "observations": null
+      },
+      "binary": null,
+      "score": null,
+      "grade": null,
+      "exit_code": null,
+      "duration_ms": null,
+      "summary": "skipped",
+      "findings": [],
+      "note": "no .vamos/suite.toml in project root; add an explicit workflow suite to enable Vamos regression checks"
+    },
+    {
+      "tool": "viva-palestina",
+      "purpose": "ethical vendor / dependency policy compliance",
+      "status": "ok",
+      "availability": "installed",
+      "execution": "succeeded",
+      "evidence": {
+        "coverage": null,
+        "confidence": null,
+        "observations": null
+      },
+      "binary": "/home/sal/viva-palestina/target/debug/viva-palestina",
+      "score": 100.0,
+      "grade": "A+",
+      "exit_code": 0,
+      "duration_ms": 276,
+      "summary": "no dependencies discovered",
+      "findings": [],
+      "note": null
+    },
+    {
+      "tool": "wilder",
+      "purpose": "repository evidence & coverage orchestration",
+      "status": "ok",
+      "availability": "installed",
+      "execution": "succeeded",
+      "evidence": {
+        "coverage": 0.22699999999999998,
+        "confidence": null,
+        "observations": 254
+      },
+      "binary": "/home/sal/.local/bin/wilder",
+      "score": 0.0,
+      "grade": "F",
+      "exit_code": 2,
+      "duration_ms": 25130,
+      "summary": "coverage 22.7% (5/22 domains), 0 critical / 0 high / 243 medium / 0 low findings",
+      "findings": [
+        "WLD-CHANGE-9E74362E [MEDIUM/HIGH] Change hotspot",
+        "WLD-CHANGE-A1A2A5C3 [MEDIUM/HIGH] Change hotspot",
+        "WLD-HYGIENE-0009AA0C [MEDIUM/HIGH] Oversized repository file",
+        "WLD-HYGIENE-034B3663 [MEDIUM/HIGH] Oversized repository file",
+        "WLD-HYGIENE-0355BAE2 [MEDIUM/HIGH] Oversized repository file"
+      ],
+      "note": "analysis incomplete (exit 2): 5/22 domains covered"
+    }
+  ],
+  "overall": {
+    "score": 71.9016509998528,
+    "grade": "C-",
+    "graded_tools": 9,
+    "total_tools": 17,
+    "weights": [
+      [
+        "amber",
+        1.0
+      ],
+      [
+        "chakra",
+        1.0
+      ],
+      [
+        "edwardian",
+        1.0
+      ],
+      [
+        "ferret",
+        1.0
+      ],
+      [
+        "fract",
+        1.0
+      ],
+      [
+        "lwoodz",
+        1.0
+      ],
+      [
+        "tempcheq",
+        1.0
+      ],
+      [
+        "viva-palestina",
+        1.0
+      ],
+      [
+        "wilder",
+        1.0
+      ]
+    ],
+    "provisional": true
+  },
+  "suite": {
+    "required_tools": 14,
+    "available_tools": 13,
+    "executed_tools": 13,
+    "valid_results": 13,
+    "analysis_coverage": 0.24321394256150353,
+    "confidence": 0.42954737421961076
+  },
+  "integrity": {
+    "status": "degraded",
+    "score": 92.85714285714286,
+    "grade": "A-",
+    "defects": []
+  },
+  "full_report_sha256": "28afa07a0d283ca4a34fb4f9b4d034be052092f3c4f369a861dfd716f6712ff5",
+  "full_report_local_path": "target/afro-default/uni.json"
+}

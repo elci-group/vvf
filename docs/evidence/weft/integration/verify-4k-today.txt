@@ -1,0 +1,5 @@
+file target/weft-work/4k-today.vvf: 179 programme bricks (0 fell back to A in path C, 179 carried in path D), 91 samples bricks hashed
+  path A sha256 4c31d2b83602a54ef78ae2e37b06692f0ed73e8305830c4d007efc7b2e2f0129
+  path C sha256 4c31d2b83602a54ef78ae2e37b06692f0ed73e8305830c4d007efc7b2e2f0129
+  path D sha256 4c31d2b83602a54ef78ae2e37b06692f0ed73e8305830c4d007efc7b2e2f0129
+  identical

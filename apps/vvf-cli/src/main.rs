@@ -35,14 +35,14 @@ mod audio;
 // Explicit paths also resolve when tools/td003-heap compiles this as a module.
 #[path = "hdls_source.rs"]
 mod hdls_source;
-#[path = "spill.rs"]
-mod spill;
 #[path = "play.rs"]
 mod play;
-#[path = "tiled.rs"]
-mod tiled;
 #[path = "shadow.rs"]
 mod shadow;
+#[path = "spill.rs"]
+mod spill;
+#[path = "tiled.rs"]
+mod tiled;
 use vvf_verify::{
     quality, source_encode, source_read, synthetic, window_frames, QualityAccumulator, SourceStream,
 };
@@ -735,13 +735,40 @@ fn resolve_range(requested: (Option<u32>, Option<u32>), count: u32) -> Result<(u
     Ok((start, end))
 }
 
-/// Decodes a version 13 samples file to RGBV, streaming from the last key
-/// at or before the first requested frame. Reports the seek when a range
-/// was requested.
+/// Keep work telemetry separate from binary RGBV output.
+fn report_decode_n(control: Option<&vvf_container::coded::decode_n::DecodeN>) {
+    if let Some(control) = control {
+        let (decoded, held) = control.work();
+        let fidelity = if control.get() == 0 {
+            "encoded-exact"
+        } else {
+            "experimental"
+        };
+        eprintln!("decode_n={} policy=suffix-hold-v1 decoded_tile_frames={decoded} held_tile_frames={held} fidelity={fidelity}", control.get());
+    }
+}
+
+fn decode_n_option(
+    args: &[String],
+) -> Result<Option<vvf_container::coded::decode_n::DecodeN>, Error> {
+    option(args, "--decode-n")
+        .map(|value| {
+            let n = value
+                .parse::<u8>()
+                .ok()
+                .filter(|n| *n <= 64)
+                .ok_or(Error::Invalid("--decode-n must be 0..64"))?;
+            vvf_container::coded::decode_n::DecodeN::new(n)
+        })
+        .transpose()
+}
+
+/// Decode a samples file to RGBV from the nearest independent key.
 fn decode_coded_samples(
     bytes: &[u8],
     requested: (Option<u32>, Option<u32>),
     path: &str,
+    control: Option<&vvf_container::coded::decode_n::DecodeN>,
     limits: &Limits,
 ) -> Result<(), Error> {
     let header =
@@ -766,12 +793,19 @@ fn decode_coded_samples(
     }
     let mut raw = Vec::new();
     let started = Instant::now();
-    let stats = decode_samples_range(bytes, start, end, limits, |_, frame| {
+    let mut emit = |_, frame: &[vvf_core::Rgb]| {
         raw.clear();
         raw.extend(frame.iter().flatten());
         writer.write_all(&raw).map_err(io_error)
-    })?;
+    };
+    let stats = match control {
+        Some(control) => vvf_container::coded::decode_n::decode_samples_range_with_n(
+            bytes, start, end, limits, control, &mut emit,
+        ),
+        None => decode_samples_range(bytes, start, end, limits, &mut emit),
+    }?;
     writer.flush().map_err(io_error)?;
+    report_decode_n(control);
     if requested != (None, None) {
         let report = format!(
             "range={start}..{end} key={} decoded_frames={} decoded_payload_bytes={} decode_ms={}",
@@ -1573,7 +1607,8 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
             "Source HDLS candidate: vvf encode input.rgbv -o output.vvf --hdls-source [--no-hdls-scopes] [--no-hdls]"
         );
         println!("Playback: {}", play::USAGE);
-        println!("Adaptive tiled decode: vvf decode input.vvf -o output.rgbv --afro-device-fps N [--window-frames N] [--workers N]");
+        println!("Experimental work scalar: vvf decode input.vvf -o output.rgbv --decode-n 0..64 (0 exact; suffix-hold-v1; no pixel-error bound)");
+        println!("Adaptive tiled decode: vvf decode input.vvf -o output.rgbv [--afro-device-fps N | --no-afro] [--afro-prepared] [--window-frames N] [--workers N] [--max-output-bytes N]");
         println!("File-backed v10 decoding: vvf decode input.vvf -o output.rgbv --hdls-cache-bytes N [--max-output-bytes N] [--max-work N]");
         println!("Optional exact field acceleration: vvf decode input.vvf -o output.rgbv --backend scalar|packed|gpu|auto (build with acceleration or gpu feature)");
         println!("CIDM experiment: vvf encode-cidm input.rgbv --geometry seed.vvf -o output.vvf [--max-error 0..255] [--max-work N] [--max-output-bytes N]");
@@ -1751,8 +1786,13 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
                     .and_then(|v| v.parse::<u8>().ok())
                     .filter(|&e| (1..=MAX_SHIFT_ERROR).contains(&e))
                     .ok_or(Error::Invalid("--shift-error must be 1..64"))?;
-                if copy_edge != 8 || !tail.iter().any(|a| a == "--golomb") || !tail.iter().any(|a| a == "--tiled") {
-                    return Err(Error::Invalid("--shift-error requires --tiled --copy-edge 8 --golomb"));
+                if copy_edge != 8
+                    || !tail.iter().any(|a| a == "--golomb")
+                    || !tail.iter().any(|a| a == "--tiled")
+                {
+                    return Err(Error::Invalid(
+                        "--shift-error requires --tiled --copy-edge 8 --golomb",
+                    ));
                 }
                 vvf_container::coded::set_shift_error(error);
             }
@@ -1769,7 +1809,11 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
                     Some("estimate") => 0,
                     Some("none") => 1,
                     Some("calibrated") => 2,
-                    _ => return Err(vvf_core::Error::Invalid("--cut-rule must be estimate, none or calibrated")),
+                    _ => {
+                        return Err(vvf_core::Error::Invalid(
+                            "--cut-rule must be estimate, none or calibrated",
+                        ))
+                    }
                 };
                 vvf_container::coded::set_cut_rule(rule);
             }
@@ -1997,6 +2041,7 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
                 &[
                     ("-o", true),
                     ("--cache-zones", false),
+                    ("--decode-n", true),
                     ("--hdls-cache-bytes", true),
                     ("--max-work", true),
                     ("--max-output-bytes", true),
@@ -2006,12 +2051,24 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
                     ("--backend", true),
                     ("--workers", true),
                     ("--afro-device-fps", true),
+                    ("--afro-prepared", false),
+                    ("--no-afro", false),
                     ("--memory-envelope", true),
                     ("--host-reserve", true),
                     ("--dme-log", true),
                 ],
             )?;
             let limits = compile_limits(tail, &limits)?;
+            let control = decode_n_option(tail)?;
+            if control.as_ref().is_some_and(|c| c.get() > 0)
+                && (option(tail, "--hdls-cache-bytes").is_some()
+                    || option(tail, "--backend").is_some()
+                    || tail.iter().any(|a| a == "--cache-zones"))
+            {
+                return Err(Error::Invalid(
+                    "--decode-n requires the native samples streaming path",
+                ));
+            }
             let requested = frame_range(tail)?;
             let envelope = tiled::envelope_settings(tail)?;
             if envelope.is_some() && !tiled::is_tiled_file(&args[1])? {
@@ -2025,7 +2082,14 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
                 "--afro-device-fps must be positive",
             )?
             .map(|fps| u32::try_from(fps).unwrap_or(u32::MAX));
-            if afro.is_some()
+            let afro_prepared = tail.iter().any(|arg| arg == "--afro-prepared");
+            let no_afro = tail.iter().any(|arg| arg == "--no-afro");
+            if no_afro && (afro_prepared || afro.is_some()) {
+                return Err(Error::Invalid(
+                    "--no-afro excludes --afro-prepared and --afro-device-fps",
+                ));
+            }
+            if (afro.is_some() || afro_prepared)
                 && (!tiled::is_tiled_file(&args[1])?
                     || option(tail, "--hdls-cache-bytes").is_some()
                     || tail.iter().any(|arg| arg == "--cache-zones"))
@@ -2035,7 +2099,9 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
                 ));
             }
             if requested != (None, None) && tail.iter().any(|a| a == "--hdls-cache-bytes") {
-                return Err(Error::Invalid("--start and --end apply to unpaged decoding"));
+                return Err(Error::Invalid(
+                    "--start and --end apply to unpaged decoding",
+                ));
             }
             if let Some(cache_bytes) = positive_limit(
                 tail,
@@ -2058,16 +2124,25 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
                         "--backend is not supported for tiled decode",
                     ));
                 }
-                return tiled::decode(
+                let result = tiled::decode(
                     &args[1],
                     output(tail)?,
                     decode_window,
                     decode_workers,
-                    afro,
+                    if no_afro {
+                        None
+                    } else {
+                        Some(afro.unwrap_or(vvf_execution::afro::GLOBAL_MAX_FPS))
+                    },
                     requested,
                     envelope,
+                    control.clone(),
                     &limits,
                 );
+                if result.is_ok() {
+                    report_decode_n(control.as_ref());
+                }
+                return result;
             }
             let bytes = read(&args[1], &limits)?;
             if coded_mode(&bytes).is_some_and(vvf_container::coded::is_samples_mode)
@@ -2080,7 +2155,18 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
                 }
                 // Version 13 samples stream frame by frame from the nearest
                 // key, without expanding the file (VVF-TD-004 Phase 4).
-                return decode_coded_samples(&bytes, requested, output(tail)?, &limits);
+                return decode_coded_samples(
+                    &bytes,
+                    requested,
+                    output(tail)?,
+                    control.as_ref(),
+                    &limits,
+                );
+            }
+            if control.as_ref().is_some_and(|c| c.get() > 0) {
+                return Err(Error::Unsupported(
+                    "--decode-n needs samples or tiled input",
+                ));
             }
             let phase_started = Instant::now();
             let mut decoder =
@@ -2216,7 +2302,9 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
             phase_time("rgbv_serialization", phase_started);
             let phase_started = Instant::now();
             let mut out = decode_output(output(tail)?)?;
-            out.write_all(&encoded).and_then(|()| out.flush()).map_err(io_error)?;
+            out.write_all(&encoded)
+                .and_then(|()| out.flush())
+                .map_err(io_error)?;
             phase_time("decode_write", phase_started);
             decoder.report_cache("sequence", output(tail)? == "-");
         }

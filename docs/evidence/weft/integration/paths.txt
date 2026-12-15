@@ -1,0 +1,6 @@
+4k-today P8 per-pixel sha=921f3bf2750765c8 profile programme_bricks carry=0 per_frame=179
+4k-today P8 before sha=921f3bf2750765c8 programme_bricks (not reported by this binary)
+4k-today P8 after sha=921f3bf2750765c8 profile programme_bricks carry=179 per_frame=0
+4k30-today P8 per-pixel sha=60e02026d96e893e profile programme_bricks carry=0 per_frame=1112
+4k30-today P8 before sha=60e02026d96e893e programme_bricks (not reported by this binary)
+4k30-today P8 after sha=60e02026d96e893e profile programme_bricks carry=1112 per_frame=0

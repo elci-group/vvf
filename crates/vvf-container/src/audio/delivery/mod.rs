@@ -294,11 +294,11 @@ pub struct Product {
 }
 
 pub use metrics::{score, Quality};
-pub use structure::{structural_probe, StructureMode, StructureProbe};
 pub use probe::{
     anchor_sweep, methodology, stability, stability_pcm, AnchorRow, AnchorSweep, MethodRow,
     StabilityReport,
 };
+pub use structure::{structural_probe, StructureMode, StructureProbe};
 
 pub fn deliver_pcm(
     samples: &[i32],

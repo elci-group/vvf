@@ -1,0 +1,9 @@
+[[file]]
+path = "lwoodz.toml"
+tool = "lwoodz"
+sha256 = "5fb48e973541337d746c255523d910f1d2da126263d28fbf102dc6e3ecec67fa"
+
+[[file]]
+path = "traci.toml"
+tool = "traci"
+sha256 = "52c618b21e90d4d41d962f2feb10ed1ee720a85cda5279ccd3952584f1669962"

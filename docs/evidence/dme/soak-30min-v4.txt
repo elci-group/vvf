@@ -1,0 +1,1 @@
+# file=target/rt30/full/4k30-g.vvf 3840x2160 frames=720 windows=12 tiles=135 envelope=dynamic workers=8 ahead=4 lookahead=2 minutes=30

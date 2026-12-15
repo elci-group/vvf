@@ -1,0 +1,5 @@
+file 4k-block.vvf: 262 samples bricks, 16768 tile frames, serial decode 41.510 s
+file 4k-today.vvf: 91 samples bricks, 5824 tile frames, serial decode 55.149 s
+file iphone-block.vvf: 69 samples bricks, 4416 tile frames, serial decode 40.774 s
+file 4k30-block.vvf: 1378 samples bricks, 82288 tile frames, serial decode 243.444 s
+file 4k30-today.vvf: 508 samples bricks, 30112 tile frames, serial decode 278.105 s

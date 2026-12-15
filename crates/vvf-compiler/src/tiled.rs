@@ -135,8 +135,13 @@ fn smallest_encoding(
     skip_samples: bool,
     outside: Option<usize>,
 ) -> Result<(Vec<u8>, PathLens), Error> {
-    let mut search = vvf_core::expenditure::begin(vvf_core::expenditure::Operation::CandidateSearch, None);
-    let native = vvf_core::expenditure::measure(vvf_core::expenditure::Operation::NativeCandidate, None, || encode_scene(scene, &encode_options(options), limits))?;
+    let mut search =
+        vvf_core::expenditure::begin(vvf_core::expenditure::Operation::CandidateSearch, None);
+    let native = vvf_core::expenditure::measure(
+        vvf_core::expenditure::Operation::NativeCandidate,
+        None,
+        || encode_scene(scene, &encode_options(options), limits),
+    )?;
     let native_len = native.len();
     if !entropy_coding {
         search.complete(true, Some(native_len as u64), Some(0));
@@ -204,7 +209,11 @@ fn smallest_encoding(
         Err(error) => Err(error),
     };
     let bytes = result.as_ref().ok().map(|(bytes, _)| bytes.len() as u64);
-    search.complete(result.is_ok(), bytes, bytes.map(|bytes| (native_len as u64).saturating_sub(bytes)));
+    search.complete(
+        result.is_ok(),
+        bytes,
+        bytes.map(|bytes| (native_len as u64).saturating_sub(bytes)),
+    );
     result
 }
 
@@ -446,11 +455,11 @@ fn compile_alternatives(
     limits: &Limits,
 ) -> Result<(Scene, Option<Scene>), Error> {
     vvf_core::expenditure::measure(vvf_core::expenditure::Operation::Plan, None, || {
-    if !entropy_coding {
-        return Ok((compile_scene(video, options, limits)?, None));
-    }
-    let alternatives = compile_scene_alternatives(video, options, limits)?;
-    Ok((alternatives.primary, alternatives.field_only))
+        if !entropy_coding {
+            return Ok((compile_scene(video, options, limits)?, None));
+        }
+        let alternatives = compile_scene_alternatives(video, options, limits)?;
+        Ok((alternatives.primary, alternatives.field_only))
     })
 }
 
@@ -462,33 +471,38 @@ pub fn verify_brick(
     max_error: u8,
     limits: &Limits,
 ) -> Result<u8, Error> {
-    vvf_core::expenditure::measure(vvf_core::expenditure::Operation::Verify, Some(bytes.len() as u64), || {
-    let count = u32::try_from(video.frames.len()).map_err(|_| Error::Limit("frames"))?;
-    let scene = parse_scene(bytes, limits)?;
-    let field = &scene.field;
-    if (field.width, field.height, field.frame_count) != (video.width, video.height, count)
-        || (field.timebase_num, field.timebase_den) != (video.timebase_num, video.timebase_den)
-    {
-        return Err(Error::Invalid("brick reconstruction context"));
-    }
-    let decoder = Decoder::new_scene(scene, *limits)?;
-    let decoded = decoder.decode_sequence(0, count)?;
-    let mut worst = 0u8;
-    for (source, reconstructed) in video.frames.iter().zip(&decoded.frames) {
-        if source.len() != reconstructed.len() {
-            return Err(Error::Invalid("brick reconstruction geometry"));
-        }
-        for (a, b) in source.iter().zip(reconstructed) {
-            for channel in 0..3 {
-                worst = worst.max(a[channel].abs_diff(b[channel]));
+    vvf_core::expenditure::measure(
+        vvf_core::expenditure::Operation::Verify,
+        Some(bytes.len() as u64),
+        || {
+            let count = u32::try_from(video.frames.len()).map_err(|_| Error::Limit("frames"))?;
+            let scene = parse_scene(bytes, limits)?;
+            let field = &scene.field;
+            if (field.width, field.height, field.frame_count) != (video.width, video.height, count)
+                || (field.timebase_num, field.timebase_den)
+                    != (video.timebase_num, video.timebase_den)
+            {
+                return Err(Error::Invalid("brick reconstruction context"));
             }
-        }
-    }
-    if worst > max_error {
-        return Err(Error::Invalid("brick error bound violated"));
-    }
-    Ok(worst)
-    })
+            let decoder = Decoder::new_scene(scene, *limits)?;
+            let decoded = decoder.decode_sequence(0, count)?;
+            let mut worst = 0u8;
+            for (source, reconstructed) in video.frames.iter().zip(&decoded.frames) {
+                if source.len() != reconstructed.len() {
+                    return Err(Error::Invalid("brick reconstruction geometry"));
+                }
+                for (a, b) in source.iter().zip(reconstructed) {
+                    for channel in 0..3 {
+                        worst = worst.max(a[channel].abs_diff(b[channel]));
+                    }
+                }
+            }
+            if worst > max_error {
+                return Err(Error::Invalid("brick error bound violated"));
+            }
+            Ok(worst)
+        },
+    )
 }
 
 /// Reconstructs tile `tile`'s full timeline from a brick source, loading its
@@ -500,43 +514,44 @@ pub fn tile_timeline<S: BrickSource>(
     limits: &Limits,
 ) -> Result<Video, Error> {
     vvf_core::expenditure::measure(vvf_core::expenditure::Operation::Timeline, None, || {
-    let plan = source.plan();
-    if tile >= plan.tile_count() {
-        return Err(Error::Invalid("tile index"));
-    }
-    let rect = plan.tile(tile);
-    let bytes = rect
-        .pixels()
-        .checked_mul(plan.frame_count as usize)
-        .and_then(|samples| samples.checked_mul(std::mem::size_of::<Rgb>()))
-        .ok_or(Error::Limit("tile timeline"))?;
-    if bytes > limits.max_output_bytes {
-        return Err(Error::Limit("tile timeline"));
-    }
-    // Bricks load and decode under what the timeline leaves.
-    let brick_limits = Limits {
-        max_output_bytes: limits.max_output_bytes - bytes,
-        ..*limits
-    };
-    let mut frames = Vec::new();
-    frames
-        .try_reserve_exact(plan.frame_count as usize)
-        .map_err(|_| Error::Limit("tile timeline"))?;
-    for window in 0..plan.window_count() {
-        let (start, end) = plan.window(window);
-        let brick = window as usize * plan.tile_count() + tile;
-        let scene = source.load_brick(brick, &brick_limits)?;
-        let decoded = Decoder::new_scene(scene, brick_limits)?.decode_sequence(0, end - start)?;
-        frames.extend(decoded.frames);
-    }
-    let (timebase_num, timebase_den) = source.timebase();
-    Ok(Video {
-        width: rect.width,
-        height: rect.height,
-        timebase_num,
-        timebase_den,
-        frames,
-    })
+        let plan = source.plan();
+        if tile >= plan.tile_count() {
+            return Err(Error::Invalid("tile index"));
+        }
+        let rect = plan.tile(tile);
+        let bytes = rect
+            .pixels()
+            .checked_mul(plan.frame_count as usize)
+            .and_then(|samples| samples.checked_mul(std::mem::size_of::<Rgb>()))
+            .ok_or(Error::Limit("tile timeline"))?;
+        if bytes > limits.max_output_bytes {
+            return Err(Error::Limit("tile timeline"));
+        }
+        // Bricks load and decode under what the timeline leaves.
+        let brick_limits = Limits {
+            max_output_bytes: limits.max_output_bytes - bytes,
+            ..*limits
+        };
+        let mut frames = Vec::new();
+        frames
+            .try_reserve_exact(plan.frame_count as usize)
+            .map_err(|_| Error::Limit("tile timeline"))?;
+        for window in 0..plan.window_count() {
+            let (start, end) = plan.window(window);
+            let brick = window as usize * plan.tile_count() + tile;
+            let scene = source.load_brick(brick, &brick_limits)?;
+            let decoded =
+                Decoder::new_scene(scene, brick_limits)?.decode_sequence(0, end - start)?;
+            frames.extend(decoded.frames);
+        }
+        let (timebase_num, timebase_den) = source.timebase();
+        Ok(Video {
+            width: rect.width,
+            height: rect.height,
+            timebase_num,
+            timebase_den,
+            frames,
+        })
     })
 }
 
@@ -573,7 +588,10 @@ pub fn encode_tiled(
             limits,
         )?;
         let brick = compile_brick(&samples, options, limits)?;
-        let bound = options.pixels.max_error.max(vvf_container::coded::shift_error());
+        let bound = options
+            .pixels
+            .max_error
+            .max(vvf_container::coded::shift_error());
         verify_brick(&brick, &samples, bound, limits)?;
         writer.append_brick(&brick)?;
     }

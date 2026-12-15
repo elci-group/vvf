@@ -1,0 +1,14 @@
+1.001 target=2089369837 held=1019624547 uncertainty=0 debt=0 pressure=green mem_available=2256240640 psi_some10=0 psi_full10=0 rss=979193856
+2.002 target=2089369837 held=1019624547 uncertainty=0 debt=0 pressure=green mem_available=2256474112 psi_some10=0 psi_full10=0 rss=979197952
+3.004 target=2089369837 held=1019624547 uncertainty=0 debt=0 pressure=green mem_available=2256498688 psi_some10=0 psi_full10=0 rss=979197952
+4.005 target=2089369837 held=1019624547 uncertainty=0 debt=0 pressure=green mem_available=2258534400 psi_some10=0 psi_full10=0 rss=979197952
+5.007 target=2089369837 held=1019624547 uncertainty=0 debt=0 pressure=green mem_available=2258874368 psi_some10=0 psi_full10=0 rss=979197952
+6.009 target=2032482097 held=934806183 uncertainty=0 debt=0 pressure=green mem_available=2284171264 psi_some10=0 psi_full10=0 rss=931127296
+7.010 target=2032482097 held=1072111561 uncertainty=0 debt=0 pressure=green mem_available=2205409280 psi_some10=0 psi_full10=0 rss=1037463552
+8.012 target=2032482097 held=1072111561 uncertainty=0 debt=0 pressure=green mem_available=2204426240 psi_some10=0 psi_full10=0 rss=1037463552
+9.013 target=2032482097 held=1072111561 uncertainty=0 debt=0 pressure=green mem_available=2204954624 psi_some10=0 psi_full10=0 rss=1037463552
+10.015 target=2089620563 held=1072111561 uncertainty=0 debt=0 pressure=green mem_available=2204004352 psi_some10=0 psi_full10=0 rss=1037463552
+11.018 target=2087732307 held=1072111561 uncertainty=0 debt=0 pressure=green mem_available=2202116096 psi_some10=0 psi_full10=0 rss=1037463552
+12.020 target=2087732307 held=1072111561 uncertainty=0 debt=0 pressure=green mem_available=2202943488 psi_some10=0 psi_full10=0 rss=1037463552
+13.021 target=2075438229 held=1097828363 uncertainty=0 debt=0 pressure=green mem_available=2164105216 psi_some10=0 psi_full10=0 rss=1080393728
+14.023 target=2072446769 held=1146643111 uncertainty=0 debt=0 pressure=green mem_available=2112299008 psi_some10=0 psi_full10=0 rss=1117122560

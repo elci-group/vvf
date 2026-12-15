@@ -1,0 +1,126 @@
+== start 2026-12-11 22:13:15 clip=4k levels=[0 2 4 8 16 32 64] pkg=63C load=3.09 5.06 5.04 mem_avail_mib=3495
+== e0-to-e0 22:16:02 kind=from-lossless bytes=48441734 (+0.0%) decode wall/user/rss_kib=49.97/21.86/1574472 encode=66.93/397.36/641212
+   vs source: mse=0 psnr=inf | vs input: mse=0 psnr=inf | identical to direct: yes | sha256 9016409d6062c706
+/home/sal/vvf/target/dmst/tx/enc.log:tiled=v12 width=3840 height=2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2 bricks=270 container_bytes=48441734 payload_bytes=48439510 brick_bytes_min=4113 brick_bytes_max=1040363 brick_max_error=0
+== e0-to-e2 22:18:38 kind=from-lossless bytes=37082622 (-23.4%) decode wall/user/rss_kib=48.41/23.19/1574280 encode=63.96/378.80/639896
+   vs source: mse=0.4052347699703012 psnr=52.05373659228048 | vs input: mse=0.4052347699703012 psnr=52.05373659228048 | identical to direct: yes | sha256 4d3010796b0858ad
+/home/sal/vvf/target/dmst/tx/enc.log:tiled=v12 width=3840 height=2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2 bricks=270 container_bytes=37082622 payload_bytes=37080398 brick_bytes_min=405 brick_bytes_max=995918 brick_max_error=2
+== e0-to-e4 22:21:11 kind=from-lossless bytes=28180719 (-41.8%) decode wall/user/rss_kib=49.10/23.73/1574232 encode=64.90/383.59/639120
+   vs source: mse=1.1114322172565225 psnr=47.67197379275184 | vs input: mse=1.1114322172565225 psnr=47.67197379275184 | identical to direct: yes | sha256 d8c71348df55a806
+/home/sal/vvf/target/dmst/tx/enc.log:tiled=v12 width=3840 height=2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2 bricks=270 container_bytes=28180719 payload_bytes=28178495 brick_bytes_min=323 brick_bytes_max=920432 brick_max_error=4
+== e0-to-e8 22:23:39 kind=from-lossless bytes=21075914 (-56.5%) decode wall/user/rss_kib=46.72/22.93/1574244 encode=61.15/356.55/637256
+   vs source: mse=2.9587354432408213 psnr=43.41974226622191 | vs input: mse=2.9587354432408213 psnr=43.41974226622191 | identical to direct: yes | sha256 89b92e55fd1567a1
+/home/sal/vvf/target/dmst/tx/enc.log:tiled=v12 width=3840 height=2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2 bricks=270 container_bytes=21075914 payload_bytes=21073690 brick_bytes_min=323 brick_bytes_max=764268 brick_max_error=8
+== e0-to-e16 22:25:59 kind=from-lossless bytes=14754310 (-69.5%) decode wall/user/rss_kib=45.44/23.65/1574232 encode=59.07/342.66/637072
+   vs source: mse=7.797757287045075 psnr=39.21110647653475 | vs input: mse=7.797757287045075 psnr=39.21110647653475 | identical to direct: yes | sha256 4058ebf167b61662
+/home/sal/vvf/target/dmst/tx/enc.log:tiled=v12 width=3840 height=2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2 bricks=270 container_bytes=14754310 payload_bytes=14752086 brick_bytes_min=323 brick_bytes_max=540064 brick_max_error=16
+== e0-to-e32 22:28:16 kind=from-lossless bytes=8716451 (-82.0%) decode wall/user/rss_kib=44.18/20.12/1574104 encode=57.69/335.96/635712
+   vs source: mse=26.54092920813541 psnr=33.89164237256546 | vs input: mse=26.54092920813541 psnr=33.89164237256546 | identical to direct: yes | sha256 084ad2ffe1df77cc
+/home/sal/vvf/target/dmst/tx/enc.log:tiled=v12 width=3840 height=2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2 bricks=270 container_bytes=8716451 payload_bytes=8714227 brick_bytes_min=323 brick_bytes_max=276238 brick_max_error=32
+== e0-to-e64 22:30:32 kind=from-lossless bytes=4496073 (-90.7%) decode wall/user/rss_kib=43.79/21.45/1574220 encode=57.14/333.10/634820
+   vs source: mse=114.4007934234368 psnr=27.54651324363479 | vs input: mse=114.4007934234368 psnr=27.54651324363479 | identical to direct: yes | sha256 b16e6de0b448bf7e
+/home/sal/vvf/target/dmst/tx/enc.log:tiled=v12 width=3840 height=2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2 bricks=270 container_bytes=4496073 payload_bytes=4493849 brick_bytes_min=323 brick_bytes_max=113488 brick_max_error=64
+== e2-to-e0 22:32:59 kind=lower bytes=39056332 (-19.4%) decode wall/user/rss_kib=42.30/12.09/1573760 encode=56.89/333.19/640532
+   vs source: mse=0.4052347699703012 psnr=52.05373659228048 | vs input: mse=0 psnr=inf | identical to direct: - | sha256 ad9e848fe40c4ac9
+/home/sal/vvf/target/dmst/tx/enc.log:tiled=v12 width=3840 height=2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2 bricks=270 container_bytes=39056332 payload_bytes=39054108 brick_bytes_min=435 brick_bytes_max=1012676 brick_max_error=0
+== e2-to-e2 22:35:25 kind=same bytes=37225543 (-23.2%) decode wall/user/rss_kib=42.19/12.03/1573984 encode=56.65/330.61/640444
+   vs source: mse=0.6233066561977559 psnr=50.183785961858895 | vs input: mse=0.22336734410666634 psnr=54.6406068049896 | identical to direct: - | sha256 585e1dc01dcf27fe
+/home/sal/vvf/target/dmst/tx/enc.log:tiled=v12 width=3840 height=2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2 bricks=270 container_bytes=37225543 payload_bytes=37223319 brick_bytes_min=357 brick_bytes_max=997961 brick_max_error=2
+== e4-to-e0 22:37:47 kind=lower bytes=30525075 (-37.0%) decode wall/user/rss_kib=40.66/9.60/1573048 encode=54.77/317.53/640440
+   vs source: mse=1.1114322172565225 psnr=47.67197379275184 | vs input: mse=0 psnr=inf | identical to direct: - | sha256 192a71970e231d4d
+/home/sal/vvf/target/dmst/tx/enc.log:tiled=v12 width=3840 height=2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2 bricks=270 container_bytes=30525075 payload_bytes=30522851 brick_bytes_min=323 brick_bytes_max=962612 brick_max_error=0
+== e4-to-e2 22:40:06 kind=lower bytes=28639023 (-40.9%) decode wall/user/rss_kib=40.43/9.68/1573212 encode=54.02/311.87/639504
+   vs source: mse=1.2103415045718597 psnr=47.30172434662709 | vs input: mse=0.10700883025495113 psnr=57.83660744184874 | identical to direct: - | sha256 ebed9f931ddb9a88
+/home/sal/vvf/target/dmst/tx/enc.log:tiled=v12 width=3840 height=2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2 bricks=270 container_bytes=28639023 payload_bytes=28636799 brick_bytes_min=323 brick_bytes_max=929562 brick_max_error=2
+== e4-to-e4 22:42:25 kind=same bytes=28363871 (-41.4%) decode wall/user/rss_kib=40.26/9.71/1572980 encode=53.80/311.67/639512
+   vs source: mse=1.7975226144044978 psnr=45.584059979747124 | vs input: mse=0.6474382172886727 psnr=50.018820293050474 | identical to direct: - | sha256 7eae6463823ff6e7
+/home/sal/vvf/target/dmst/tx/enc.log:tiled=v12 width=3840 height=2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2 bricks=270 container_bytes=28363871 payload_bytes=28361647 brick_bytes_min=323 brick_bytes_max=927092 brick_max_error=4
+== e8-to-e0 22:44:46 kind=lower bytes=23360781 (-51.8%) decode wall/user/rss_kib=39.34/8.01/1572380 encode=52.63/304.61/639900
+   vs source: mse=2.9587354432408213 psnr=43.41974226622191 | vs input: mse=0 psnr=inf | identical to direct: - | sha256 d4c29bb339ab7eb5
+/home/sal/vvf/target/dmst/tx/enc.log:tiled=v12 width=3840 height=2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2 bricks=270 container_bytes=23360781 payload_bytes=23358557 brick_bytes_min=323 brick_bytes_max=843407 brick_max_error=0
+== e8-to-e2 22:47:06 kind=lower bytes=21638355 (-55.3%) decode wall/user/rss_kib=40.55/8.30/1572088 encode=53.95/311.76/639196
+   vs source: mse=2.9728890956674583 psnr=43.399016528193926 | vs input: mse=0.020844031753854006 psnr=64.94098634767302 | identical to direct: - | sha256 66333d7befe3f14f
+/home/sal/vvf/target/dmst/tx/enc.log:tiled=v12 width=3840 height=2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2 bricks=270 container_bytes=21638355 payload_bytes=21636131 brick_bytes_min=323 brick_bytes_max=785937 brick_max_error=2
+== e8-to-e4 22:50:31 kind=lower bytes=21548930 (-55.5%) decode wall/user/rss_kib=40.97/7.81/1572032 encode=54.64/313.25/638740
+   vs source: mse=3.0971398382618593 psnr=43.22119546336297 | vs input: mse=0.15305894419980148 psnr=56.2822164762635 | identical to direct: - | sha256 2fe9694bbc84e74a
+/home/sal/vvf/target/dmst/tx/enc.log:tiled=v12 width=3840 height=2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2 bricks=270 container_bytes=21548930 payload_bytes=21546706 brick_bytes_min=323 brick_bytes_max=784088 brick_max_error=4
+== e8-to-e8 22:53:33 kind=same bytes=21299419 (-56.0%) decode wall/user/rss_kib=58.67/10.93/1571544 encode=77.12/396.56/640376
+   vs source: mse=4.931721276491267 psnr=41.200818370444516 | vs input: mse=1.8043829939100477 psnr=45.567516355955455 | identical to direct: - | sha256 9b3cb30676fb353e
+/home/sal/vvf/target/dmst/tx/enc.log:tiled=v12 width=3840 height=2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2 bricks=270 container_bytes=21299419 payload_bytes=21297195 brick_bytes_min=323 brick_bytes_max=779676 brick_max_error=8
+== e16-to-e0 22:56:29 kind=lower bytes=17076892 (-64.7%) decode wall/user/rss_kib=47.53/9.07/1570560 encode=61.80/344.96/638564
+   vs source: mse=7.797757287045075 psnr=39.21110647653475 | vs input: mse=0 psnr=inf | identical to direct: - | sha256 1f6414963ee8d34a
+/home/sal/vvf/target/dmst/tx/enc.log:tiled=v12 width=3840 height=2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2 bricks=270 container_bytes=17076892 payload_bytes=17074668 brick_bytes_min=323 brick_bytes_max=641096 brick_max_error=0
+== e16-to-e2 22:59:31 kind=lower bytes=15341197 (-68.3%) decode wall/user/rss_kib=46.98/9.25/1570724 encode=62.23/341.76/635248
+   vs source: mse=7.806078263898936 psnr=39.20647459655572 | vs input: mse=0.00476922808360661 psnr=71.34632268234188 | identical to direct: - | sha256 c5727c312896fa98
+/home/sal/vvf/target/dmst/tx/enc.log:tiled=v12 width=3840 height=2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2 bricks=270 container_bytes=15341197 payload_bytes=15338973 brick_bytes_min=323 brick_bytes_max=569144 brick_max_error=2
+== e16-to-e4 23:02:31 kind=lower bytes=15308776 (-68.4%) decode wall/user/rss_kib=44.35/9.07/1570620 encode=58.32/333.56/639412
+   vs source: mse=7.8298525765501426 psnr=39.193267757950906 | vs input: mse=0.03348773563840262 psnr=62.88194578302472 | identical to direct: - | sha256 e8e5e4f5db3ba1d2
+/home/sal/vvf/target/dmst/tx/enc.log:tiled=v12 width=3840 height=2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2 bricks=270 container_bytes=15308776 payload_bytes=15306552 brick_bytes_min=323 brick_bytes_max=568478 brick_max_error=4
+== e16-to-e8 23:05:05 kind=lower bytes=15234625 (-68.6%) decode wall/user/rss_kib=49.71/9.51/1570724 encode=63.25/333.22/638176
+   vs source: mse=8.132726248909908 psnr=39.0284420686221 | vs input: mse=0.34620440824532217 psnr=52.737477673908415 | identical to direct: - | sha256 ad9d03c5fef52495
+/home/sal/vvf/target/dmst/tx/enc.log:tiled=v12 width=3840 height=2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2 bricks=270 container_bytes=15234625 payload_bytes=15232401 brick_bytes_min=323 brick_bytes_max=565978 brick_max_error=8
+== e16-to-e16 23:07:18 kind=same bytes=14984405 (-69.1%) decode wall/user/rss_kib=38.75/6.85/1570692 encode=51.52/298.85/636080
+   vs source: mse=14.163265985245568 psnr=36.619169496173164 | vs input: mse=5.50078462231797 psnr=40.72655719948318 | identical to direct: - | sha256 5388872ba02b9a42
+/home/sal/vvf/target/dmst/tx/enc.log:tiled=v12 width=3840 height=2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2 bricks=270 container_bytes=14984405 payload_bytes=14982181 brick_bytes_min=323 brick_bytes_max=557933 brick_max_error=16
+== e32-to-e0 23:09:39 kind=lower bytes=10504909 (-78.3%) decode wall/user/rss_kib=39.31/4.97/1569212 encode=53.22/308.88/624928
+   vs source: mse=26.54092920813541 psnr=33.89164237256546 | vs input: mse=0 psnr=inf | identical to direct: - | sha256 4aac6a90c0968688
+/home/sal/vvf/target/dmst/tx/enc.log:tiled=v12 width=3840 height=2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2 bricks=270 container_bytes=10504909 payload_bytes=10502685 brick_bytes_min=323 brick_bytes_max=354508 brick_max_error=0
+== e32-to-e2 23:11:53 kind=lower bytes=9253678 (-80.9%) decode wall/user/rss_kib=40.06/5.20/1569272 encode=52.90/307.45/624376
+   vs source: mse=26.56886256904759 psnr=33.8870739849978 | vs input: mse=0.003740339867862654 psnr=72.40169294487985 | identical to direct: - | sha256 a32a1bc93be2ad5b
+/home/sal/vvf/target/dmst/tx/enc.log:tiled=v12 width=3840 height=2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2 bricks=270 container_bytes=9253678 payload_bytes=9251454 brick_bytes_min=323 brick_bytes_max=301086 brick_max_error=2
+== e32-to-e4 23:14:15 kind=lower bytes=9156286 (-81.1%) decode wall/user/rss_kib=39.24/5.08/1569284 encode=52.87/306.09/625308
+   vs source: mse=26.624567166866097 psnr=33.87797804649082 | vs input: mse=0.01624182712884597 psnr=66.02445477136358 | identical to direct: - | sha256 40451e76dc39d5f9
+/home/sal/vvf/target/dmst/tx/enc.log:tiled=v12 width=3840 height=2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2 bricks=270 container_bytes=9156286 payload_bytes=9154062 brick_bytes_min=323 brick_bytes_max=299401 brick_max_error=4
+== e32-to-e8 23:16:36 kind=lower bytes=9084865 (-81.2%) decode wall/user/rss_kib=40.85/6.64/1569112 encode=54.74/316.73/625760
+   vs source: mse=26.756603243164566 psnr=33.85649382055535 | vs input: mse=0.09026018652896331 psnr=58.575841341830554 | identical to direct: - | sha256 c732042c261d14bb
+/home/sal/vvf/target/dmst/tx/enc.log:tiled=v12 width=3840 height=2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2 bricks=270 container_bytes=9084865 payload_bytes=9082641 brick_bytes_min=323 brick_bytes_max=298451 brick_max_error=8
+== e32-to-e16 23:18:46 kind=lower bytes=9021718 (-81.4%) decode wall/user/rss_kib=38.40/6.01/1568996 encode=50.98/297.06/623900
+   vs source: mse=27.726913867212616 psnr=33.701788275694376 | vs input: mse=0.9766984432518727 psnr=48.23319865365433 | identical to direct: - | sha256 6ab1de18c4cb8109
+/home/sal/vvf/target/dmst/tx/enc.log:tiled=v12 width=3840 height=2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2 bricks=270 container_bytes=9021718 payload_bytes=9019494 brick_bytes_min=323 brick_bytes_max=295551 brick_max_error=16
+== e32-to-e32 23:20:57 kind=same bytes=8770857 (-81.9%) decode wall/user/rss_kib=38.27/4.98/1569204 encode=50.85/294.46/624764
+   vs source: mse=51.01098412878719 psnr=31.05416658634922 | vs input: mse=22.64228966575591 psnr=34.58160018787919 | identical to direct: - | sha256 94661a1a5416e9b3
+/home/sal/vvf/target/dmst/tx/enc.log:tiled=v12 width=3840 height=2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2 bricks=270 container_bytes=8770857 payload_bytes=8768633 brick_bytes_min=323 brick_bytes_max=283984 brick_max_error=32
+== e64-to-e0 23:23:07 kind=lower bytes=5454802 (-88.7%) decode wall/user/rss_kib=37.99/4.47/1568700 encode=50.71/293.64/622308
+   vs source: mse=114.4007934234368 psnr=27.54651324363479 | vs input: mse=0 psnr=inf | identical to direct: - | sha256 79d3d4820647f771
+/home/sal/vvf/target/dmst/tx/enc.log:tiled=v12 width=3840 height=2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2 bricks=270 container_bytes=5454802 payload_bytes=5452578 brick_bytes_min=323 brick_bytes_max=141012 brick_max_error=0
+== e64-to-e2 23:25:16 kind=lower bytes=4838376 (-90.0%) decode wall/user/rss_kib=37.67/4.55/1568480 encode=50.17/291.23/621520
+   vs source: mse=114.43397311206708 psnr=27.545253840965998 | vs input: mse=0.0029883785797244727 psnr=73.37644746081149 | identical to direct: - | sha256 280b36e657625276
+/home/sal/vvf/target/dmst/tx/enc.log:tiled=v12 width=3840 height=2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2 bricks=270 container_bytes=4838376 payload_bytes=4836152 brick_bytes_min=323 brick_bytes_max=127474 brick_max_error=2
+== e64-to-e4 23:27:24 kind=lower bytes=4779131 (-90.1%) decode wall/user/rss_kib=37.74/4.47/1568532 encode=50.18/291.57/620144
+   vs source: mse=114.49988882182556 psnr=27.542752958871226 | vs input: mse=0.01052798016081131 psnr=67.90735302992624 | identical to direct: - | sha256 483833f75bc5f32e
+/home/sal/vvf/target/dmst/tx/enc.log:tiled=v12 width=3840 height=2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2 bricks=270 container_bytes=4779131 payload_bytes=4776907 brick_bytes_min=323 brick_bytes_max=125770 brick_max_error=4
+== e64-to-e8 23:29:33 kind=lower bytes=4695673 (-90.3%) decode wall/user/rss_kib=37.62/4.63/1568532 encode=50.15/291.31/622500
+   vs source: mse=114.69959071783371 psnr=27.535184926554265 | vs input: mse=0.044902259292916503 psnr=61.60812167442286 | identical to direct: - | sha256 ec2b5c38a1d07398
+/home/sal/vvf/target/dmst/tx/enc.log:tiled=v12 width=3840 height=2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2 bricks=270 container_bytes=4695673 payload_bytes=4693449 brick_bytes_min=323 brick_bytes_max=121520 brick_max_error=8
+== e64-to-e16 23:31:42 kind=lower bytes=4625917 (-90.5%) decode wall/user/rss_kib=37.60/4.90/1568452 encode=50.02/290.27/621588
+   vs source: mse=115.14648013456369 psnr=27.51829694134315 | vs input: mse=0.2150113401687685 psnr=54.806189947065334 | identical to direct: - | sha256 e736923d88be99a2
+/home/sal/vvf/target/dmst/tx/enc.log:tiled=v12 width=3840 height=2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2 bricks=270 container_bytes=4625917 payload_bytes=4623693 brick_bytes_min=323 brick_bytes_max=120248 brick_max_error=16
+== e64-to-e32 23:33:50 kind=lower bytes=4591391 (-90.5%) decode wall/user/rss_kib=37.72/4.63/1568772 encode=50.23/291.14/621840
+   vs source: mse=118.84194013933096 psnr=27.381106276577945 | vs input: mse=3.036702403943725 psnr=43.30678127612083 | identical to direct: - | sha256 0609439ad5ebe876
+/home/sal/vvf/target/dmst/tx/enc.log:tiled=v12 width=3840 height=2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2 bricks=270 container_bytes=4591391 payload_bytes=4589167 brick_bytes_min=323 brick_bytes_max=118813 brick_max_error=32
+== e64-to-e64 23:35:58 kind=same bytes=4406113 (-90.9%) decode wall/user/rss_kib=37.75/4.29/1568660 encode=50.20/290.83/621804
+   vs source: mse=214.0313379653491 psnr=24.826029944859563 | vs input: mse=96.86159809913164 psnr=28.26928730764979 | identical to direct: - | sha256 b52a70891bc43667
+/home/sal/vvf/target/dmst/tx/enc.log:tiled=v12 width=3840 height=2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2 bricks=270 container_bytes=4406113 payload_bytes=4403889 brick_bytes_min=323 brick_bytes_max=114955 brick_max_error=64
+== D. decode speed 23:35:58
+   e0 round 1 waited=122s wall=2.44 user=18.69 rss_kib=313124 start_C=53 | pacer frames=128/128 first=0.160 total=2.429 startup_for_24=0.160 late_24_at_1s=0 startup_for_30=0.160 late_30_at_1s=0 worst_30frame_fps=49.2 mean_fps=55.9
+   e2 round 1 waited=96s wall=2.73 user=17.68 rss_kib=308396 start_C=51 | pacer frames=128/128 first=0.174 total=2.719 startup_for_24=0.174 late_24_at_1s=0 startup_for_30=0.174 late_30_at_1s=0 worst_30frame_fps=44.4 mean_fps=49.9
+   e4 round 1 waited=50s wall=3.02 user=17.13 rss_kib=305284 start_C=50 | pacer frames=128/128 first=0.159 total=3.009 startup_for_24=0.159 late_24_at_1s=0 startup_for_30=0.159 late_30_at_1s=0 worst_30frame_fps=39.3 mean_fps=44.6
+   e8 round 1 waited=26s wall=3.19 user=14.84 rss_kib=301188 start_C=52 | pacer frames=128/128 first=0.150 total=3.185 startup_for_24=0.150 late_24_at_1s=0 startup_for_30=0.150 late_30_at_1s=0 worst_30frame_fps=38.0 mean_fps=41.8
+   e16 round 1 waited=30s wall=3.20 user=12.16 rss_kib=297128 start_C=52 | pacer frames=128/128 first=0.119 total=3.198 startup_for_24=0.119 late_24_at_1s=0 startup_for_30=0.119 late_30_at_1s=0 worst_30frame_fps=36.0 mean_fps=41.2
+   e32 round 1 waited=25s wall=3.15 user=8.91 rss_kib=294756 start_C=51 | pacer frames=128/128 first=0.149 total=3.145 startup_for_24=0.149 late_24_at_1s=0 startup_for_30=0.149 late_30_at_1s=0 worst_30frame_fps=38.0 mean_fps=42.4
+   e64 round 1 waited=15s wall=3.15 user=7.92 rss_kib=291096 start_C=50 | pacer frames=128/128 first=0.165 total=3.142 startup_for_24=0.165 late_24_at_1s=0 startup_for_30=0.165 late_30_at_1s=0 worst_30frame_fps=38.0 mean_fps=42.7
+   e64 round 2 waited=36s wall=3.26 user=8.00 rss_kib=290500 start_C=50 | pacer frames=128/128 first=0.182 total=3.264 startup_for_24=0.182 late_24_at_1s=0 startup_for_30=0.182 late_30_at_1s=0 worst_30frame_fps=36.2 mean_fps=41.2
+   e32 round 2 waited=10s wall=3.39 user=10.09 rss_kib=293148 start_C=52 | pacer frames=128/128 first=0.183 total=3.386 startup_for_24=0.183 late_24_at_1s=0 startup_for_30=0.183 late_30_at_1s=0 worst_30frame_fps=34.1 mean_fps=39.7
+   e16 round 2 waited=20s wall=3.28 user=12.31 rss_kib=296676 start_C=50 | pacer frames=128/128 first=0.186 total=3.284 startup_for_24=0.186 late_24_at_1s=0 startup_for_30=0.186 late_30_at_1s=0 worst_30frame_fps=35.7 mean_fps=41.0
+   e8 round 2 waited=16s wall=3.24 user=15.84 rss_kib=299296 start_C=50 | pacer frames=128/128 first=0.197 total=3.236 startup_for_24=0.197 late_24_at_1s=0 startup_for_30=0.197 late_30_at_1s=0 worst_30frame_fps=35.8 mean_fps=41.8
+   e4 round 2 waited=15s wall=3.08 user=17.35 rss_kib=305700 start_C=51 | pacer frames=128/128 first=0.158 total=3.069 startup_for_24=0.158 late_24_at_1s=0 startup_for_30=0.158 late_30_at_1s=0 worst_30frame_fps=38.1 mean_fps=43.6
+   e2 round 2 waited=20s wall=2.73 user=17.71 rss_kib=306880 start_C=50 | pacer frames=128/128 first=0.164 total=2.721 startup_for_24=0.164 late_24_at_1s=0 startup_for_30=0.164 late_30_at_1s=0 worst_30frame_fps=39.6 mean_fps=49.7
+   e0 round 2 waited=20s wall=2.53 user=19.41 rss_kib=313272 start_C=50 | pacer frames=128/128 first=0.196 total=2.523 startup_for_24=0.196 late_24_at_1s=0 startup_for_30=0.196 late_30_at_1s=0 worst_30frame_fps=46.1 mean_fps=54.6
+   e0 round 3 waited=20s wall=2.56 user=19.54 rss_kib=313640 start_C=51 | pacer frames=128/128 first=0.223 total=2.549 startup_for_24=0.223 late_24_at_1s=0 startup_for_30=0.223 late_30_at_1s=0 worst_30frame_fps=45.7 mean_fps=54.6
+   e2 round 3 waited=25s wall=2.79 user=17.97 rss_kib=308696 start_C=51 | pacer frames=128/128 first=0.168 total=2.786 startup_for_24=0.168 late_24_at_1s=0 startup_for_30=0.168 late_30_at_1s=0 worst_30frame_fps=40.1 mean_fps=48.5
+   e4 round 3 waited=25s wall=3.08 user=17.53 rss_kib=303512 start_C=50 | pacer frames=128/128 first=0.195 total=3.080 startup_for_24=0.195 late_24_at_1s=0 startup_for_30=0.195 late_30_at_1s=0 worst_30frame_fps=36.8 mean_fps=44.0
+   e8 round 3 waited=15s wall=3.22 user=15.65 rss_kib=299572 start_C=50 | pacer frames=128/128 first=0.185 total=3.222 startup_for_24=0.185 late_24_at_1s=0 startup_for_30=0.185 late_30_at_1s=0 worst_30frame_fps=35.3 mean_fps=41.8
+   e16 round 3 waited=15s wall=3.33 user=13.03 rss_kib=299508 start_C=51 | pacer frames=128/128 first=0.187 total=3.327 startup_for_24=0.187 late_24_at_1s=0 startup_for_30=0.187 late_30_at_1s=0 worst_30frame_fps=35.9 mean_fps=40.4
+   e32 round 3 waited=10s wall=3.24 user=9.55 rss_kib=293156 start_C=50 | pacer frames=128/128 first=0.182 total=3.237 startup_for_24=0.182 late_24_at_1s=0 startup_for_30=0.182 late_30_at_1s=0 worst_30frame_fps=39.1 mean_fps=41.6
+   e64 round 3 waited=10s wall=3.40 user=8.40 rss_kib=290824 start_C=50 | pacer frames=128/128 first=0.190 total=3.398 startup_for_24=0.190 late_24_at_1s=0 startup_for_30=0.190 late_30_at_1s=0 worst_30frame_fps=34.3 mean_fps=39.6
+== done 2026-12-11 23:47:26 -> docs/evidence/dmst-p1/transcode/20261211-221315-4k

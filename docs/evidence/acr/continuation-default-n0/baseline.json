@@ -1,0 +1,285 @@
+{
+  "schema": "vvf.acr.baseline/v1",
+  "utc": "2026-12-12T09:24:53Z",
+  "commit": "157bebdca57e9c53288b34794452576b4c2ed77f",
+  "status_at_start": "M README.md\n M crates/vvf-container/Cargo.toml\n M crates/vvf-container/src/coded.rs\n M docs/directives/README.md\n M docs/directives/VVF-DME-001.md\n M docs/directives/VVF-DMST-001.md\n M docs/evidence/dme/soak.sh\n M docs/evidence/dmst-p1/transcode.sh\n M docs/evidence/dmst-p1/transcode/20261211-221315-4k/transcode.tsv\n M tools/doc_charts.py\n M tools/review_shift.sh\n?? crates/vvf-container/examples/acr_resume_probe.rs\n?? crates/vvf-container/src/coded/acr.rs\n?? crates/vvf-decoder/examples/acr_probe.rs\n?? docs/directives/VVF-ACR-001.md\n?? docs/evidence/acr/\n?? docs/evidence/dme/d3-measure-part2.txt\n?? docs/evidence/dme/pressure-log-d3.txt\n?? docs/evidence/dme/soak-30min-v4-governor.txt\n?? docs/evidence/dme/soak-30min-v4.txt\n?? docs/evidence/dme/soak-30min-v4.txt.pauses\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/decode.tsv\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e0-to-e0.encode.txt\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e0-to-e16.encode.txt\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e0-to-e2.encode.txt\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e0-to-e32.encode.txt\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e0-to-e4.encode.txt\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e0-to-e64.encode.txt\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e0-to-e8.encode.txt\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e16-to-e0.encode.txt\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e16-to-e16.encode.txt\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e16-to-e16.trace.tsv\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e16-to-e2.encode.txt\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e16-to-e4.encode.txt\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e16-to-e8.encode.txt\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e2-to-e0.encode.txt\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e2-to-e2.encode.txt\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e32-to-e0.encode.txt\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e32-to-e0.trace.tsv\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e32-to-e16.encode.txt\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e32-to-e16.trace.tsv\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e32-to-e2.encode.txt\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e32-to-e2.trace.tsv\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e32-to-e32.encode.txt\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e32-to-e32.trace.tsv\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e32-to-e4.encode.txt\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e32-to-e4.trace.tsv\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e32-to-e8.encode.txt\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e32-to-e8.trace.tsv\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e4-to-e0.encode.txt\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e4-to-e2.encode.txt\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e4-to-e4.encode.txt\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e64-to-e0.encode.txt\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e64-to-e0.trace.tsv\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e64-to-e16.encode.txt\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e64-to-e16.trace.tsv\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e64-to-e2.encode.txt\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e64-to-e2.trace.tsv\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e64-to-e32.encode.txt\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e64-to-e32.trace.tsv\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e64-to-e4.encode.txt\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e64-to-e4.trace.tsv\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e64-to-e64.encode.txt\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e64-to-e64.trace.tsv\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e64-to-e8.encode.txt\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e64-to-e8.trace.tsv\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e8-to-e0.encode.txt\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e8-to-e2.encode.txt\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e8-to-e4.encode.txt\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/e8-to-e8.encode.txt\n?? docs/evidence/dmst-p1/transcode/20261211-221315-4k/run.txt\n?? docs/evidence/dmst-p1/transcode/20261212-005815-4k/\n?? docs/img/shift-decode-cost.svg\n?? docs/img/shift-generations.svg\n?? tools/acr_benchmark.py\n?? tools/acr_probe.py\n?? tools/acr_report.py\n?? tools/acr_resume.py\n?? tools/acr_resume_report.py",
+  "binary_sha256": "9e249f283f4ce6a6bad08600432c33f9ec5b502398d96f548f71cf6cd5c6c94e",
+  "rustc": "rustc 1.99.0 (b940084d7 2026-09-28)\nbinary: rustc\ncommit-hash: b940084d7eb6a299eb4bfeb8e34901bc051e7ac4\ncommit-date: 2026-09-28\nhost: x86_64-unknown-linux-gnu\nrelease: 1.99.0\nLLVM version: 23.1.1",
+  "platform": "Linux-6.18.7-76061807-generic-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "cpu": "Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           39 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  12\nOn-line CPU(s) list:                     0-11\nVendor ID:                               GenuineIntel\nModel name:                              Intel(R) Core(TM) 5 120U\nCPU family:                              6\nModel:                                   186\nThread(s) per core:                      2\nCore(s) per socket:                      10\nSocket(s):                               1\nStepping:                                3\nCPU(s) scaling MHz:                      39%\nCPU max MHz:                             5000.0000\nCPU min MHz:                             400.0000\nBogoMIPS:                                4992.00\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb ssbd ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid rdseed adx smap clflushopt clwb intel_pt sha_ni xsaveopt xsavec xgetbv1 xsaves split_lock_detect user_shstk avx_vnni dtherm ida arat pln pts hwp hwp_notify hwp_act_window hwp_epp hwp_pkg_req hfi vnmi umip pku ospke waitpkg gfni vaes vpclmulqdq rdpid movdiri movdir64b fsrm md_clear serialize arch_lbr ibt flush_l1d arch_capabilities\nVirtualization:                          VT-x\nL1d cache:                               352 KiB (10 instances)\nL1i cache:                               576 KiB (10 instances)\nL2 cache:                                6.5 MiB (4 instances)\nL3 cache:                                12 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-11\nVulnerability Gather data sampling:      Not affected\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Mitigation; Clear Register File\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Not affected\nVulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; Enhanced / Automatic IBRS; IBPB conditional; PBRSB-eIBRS SW sequence; BHI BHI_DIS_S\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Not affected\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Mitigation; IBPB before exit to userspace",
+  "build": "cargo build --release --locked -p vvf-cli --bin vvf (default features)",
+  "cache_policy": "uncontrolled first pass, subsequent passes warm; no privileged cache eviction",
+  "sink": "Python SHA256 of all RGBV bytes and separately sample bytes; sink backpressure included",
+  "rows": [
+    {
+      "asset": 0,
+      "round": 0,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/acr/continuation-default-n0/vvf",
+        "decode",
+        "target/nx/4k-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912"
+      ],
+      "env": {
+        "VVF_PROGRESSIVE": "1"
+      },
+      "before": {
+        "loadavg": "2.86 3.04 2.53 3/2168 2014338",
+        "memory": [
+          "MemAvailable:    3106804 kB",
+          "SwapFree:        8409940 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 49000,
+          "SENA": 49050,
+          "SEN8": 35050,
+          "SEN3": 47050,
+          "SEN6": 41050,
+          "SEN1": 43050,
+          "SEN4": 53050,
+          "TCPU_PCI": 72000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 39050,
+          "SEN7": 40050,
+          "SEN2": 40050,
+          "SEN5": 49050,
+          "x86_pkg_temp": 71000,
+          "TCPU": 71050
+        }
+      },
+      "wall_s": 7.243879917994491,
+      "returncode": 0,
+      "rgbv_bytes": 3185049624,
+      "rgbv_sha256": "921f3bf2750765c81c8f7a91117053791d240107c4d4d1439c2c3b5728fdfeae",
+      "samples_sha256": "c62361745f6bbb718d5f43f168b00047358fc338f8849aaa47a9ca9fdcc3f26b",
+      "after": {
+        "loadavg": "3.39 3.15 2.57 1/2163 2014619",
+        "memory": [
+          "MemAvailable:    3040612 kB",
+          "SwapFree:        8410048 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 50000,
+          "SENA": 50050,
+          "SEN8": 35050,
+          "SEN3": 47050,
+          "SEN6": 41050,
+          "SEN1": 43050,
+          "SEN4": 53050,
+          "TCPU_PCI": 66000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 39050,
+          "SEN7": 40050,
+          "SEN2": 41050,
+          "SEN5": 49050,
+          "x86_pkg_temp": 66000,
+          "TCPU": 66050
+        }
+      },
+      "width": 3840,
+      "height": 2160,
+      "timebase": [
+        1,
+        24
+      ],
+      "frames": 128,
+      "output_length_valid": true,
+      "decoded_fps": 17.670088605698137,
+      "process_wall_s": 7.24,
+      "user_s": 27.58,
+      "system_s": 1.72,
+      "peak_rss_kib": 312620
+    },
+    {
+      "asset": 1,
+      "round": 0,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/acr/continuation-default-n0/vvf",
+        "decode",
+        "target/nx/iphone-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912"
+      ],
+      "env": {
+        "VVF_PROGRESSIVE": "1"
+      },
+      "before": {
+        "loadavg": "3.39 3.15 2.57 3/2163 2014619",
+        "memory": [
+          "MemAvailable:    3046420 kB",
+          "SwapFree:        8410048 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 50000,
+          "SENA": 50050,
+          "SEN8": 35050,
+          "SEN3": 47050,
+          "SEN6": 41050,
+          "SEN1": 43050,
+          "SEN4": 53050,
+          "TCPU_PCI": 66000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 39050,
+          "SEN7": 40050,
+          "SEN2": 41050,
+          "SEN5": 49050,
+          "x86_pkg_temp": 66000,
+          "TCPU": 66050
+        }
+      },
+      "wall_s": 3.5477210370008834,
+      "returncode": 0,
+      "rgbv_bytes": 1061683224,
+      "rgbv_sha256": "825007a10c6ac4af502f5263db5c8dd10a0c86a6a0de4ac14de1e56d1f312e41",
+      "samples_sha256": "701780ea47fc09bfabb8d3b04dc8e4956ae2783cbd1e0c695c8795e6fd74a220",
+      "after": {
+        "loadavg": "3.92 3.27 2.61 2/2161 2014730",
+        "memory": [
+          "MemAvailable:    2889356 kB",
+          "SwapFree:        8410076 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 50000,
+          "SENA": 50050,
+          "SEN8": 35050,
+          "SEN3": 47050,
+          "SEN6": 41050,
+          "SEN1": 43050,
+          "SEN4": 54050,
+          "TCPU_PCI": 67000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 39050,
+          "SEN7": 40050,
+          "SEN2": 41050,
+          "SEN5": 50050,
+          "x86_pkg_temp": 67000,
+          "TCPU": 67050
+        }
+      },
+      "width": 1440,
+      "height": 1920,
+      "timebase": [
+        7487,
+        224400
+      ],
+      "frames": 128,
+      "output_length_valid": true,
+      "decoded_fps": 36.07949967458733,
+      "process_wall_s": 3.54,
+      "user_s": 27.28,
+      "system_s": 0.69,
+      "peak_rss_kib": 164932
+    },
+    {
+      "asset": 2,
+      "round": 0,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/acr/continuation-default-n0/vvf",
+        "decode",
+        "target/nx/4k30-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912"
+      ],
+      "env": {
+        "VVF_PROGRESSIVE": "1"
+      },
+      "before": {
+        "loadavg": "3.92 3.27 2.61 1/2161 2014730",
+        "memory": [
+          "MemAvailable:    2889356 kB",
+          "SwapFree:        8410076 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 50000,
+          "SENA": 50050,
+          "SEN8": 35050,
+          "SEN3": 47050,
+          "SEN6": 41050,
+          "SEN1": 43050,
+          "SEN4": 54050,
+          "TCPU_PCI": 67000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 39050,
+          "SEN7": 40050,
+          "SEN2": 41050,
+          "SEN5": 50050,
+          "x86_pkg_temp": 67000,
+          "TCPU": 66050
+        }
+      },
+      "wall_s": 41.16284157100017,
+      "returncode": 0,
+      "rgbv_bytes": 17915904024,
+      "rgbv_sha256": "60e02026d96e893eaaca4165075c497f078b9041707b180a061828d7e8ed0277",
+      "samples_sha256": "5f03ea6ee894d047909ef0922fac69c99c91208ed14e3df34e1829fa07224827",
+      "after": {
+        "loadavg": "5.66 3.75 2.80 2/2152 2016406",
+        "memory": [
+          "MemAvailable:    2930112 kB",
+          "SwapFree:        8425936 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 51000,
+          "SENA": 51050,
+          "SEN8": 35050,
+          "SEN3": 47050,
+          "SEN6": 42050,
+          "SEN1": 44050,
+          "SEN4": 54050,
+          "TCPU_PCI": 67000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 40050,
+          "SEN2": 41050,
+          "SEN5": 50050,
+          "x86_pkg_temp": 68000,
+          "TCPU": 68050
+        }
+      },
+      "width": 3840,
+      "height": 2160,
+      "timebase": [
+        1,
+        24
+      ],
+      "frames": 720,
+      "output_length_valid": true,
+      "decoded_fps": 17.491503805880363,
+      "process_wall_s": 41.15,
+      "user_s": 169.12,
+      "system_s": 9.17,
+      "peak_rss_kib": 344648
+    }
+  ],
+  "assets": [
+    {
+      "path": "target/nx/4k-np.vvf",
+      "bytes": 48441734,
+      "sha256": "9016409d6062c706aaa86ca4979b11bf24e52af571f6f01afa9476ca71d487d5"
+    },
+    {
+      "path": "target/nx/iphone-np.vvf",
+      "bytes": 119593905,
+      "sha256": "2cd30e1270d2ba9711cc774ba73acdf821cf0ac5269186f85a2e78b33ad6ac83"
+    },
+    {
+      "path": "target/nx/4k30-np.vvf",
+      "bytes": 337561799,
+      "sha256": "ee4bfa38b60849bb7f2080139128a9794d0ab69310e4f4b08d4454348a53e502"
+    }
+  ]
+}

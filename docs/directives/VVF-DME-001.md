@@ -1,7 +1,7 @@
 # VVF-DME-001 — Dynamic memory envelope and thermally adaptive heterogeneous execution
 
 **Requested:** 2026-12-11 (ViCo Labs directive v1.0, P1). **Authorised:** phases D0–D2 only (CPU only). D3–D6 depend on measured evidence.
-**Status:** D0 done. D1 and D2 built and measured (2026-12-11). On the 30 s 4K clip, `vvf decode --memory-envelope` gives −9% wall at 1 GiB and −13% at 2 GiB (the frontier), at equal CPU, exact, about 1.1 GiB resident against 0.4. It backs off safely inside a 700 MB cgroup once admission is calibrated. Opt-in, not default: the ledger covers only 25–40% of resident memory, and the 30-minute and 2-hour runs have not been done. D3–D6 not authorised.
+**Status:** D0 done. D1 and D2 built and measured (CPU only). Five clean runs per setting on the 30 s 4K clip give −10.9% wall at 1 GiB and −13.8% at 1.5 GiB (the measured frontier), at equal CPU, exact, about 1.1 GiB resident against 0.4. `dynamic` gives −12.4%; calibrated admission backs off safely inside a 700 MB cgroup. The measured brick estimate and reuse of retained memory address the earlier accounting shortfall. Opt-in, not default: qualification on the fixed build (30 minutes and 2 hours) is still pending. D3–D6 not authorised.
 
 ## 1. Request
 
@@ -24,7 +24,7 @@ DME touched none of their hunks.
 | Decoder memory | `Limits::max_output_bytes` (default 256 MiB): a static check per request. Parallel decode divides the headroom into fixed per-brick caps. Progressive decode caps each brick at headroom / (tiles × windows ahead) | No accounting. Peak memory is a consequence of structure: 4K 30 s progressive 333–398 MiB (ELIM/RT30), standard windowed decode 1.5 GiB |
 | Progressive decoding | `TiledDecoder::decode_progressive` (PDR-001): bricks on threads, permits to the earliest window, `VVF_PROGRESSIVE_AHEAD` windows in flight. 2 or more ahead **fails at 4K** (the per-brick cap shrinks with `ahead`) and gained nothing on the phone clip | The one place where more memory might buy decode throughput: overlapping the next window's start with the current window's tail. Already "progressive retirement": a brick's state lives only until its last frame is handed over |
 | Playback buffer | `vvf play`: in-memory buffer of half `MemAvailable` (`--buffer-bytes`), recycled frame buffers, decode-rate-gated start | Presentation memory, sized independently of the decoder. Left alone (another session is editing `play.rs`) |
-| AFRO | `vvf_execution::afro` (480 fps ceiling), used only by `decode --afro-device-fps`. Batch from `max_output_bytes / 2`. Not used by `play` | §12 integration is a later phase. AFRO was 10× slower than progressive decode at 4K (re-parses bricks per request) |
+| AFRO | Default native tiled decode/play uses `vvf_execution::afro` and `TiledDecoder::decode_adaptive`; `--no-afro` opts out. DME host/cgroup/PSI observations, retained-window leases and debt drive admission | Amber cuts batches; red/critical or debt releases retained preparation at a completed batch and resumes serially. Recovery waits ten green seconds and a window boundary. [Contract and evidence](../afro.md#dynamic-memory-step-down). Serial state is measured as RSS uncertainty, not per-brick leases |
 | VVFD modes | `research/vvfd/VVFD-001.md`: VVFD-L/F/M are names for jobs, not code. VVFD-H/U do not exist | No profile was added. §13 profiles need their own directive |
 | Thermal / capacity | `vvf_execution::{thermal, capacity}` (feature `distributed`): caller-fed state machines that read no sensors | Not used by decoding |
 | GPU | `brick_gpu` (exact WGSL brick decoder, AHD P1), `ahd_probe`; 128 MiB ceiling; lookahead needs 1.6 GB | D3+. Not touched. The AHD session is running AHD-T (alternating CPU/GPU, the same question as §9.3/D4) at the time of writing, so D4 should cite it, not repeat it |
@@ -186,19 +186,66 @@ Raw: [`d2-followup.txt`](../evidence/dme/d2-followup.txt); script [`d2-followup.
   - Calibration is sampled only at the resident high-water mark.
   - The governor's held memory is max(ledger, resident).
 
+### 5.5 Follow-up 3 (`vvf-dme4`: measured estimate, host-sized dynamic start, retention reused), 2026-12-12 00:22–00:58
+
+Script `docs/evidence/dme/d3-measure.sh`, raw output `d3-measure-part2.txt` (plus `d3-measure-part1.txt`, 2026-12-11 21:07–21:52).
+- **Conditions.** Mains power (the script waits for `AC0/online=1`). Cool start (package ≤ 50 °C). Before every run the script waits until no other session's vvf, ffplay, ffmpeg or cargo process is running. Every run line has its start time, and none recorded another process. Binary `31a7c907…`.
+- **Order.** 5 rounds of `none M2 M4 M6 dyn`, the order reversed every other round. M0 was dropped: it equalled `none` in every earlier run (no window admitted at 512 MiB). Part 1's round 1 is clean, but its `dyn` run overlapped the user's own playback review (25.19 s) and is discarded.
+
+**Exactness and the player (part 1, 21:07).**
+- `decode --memory-envelope dynamic`: `60e02026d96e893e`, exact. The target started at 2.07 GB and all 11 windows ahead were admitted, with no refusal and no debt. Calibration was 1.51 (2.6–3.9 in v2).
+- `vvf play --memory-envelope dynamic --full-resolution`, with a stand-in player that reads nothing for 20 s and then hashes what it is fed:
+  - the frames hash equal to the decoder's (`5f03ea6ee894d047`), all 720 played, with a 1.5 s lead and 0 rebuffers;
+  - the buffer's envelope held 1 GiB. It refused 640 leases while the player was idle, its ledger peaked at 1.07 GB, and `play` peaked at 1.24 GiB resident;
+  - the decoder kept its own envelope (2.07–2.25 GB target, 11 of 11 windows admitted).
+
+**Ladder, `4k30-g`, 8 workers, 5 runs each:**
+
+| Envelope | Median wall | Range | vs `none` | User CPU | Peak RSS | Worst 30-frame fps |
+| --- | --- | --- | --- | --- | --- | --- |
+| `none` | 17.09 s | 16.38–17.15 | — | 122.9 s | 399 MiB | 23.1 |
+| M2 1 GiB | 15.22 s | 15.11–15.73 | −10.9% | 121.5 s | 900 MiB | 23.4 |
+| M4 1.5 GiB | 14.74 s | 14.71–14.95 | **−13.8%** | 121.4 s | 1,142 MiB | 20.5 |
+| M6 2 GiB | 14.86 s | 14.64–15.03 | −13.0% | 121.8 s | 1,132 MiB | 21.8 |
+| `dynamic` | 14.97 s | 14.77–14.98 | −12.4% | 121.4 s | 1,119 MiB | 21.5 |
+
+Bootstrap 95% intervals of the median change vs `none`:
+- M2: −11.6 to −7.1%
+- M4: −14.1 to −10.0%
+- M6: −14.3 to −9.3%
+- `dynamic`: −13.6 to −8.6%
+
+Every envelope run admitted all 11 windows ahead, with no refusal. Debt: none at M4, M6 or `dynamic`. At M2, 3 of 5 runs showed one episode of about 0.39 GB lasting 0.18–0.21 s, with no `mandatory_over`. That is the ledger reserving a window before its memory is resident; the resident peak stayed at 0.93–0.96 GB, under the 1 GiB target.
+
+- **Frontier (§6).** The fastest tier is now M4 (14.74 s). The smallest within 98% of it (≤ 15.04 s) is **M4, 1.5 GiB** (M2 is at 96.8%). In v2 the frontier was M6, because the inflated calibration (2.6–3.9) needed 2 GiB to admit what now fits in 1.5. CPU is equal; the gain is overlap, not extra work.
+- **Dynamic** now starts at 2.1–2.2 GB from the host and is within 1.6% of the best tier (v2: −9.0%, stuck near 1 GiB).
+- **Calibration** was 1.03–1.08 on most fixed-tier runs and 1.0–2.2 under `dynamic`. With the measured 18 B/px, the ledger covers most of the resident set.
+- **Worst 30-frame window** is a little lower with 4 windows ahead (20.5–21.8 fps against 23.1). The extra windows compete with the window due. The mean rate is higher (48–50 fps against 42.6). For playback this is what `VVF_PROGRESSIVE_AHEAD` trades. It is not admitted as a smoothness gain.
+
+**Cgroup pressure (`MemoryHigh=700M`, no swap, 00:56).**
+- Exact. 20.4 s against 21.0 s in v2. Peak RSS 552 MB, below the 700 MB limit.
+- The target held at 634–641 MB, inside the cgroup margin. 1 window was admitted and 11 refused, with no debt.
+- Pressure was green for 18 samples and amber for 2.
+
+### 5.6 Fixed-build qualification resumed (2026-12-12)
+
+The remaining G13/G14 runs use `soak.sh` with the rebuilt `dme_soak` example, `4k30-g`, `dynamic`, 8 workers, ahead 4, and the source-exact hash `60e02026d96e893e` every tenth pass. Outputs are `soak-30min-v4.txt` and `soak-2hour-v4.txt`, each with governor telemetry and a `.pauses` provenance log recording times, binary/input hashes and exit status. Neither gate passes until its run finishes and is reviewed.
+
+The runner waits for mains before starting and aborts with a failing status if mains is lost. The previous SIGSTOP scheme let the example's wall-clock deadline advance while paused, so a paused interval could falsely satisfy the requested duration. An interrupted run must be repeated; it does not qualify. The 2-hour run is chained after successful completion of the 30-minute run.
+
 ## 6. Admission (D2 gates)
 
 | Gate | Result |
 | --- | --- |
 | G01 zero incorrect samples | **Pass.** 5 envelope decodes hashed equal to the source-exact output (4k-g at M0, M10 and dynamic; 4k30-g dynamic; 4k30-g in the cgroup). The integration test is exact over 0 to 1 GiB envelopes |
 | G02 no bitstream change | **Pass.** Decoder-only |
-| G03 accounting with bounded uncertainty | **Partial.** Every class the decoder holds is leased, and uncertainty is measured and reported. The ledger, however, covers only 25–40% of resident memory at 4K, and calibration (capped at 4×) carries the rest. The per-brick state estimate needs measuring in the brick decoders (`coded.rs`, which belongs to the RT30 session) |
+| G03 accounting with bounded uncertainty | **Partial.** The brick probe (§5.3) corrected the state estimate to 18 B/px. Calibration is now 1.03–1.08 on most fixed-tier runs (§5.5), against 2.6–3.9 previously. Retained memory is reused in admission (§5.4); stacks, allocator retention and transient queues remain measured uncertainty. Long-run bounds on the fixed build are pending |
 | G04 no uncontrolled growth | **Pass with caveat.** Peak RSS stayed at or below the target plus transient debt of up to 143 MB, which resolved within each run |
 | G05 no OOM | **Pass.** None in any run, including the cgroup runs |
 | G06 pressure-induced contraction | **Pass (v2), one case.** `MemoryHigh` cgroup at 700 MB. v1 failed (stall). External `MemAvailable` pressure from another process was not tested |
 | G07 GPU device loss | Not applicable (no GPU in D2) |
 | G08 default regression ≤ 1% | **Pass.** `none` against `base` on 4k-g: 2.65 against 2.64 s (+0.4%, within noise). The code path without an envelope is unchanged |
-| G09 heterogeneous gain ≥ 5% | Not applicable. The CPU-only gain is −9% (1 GiB) to −13% (2 GiB) wall on the 30 s clip |
+| G09 heterogeneous gain ≥ 5% | Not applicable. The CPU-only gain is −10.9% (1 GiB) to −13.8% (1.5 GiB) wall on the 30 s clip, over five clean runs per setting |
 | G10 energy per frame | **Unqualified.** RAPL needs root |
 | G11 start-up latency | **Pass.** First frame 0.16–0.22 s in every configuration |
 | G12 playback underruns | **Pass.** No late frames at 24 or 30 fps with a 1 s buffer in any run |
@@ -208,13 +255,9 @@ Raw: [`d2-followup.txt`](../evidence/dme/d2-followup.txt); script [`d2-followup.
 | G16 ownership / synchronisation faults | **Pass.** Release on drop and on panic is tested; no orphaned leases at the end of any run (`outstanding_end=0`) |
 
 **Decision proposed (needs the user's go-ahead):**
-- **Admit DME CPU infrastructure as an experimental opt-in** (`--memory-envelope`), not as a default. It makes more than one window in flight safe at 4K: the overlap that failed under PDR-001's fixed caps now gives −9 to −13% wall at equal CPU, and backs off inside a constrained cgroup.
-- **Do not make it the default yet.** G13 and G14 were not run, the repetitions are below 5, the ledger is inaccurate (G03), and the memory cost is +0.5–0.7 GiB for −13%.
-- **Next CPU steps:**
-  1. measure the per-brick resident state at 4K, to fix the estimate instead of relying on calibration;
-  2. let `dynamic` start from the host's admissible envelope instead of 1 GiB, so short decodes reach the 2 GiB frontier;
-  3. run the 30-minute and 2-hour runs;
-  4. lease `vvf play`'s presentation buffer from the same envelope.
+- **Admit DME CPU infrastructure as an experimental opt-in** (`--memory-envelope`), not as a default. It makes more than one window in flight safe at 4K: the overlap that failed under PDR-001's fixed caps now gives −10.9 to −13.8% wall at equal CPU over five clean runs per setting, and backs off inside a constrained cgroup.
+- **Do not make it the default yet.** G13 and G14 on the fixed build are pending, long-run accounting remains to be qualified (G03), and the memory cost is about +0.7 GiB for −13.8%.
+- **CPU follow-up:** the brick estimate, host-sized dynamic start, and play buffer leases are built and measured (§5.3–5.5). The play buffer and decoder have separate process envelopes, not one shared ledger (§4). Remaining: run the 30-minute and 2-hour qualification on the fixed build and inspect residency, admissions, hashes and released leases throughout.
 - **D3–D6 (GPU) stay unauthorised.** The §9.3/D4 question has meanwhile been measured by [VVF-AHD-001](VVF-AHD-001.md) AHD-T (§7), over 6-minute runs on battery: handing the GPU 17% of the time gave −7% frames per second against the CPU alone, at more energy per frame. The GPU would need about 30 fps in its turns and does 15. Running both at once was +0.8% but needs the 1.6 GB span ahead. A 2 GiB DME envelope could hold that span. That is a D3 question, and it would compete with the CPU's own −13% overlap for the same memory.
 
 ## 7. Files

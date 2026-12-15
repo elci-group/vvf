@@ -1,0 +1,26 @@
+[
+  {
+    "asset": "target/nx/4k-np.vvf",
+    "encoder_log": "target/nx/4k-np.vvf.log",
+    "source_rgbv_sha256": "921f3bf2750765c81c8f7a91117053791d240107c4d4d1439c2c3b5728fdfeae",
+    "encoding_memory_budget_bytes": 536870912,
+    "encoding_ledger_peak_bytes": 524162761,
+    "log": "tiled=v12 width=3840 height=2160 frames=128 tile=256x256 window_frames=64 tiles=135 windows=2 bricks=270 container_bytes=48441734 payload_bytes=48439510 brick_bytes_min=4113 brick_bytes_max=1040363 brick_max_error=0\ncandidates programme=0/0/0.0s replan=0/0/0.0s samples=270/270/67.0s replan_skipped=0 ranked=0 skipped_planner=0 skipped_samples=0 quota_cancelled=0/0/0\npasses=2 spill_window_frames=8 spill_bricks=2160 spill_bytes=56070373 spans=2 span_frames=64 spill_peak_bytes=28858343\npipeline=bounded-spans overlapped_pairs=0 ram_spans=0 disk_spans=2 peak_spill_ram_bytes=14680064 max_live_spans=2 tail_lookaheads=0 tail_handovers=0\nverification=bricks+readback source_sha256=921f3bf2750765c81c8f7a91117053791d240107c4d4d1439c2c3b5728fdfeae\nseconds_pass1=34.650 seconds_pass2=31.710 seconds_verify=0.271 frames_per_second=1.9195\nschedule=pass1 bricks=2160 concurrency=8 peak_in_flight=8 worker_busy_percent=96.9 slowest_brick_seconds=0.223 peak_pending=16 reorder_limit=16 tail_seconds=0.482 tail_idle_worker_seconds=2.177\nschedule=pass2 bricks=270 concurrency=8 peak_in_flight=8 worker_busy_percent=99.0 slowest_brick_seconds=2.000 peak_pending=16 reorder_limit=16 tail_seconds=0.462 tail_idle_worker_seconds=1.781\nplan_reuse planned_pixels=0 reused_pixels=0\nmemory_budget=536870912 ledger_peak_bytes=524162761 workers=8\n"
+  },
+  {
+    "asset": "target/nx/iphone-np.vvf",
+    "encoder_log": "target/nx/iphone-np.vvf.log",
+    "source_rgbv_sha256": "825007a10c6ac4af502f5263db5c8dd10a0c86a6a0de4ac14de1e56d1f312e41",
+    "encoding_memory_budget_bytes": 536870912,
+    "encoding_ledger_peak_bytes": 520940718,
+    "log": "tiled=v12 width=1440 height=1920 frames=128 tile=256x256 window_frames=64 tiles=48 windows=2 bricks=96 container_bytes=119593905 payload_bytes=119593073 brick_bytes_min=144081 brick_bytes_max=2835214 brick_max_error=0\ncandidates programme=0/0/0.0s replan=0/0/0.0s samples=96/96/67.6s replan_skipped=0 ranked=0 skipped_planner=0 skipped_samples=0 quota_cancelled=0/0/0\npasses=2 spill_window_frames=8 spill_bricks=768 spill_bytes=119848393 spans=2 span_frames=64 spill_peak_bytes=67140839\npipeline=bounded-spans overlapped_pairs=0 ram_spans=0 disk_spans=2 peak_spill_ram_bytes=30408704 max_live_spans=2 tail_lookaheads=0 tail_handovers=0\nverification=bricks+readback source_sha256=825007a10c6ac4af502f5263db5c8dd10a0c86a6a0de4ac14de1e56d1f312e41\nseconds_pass1=19.298 seconds_pass2=20.734 seconds_verify=0.433 frames_per_second=3.1594\nschedule=pass1 bricks=768 concurrency=8 peak_in_flight=8 worker_busy_percent=94.7 slowest_brick_seconds=0.299 peak_pending=16 reorder_limit=16 tail_seconds=1.154 tail_idle_worker_seconds=4.396\nschedule=pass2 bricks=96 concurrency=8 peak_in_flight=8 worker_busy_percent=95.5 slowest_brick_seconds=2.867 peak_pending=16 reorder_limit=16 tail_seconds=1.403 tail_idle_worker_seconds=4.400\nplan_reuse planned_pixels=0 reused_pixels=0\nmemory_budget=536870912 ledger_peak_bytes=520940718 workers=8\n"
+  },
+  {
+    "asset": "target/nx/4k30-np.vvf",
+    "encoder_log": "target/nx/4k30-np.vvf.log",
+    "source_rgbv_sha256": "60e02026d96e893eaaca4165075c497f078b9041707b180a061828d7e8ed0277",
+    "encoding_memory_budget_bytes": 536870912,
+    "encoding_ledger_peak_bytes": 525136154,
+    "log": "tiled=v12 width=3840 height=2160 frames=720 tile=256x256 window_frames=64 tiles=135 windows=12 bricks=1620 container_bytes=337561799 payload_bytes=337548775 brick_bytes_min=363 brick_bytes_max=1801897 brick_max_error=0\ncandidates programme=0/0/0.0s replan=0/0/0.0s samples=1620/1620/411.3s replan_skipped=0 ranked=0 skipped_planner=0 skipped_samples=0 quota_cancelled=0/0/0\npasses=2 spill_window_frames=8 spill_bricks=12150 spill_bytes=382637538 spans=12 span_frames=64 spill_peak_bytes=51199327\npipeline=bounded-spans overlapped_pairs=0 ram_spans=1 disk_spans=11 peak_spill_ram_bytes=14680064 max_live_spans=2 tail_lookaheads=0 tail_handovers=0\nverification=bricks+readback source_sha256=60e02026d96e893eaaca4165075c497f078b9041707b180a061828d7e8ed0277\nseconds_pass1=198.453 seconds_pass2=185.838 seconds_verify=1.216 frames_per_second=1.8668\nschedule=pass1 bricks=12150 concurrency=8 peak_in_flight=8 worker_busy_percent=96.6 slowest_brick_seconds=0.238 peak_pending=16 reorder_limit=16 tail_seconds=2.978 tail_idle_worker_seconds=12.773\nschedule=pass2 bricks=1620 concurrency=8 peak_in_flight=8 worker_busy_percent=98.2 slowest_brick_seconds=2.643 peak_pending=16 reorder_limit=16 tail_seconds=2.914 tail_idle_worker_seconds=12.146\nplan_reuse planned_pixels=0 reused_pixels=0\nmemory_budget=536870912 ledger_peak_bytes=525136154 workers=8\n"
+  }
+]

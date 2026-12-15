@@ -1,0 +1,4016 @@
+{
+  "schema": "vvf.decode-n.pipeline/v1",
+  "binary_sha256": "3780a2ad49316d546eb933baa9ca01e2e0ce3d08600f2f865c23efadc6a8563f",
+  "scope": "full progressive decode and RGBV emission to /dev/null; no display, pacing or quality scoring; hashes warm source pages",
+  "policy": "suffix-hold-v1",
+  "runs": [
+    {
+      "asset": "target/nx/4k-np.vvf",
+      "source_sha256": "9016409d6062c706aaa86ca4979b11bf24e52af571f6f01afa9476ca71d487d5",
+      "n": null,
+      "round": 0,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/4k-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912"
+      ],
+      "before": {
+        "loadavg": "1.64 1.65 1.20 1/2251 2052800",
+        "memory": [
+          "MemAvailable:    3172032 kB",
+          "SwapFree:        8116392 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 44000,
+          "SENA": 44050,
+          "SEN8": 32050,
+          "SEN3": 44050,
+          "SEN6": 38050,
+          "SEN1": 40050,
+          "SEN4": 44050,
+          "TCPU_PCI": 57000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 36050,
+          "SEN7": 37050,
+          "SEN2": 38050,
+          "SEN5": 43050,
+          "x86_pkg_temp": 57000,
+          "TCPU": 57050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "2.31 1.79 1.25 2/2251 2053084",
+        "memory": [
+          "MemAvailable:    3115768 kB",
+          "SwapFree:        8116452 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 44000,
+          "SENA": 44050,
+          "SEN8": 32050,
+          "SEN3": 44050,
+          "SEN6": 39050,
+          "SEN1": 40050,
+          "SEN4": 45050,
+          "TCPU_PCI": 65000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 36050,
+          "SEN7": 37050,
+          "SEN2": 38050,
+          "SEN5": 43050,
+          "x86_pkg_temp": 68000,
+          "TCPU": 68050
+        }
+      },
+      "wall_s": 2.36,
+      "cpu_s": 19.29,
+      "peak_rss_kib": 288948,
+      "telemetry": ""
+    },
+    {
+      "asset": "target/nx/4k-np.vvf",
+      "source_sha256": "9016409d6062c706aaa86ca4979b11bf24e52af571f6f01afa9476ca71d487d5",
+      "n": 0,
+      "round": 0,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/4k-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "0"
+      ],
+      "before": {
+        "loadavg": "2.31 1.79 1.25 2/2251 2053084",
+        "memory": [
+          "MemAvailable:    3116036 kB",
+          "SwapFree:        8116452 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 44000,
+          "SENA": 44050,
+          "SEN8": 32050,
+          "SEN3": 44050,
+          "SEN6": 39050,
+          "SEN1": 40050,
+          "SEN4": 45050,
+          "TCPU_PCI": 64000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 36050,
+          "SEN7": 37050,
+          "SEN2": 38050,
+          "SEN5": 43050,
+          "x86_pkg_temp": 64000,
+          "TCPU": 64050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "2.31 1.79 1.25 2/2250 2053359",
+        "memory": [
+          "MemAvailable:    3046568 kB",
+          "SwapFree:        8116492 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 44000,
+          "SENA": 44050,
+          "SEN8": 32050,
+          "SEN3": 44050,
+          "SEN6": 39050,
+          "SEN1": 40050,
+          "SEN4": 47050,
+          "TCPU_PCI": 68000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 36050,
+          "SEN7": 38050,
+          "SEN2": 38050,
+          "SEN5": 43050,
+          "x86_pkg_temp": 66000,
+          "TCPU": 66050
+        }
+      },
+      "wall_s": 2.31,
+      "cpu_s": 18.94,
+      "peak_rss_kib": 288244,
+      "telemetry": "decode_n=0 policy=suffix-hold-v1 decoded_tile_frames=17280 held_tile_frames=0 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/4k-np.vvf",
+      "source_sha256": "9016409d6062c706aaa86ca4979b11bf24e52af571f6f01afa9476ca71d487d5",
+      "n": 1,
+      "round": 0,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/4k-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "1"
+      ],
+      "before": {
+        "loadavg": "2.31 1.79 1.25 3/2250 2053359",
+        "memory": [
+          "MemAvailable:    3046668 kB",
+          "SwapFree:        8116492 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 44000,
+          "SENA": 44050,
+          "SEN8": 32050,
+          "SEN3": 44050,
+          "SEN6": 39050,
+          "SEN1": 40050,
+          "SEN4": 47050,
+          "TCPU_PCI": 66000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 36050,
+          "SEN7": 38050,
+          "SEN2": 38050,
+          "SEN5": 43050,
+          "x86_pkg_temp": 66000,
+          "TCPU": 66050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "2.93 1.93 1.29 6/2250 2053632",
+        "memory": [
+          "MemAvailable:    2999612 kB",
+          "SwapFree:        8116692 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 45000,
+          "SENA": 45050,
+          "SEN8": 32050,
+          "SEN3": 44050,
+          "SEN6": 39050,
+          "SEN1": 40050,
+          "SEN4": 48050,
+          "TCPU_PCI": 70000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 36050,
+          "SEN7": 38050,
+          "SEN2": 38050,
+          "SEN5": 44050,
+          "x86_pkg_temp": 71000,
+          "TCPU": 71050
+        }
+      },
+      "wall_s": 2.38,
+      "cpu_s": 19.560000000000002,
+      "peak_rss_kib": 300332,
+      "telemetry": "decode_n=1 policy=suffix-hold-v1 decoded_tile_frames=17010 held_tile_frames=270 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/4k-np.vvf",
+      "source_sha256": "9016409d6062c706aaa86ca4979b11bf24e52af571f6f01afa9476ca71d487d5",
+      "n": 2,
+      "round": 0,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/4k-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "2"
+      ],
+      "before": {
+        "loadavg": "2.93 1.93 1.29 2/2250 2053632",
+        "memory": [
+          "MemAvailable:    3015852 kB",
+          "SwapFree:        8116692 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 45000,
+          "SENA": 45050,
+          "SEN8": 32050,
+          "SEN3": 44050,
+          "SEN6": 39050,
+          "SEN1": 40050,
+          "SEN4": 48050,
+          "TCPU_PCI": 70000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 36050,
+          "SEN7": 38050,
+          "SEN2": 38050,
+          "SEN5": 44050,
+          "x86_pkg_temp": 70000,
+          "TCPU": 70050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "2.93 1.93 1.29 3/2250 2053907",
+        "memory": [
+          "MemAvailable:    3015540 kB",
+          "SwapFree:        8116700 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 45000,
+          "SENA": 45050,
+          "SEN8": 32050,
+          "SEN3": 44050,
+          "SEN6": 39050,
+          "SEN1": 40050,
+          "SEN4": 49050,
+          "TCPU_PCI": 76000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 36050,
+          "SEN7": 38050,
+          "SEN2": 39050,
+          "SEN5": 44050,
+          "x86_pkg_temp": 76000,
+          "TCPU": 76050
+        }
+      },
+      "wall_s": 2.29,
+      "cpu_s": 18.69,
+      "peak_rss_kib": 306448,
+      "telemetry": "decode_n=2 policy=suffix-hold-v1 decoded_tile_frames=16740 held_tile_frames=540 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/4k-np.vvf",
+      "source_sha256": "9016409d6062c706aaa86ca4979b11bf24e52af571f6f01afa9476ca71d487d5",
+      "n": 4,
+      "round": 0,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/4k-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "4"
+      ],
+      "before": {
+        "loadavg": "2.93 1.93 1.29 2/2250 2053907",
+        "memory": [
+          "MemAvailable:    3015568 kB",
+          "SwapFree:        8116700 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 45000,
+          "SENA": 45050,
+          "SEN8": 32050,
+          "SEN3": 44050,
+          "SEN6": 39050,
+          "SEN1": 40050,
+          "SEN4": 49050,
+          "TCPU_PCI": 72000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 36050,
+          "SEN7": 38050,
+          "SEN2": 39050,
+          "SEN5": 44050,
+          "x86_pkg_temp": 71000,
+          "TCPU": 71050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "3.58 2.08 1.35 1/2244 2054180",
+        "memory": [
+          "MemAvailable:    3013392 kB",
+          "SwapFree:        8116704 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 46000,
+          "SENA": 46050,
+          "SEN8": 32050,
+          "SEN3": 44050,
+          "SEN6": 39050,
+          "SEN1": 40050,
+          "SEN4": 51050,
+          "TCPU_PCI": 74000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 36050,
+          "SEN7": 38050,
+          "SEN2": 39050,
+          "SEN5": 45050,
+          "x86_pkg_temp": 74000,
+          "TCPU": 74050
+        }
+      },
+      "wall_s": 2.27,
+      "cpu_s": 18.17,
+      "peak_rss_kib": 308268,
+      "telemetry": "decode_n=4 policy=suffix-hold-v1 decoded_tile_frames=16200 held_tile_frames=1080 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/4k-np.vvf",
+      "source_sha256": "9016409d6062c706aaa86ca4979b11bf24e52af571f6f01afa9476ca71d487d5",
+      "n": 8,
+      "round": 0,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/4k-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "8"
+      ],
+      "before": {
+        "loadavg": "3.58 2.08 1.35 2/2244 2054180",
+        "memory": [
+          "MemAvailable:    3013392 kB",
+          "SwapFree:        8116704 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 46000,
+          "SENA": 46050,
+          "SEN8": 32050,
+          "SEN3": 44050,
+          "SEN6": 39050,
+          "SEN1": 40050,
+          "SEN4": 51050,
+          "TCPU_PCI": 72000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 36050,
+          "SEN7": 38050,
+          "SEN2": 39050,
+          "SEN5": 45050,
+          "x86_pkg_temp": 72000,
+          "TCPU": 72050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "3.58 2.08 1.35 2/2244 2054455",
+        "memory": [
+          "MemAvailable:    3016904 kB",
+          "SwapFree:        8116704 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 47000,
+          "SENA": 47050,
+          "SEN8": 32050,
+          "SEN3": 44050,
+          "SEN6": 39050,
+          "SEN1": 41050,
+          "SEN4": 52050,
+          "TCPU_PCI": 76000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 37050,
+          "SEN7": 38050,
+          "SEN2": 39050,
+          "SEN5": 45050,
+          "x86_pkg_temp": 76000,
+          "TCPU": 76050
+        }
+      },
+      "wall_s": 2.24,
+      "cpu_s": 17.72,
+      "peak_rss_kib": 308124,
+      "telemetry": "decode_n=8 policy=suffix-hold-v1 decoded_tile_frames=15120 held_tile_frames=2160 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/4k-np.vvf",
+      "source_sha256": "9016409d6062c706aaa86ca4979b11bf24e52af571f6f01afa9476ca71d487d5",
+      "n": 16,
+      "round": 0,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/4k-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "16"
+      ],
+      "before": {
+        "loadavg": "3.58 2.08 1.35 3/2244 2054455",
+        "memory": [
+          "MemAvailable:    3025100 kB",
+          "SwapFree:        8116704 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 47000,
+          "SENA": 47050,
+          "SEN8": 32050,
+          "SEN3": 44050,
+          "SEN6": 39050,
+          "SEN1": 41050,
+          "SEN4": 52050,
+          "TCPU_PCI": 76000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 37050,
+          "SEN7": 38050,
+          "SEN2": 39050,
+          "SEN5": 45050,
+          "x86_pkg_temp": 75000,
+          "TCPU": 75050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "3.53 2.10 1.36 1/2244 2054730",
+        "memory": [
+          "MemAvailable:    2973204 kB",
+          "SwapFree:        8116712 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 48000,
+          "SENA": 48050,
+          "SEN8": 32050,
+          "SEN3": 44050,
+          "SEN6": 39050,
+          "SEN1": 41050,
+          "SEN4": 53050,
+          "TCPU_PCI": 74000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 37050,
+          "SEN7": 38050,
+          "SEN2": 39050,
+          "SEN5": 46050,
+          "x86_pkg_temp": 74000,
+          "TCPU": 74050
+        }
+      },
+      "wall_s": 2.1,
+      "cpu_s": 15.63,
+      "peak_rss_kib": 309324,
+      "telemetry": "decode_n=16 policy=suffix-hold-v1 decoded_tile_frames=12960 held_tile_frames=4320 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/4k-np.vvf",
+      "source_sha256": "9016409d6062c706aaa86ca4979b11bf24e52af571f6f01afa9476ca71d487d5",
+      "n": 32,
+      "round": 0,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/4k-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "32"
+      ],
+      "before": {
+        "loadavg": "3.53 2.10 1.36 2/2244 2054730",
+        "memory": [
+          "MemAvailable:    2973204 kB",
+          "SwapFree:        8116712 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 48000,
+          "SENA": 48050,
+          "SEN8": 32050,
+          "SEN3": 44050,
+          "SEN6": 39050,
+          "SEN1": 41050,
+          "SEN4": 53050,
+          "TCPU_PCI": 74000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 37050,
+          "SEN7": 38050,
+          "SEN2": 39050,
+          "SEN5": 46050,
+          "x86_pkg_temp": 73000,
+          "TCPU": 74050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "3.53 2.10 1.36 1/2244 2055005",
+        "memory": [
+          "MemAvailable:    2929396 kB",
+          "SwapFree:        8116732 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 48000,
+          "SENA": 48050,
+          "SEN8": 32050,
+          "SEN3": 45050,
+          "SEN6": 39050,
+          "SEN1": 41050,
+          "SEN4": 53050,
+          "TCPU_PCI": 76000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 37050,
+          "SEN7": 38050,
+          "SEN2": 39050,
+          "SEN5": 46050,
+          "x86_pkg_temp": 76000,
+          "TCPU": 76050
+        }
+      },
+      "wall_s": 1.94,
+      "cpu_s": 12.11,
+      "peak_rss_kib": 308476,
+      "telemetry": "decode_n=32 policy=suffix-hold-v1 decoded_tile_frames=8640 held_tile_frames=8640 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/4k-np.vvf",
+      "source_sha256": "9016409d6062c706aaa86ca4979b11bf24e52af571f6f01afa9476ca71d487d5",
+      "n": 64,
+      "round": 0,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/4k-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "64"
+      ],
+      "before": {
+        "loadavg": "3.53 2.10 1.36 2/2244 2055005",
+        "memory": [
+          "MemAvailable:    2929396 kB",
+          "SwapFree:        8116732 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 48000,
+          "SENA": 48050,
+          "SEN8": 32050,
+          "SEN3": 45050,
+          "SEN6": 39050,
+          "SEN1": 41050,
+          "SEN4": 53050,
+          "TCPU_PCI": 75000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 37050,
+          "SEN7": 38050,
+          "SEN2": 39050,
+          "SEN5": 46050,
+          "x86_pkg_temp": 75000,
+          "TCPU": 75050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "3.53 2.10 1.36 2/2244 2055282",
+        "memory": [
+          "MemAvailable:    2980668 kB",
+          "SwapFree:        8116732 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 49000,
+          "SENA": 49050,
+          "SEN8": 32050,
+          "SEN3": 45050,
+          "SEN6": 39050,
+          "SEN1": 41050,
+          "SEN4": 53050,
+          "TCPU_PCI": 74000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 37050,
+          "SEN7": 38050,
+          "SEN2": 39050,
+          "SEN5": 46050,
+          "x86_pkg_temp": 78000,
+          "TCPU": 78050
+        }
+      },
+      "wall_s": 1.34,
+      "cpu_s": 4.05,
+      "peak_rss_kib": 232660,
+      "telemetry": "decode_n=64 policy=suffix-hold-v1 decoded_tile_frames=270 held_tile_frames=17010 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/4k-np.vvf",
+      "source_sha256": "9016409d6062c706aaa86ca4979b11bf24e52af571f6f01afa9476ca71d487d5",
+      "n": 4,
+      "round": 1,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/4k-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "4"
+      ],
+      "before": {
+        "loadavg": "3.53 2.10 1.36 4/2244 2055282",
+        "memory": [
+          "MemAvailable:    2980488 kB",
+          "SwapFree:        8116732 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 49000,
+          "SENA": 49050,
+          "SEN8": 32050,
+          "SEN3": 45050,
+          "SEN6": 39050,
+          "SEN1": 41050,
+          "SEN4": 53050,
+          "TCPU_PCI": 76000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 37050,
+          "SEN7": 38050,
+          "SEN2": 39050,
+          "SEN5": 46050,
+          "x86_pkg_temp": 74000,
+          "TCPU": 74050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "4.21 2.26 1.41 1/2244 2055555",
+        "memory": [
+          "MemAvailable:    2978120 kB",
+          "SwapFree:        8116740 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 49000,
+          "SENA": 49050,
+          "SEN8": 32050,
+          "SEN3": 45050,
+          "SEN6": 39050,
+          "SEN1": 41050,
+          "SEN4": 54050,
+          "TCPU_PCI": 78000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 37050,
+          "SEN7": 38050,
+          "SEN2": 39050,
+          "SEN5": 48050,
+          "x86_pkg_temp": 77000,
+          "TCPU": 77050
+        }
+      },
+      "wall_s": 2.29,
+      "cpu_s": 18.290000000000003,
+      "peak_rss_kib": 311860,
+      "telemetry": "decode_n=4 policy=suffix-hold-v1 decoded_tile_frames=16200 held_tile_frames=1080 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/4k-np.vvf",
+      "source_sha256": "9016409d6062c706aaa86ca4979b11bf24e52af571f6f01afa9476ca71d487d5",
+      "n": 8,
+      "round": 1,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/4k-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "8"
+      ],
+      "before": {
+        "loadavg": "4.21 2.26 1.41 2/2244 2055555",
+        "memory": [
+          "MemAvailable:    2978216 kB",
+          "SwapFree:        8116740 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 49000,
+          "SENA": 49050,
+          "SEN8": 32050,
+          "SEN3": 45050,
+          "SEN6": 39050,
+          "SEN1": 41050,
+          "SEN4": 54050,
+          "TCPU_PCI": 78000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 37050,
+          "SEN7": 38050,
+          "SEN2": 39050,
+          "SEN5": 48050,
+          "x86_pkg_temp": 77000,
+          "TCPU": 77050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "4.21 2.26 1.41 2/2245 2055831",
+        "memory": [
+          "MemAvailable:    3031036 kB",
+          "SwapFree:        8116744 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 50000,
+          "SENA": 50050,
+          "SEN8": 32050,
+          "SEN3": 45050,
+          "SEN6": 39050,
+          "SEN1": 41050,
+          "SEN4": 55050,
+          "TCPU_PCI": 81000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 37050,
+          "SEN7": 38050,
+          "SEN2": 40050,
+          "SEN5": 48050,
+          "x86_pkg_temp": 81000,
+          "TCPU": 81050
+        }
+      },
+      "wall_s": 2.24,
+      "cpu_s": 17.55,
+      "peak_rss_kib": 308988,
+      "telemetry": "decode_n=8 policy=suffix-hold-v1 decoded_tile_frames=15120 held_tile_frames=2160 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/4k-np.vvf",
+      "source_sha256": "9016409d6062c706aaa86ca4979b11bf24e52af571f6f01afa9476ca71d487d5",
+      "n": 16,
+      "round": 1,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/4k-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "16"
+      ],
+      "before": {
+        "loadavg": "4.21 2.26 1.41 3/2245 2055831",
+        "memory": [
+          "MemAvailable:    3031236 kB",
+          "SwapFree:        8116744 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 50000,
+          "SENA": 50050,
+          "SEN8": 32050,
+          "SEN3": 45050,
+          "SEN6": 39050,
+          "SEN1": 41050,
+          "SEN4": 55050,
+          "TCPU_PCI": 80000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 37050,
+          "SEN7": 38050,
+          "SEN2": 40050,
+          "SEN5": 48050,
+          "x86_pkg_temp": 79000,
+          "TCPU": 79050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "4.59 2.37 1.45 2/2246 2056107",
+        "memory": [
+          "MemAvailable:    3033344 kB",
+          "SwapFree:        8116744 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 50000,
+          "SENA": 50050,
+          "SEN8": 32050,
+          "SEN3": 45050,
+          "SEN6": 39050,
+          "SEN1": 42050,
+          "SEN4": 55050,
+          "TCPU_PCI": 79000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 37050,
+          "SEN7": 39050,
+          "SEN2": 40050,
+          "SEN5": 48050,
+          "x86_pkg_temp": 79000,
+          "TCPU": 79050
+        }
+      },
+      "wall_s": 2.11,
+      "cpu_s": 15.81,
+      "peak_rss_kib": 308880,
+      "telemetry": "decode_n=16 policy=suffix-hold-v1 decoded_tile_frames=12960 held_tile_frames=4320 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/4k-np.vvf",
+      "source_sha256": "9016409d6062c706aaa86ca4979b11bf24e52af571f6f01afa9476ca71d487d5",
+      "n": 32,
+      "round": 1,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/4k-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "32"
+      ],
+      "before": {
+        "loadavg": "4.59 2.37 1.45 2/2246 2056107",
+        "memory": [
+          "MemAvailable:    3033344 kB",
+          "SwapFree:        8116744 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 50000,
+          "SENA": 50050,
+          "SEN8": 32050,
+          "SEN3": 45050,
+          "SEN6": 39050,
+          "SEN1": 42050,
+          "SEN4": 55050,
+          "TCPU_PCI": 78000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 37050,
+          "SEN7": 39050,
+          "SEN2": 40050,
+          "SEN5": 48050,
+          "x86_pkg_temp": 78000,
+          "TCPU": 78050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "4.59 2.37 1.45 1/2246 2056380",
+        "memory": [
+          "MemAvailable:    3029948 kB",
+          "SwapFree:        8116748 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 51000,
+          "SENA": 51050,
+          "SEN8": 32050,
+          "SEN3": 45050,
+          "SEN6": 40050,
+          "SEN1": 42050,
+          "SEN4": 55050,
+          "TCPU_PCI": 78000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 37050,
+          "SEN7": 39050,
+          "SEN2": 40050,
+          "SEN5": 49050,
+          "x86_pkg_temp": 78000,
+          "TCPU": 78050
+        }
+      },
+      "wall_s": 1.91,
+      "cpu_s": 11.950000000000001,
+      "peak_rss_kib": 309600,
+      "telemetry": "decode_n=32 policy=suffix-hold-v1 decoded_tile_frames=8640 held_tile_frames=8640 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/4k-np.vvf",
+      "source_sha256": "9016409d6062c706aaa86ca4979b11bf24e52af571f6f01afa9476ca71d487d5",
+      "n": 64,
+      "round": 1,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/4k-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "64"
+      ],
+      "before": {
+        "loadavg": "4.59 2.37 1.45 1/2246 2056380",
+        "memory": [
+          "MemAvailable:    3038088 kB",
+          "SwapFree:        8116748 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 51000,
+          "SENA": 51050,
+          "SEN8": 32050,
+          "SEN3": 45050,
+          "SEN6": 40050,
+          "SEN1": 42050,
+          "SEN4": 55050,
+          "TCPU_PCI": 77000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 37050,
+          "SEN7": 39050,
+          "SEN2": 40050,
+          "SEN5": 49050,
+          "x86_pkg_temp": 78000,
+          "TCPU": 78050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "4.59 2.37 1.45 2/2246 2056655",
+        "memory": [
+          "MemAvailable:    3052024 kB",
+          "SwapFree:        8116748 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 51000,
+          "SENA": 51050,
+          "SEN8": 32050,
+          "SEN3": 45050,
+          "SEN6": 40050,
+          "SEN1": 42050,
+          "SEN4": 56050,
+          "TCPU_PCI": 77000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 37050,
+          "SEN7": 39050,
+          "SEN2": 40050,
+          "SEN5": 49050,
+          "x86_pkg_temp": 78000,
+          "TCPU": 78050
+        }
+      },
+      "wall_s": 1.27,
+      "cpu_s": 4.11,
+      "peak_rss_kib": 231328,
+      "telemetry": "decode_n=64 policy=suffix-hold-v1 decoded_tile_frames=270 held_tile_frames=17010 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/4k-np.vvf",
+      "source_sha256": "9016409d6062c706aaa86ca4979b11bf24e52af571f6f01afa9476ca71d487d5",
+      "n": null,
+      "round": 1,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/4k-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912"
+      ],
+      "before": {
+        "loadavg": "4.59 2.37 1.45 5/2246 2056655",
+        "memory": [
+          "MemAvailable:    3052060 kB",
+          "SwapFree:        8116748 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 51000,
+          "SENA": 51050,
+          "SEN8": 32050,
+          "SEN3": 45050,
+          "SEN6": 40050,
+          "SEN1": 42050,
+          "SEN4": 56050,
+          "TCPU_PCI": 79000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 37050,
+          "SEN7": 39050,
+          "SEN2": 40050,
+          "SEN5": 49050,
+          "x86_pkg_temp": 78000,
+          "TCPU": 78050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "4.95 2.48 1.50 3/2246 2056937",
+        "memory": [
+          "MemAvailable:    3002220 kB",
+          "SwapFree:        8116764 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 33050,
+          "SEN3": 45050,
+          "SEN6": 40050,
+          "SEN1": 42050,
+          "SEN4": 56050,
+          "TCPU_PCI": 81000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 37050,
+          "SEN7": 39050,
+          "SEN2": 40050,
+          "SEN5": 50050,
+          "x86_pkg_temp": 80000,
+          "TCPU": 80050
+        }
+      },
+      "wall_s": 2.31,
+      "cpu_s": 18.959999999999997,
+      "peak_rss_kib": 289936,
+      "telemetry": ""
+    },
+    {
+      "asset": "target/nx/4k-np.vvf",
+      "source_sha256": "9016409d6062c706aaa86ca4979b11bf24e52af571f6f01afa9476ca71d487d5",
+      "n": 0,
+      "round": 1,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/4k-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "0"
+      ],
+      "before": {
+        "loadavg": "4.95 2.48 1.50 2/2246 2056937",
+        "memory": [
+          "MemAvailable:    3002396 kB",
+          "SwapFree:        8116764 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 33050,
+          "SEN3": 45050,
+          "SEN6": 40050,
+          "SEN1": 42050,
+          "SEN4": 56050,
+          "TCPU_PCI": 81000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 37050,
+          "SEN7": 39050,
+          "SEN2": 40050,
+          "SEN5": 50050,
+          "x86_pkg_temp": 80000,
+          "TCPU": 80050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "4.95 2.48 1.50 2/2251 2057221",
+        "memory": [
+          "MemAvailable:    2946216 kB",
+          "SwapFree:        8116936 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 33050,
+          "SEN3": 45050,
+          "SEN6": 40050,
+          "SEN1": 42050,
+          "SEN4": 57050,
+          "TCPU_PCI": 83000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 38050,
+          "SEN7": 39050,
+          "SEN2": 40050,
+          "SEN5": 50050,
+          "x86_pkg_temp": 85000,
+          "TCPU": 85050
+        }
+      },
+      "wall_s": 2.35,
+      "cpu_s": 19.259999999999998,
+      "peak_rss_kib": 290432,
+      "telemetry": "decode_n=0 policy=suffix-hold-v1 decoded_tile_frames=17280 held_tile_frames=0 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/4k-np.vvf",
+      "source_sha256": "9016409d6062c706aaa86ca4979b11bf24e52af571f6f01afa9476ca71d487d5",
+      "n": 1,
+      "round": 1,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/4k-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "1"
+      ],
+      "before": {
+        "loadavg": "4.95 2.48 1.50 3/2251 2057221",
+        "memory": [
+          "MemAvailable:    2946248 kB",
+          "SwapFree:        8116936 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 33050,
+          "SEN3": 45050,
+          "SEN6": 40050,
+          "SEN1": 42050,
+          "SEN4": 57050,
+          "TCPU_PCI": 84000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 38050,
+          "SEN7": 39050,
+          "SEN2": 40050,
+          "SEN5": 50050,
+          "x86_pkg_temp": 84000,
+          "TCPU": 84050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "5.27 2.59 1.54 1/2251 2057497",
+        "memory": [
+          "MemAvailable:    2997188 kB",
+          "SwapFree:        8116992 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 53000,
+          "SENA": 53050,
+          "SEN8": 33050,
+          "SEN3": 45050,
+          "SEN6": 40050,
+          "SEN1": 43050,
+          "SEN4": 57050,
+          "TCPU_PCI": 78000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 38050,
+          "SEN7": 39050,
+          "SEN2": 40050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 78000,
+          "TCPU": 78050
+        }
+      },
+      "wall_s": 3.14,
+      "cpu_s": 25.43,
+      "peak_rss_kib": 296516,
+      "telemetry": "decode_n=1 policy=suffix-hold-v1 decoded_tile_frames=17010 held_tile_frames=270 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/4k-np.vvf",
+      "source_sha256": "9016409d6062c706aaa86ca4979b11bf24e52af571f6f01afa9476ca71d487d5",
+      "n": 2,
+      "round": 1,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/4k-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "2"
+      ],
+      "before": {
+        "loadavg": "5.27 2.59 1.54 2/2251 2057497",
+        "memory": [
+          "MemAvailable:    2997188 kB",
+          "SwapFree:        8116992 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 53000,
+          "SENA": 53050,
+          "SEN8": 33050,
+          "SEN3": 45050,
+          "SEN6": 40050,
+          "SEN1": 43050,
+          "SEN4": 57050,
+          "TCPU_PCI": 77000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 38050,
+          "SEN7": 39050,
+          "SEN2": 40050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 77000,
+          "TCPU": 77050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "5.27 2.59 1.54 7/2253 2057774",
+        "memory": [
+          "MemAvailable:    2961428 kB",
+          "SwapFree:        8117056 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 53000,
+          "SENA": 53050,
+          "SEN8": 33050,
+          "SEN3": 45050,
+          "SEN6": 40050,
+          "SEN1": 43050,
+          "SEN4": 56050,
+          "TCPU_PCI": 76000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 38050,
+          "SEN7": 39050,
+          "SEN2": 40050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 76000,
+          "TCPU": 76050
+        }
+      },
+      "wall_s": 3.35,
+      "cpu_s": 27.01,
+      "peak_rss_kib": 306192,
+      "telemetry": "decode_n=2 policy=suffix-hold-v1 decoded_tile_frames=16740 held_tile_frames=540 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/4k-np.vvf",
+      "source_sha256": "9016409d6062c706aaa86ca4979b11bf24e52af571f6f01afa9476ca71d487d5",
+      "n": 64,
+      "round": 2,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/4k-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "64"
+      ],
+      "before": {
+        "loadavg": "5.27 2.59 1.54 2/2253 2057774",
+        "memory": [
+          "MemAvailable:    2961520 kB",
+          "SwapFree:        8117056 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 53000,
+          "SENA": 53050,
+          "SEN8": 33050,
+          "SEN3": 45050,
+          "SEN6": 40050,
+          "SEN1": 43050,
+          "SEN4": 56050,
+          "TCPU_PCI": 76000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 38050,
+          "SEN7": 39050,
+          "SEN2": 40050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 76000,
+          "TCPU": 76050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "5.17 2.62 1.55 1/2251 2058047",
+        "memory": [
+          "MemAvailable:    2978044 kB",
+          "SwapFree:        8117168 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 53000,
+          "SENA": 53050,
+          "SEN8": 33050,
+          "SEN3": 45050,
+          "SEN6": 40050,
+          "SEN1": 43050,
+          "SEN4": 56050,
+          "TCPU_PCI": 74000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 38050,
+          "SEN7": 39050,
+          "SEN2": 40050,
+          "SEN5": 52050,
+          "x86_pkg_temp": 74000,
+          "TCPU": 74050
+        }
+      },
+      "wall_s": 1.36,
+      "cpu_s": 4.3,
+      "peak_rss_kib": 232652,
+      "telemetry": "decode_n=64 policy=suffix-hold-v1 decoded_tile_frames=270 held_tile_frames=17010 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/4k-np.vvf",
+      "source_sha256": "9016409d6062c706aaa86ca4979b11bf24e52af571f6f01afa9476ca71d487d5",
+      "n": null,
+      "round": 2,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/4k-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912"
+      ],
+      "before": {
+        "loadavg": "5.17 2.62 1.55 2/2251 2058047",
+        "memory": [
+          "MemAvailable:    2978244 kB",
+          "SwapFree:        8117168 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 53000,
+          "SENA": 53050,
+          "SEN8": 33050,
+          "SEN3": 45050,
+          "SEN6": 40050,
+          "SEN1": 43050,
+          "SEN4": 56050,
+          "TCPU_PCI": 74000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 38050,
+          "SEN7": 39050,
+          "SEN2": 40050,
+          "SEN5": 52050,
+          "x86_pkg_temp": 73000,
+          "TCPU": 73050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "5.17 2.62 1.55 3/2267 2058350",
+        "memory": [
+          "MemAvailable:    2897924 kB",
+          "SwapFree:        8123328 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 53000,
+          "SENA": 53050,
+          "SEN8": 33050,
+          "SEN3": 45050,
+          "SEN6": 40050,
+          "SEN1": 43050,
+          "SEN4": 56050,
+          "TCPU_PCI": 75000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 38050,
+          "SEN7": 40050,
+          "SEN2": 40050,
+          "SEN5": 52050,
+          "x86_pkg_temp": 75000,
+          "TCPU": 75050
+        }
+      },
+      "wall_s": 3.26,
+      "cpu_s": 26.46,
+      "peak_rss_kib": 290836,
+      "telemetry": ""
+    },
+    {
+      "asset": "target/nx/4k-np.vvf",
+      "source_sha256": "9016409d6062c706aaa86ca4979b11bf24e52af571f6f01afa9476ca71d487d5",
+      "n": 0,
+      "round": 2,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/4k-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "0"
+      ],
+      "before": {
+        "loadavg": "5.17 2.62 1.55 5/2267 2058350",
+        "memory": [
+          "MemAvailable:    2897984 kB",
+          "SwapFree:        8123328 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 53000,
+          "SENA": 53050,
+          "SEN8": 33050,
+          "SEN3": 45050,
+          "SEN6": 40050,
+          "SEN1": 43050,
+          "SEN4": 56050,
+          "TCPU_PCI": 74000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 38050,
+          "SEN7": 40050,
+          "SEN2": 40050,
+          "SEN5": 52050,
+          "x86_pkg_temp": 74000,
+          "TCPU": 74050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "5.15 2.66 1.57 2/2265 2058623",
+        "memory": [
+          "MemAvailable:    2959440 kB",
+          "SwapFree:        8123616 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 53000,
+          "SENA": 53050,
+          "SEN8": 33050,
+          "SEN3": 45050,
+          "SEN6": 41050,
+          "SEN1": 43050,
+          "SEN4": 56050,
+          "TCPU_PCI": 72000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 38050,
+          "SEN7": 40050,
+          "SEN2": 40050,
+          "SEN5": 52050,
+          "x86_pkg_temp": 72000,
+          "TCPU": 72050
+        }
+      },
+      "wall_s": 3.31,
+      "cpu_s": 26.91,
+      "peak_rss_kib": 289040,
+      "telemetry": "decode_n=0 policy=suffix-hold-v1 decoded_tile_frames=17280 held_tile_frames=0 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/4k-np.vvf",
+      "source_sha256": "9016409d6062c706aaa86ca4979b11bf24e52af571f6f01afa9476ca71d487d5",
+      "n": 1,
+      "round": 2,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/4k-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "1"
+      ],
+      "before": {
+        "loadavg": "5.15 2.66 1.57 3/2265 2058623",
+        "memory": [
+          "MemAvailable:    2959440 kB",
+          "SwapFree:        8123616 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 53000,
+          "SENA": 53050,
+          "SEN8": 33050,
+          "SEN3": 45050,
+          "SEN6": 41050,
+          "SEN1": 43050,
+          "SEN4": 56050,
+          "TCPU_PCI": 72000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 38050,
+          "SEN7": 40050,
+          "SEN2": 40050,
+          "SEN5": 52050,
+          "x86_pkg_temp": 72000,
+          "TCPU": 72050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "5.38 2.74 1.60 3/2265 2058902",
+        "memory": [
+          "MemAvailable:    2973580 kB",
+          "SwapFree:        8123768 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 53000,
+          "SENA": 53050,
+          "SEN8": 33050,
+          "SEN3": 45050,
+          "SEN6": 41050,
+          "SEN1": 43050,
+          "SEN4": 56050,
+          "TCPU_PCI": 72000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 38050,
+          "SEN7": 40050,
+          "SEN2": 40050,
+          "SEN5": 52050,
+          "x86_pkg_temp": 72000,
+          "TCPU": 72050
+        }
+      },
+      "wall_s": 3.28,
+      "cpu_s": 26.48,
+      "peak_rss_kib": 299608,
+      "telemetry": "decode_n=1 policy=suffix-hold-v1 decoded_tile_frames=17010 held_tile_frames=270 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/4k-np.vvf",
+      "source_sha256": "9016409d6062c706aaa86ca4979b11bf24e52af571f6f01afa9476ca71d487d5",
+      "n": 2,
+      "round": 2,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/4k-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "2"
+      ],
+      "before": {
+        "loadavg": "5.38 2.74 1.60 2/2265 2058902",
+        "memory": [
+          "MemAvailable:    2973864 kB",
+          "SwapFree:        8123768 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 53000,
+          "SENA": 53050,
+          "SEN8": 33050,
+          "SEN3": 45050,
+          "SEN6": 41050,
+          "SEN1": 43050,
+          "SEN4": 56050,
+          "TCPU_PCI": 71000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 38050,
+          "SEN7": 40050,
+          "SEN2": 40050,
+          "SEN5": 52050,
+          "x86_pkg_temp": 72000,
+          "TCPU": 72050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "5.38 2.74 1.60 2/2255 2059186",
+        "memory": [
+          "MemAvailable:    2995236 kB",
+          "SwapFree:        8123868 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 33050,
+          "SEN3": 45050,
+          "SEN6": 41050,
+          "SEN1": 43050,
+          "SEN4": 56050,
+          "TCPU_PCI": 72000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 38050,
+          "SEN7": 40050,
+          "SEN2": 41050,
+          "SEN5": 52050,
+          "x86_pkg_temp": 71000,
+          "TCPU": 71050
+        }
+      },
+      "wall_s": 3.33,
+      "cpu_s": 26.91,
+      "peak_rss_kib": 306776,
+      "telemetry": "decode_n=2 policy=suffix-hold-v1 decoded_tile_frames=16740 held_tile_frames=540 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/4k-np.vvf",
+      "source_sha256": "9016409d6062c706aaa86ca4979b11bf24e52af571f6f01afa9476ca71d487d5",
+      "n": 4,
+      "round": 2,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/4k-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "4"
+      ],
+      "before": {
+        "loadavg": "5.38 2.74 1.60 3/2255 2059186",
+        "memory": [
+          "MemAvailable:    2995072 kB",
+          "SwapFree:        8123868 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 33050,
+          "SEN3": 45050,
+          "SEN6": 41050,
+          "SEN1": 43050,
+          "SEN4": 56050,
+          "TCPU_PCI": 72000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 38050,
+          "SEN7": 40050,
+          "SEN2": 41050,
+          "SEN5": 52050,
+          "x86_pkg_temp": 72000,
+          "TCPU": 72050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "5.67 2.85 1.64 2/2255 2059461",
+        "memory": [
+          "MemAvailable:    2982660 kB",
+          "SwapFree:        8123916 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 33050,
+          "SEN3": 46050,
+          "SEN6": 41050,
+          "SEN1": 43050,
+          "SEN4": 56050,
+          "TCPU_PCI": 71000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 39050,
+          "SEN7": 40050,
+          "SEN2": 41050,
+          "SEN5": 52050,
+          "x86_pkg_temp": 71000,
+          "TCPU": 71050
+        }
+      },
+      "wall_s": 3.17,
+      "cpu_s": 25.43,
+      "peak_rss_kib": 310332,
+      "telemetry": "decode_n=4 policy=suffix-hold-v1 decoded_tile_frames=16200 held_tile_frames=1080 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/4k-np.vvf",
+      "source_sha256": "9016409d6062c706aaa86ca4979b11bf24e52af571f6f01afa9476ca71d487d5",
+      "n": 8,
+      "round": 2,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/4k-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "8"
+      ],
+      "before": {
+        "loadavg": "5.67 2.85 1.64 2/2255 2059461",
+        "memory": [
+          "MemAvailable:    2982732 kB",
+          "SwapFree:        8123916 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 33050,
+          "SEN3": 46050,
+          "SEN6": 41050,
+          "SEN1": 43050,
+          "SEN4": 56050,
+          "TCPU_PCI": 72000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 39050,
+          "SEN7": 40050,
+          "SEN2": 41050,
+          "SEN5": 52050,
+          "x86_pkg_temp": 71000,
+          "TCPU": 71050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "5.94 2.95 1.68 3/2255 2059746",
+        "memory": [
+          "MemAvailable:    2940108 kB",
+          "SwapFree:        8124472 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 33050,
+          "SEN3": 46050,
+          "SEN6": 41050,
+          "SEN1": 44050,
+          "SEN4": 56050,
+          "TCPU_PCI": 71000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 39050,
+          "SEN7": 40050,
+          "SEN2": 41050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 71000,
+          "TCPU": 71050
+        }
+      },
+      "wall_s": 3.02,
+      "cpu_s": 23.87,
+      "peak_rss_kib": 307876,
+      "telemetry": "decode_n=8 policy=suffix-hold-v1 decoded_tile_frames=15120 held_tile_frames=2160 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/4k-np.vvf",
+      "source_sha256": "9016409d6062c706aaa86ca4979b11bf24e52af571f6f01afa9476ca71d487d5",
+      "n": 16,
+      "round": 2,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/4k-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "16"
+      ],
+      "before": {
+        "loadavg": "5.94 2.95 1.68 1/2255 2059746",
+        "memory": [
+          "MemAvailable:    2940280 kB",
+          "SwapFree:        8124472 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 33050,
+          "SEN3": 46050,
+          "SEN6": 41050,
+          "SEN1": 44050,
+          "SEN4": 56050,
+          "TCPU_PCI": 71000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 39050,
+          "SEN7": 40050,
+          "SEN2": 41050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 70000,
+          "TCPU": 70050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "5.94 2.95 1.68 1/2253 2060019",
+        "memory": [
+          "MemAvailable:    2921056 kB",
+          "SwapFree:        8124496 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 33050,
+          "SEN3": 46050,
+          "SEN6": 41050,
+          "SEN1": 44050,
+          "SEN4": 56050,
+          "TCPU_PCI": 70000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 39050,
+          "SEN7": 40050,
+          "SEN2": 41050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 70000,
+          "TCPU": 70050
+        }
+      },
+      "wall_s": 2.74,
+      "cpu_s": 20.57,
+      "peak_rss_kib": 308228,
+      "telemetry": "decode_n=16 policy=suffix-hold-v1 decoded_tile_frames=12960 held_tile_frames=4320 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/4k-np.vvf",
+      "source_sha256": "9016409d6062c706aaa86ca4979b11bf24e52af571f6f01afa9476ca71d487d5",
+      "n": 32,
+      "round": 2,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/4k-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "32"
+      ],
+      "before": {
+        "loadavg": "5.94 2.95 1.68 4/2253 2060019",
+        "memory": [
+          "MemAvailable:    2921056 kB",
+          "SwapFree:        8124496 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 33050,
+          "SEN3": 46050,
+          "SEN6": 41050,
+          "SEN1": 44050,
+          "SEN4": 56050,
+          "TCPU_PCI": 69000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 39050,
+          "SEN7": 40050,
+          "SEN2": 41050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 70000,
+          "TCPU": 70050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "6.10 3.04 1.72 1/2253 2060296",
+        "memory": [
+          "MemAvailable:    2962348 kB",
+          "SwapFree:        8124516 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 33050,
+          "SEN3": 46050,
+          "SEN6": 41050,
+          "SEN1": 44050,
+          "SEN4": 55050,
+          "TCPU_PCI": 70000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 39050,
+          "SEN7": 40050,
+          "SEN2": 41050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 70000,
+          "TCPU": 70050
+        }
+      },
+      "wall_s": 2.23,
+      "cpu_s": 14.719999999999999,
+      "peak_rss_kib": 309076,
+      "telemetry": "decode_n=32 policy=suffix-hold-v1 decoded_tile_frames=8640 held_tile_frames=8640 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/iphone-np.vvf",
+      "source_sha256": "2cd30e1270d2ba9711cc774ba73acdf821cf0ac5269186f85a2e78b33ad6ac83",
+      "n": null,
+      "round": 0,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/iphone-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912"
+      ],
+      "before": {
+        "loadavg": "6.10 3.04 1.72 2/2253 2060296",
+        "memory": [
+          "MemAvailable:    3169548 kB",
+          "SwapFree:        8124520 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 33050,
+          "SEN3": 46050,
+          "SEN6": 41050,
+          "SEN1": 44050,
+          "SEN4": 55050,
+          "TCPU_PCI": 88000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 39050,
+          "SEN7": 40050,
+          "SEN2": 41050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 89000,
+          "TCPU": 89050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "6.10 3.04 1.72 1/2247 2060397",
+        "memory": [
+          "MemAvailable:    2968580 kB",
+          "SwapFree:        8124532 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 33050,
+          "SEN3": 46050,
+          "SEN6": 41050,
+          "SEN1": 44050,
+          "SEN4": 55050,
+          "TCPU_PCI": 71000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 39050,
+          "SEN7": 40050,
+          "SEN2": 41050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 71000,
+          "TCPU": 71050
+        }
+      },
+      "wall_s": 3.82,
+      "cpu_s": 30.47,
+      "peak_rss_kib": 156560,
+      "telemetry": ""
+    },
+    {
+      "asset": "target/nx/iphone-np.vvf",
+      "source_sha256": "2cd30e1270d2ba9711cc774ba73acdf821cf0ac5269186f85a2e78b33ad6ac83",
+      "n": 0,
+      "round": 0,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/iphone-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "0"
+      ],
+      "before": {
+        "loadavg": "6.10 3.04 1.72 2/2247 2060397",
+        "memory": [
+          "MemAvailable:    2968580 kB",
+          "SwapFree:        8124532 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 33050,
+          "SEN3": 46050,
+          "SEN6": 41050,
+          "SEN1": 44050,
+          "SEN4": 55050,
+          "TCPU_PCI": 70000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 39050,
+          "SEN7": 40050,
+          "SEN2": 41050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 70000,
+          "TCPU": 70050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "6.34 3.13 1.76 3/2248 2060497",
+        "memory": [
+          "MemAvailable:    3044680 kB",
+          "SwapFree:        8124536 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 33050,
+          "SEN3": 46050,
+          "SEN6": 42050,
+          "SEN1": 44050,
+          "SEN4": 55050,
+          "TCPU_PCI": 71000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 39050,
+          "SEN7": 40050,
+          "SEN2": 41050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 70000,
+          "TCPU": 70050
+        }
+      },
+      "wall_s": 3.83,
+      "cpu_s": 30.5,
+      "peak_rss_kib": 156816,
+      "telemetry": "decode_n=0 policy=suffix-hold-v1 decoded_tile_frames=6144 held_tile_frames=0 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/iphone-np.vvf",
+      "source_sha256": "2cd30e1270d2ba9711cc774ba73acdf821cf0ac5269186f85a2e78b33ad6ac83",
+      "n": 1,
+      "round": 0,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/iphone-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "1"
+      ],
+      "before": {
+        "loadavg": "6.34 3.13 1.76 2/2248 2060497",
+        "memory": [
+          "MemAvailable:    3044484 kB",
+          "SwapFree:        8124536 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 33050,
+          "SEN3": 46050,
+          "SEN6": 42050,
+          "SEN1": 44050,
+          "SEN4": 55050,
+          "TCPU_PCI": 70000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 39050,
+          "SEN7": 40050,
+          "SEN2": 41050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 69000,
+          "TCPU": 69050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "6.55 3.23 1.80 1/2254 2060610",
+        "memory": [
+          "MemAvailable:    3005096 kB",
+          "SwapFree:        8124560 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 46050,
+          "SEN6": 42050,
+          "SEN1": 44050,
+          "SEN4": 55050,
+          "TCPU_PCI": 71000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 39050,
+          "SEN7": 40050,
+          "SEN2": 41050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 71000,
+          "TCPU": 71050
+        }
+      },
+      "wall_s": 3.81,
+      "cpu_s": 30.36,
+      "peak_rss_kib": 157120,
+      "telemetry": "decode_n=1 policy=suffix-hold-v1 decoded_tile_frames=6048 held_tile_frames=96 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/iphone-np.vvf",
+      "source_sha256": "2cd30e1270d2ba9711cc774ba73acdf821cf0ac5269186f85a2e78b33ad6ac83",
+      "n": 2,
+      "round": 0,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/iphone-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "2"
+      ],
+      "before": {
+        "loadavg": "6.55 3.23 1.80 1/2254 2060610",
+        "memory": [
+          "MemAvailable:    3005348 kB",
+          "SwapFree:        8124560 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 46050,
+          "SEN6": 42050,
+          "SEN1": 44050,
+          "SEN4": 55050,
+          "TCPU_PCI": 70000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 39050,
+          "SEN7": 40050,
+          "SEN2": 41050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 69000,
+          "TCPU": 69050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "6.75 3.33 1.83 2/2253 2060715",
+        "memory": [
+          "MemAvailable:    3009344 kB",
+          "SwapFree:        8124664 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 46050,
+          "SEN6": 42050,
+          "SEN1": 44050,
+          "SEN4": 55050,
+          "TCPU_PCI": 71000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 39050,
+          "SEN7": 40050,
+          "SEN2": 41050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 71000,
+          "TCPU": 71050
+        }
+      },
+      "wall_s": 3.73,
+      "cpu_s": 29.659999999999997,
+      "peak_rss_kib": 159380,
+      "telemetry": "decode_n=2 policy=suffix-hold-v1 decoded_tile_frames=5952 held_tile_frames=192 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/iphone-np.vvf",
+      "source_sha256": "2cd30e1270d2ba9711cc774ba73acdf821cf0ac5269186f85a2e78b33ad6ac83",
+      "n": 4,
+      "round": 0,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/iphone-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "4"
+      ],
+      "before": {
+        "loadavg": "6.75 3.33 1.83 9/2253 2060715",
+        "memory": [
+          "MemAvailable:    3009432 kB",
+          "SwapFree:        8124664 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 46050,
+          "SEN6": 42050,
+          "SEN1": 44050,
+          "SEN4": 55050,
+          "TCPU_PCI": 70000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 39050,
+          "SEN7": 40050,
+          "SEN2": 41050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 70000,
+          "TCPU": 70050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "6.77 3.39 1.86 5/2256 2060823",
+        "memory": [
+          "MemAvailable:    3025916 kB",
+          "SwapFree:        8124740 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 46050,
+          "SEN6": 42050,
+          "SEN1": 44050,
+          "SEN4": 55050,
+          "TCPU_PCI": 70000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 41050,
+          "SEN2": 42050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 70000,
+          "TCPU": 70050
+        }
+      },
+      "wall_s": 3.79,
+      "cpu_s": 30.08,
+      "peak_rss_kib": 164492,
+      "telemetry": "decode_n=4 policy=suffix-hold-v1 decoded_tile_frames=5760 held_tile_frames=384 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/iphone-np.vvf",
+      "source_sha256": "2cd30e1270d2ba9711cc774ba73acdf821cf0ac5269186f85a2e78b33ad6ac83",
+      "n": 8,
+      "round": 0,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/iphone-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "8"
+      ],
+      "before": {
+        "loadavg": "6.77 3.39 1.86 1/2256 2060823",
+        "memory": [
+          "MemAvailable:    3025796 kB",
+          "SwapFree:        8124740 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 46050,
+          "SEN6": 42050,
+          "SEN1": 44050,
+          "SEN4": 55050,
+          "TCPU_PCI": 68000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 41050,
+          "SEN2": 42050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 70000,
+          "TCPU": 70050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "6.77 3.39 1.86 1/2256 2060923",
+        "memory": [
+          "MemAvailable:    3021352 kB",
+          "SwapFree:        8124752 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 46050,
+          "SEN6": 42050,
+          "SEN1": 44050,
+          "SEN4": 55050,
+          "TCPU_PCI": 69000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 39050,
+          "SEN7": 41050,
+          "SEN2": 42050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 69000,
+          "TCPU": 69050
+        }
+      },
+      "wall_s": 3.48,
+      "cpu_s": 27.6,
+      "peak_rss_kib": 163996,
+      "telemetry": "decode_n=8 policy=suffix-hold-v1 decoded_tile_frames=5376 held_tile_frames=768 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/iphone-np.vvf",
+      "source_sha256": "2cd30e1270d2ba9711cc774ba73acdf821cf0ac5269186f85a2e78b33ad6ac83",
+      "n": 16,
+      "round": 0,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/iphone-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "16"
+      ],
+      "before": {
+        "loadavg": "6.77 3.39 1.86 1/2256 2060923",
+        "memory": [
+          "MemAvailable:    3034372 kB",
+          "SwapFree:        8124752 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 46050,
+          "SEN6": 42050,
+          "SEN1": 44050,
+          "SEN4": 55050,
+          "TCPU_PCI": 69000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 39050,
+          "SEN7": 41050,
+          "SEN2": 42050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 68000,
+          "TCPU": 68050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "6.95 3.48 1.90 1/2256 2061032",
+        "memory": [
+          "MemAvailable:    3042768 kB",
+          "SwapFree:        8124768 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 46050,
+          "SEN6": 42050,
+          "SEN1": 44050,
+          "SEN4": 55050,
+          "TCPU_PCI": 70000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 41050,
+          "SEN2": 42050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 69000,
+          "TCPU": 69050
+        }
+      },
+      "wall_s": 3.04,
+      "cpu_s": 23.61,
+      "peak_rss_kib": 164472,
+      "telemetry": "decode_n=16 policy=suffix-hold-v1 decoded_tile_frames=4608 held_tile_frames=1536 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/iphone-np.vvf",
+      "source_sha256": "2cd30e1270d2ba9711cc774ba73acdf821cf0ac5269186f85a2e78b33ad6ac83",
+      "n": 32,
+      "round": 0,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/iphone-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "32"
+      ],
+      "before": {
+        "loadavg": "6.95 3.48 1.90 2/2256 2061032",
+        "memory": [
+          "MemAvailable:    3042820 kB",
+          "SwapFree:        8124768 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 46050,
+          "SEN6": 42050,
+          "SEN1": 44050,
+          "SEN4": 55050,
+          "TCPU_PCI": 69000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 41050,
+          "SEN2": 42050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 69000,
+          "TCPU": 69050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "6.95 3.48 1.90 3/2254 2061131",
+        "memory": [
+          "MemAvailable:    3006668 kB",
+          "SwapFree:        8124784 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 46050,
+          "SEN6": 42050,
+          "SEN1": 44050,
+          "SEN4": 55050,
+          "TCPU_PCI": 69000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 41050,
+          "SEN2": 42050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 68000,
+          "TCPU": 68050
+        }
+      },
+      "wall_s": 2.19,
+      "cpu_s": 16.259999999999998,
+      "peak_rss_kib": 164256,
+      "telemetry": "decode_n=32 policy=suffix-hold-v1 decoded_tile_frames=3072 held_tile_frames=3072 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/iphone-np.vvf",
+      "source_sha256": "2cd30e1270d2ba9711cc774ba73acdf821cf0ac5269186f85a2e78b33ad6ac83",
+      "n": 64,
+      "round": 0,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/iphone-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "64"
+      ],
+      "before": {
+        "loadavg": "6.95 3.48 1.90 2/2254 2061131",
+        "memory": [
+          "MemAvailable:    3006700 kB",
+          "SwapFree:        8124796 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 46050,
+          "SEN6": 42050,
+          "SEN1": 44050,
+          "SEN4": 55050,
+          "TCPU_PCI": 68000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 41050,
+          "SEN2": 42050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 69000,
+          "TCPU": 69050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "6.95 3.48 1.90 1/2255 2061231",
+        "memory": [
+          "MemAvailable:    2996144 kB",
+          "SwapFree:        8124800 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 46050,
+          "SEN6": 42050,
+          "SEN1": 44050,
+          "SEN4": 55050,
+          "TCPU_PCI": 69000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 41050,
+          "SEN2": 42050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 70000,
+          "TCPU": 70050
+        }
+      },
+      "wall_s": 0.53,
+      "cpu_s": 2.31,
+      "peak_rss_kib": 131992,
+      "telemetry": "decode_n=64 policy=suffix-hold-v1 decoded_tile_frames=96 held_tile_frames=6048 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/iphone-np.vvf",
+      "source_sha256": "2cd30e1270d2ba9711cc774ba73acdf821cf0ac5269186f85a2e78b33ad6ac83",
+      "n": 4,
+      "round": 1,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/iphone-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "4"
+      ],
+      "before": {
+        "loadavg": "6.95 3.48 1.90 2/2255 2061231",
+        "memory": [
+          "MemAvailable:    2996316 kB",
+          "SwapFree:        8124800 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 46050,
+          "SEN6": 42050,
+          "SEN1": 44050,
+          "SEN4": 55050,
+          "TCPU_PCI": 69000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 41050,
+          "SEN2": 42050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 69000,
+          "TCPU": 69050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "7.03 3.56 1.93 2/2255 2061338",
+        "memory": [
+          "MemAvailable:    2979244 kB",
+          "SwapFree:        8124808 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 46050,
+          "SEN6": 42050,
+          "SEN1": 44050,
+          "SEN4": 55050,
+          "TCPU_PCI": 70000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 41050,
+          "SEN2": 42050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 71000,
+          "TCPU": 71050
+        }
+      },
+      "wall_s": 3.53,
+      "cpu_s": 28.009999999999998,
+      "peak_rss_kib": 163224,
+      "telemetry": "decode_n=4 policy=suffix-hold-v1 decoded_tile_frames=5760 held_tile_frames=384 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/iphone-np.vvf",
+      "source_sha256": "2cd30e1270d2ba9711cc774ba73acdf821cf0ac5269186f85a2e78b33ad6ac83",
+      "n": 8,
+      "round": 1,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/iphone-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "8"
+      ],
+      "before": {
+        "loadavg": "7.03 3.56 1.93 2/2255 2061338",
+        "memory": [
+          "MemAvailable:    2979364 kB",
+          "SwapFree:        8124808 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 46050,
+          "SEN6": 42050,
+          "SEN1": 44050,
+          "SEN4": 55050,
+          "TCPU_PCI": 70000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 41050,
+          "SEN2": 42050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 70000,
+          "TCPU": 70050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "7.11 3.63 1.97 1/2255 2061439",
+        "memory": [
+          "MemAvailable:    3007724 kB",
+          "SwapFree:        8125040 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 46050,
+          "SEN6": 42050,
+          "SEN1": 44050,
+          "SEN4": 55050,
+          "TCPU_PCI": 70000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 41050,
+          "SEN2": 42050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 70000,
+          "TCPU": 70050
+        }
+      },
+      "wall_s": 3.49,
+      "cpu_s": 27.54,
+      "peak_rss_kib": 164356,
+      "telemetry": "decode_n=8 policy=suffix-hold-v1 decoded_tile_frames=5376 held_tile_frames=768 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/iphone-np.vvf",
+      "source_sha256": "2cd30e1270d2ba9711cc774ba73acdf821cf0ac5269186f85a2e78b33ad6ac83",
+      "n": 16,
+      "round": 1,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/iphone-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "16"
+      ],
+      "before": {
+        "loadavg": "7.11 3.63 1.97 2/2255 2061439",
+        "memory": [
+          "MemAvailable:    3007952 kB",
+          "SwapFree:        8125040 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 46050,
+          "SEN6": 42050,
+          "SEN1": 44050,
+          "SEN4": 55050,
+          "TCPU_PCI": 69000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 41050,
+          "SEN2": 42050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 70000,
+          "TCPU": 70050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "7.11 3.63 1.97 1/2253 2061538",
+        "memory": [
+          "MemAvailable:    3025492 kB",
+          "SwapFree:        8125224 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 46050,
+          "SEN6": 42050,
+          "SEN1": 44050,
+          "SEN4": 55050,
+          "TCPU_PCI": 70000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 41050,
+          "SEN2": 42050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 69000,
+          "TCPU": 69050
+        }
+      },
+      "wall_s": 3.04,
+      "cpu_s": 23.51,
+      "peak_rss_kib": 164168,
+      "telemetry": "decode_n=16 policy=suffix-hold-v1 decoded_tile_frames=4608 held_tile_frames=1536 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/iphone-np.vvf",
+      "source_sha256": "2cd30e1270d2ba9711cc774ba73acdf821cf0ac5269186f85a2e78b33ad6ac83",
+      "n": 32,
+      "round": 1,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/iphone-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "32"
+      ],
+      "before": {
+        "loadavg": "7.11 3.63 1.97 2/2253 2061538",
+        "memory": [
+          "MemAvailable:    3025548 kB",
+          "SwapFree:        8125224 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 46050,
+          "SEN6": 42050,
+          "SEN1": 44050,
+          "SEN4": 55050,
+          "TCPU_PCI": 70000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 41050,
+          "SEN2": 42050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 70000,
+          "TCPU": 70050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "6.94 3.65 1.98 2/2253 2061641",
+        "memory": [
+          "MemAvailable:    2977180 kB",
+          "SwapFree:        8125252 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 46050,
+          "SEN6": 42050,
+          "SEN1": 45050,
+          "SEN4": 55050,
+          "TCPU_PCI": 70000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 41050,
+          "SEN2": 42050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 70000,
+          "TCPU": 70050
+        }
+      },
+      "wall_s": 2.19,
+      "cpu_s": 16.36,
+      "peak_rss_kib": 164360,
+      "telemetry": "decode_n=32 policy=suffix-hold-v1 decoded_tile_frames=3072 held_tile_frames=3072 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/iphone-np.vvf",
+      "source_sha256": "2cd30e1270d2ba9711cc774ba73acdf821cf0ac5269186f85a2e78b33ad6ac83",
+      "n": 64,
+      "round": 1,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/iphone-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "64"
+      ],
+      "before": {
+        "loadavg": "6.94 3.65 1.98 2/2253 2061641",
+        "memory": [
+          "MemAvailable:    2977268 kB",
+          "SwapFree:        8125252 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 46050,
+          "SEN6": 42050,
+          "SEN1": 45050,
+          "SEN4": 55050,
+          "TCPU_PCI": 69000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 41050,
+          "SEN2": 42050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 70000,
+          "TCPU": 70050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "6.94 3.65 1.98 4/2253 2061740",
+        "memory": [
+          "MemAvailable:    2968000 kB",
+          "SwapFree:        8125424 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 46050,
+          "SEN6": 42050,
+          "SEN1": 45050,
+          "SEN4": 55050,
+          "TCPU_PCI": 71000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 41050,
+          "SEN2": 42050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 69000,
+          "TCPU": 69050
+        }
+      },
+      "wall_s": 0.51,
+      "cpu_s": 2.13,
+      "peak_rss_kib": 132108,
+      "telemetry": "decode_n=64 policy=suffix-hold-v1 decoded_tile_frames=96 held_tile_frames=6048 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/iphone-np.vvf",
+      "source_sha256": "2cd30e1270d2ba9711cc774ba73acdf821cf0ac5269186f85a2e78b33ad6ac83",
+      "n": null,
+      "round": 1,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/iphone-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912"
+      ],
+      "before": {
+        "loadavg": "6.94 3.65 1.98 2/2253 2061740",
+        "memory": [
+          "MemAvailable:    2968128 kB",
+          "SwapFree:        8125424 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 46050,
+          "SEN6": 42050,
+          "SEN1": 45050,
+          "SEN4": 55050,
+          "TCPU_PCI": 69000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 41050,
+          "SEN2": 42050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 68000,
+          "TCPU": 68050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "7.50 3.83 2.05 3/2254 2061847",
+        "memory": [
+          "MemAvailable:    3016184 kB",
+          "SwapFree:        8125484 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 46050,
+          "SEN6": 42050,
+          "SEN1": 45050,
+          "SEN4": 55050,
+          "TCPU_PCI": 71000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 41050,
+          "SEN2": 42050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 70000,
+          "TCPU": 70050
+        }
+      },
+      "wall_s": 3.79,
+      "cpu_s": 30.23,
+      "peak_rss_kib": 156740,
+      "telemetry": ""
+    },
+    {
+      "asset": "target/nx/iphone-np.vvf",
+      "source_sha256": "2cd30e1270d2ba9711cc774ba73acdf821cf0ac5269186f85a2e78b33ad6ac83",
+      "n": 0,
+      "round": 1,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/iphone-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "0"
+      ],
+      "before": {
+        "loadavg": "7.50 3.83 2.05 2/2254 2061847",
+        "memory": [
+          "MemAvailable:    3016076 kB",
+          "SwapFree:        8125484 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 46050,
+          "SEN6": 42050,
+          "SEN1": 45050,
+          "SEN4": 55050,
+          "TCPU_PCI": 70000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 41050,
+          "SEN2": 42050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 70000,
+          "TCPU": 70050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "7.62 3.91 2.09 2/2252 2061948",
+        "memory": [
+          "MemAvailable:    3025936 kB",
+          "SwapFree:        8125516 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 46050,
+          "SEN6": 42050,
+          "SEN1": 45050,
+          "SEN4": 55050,
+          "TCPU_PCI": 70000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 41050,
+          "SEN2": 42050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 71000,
+          "TCPU": 71050
+        }
+      },
+      "wall_s": 3.83,
+      "cpu_s": 30.54,
+      "peak_rss_kib": 156516,
+      "telemetry": "decode_n=0 policy=suffix-hold-v1 decoded_tile_frames=6144 held_tile_frames=0 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/iphone-np.vvf",
+      "source_sha256": "2cd30e1270d2ba9711cc774ba73acdf821cf0ac5269186f85a2e78b33ad6ac83",
+      "n": 1,
+      "round": 1,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/iphone-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "1"
+      ],
+      "before": {
+        "loadavg": "7.62 3.91 2.09 2/2252 2061948",
+        "memory": [
+          "MemAvailable:    3025936 kB",
+          "SwapFree:        8125516 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 46050,
+          "SEN6": 42050,
+          "SEN1": 45050,
+          "SEN4": 55050,
+          "TCPU_PCI": 70000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 41050,
+          "SEN2": 42050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 70000,
+          "TCPU": 70050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "7.62 3.91 2.09 2/2252 2062052",
+        "memory": [
+          "MemAvailable:    2985972 kB",
+          "SwapFree:        8125516 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 46050,
+          "SEN6": 43050,
+          "SEN1": 45050,
+          "SEN4": 55050,
+          "TCPU_PCI": 71000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 41050,
+          "SEN2": 42050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 71000,
+          "TCPU": 70050
+        }
+      },
+      "wall_s": 3.82,
+      "cpu_s": 30.52,
+      "peak_rss_kib": 156724,
+      "telemetry": "decode_n=1 policy=suffix-hold-v1 decoded_tile_frames=6048 held_tile_frames=96 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/iphone-np.vvf",
+      "source_sha256": "2cd30e1270d2ba9711cc774ba73acdf821cf0ac5269186f85a2e78b33ad6ac83",
+      "n": 2,
+      "round": 1,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/iphone-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "2"
+      ],
+      "before": {
+        "loadavg": "7.62 3.91 2.09 1/2252 2062052",
+        "memory": [
+          "MemAvailable:    2986036 kB",
+          "SwapFree:        8125516 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 46050,
+          "SEN6": 43050,
+          "SEN1": 45050,
+          "SEN4": 55050,
+          "TCPU_PCI": 69000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 41050,
+          "SEN2": 42050,
+          "SEN5": 51050,
+          "x86_pkg_temp": 70000,
+          "TCPU": 70050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "7.66 3.98 2.12 2/2254 2062169",
+        "memory": [
+          "MemAvailable:    3008532 kB",
+          "SwapFree:        8125652 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 47050,
+          "SEN6": 43050,
+          "SEN1": 45050,
+          "SEN4": 56050,
+          "TCPU_PCI": 71000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 41050,
+          "SEN2": 42050,
+          "SEN5": 52050,
+          "x86_pkg_temp": 70000,
+          "TCPU": 70050
+        }
+      },
+      "wall_s": 3.83,
+      "cpu_s": 30.53,
+      "peak_rss_kib": 161508,
+      "telemetry": "decode_n=2 policy=suffix-hold-v1 decoded_tile_frames=5952 held_tile_frames=192 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/iphone-np.vvf",
+      "source_sha256": "2cd30e1270d2ba9711cc774ba73acdf821cf0ac5269186f85a2e78b33ad6ac83",
+      "n": 64,
+      "round": 2,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/iphone-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "64"
+      ],
+      "before": {
+        "loadavg": "7.66 3.98 2.12 3/2254 2062169",
+        "memory": [
+          "MemAvailable:    3008556 kB",
+          "SwapFree:        8125652 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 47050,
+          "SEN6": 43050,
+          "SEN1": 45050,
+          "SEN4": 56050,
+          "TCPU_PCI": 71000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 41050,
+          "SEN2": 42050,
+          "SEN5": 52050,
+          "x86_pkg_temp": 72000,
+          "TCPU": 72050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "7.66 3.98 2.12 1/2254 2062268",
+        "memory": [
+          "MemAvailable:    3006876 kB",
+          "SwapFree:        8125656 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 47050,
+          "SEN6": 43050,
+          "SEN1": 45050,
+          "SEN4": 56050,
+          "TCPU_PCI": 68000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 41050,
+          "SEN2": 42050,
+          "SEN5": 52050,
+          "x86_pkg_temp": 69000,
+          "TCPU": 69050
+        }
+      },
+      "wall_s": 0.53,
+      "cpu_s": 2.17,
+      "peak_rss_kib": 132160,
+      "telemetry": "decode_n=64 policy=suffix-hold-v1 decoded_tile_frames=96 held_tile_frames=6048 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/iphone-np.vvf",
+      "source_sha256": "2cd30e1270d2ba9711cc774ba73acdf821cf0ac5269186f85a2e78b33ad6ac83",
+      "n": null,
+      "round": 2,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/iphone-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912"
+      ],
+      "before": {
+        "loadavg": "7.66 3.98 2.12 2/2254 2062268",
+        "memory": [
+          "MemAvailable:    3006984 kB",
+          "SwapFree:        8125656 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 47050,
+          "SEN6": 43050,
+          "SEN1": 45050,
+          "SEN4": 56050,
+          "TCPU_PCI": 68000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 41050,
+          "SEN2": 42050,
+          "SEN5": 52050,
+          "x86_pkg_temp": 68000,
+          "TCPU": 68050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "7.68 4.05 2.15 2/2255 2062372",
+        "memory": [
+          "MemAvailable:    3018604 kB",
+          "SwapFree:        8125916 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 47050,
+          "SEN6": 43050,
+          "SEN1": 45050,
+          "SEN4": 56050,
+          "TCPU_PCI": 71000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 41050,
+          "SEN2": 42050,
+          "SEN5": 52050,
+          "x86_pkg_temp": 71000,
+          "TCPU": 71050
+        }
+      },
+      "wall_s": 3.77,
+      "cpu_s": 30.2,
+      "peak_rss_kib": 156456,
+      "telemetry": ""
+    },
+    {
+      "asset": "target/nx/iphone-np.vvf",
+      "source_sha256": "2cd30e1270d2ba9711cc774ba73acdf821cf0ac5269186f85a2e78b33ad6ac83",
+      "n": 0,
+      "round": 2,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/iphone-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "0"
+      ],
+      "before": {
+        "loadavg": "7.68 4.05 2.15 2/2255 2062372",
+        "memory": [
+          "MemAvailable:    3018632 kB",
+          "SwapFree:        8125916 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 47050,
+          "SEN6": 43050,
+          "SEN1": 45050,
+          "SEN4": 56050,
+          "TCPU_PCI": 70000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 41050,
+          "SEN2": 42050,
+          "SEN5": 52050,
+          "x86_pkg_temp": 70000,
+          "TCPU": 70050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "7.87 4.15 2.19 2/2256 2062472",
+        "memory": [
+          "MemAvailable:    3017480 kB",
+          "SwapFree:        8125920 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 47050,
+          "SEN6": 43050,
+          "SEN1": 45050,
+          "SEN4": 56050,
+          "TCPU_PCI": 71000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 41050,
+          "SEN2": 42050,
+          "SEN5": 52050,
+          "x86_pkg_temp": 70000,
+          "TCPU": 70050
+        }
+      },
+      "wall_s": 3.81,
+      "cpu_s": 30.44,
+      "peak_rss_kib": 156752,
+      "telemetry": "decode_n=0 policy=suffix-hold-v1 decoded_tile_frames=6144 held_tile_frames=0 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/iphone-np.vvf",
+      "source_sha256": "2cd30e1270d2ba9711cc774ba73acdf821cf0ac5269186f85a2e78b33ad6ac83",
+      "n": 1,
+      "round": 2,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/iphone-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "1"
+      ],
+      "before": {
+        "loadavg": "7.87 4.15 2.19 5/2256 2062472",
+        "memory": [
+          "MemAvailable:    3017628 kB",
+          "SwapFree:        8125920 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 47050,
+          "SEN6": 43050,
+          "SEN1": 45050,
+          "SEN4": 56050,
+          "TCPU_PCI": 70000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 41050,
+          "SEN2": 42050,
+          "SEN5": 52050,
+          "x86_pkg_temp": 70000,
+          "TCPU": 70050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "7.96 4.23 2.23 2/2254 2062573",
+        "memory": [
+          "MemAvailable:    3023156 kB",
+          "SwapFree:        8125928 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 47050,
+          "SEN6": 43050,
+          "SEN1": 45050,
+          "SEN4": 56050,
+          "TCPU_PCI": 71000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 42050,
+          "SEN2": 42050,
+          "SEN5": 52050,
+          "x86_pkg_temp": 70000,
+          "TCPU": 70050
+        }
+      },
+      "wall_s": 3.78,
+      "cpu_s": 30.09,
+      "peak_rss_kib": 156428,
+      "telemetry": "decode_n=1 policy=suffix-hold-v1 decoded_tile_frames=6048 held_tile_frames=96 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/iphone-np.vvf",
+      "source_sha256": "2cd30e1270d2ba9711cc774ba73acdf821cf0ac5269186f85a2e78b33ad6ac83",
+      "n": 2,
+      "round": 2,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/iphone-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "2"
+      ],
+      "before": {
+        "loadavg": "7.96 4.23 2.23 3/2254 2062573",
+        "memory": [
+          "MemAvailable:    3023324 kB",
+          "SwapFree:        8125928 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 47050,
+          "SEN6": 43050,
+          "SEN1": 45050,
+          "SEN4": 56050,
+          "TCPU_PCI": 70000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 42050,
+          "SEN2": 42050,
+          "SEN5": 52050,
+          "x86_pkg_temp": 70000,
+          "TCPU": 70050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "7.96 4.23 2.23 3/2254 2062680",
+        "memory": [
+          "MemAvailable:    2998504 kB",
+          "SwapFree:        8125932 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 47050,
+          "SEN6": 43050,
+          "SEN1": 45050,
+          "SEN4": 56050,
+          "TCPU_PCI": 71000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 41050,
+          "SEN2": 43050,
+          "SEN5": 52050,
+          "x86_pkg_temp": 71000,
+          "TCPU": 71050
+        }
+      },
+      "wall_s": 3.71,
+      "cpu_s": 29.66,
+      "peak_rss_kib": 156532,
+      "telemetry": "decode_n=2 policy=suffix-hold-v1 decoded_tile_frames=5952 held_tile_frames=192 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/iphone-np.vvf",
+      "source_sha256": "2cd30e1270d2ba9711cc774ba73acdf821cf0ac5269186f85a2e78b33ad6ac83",
+      "n": 4,
+      "round": 2,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/iphone-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "4"
+      ],
+      "before": {
+        "loadavg": "7.96 4.23 2.23 1/2254 2062680",
+        "memory": [
+          "MemAvailable:    2998664 kB",
+          "SwapFree:        8125932 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 47050,
+          "SEN6": 43050,
+          "SEN1": 45050,
+          "SEN4": 56050,
+          "TCPU_PCI": 71000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 41050,
+          "SEN2": 43050,
+          "SEN5": 52050,
+          "x86_pkg_temp": 71000,
+          "TCPU": 71050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "8.04 4.31 2.27 3/2253 2062779",
+        "memory": [
+          "MemAvailable:    3017668 kB",
+          "SwapFree:        8125936 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 47050,
+          "SEN6": 43050,
+          "SEN1": 45050,
+          "SEN4": 56050,
+          "TCPU_PCI": 71000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 41050,
+          "SEN2": 42050,
+          "SEN5": 52050,
+          "x86_pkg_temp": 71000,
+          "TCPU": 71050
+        }
+      },
+      "wall_s": 3.65,
+      "cpu_s": 29.020000000000003,
+      "peak_rss_kib": 163564,
+      "telemetry": "decode_n=4 policy=suffix-hold-v1 decoded_tile_frames=5760 held_tile_frames=384 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/iphone-np.vvf",
+      "source_sha256": "2cd30e1270d2ba9711cc774ba73acdf821cf0ac5269186f85a2e78b33ad6ac83",
+      "n": 8,
+      "round": 2,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/iphone-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "8"
+      ],
+      "before": {
+        "loadavg": "8.04 4.31 2.27 1/2253 2062779",
+        "memory": [
+          "MemAvailable:    3025928 kB",
+          "SwapFree:        8125936 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 47050,
+          "SEN6": 43050,
+          "SEN1": 45050,
+          "SEN4": 56050,
+          "TCPU_PCI": 71000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 41050,
+          "SEN2": 42050,
+          "SEN5": 52050,
+          "x86_pkg_temp": 70000,
+          "TCPU": 70050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "8.36 4.43 2.32 1/2251 2062882",
+        "memory": [
+          "MemAvailable:    3034496 kB",
+          "SwapFree:        8125952 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 47050,
+          "SEN6": 43050,
+          "SEN1": 45050,
+          "SEN4": 56050,
+          "TCPU_PCI": 71000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 42050,
+          "SEN2": 43050,
+          "SEN5": 52050,
+          "x86_pkg_temp": 71000,
+          "TCPU": 71050
+        }
+      },
+      "wall_s": 3.46,
+      "cpu_s": 27.330000000000002,
+      "peak_rss_kib": 164468,
+      "telemetry": "decode_n=8 policy=suffix-hold-v1 decoded_tile_frames=5376 held_tile_frames=768 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/iphone-np.vvf",
+      "source_sha256": "2cd30e1270d2ba9711cc774ba73acdf821cf0ac5269186f85a2e78b33ad6ac83",
+      "n": 16,
+      "round": 2,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/iphone-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "16"
+      ],
+      "before": {
+        "loadavg": "8.36 4.43 2.32 3/2251 2062882",
+        "memory": [
+          "MemAvailable:    3034472 kB",
+          "SwapFree:        8125952 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 34050,
+          "SEN3": 47050,
+          "SEN6": 43050,
+          "SEN1": 45050,
+          "SEN4": 56050,
+          "TCPU_PCI": 70000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 42050,
+          "SEN2": 43050,
+          "SEN5": 52050,
+          "x86_pkg_temp": 70000,
+          "TCPU": 70050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "8.36 4.43 2.32 1/2252 2062986",
+        "memory": [
+          "MemAvailable:    3016000 kB",
+          "SwapFree:        8142640 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 35050,
+          "SEN3": 47050,
+          "SEN6": 43050,
+          "SEN1": 45050,
+          "SEN4": 56050,
+          "TCPU_PCI": 70000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 42050,
+          "SEN2": 43050,
+          "SEN5": 52050,
+          "x86_pkg_temp": 70000,
+          "TCPU": 70050
+        }
+      },
+      "wall_s": 3.15,
+      "cpu_s": 24.38,
+      "peak_rss_kib": 172200,
+      "telemetry": "decode_n=16 policy=suffix-hold-v1 decoded_tile_frames=4608 held_tile_frames=1536 fidelity=experimental\n"
+    },
+    {
+      "asset": "target/nx/iphone-np.vvf",
+      "source_sha256": "2cd30e1270d2ba9711cc774ba73acdf821cf0ac5269186f85a2e78b33ad6ac83",
+      "n": 32,
+      "round": 2,
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/pipeline-v1/vvf",
+        "decode",
+        "target/nx/iphone-np.vvf",
+        "-o",
+        "-",
+        "--workers",
+        "8",
+        "--max-output-bytes",
+        "536870912",
+        "--decode-n",
+        "32"
+      ],
+      "before": {
+        "loadavg": "8.36 4.43 2.32 4/2252 2062986",
+        "memory": [
+          "MemAvailable:    3016132 kB",
+          "SwapFree:        8142640 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 35050,
+          "SEN3": 47050,
+          "SEN6": 43050,
+          "SEN1": 45050,
+          "SEN4": 56050,
+          "TCPU_PCI": 70000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 42050,
+          "SEN2": 43050,
+          "SEN5": 52050,
+          "x86_pkg_temp": 70000,
+          "TCPU": 70050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "8.41 4.51 2.35 1/2252 2063093",
+        "memory": [
+          "MemAvailable:    2986996 kB",
+          "SwapFree:        8142648 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 35050,
+          "SEN3": 47050,
+          "SEN6": 43050,
+          "SEN1": 45050,
+          "SEN4": 56050,
+          "TCPU_PCI": 70000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 42050,
+          "SEN2": 43050,
+          "SEN5": 52050,
+          "x86_pkg_temp": 70000,
+          "TCPU": 70050
+        }
+      },
+      "wall_s": 2.18,
+      "cpu_s": 16.27,
+      "peak_rss_kib": 164304,
+      "telemetry": "decode_n=32 policy=suffix-hold-v1 decoded_tile_frames=3072 held_tile_frames=3072 fidelity=experimental\n"
+    }
+  ],
+  "summary": {
+    "target/nx/4k-np.vvf": {
+      "default": {
+        "wall_s": 2.36,
+        "cpu_s": 19.29,
+        "peak_rss_kib": 290836,
+        "paired_wall_ratio": 0.984894259818731,
+        "paired_cpu_ratio": 0.9844236760124611
+      },
+      "d0": {
+        "wall_s": 2.35,
+        "cpu_s": 19.259999999999998,
+        "peak_rss_kib": 290432,
+        "paired_wall_ratio": 1.0,
+        "paired_cpu_ratio": 1.0
+      },
+      "d1": {
+        "wall_s": 3.14,
+        "cpu_s": 25.43,
+        "peak_rss_kib": 300332,
+        "paired_wall_ratio": 1.0303030303030303,
+        "paired_cpu_ratio": 1.0327349524815206
+      },
+      "d2": {
+        "wall_s": 3.33,
+        "cpu_s": 26.91,
+        "peak_rss_kib": 306776,
+        "paired_wall_ratio": 1.0060422960725075,
+        "paired_cpu_ratio": 1.0
+      },
+      "d4": {
+        "wall_s": 2.29,
+        "cpu_s": 18.290000000000003,
+        "peak_rss_kib": 311860,
+        "paired_wall_ratio": 0.9744680851063829,
+        "paired_cpu_ratio": 0.949636552440291
+      },
+      "d8": {
+        "wall_s": 2.24,
+        "cpu_s": 17.72,
+        "peak_rss_kib": 308988,
+        "paired_wall_ratio": 0.9531914893617022,
+        "paired_cpu_ratio": 0.9112149532710282
+      },
+      "d16": {
+        "wall_s": 2.11,
+        "cpu_s": 15.81,
+        "peak_rss_kib": 309324,
+        "paired_wall_ratio": 0.8978723404255319,
+        "paired_cpu_ratio": 0.8208722741433023
+      },
+      "d32": {
+        "wall_s": 1.94,
+        "cpu_s": 12.11,
+        "peak_rss_kib": 309600,
+        "paired_wall_ratio": 0.8127659574468085,
+        "paired_cpu_ratio": 0.6204569055036346
+      },
+      "d64": {
+        "wall_s": 1.34,
+        "cpu_s": 4.11,
+        "peak_rss_kib": 232660,
+        "paired_wall_ratio": 0.5404255319148936,
+        "paired_cpu_ratio": 0.21339563862928354
+      }
+    },
+    "target/nx/iphone-np.vvf": {
+      "default": {
+        "wall_s": 3.79,
+        "cpu_s": 30.23,
+        "peak_rss_kib": 156740,
+        "paired_wall_ratio": 0.9895561357702349,
+        "paired_cpu_ratio": 0.9921156373193166
+      },
+      "d0": {
+        "wall_s": 3.83,
+        "cpu_s": 30.5,
+        "peak_rss_kib": 156816,
+        "paired_wall_ratio": 1.0,
+        "paired_cpu_ratio": 1.0
+      },
+      "d1": {
+        "wall_s": 3.81,
+        "cpu_s": 30.36,
+        "peak_rss_kib": 157120,
+        "paired_wall_ratio": 0.9947780678851175,
+        "paired_cpu_ratio": 0.9954098360655738
+      },
+      "d2": {
+        "wall_s": 3.73,
+        "cpu_s": 29.66,
+        "peak_rss_kib": 161508,
+        "paired_wall_ratio": 0.9738903394255874,
+        "paired_cpu_ratio": 0.9743758212877792
+      },
+      "d4": {
+        "wall_s": 3.65,
+        "cpu_s": 29.020000000000003,
+        "peak_rss_kib": 164492,
+        "paired_wall_ratio": 0.958005249343832,
+        "paired_cpu_ratio": 0.9533508541392904
+      },
+      "d8": {
+        "wall_s": 3.48,
+        "cpu_s": 27.54,
+        "peak_rss_kib": 164468,
+        "paired_wall_ratio": 0.9086161879895561,
+        "paired_cpu_ratio": 0.9017681728880157
+      },
+      "d16": {
+        "wall_s": 3.04,
+        "cpu_s": 23.61,
+        "peak_rss_kib": 172200,
+        "paired_wall_ratio": 0.793733681462141,
+        "paired_cpu_ratio": 0.7740983606557377
+      },
+      "d32": {
+        "wall_s": 2.19,
+        "cpu_s": 16.27,
+        "peak_rss_kib": 164360,
+        "paired_wall_ratio": 0.5718015665796344,
+        "paired_cpu_ratio": 0.5344940867279895
+      },
+      "d64": {
+        "wall_s": 0.53,
+        "cpu_s": 2.17,
+        "peak_rss_kib": 132160,
+        "paired_wall_ratio": 0.13838120104438642,
+        "paired_cpu_ratio": 0.07128777923784493
+      }
+    }
+  }
+}

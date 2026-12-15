@@ -5,7 +5,7 @@
 - **4K 30 s:** −22% at ±2 (52.6 dB), −42% at ±4, −57% at ±8 (44.4 dB), −70% at ±16, −82% at ±32 (34.7 dB, visible blocking on motion) and −91% at ±64 (28.8 dB).
 - **Phone:** −6% at ±2 and −39% at ±32.
 - **Levels (user's review):** 0 perfect, 2–8 near UHD, 16 economic, 32–64 reserved for skip and freeze avoidance; the CLI refuses N > 64.
-- **Playback speed:** transcode and decode-speed telemetry running (§5).
+- **Speed (§6):** every level still plays 128 frames of 4K at 30 fps with no late frame. Lossy files use up to 59% less decode CPU but take slightly longer in wall time (2.5 s → 3.2–3.3 s), for a cause not yet known. Encoding to N is 16% cheaper than lossless. Re-encoding a lossy file at its own level loses quality again.
 
 > **In short:** grouping pixels that change the same way saves almost nothing when the result must be exact, because the existing predictor already gets that sharing nearly free. Allowing a small error is a different story. If an 8×8 square of the picture is copied from the last frame, or copied with one colour shift, whenever that stays within N of the truth, the 30 s 4K clip shrinks by a fifth at N=2 and by more than half at N=8. At N=8 the picture is still very good. Past N=16 the damage shows on moving parts.
 
@@ -171,4 +171,101 @@ The encodes used the playback settings: RT30 flags plus `--no-programme`, with `
 - The 5 s clip was encoded at N = 64 (4,496,073 B, −90.7%, 27.5 dB) and N = 128 (2,703,976 B, −94.4%, 21.0 dB).
 - The 30 s N = 128 encode was skipped.
 - At N = 128 the failure mode changes from blocking to ghosting. Regions stay frozen on old content (the arm's earlier positions over the slide), while regions that change by more than 128 are coded exactly.
+
+## 6. Performance telemetry (2026-12-11/12)
+
+**Request.** The user asked for "performance telemetry for encoding to each N level, decoding from lossless to each N level, decoding from each N level to the same N levels, decoding from each N level to low N levels".
+
+**Method.** The script is [`transcode.sh`](../evidence/dmst-p1/transcode.sh); everything it wrote is in [`transcode/20261211-221315-4k/`](../evidence/dmst-p1/transcode/20261211-221315-4k/).
+- **Clip and levels:** the 128-frame 4K clip; levels N ∈ {0, 2, 4, 8, 16, 32, 64}.
+- **Transcodes:** 34 runs, each `vvf decode IN | vvf encode OUT --shift-error N` with the RT30 encode flags and 8 workers:
+  - lossless → every N (this is also "encoding to each N");
+  - each N → the same N;
+  - each N → every lower N.
+- **Recorded per run:** each stage's wall time, CPU time and peak RSS; output bytes and SHA-256; PSNR against the source and against the input; a 1 s trace of system CPU, available memory, package temperature and vvf RSS (`*.trace.tsv`).
+- **Decode speed:** each level's file decoded progressively with 8 workers into the pacer, from a cool start (package ≤ 50 °C), 3 rotated rounds. Inside a transcode pipe the decoder waits on the encoder, so the pipe cannot measure decode speed.
+
+**Caveat.** The repository commit (kaptaind's test suite) ran from about 22:46 to 23:04 alongside 7 conversions: e8→e2, e8→e4, e8→e8, e16→e0, e16→e2, e16→e4 and e16→e8. Their bytes and PSNR are valid; their times are not (package 87–93 °C at their start, against 64–78 °C for the rest). The decode-speed rounds ran afterwards, on a quiet machine.
+
+**Re-run** (2026-12-12 00:58, [`transcode/20261212-005815-4k/`](../evidence/dmst-p1/transcode/20261212-005815-4k/)): the first 3 rows completed before Claude Code stopped the run for low system memory. Their bytes are identical to the first run's.
+
+| Row | Encode wall / CPU, re-run | First run (spoilt) |
+| --- | ---: | ---: |
+| e8→e2 | 58.4 s / 308 s | 54.0 s / 312 s |
+| e8→e4 | 52.9 s / 306 s | 54.6 s / 313 s |
+| e8→e8 | 52.8 s / 306 s | 77.1 s / 397 s |
+
+The 4 e16 rows still carry spoilt times.
+
+### 6.1 Encoding (lossless → N)
+
+All seven outputs are byte-identical to the direct encodes of §5, so decoding a lossless file and re-encoding it is the same as encoding the source.
+
+| N | Bytes | Encode wall | Encode CPU | Encode peak RSS |
+| ---: | ---: | ---: | ---: | ---: |
+| 0 | 48,441,734 | 66.9 s | 397 s | 626 MiB |
+| 2 | 37,082,622 | 64.0 s | 379 s | 624 MiB |
+| 4 | 28,180,719 | 64.9 s | 384 s | 624 MiB |
+| 8 | 21,075,914 | 61.2 s | 357 s | 622 MiB |
+| 16 | 14,754,310 | 59.1 s | 343 s | 622 MiB |
+| 32 | 8,716,451 | 57.7 s | 336 s | 620 MiB |
+| 64 | 4,496,073 | 57.1 s | 333 s | 619 MiB |
+
+Encoding gets 16% cheaper in CPU from N=0 to N=64, because copied and shifted squares skip the per-pixel coder. Memory is unchanged: the encoder's ledger, not the content, sets it.
+
+### 6.2 Decode speed (cool start, median of 3)
+
+![Decode CPU time falls with N while wall time rises slightly](../img/shift-decode-cost.svg)
+
+| N | Wall | Mean fps | Worst 30-frame window | CPU | Peak RSS | Late frames at 30 fps |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 2.53 s | 54.6–55.9 | 45.7–49.2 fps | 19.4 s | 305 MiB | 0 |
+| 2 | 2.73 s | 48.5–49.9 | 39.6–44.4 | 17.7 s | 301 MiB | 0 |
+| 4 | 3.08 s | 43.6–44.6 | 36.8–39.3 | 17.4 s | 298 MiB | 0 |
+| 8 | 3.22 s | 41.8 | 35.3–38.0 | 15.7 s | 292 MiB | 0 |
+| 16 | 3.28 s | 40.4–41.2 | 35.7–36.0 | 12.3 s | 290 MiB | 0 |
+| 32 | 3.24 s | 39.7–42.4 | 34.1–39.1 | 9.6 s | 286 MiB | 0 |
+| 64 | 3.26 s | 39.6–42.7 | 34.3–38.0 | 8.0 s | 284 MiB | 0 |
+
+- **Real time.** Every level plays 4K at 30 fps with no late frame, even in its worst 30-frame window.
+- **CPU falls, wall rises.** Decode CPU falls by 59% from N=0 to N=64, yet wall time rises by about 0.7 s. So lossy files are cheaper to decode but not faster: something serial, not the per-pixel coder, sets the pace once most squares are copied. Not yet investigated. Candidates are the key frames, which stay exact and are unchanged by N, and the progressive publisher waiting on the slowest tile of each frame.
+- **For playback** this means a lossy file saves battery and leaves cores free, but does not by itself make a slow machine keep up.
+
+### 6.3 Re-encoding a lossy file at its own level (N → N)
+
+![PSNR of a direct encode and of a second encode at the same level](../img/shift-generations.svg)
+
+| N | Direct (once) | Twice | Bytes, twice vs once |
+| ---: | ---: | ---: | ---: |
+| 2 | 52.1 dB | 50.2 dB | +0.4% |
+| 4 | 47.7 dB | 45.6 dB | +0.6% |
+| 8 | 43.4 dB | 41.2 dB | +1.1% |
+| 16 | 39.2 dB | 36.6 dB | +1.6% |
+| 32 | 33.9 dB | 31.1 dB | +0.6% |
+| 64 | 27.5 dB | 24.8 dB | −2.0% |
+
+Each encode is within N of its own input, so a second generation can drift up to 2N from the source. It costs about 2–3 dB, and the file barely changes size (−2.0% to +1.6%). Re-encode from the lossless master, never from a lossy copy.
+
+### 6.4 Converting to a stricter level (N → lower N)
+
+| From | To 0 (exact copy of the lossy file) | Quality against the source |
+| ---: | ---: | --- |
+| 2 | 39.1 MB (+5.3% over the N=2 file) | unchanged, 52.1 dB |
+| 4 | 30.5 MB (+8.3%) | unchanged, 47.7 dB |
+| 8 | 23.4 MB (+10.8%) | unchanged, 43.4 dB |
+| 16 | 17.1 MB (+15.7%) | unchanged, 39.2 dB |
+| 32 | 10.5 MB (+20.5%) | unchanged, 33.9 dB |
+| 64 | 5.5 MB (+21.3%) | unchanged, 27.5 dB |
+
+- **Lost detail stays lost.** Converting to a stricter level never recovers detail. Against the source, every N → t file keeps the quality of N (within 0.4 dB for t ≥ 2, exactly for t = 0), while its bytes grow toward the exact copy.
+- **Intermediate levels.** Converting to an intermediate level (for example 64 → 16) costs 1.6–7.6% more bytes than the N file and gains nothing visible. The full table, with PSNR against the input, is in `transcode.tsv`.
+
+### 6.5 Decoding inside the transcodes
+
+| Measure | N=0 | N=64 |
+| --- | ---: | ---: |
+| Decode CPU in the pipe | 21.9 s | 4.3 s |
+| Peak RSS | 1.5 GiB | 1.5 GiB |
+
+Decode CPU falls fivefold with N. Memory does not: the pipe uses windowed (non-progressive) decoding, which holds a 64-frame 4K window at any N.
 

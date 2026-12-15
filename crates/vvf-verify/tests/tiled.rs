@@ -422,11 +422,22 @@ fn parallel_bricks_decode_as_serial_at_every_worker_count() {
     let plan = TilePlan::new(37, 29, 23, 16, 16, 10, &limits).unwrap();
     let file = mixed_bricks(&video, plan, &limits);
     let open = |limits: Limits, workers: usize| {
-        TiledDecoder::new(TiledFile::open(Cursor::new(&file[..]), &limits).unwrap(), limits)
-            .unwrap()
-            .with_workers(workers)
+        TiledDecoder::new(
+            TiledFile::open(Cursor::new(&file[..]), &limits).unwrap(),
+            limits,
+        )
+        .unwrap()
+        .with_workers(workers)
     };
-    let ranges = [(0, 23), (0, 1), (4, 9), (9, 11), (10, 20), (22, 23), (7, 21)];
+    let ranges = [
+        (0, 23),
+        (0, 1),
+        (4, 9),
+        (9, 11),
+        (10, 20),
+        (22, 23),
+        (7, 21),
+    ];
     for workers in [1, 2, 3, 4, 8] {
         let mut decoder = open(limits, workers);
         for (start, end) in ranges {
@@ -455,9 +466,13 @@ fn parallel_bricks_decode_as_serial_at_every_worker_count() {
             max_output_bytes: output + headroom,
             ..limits
         };
-        let serial = open(tight, 1).decode_sequence(0, 23).map(|video| video.frames);
+        let serial = open(tight, 1)
+            .decode_sequence(0, 23)
+            .map(|video| video.frames);
         for workers in [2, 8] {
-            let parallel = open(tight, workers).decode_sequence(0, 23).map(|video| video.frames);
+            let parallel = open(tight, workers)
+                .decode_sequence(0, 23)
+                .map(|video| video.frames);
             assert_eq!(parallel, serial, "headroom {headroom}, {workers} workers");
         }
         succeeded += usize::from(serial.is_ok());
@@ -489,7 +504,11 @@ fn parallel_bricks_decode_as_serial_at_every_worker_count() {
             assert!(serial.is_err(), "brick {brick}: damage was benign");
             for workers in [2, 4, 8] {
                 // The parallel attempt ran, failed and was redone serially.
-                assert_eq!(decode(workers), (serial.clone(), 1), "brick {brick}, {workers} workers");
+                assert_eq!(
+                    decode(workers),
+                    (serial.clone(), 1),
+                    "brick {brick}, {workers} workers"
+                );
             }
         }
         at += length;
@@ -506,9 +525,23 @@ fn progressive_decode_publishes_the_serial_frames_in_order() {
     let video = procedural(37, 29, 23);
     let plan = TilePlan::new(37, 29, 23, 16, 16, 10, &limits).unwrap();
     let file = mixed_bricks(&video, plan, &limits);
-    let ranges = [(0, 23), (0, 1), (4, 9), (9, 11), (10, 20), (22, 23), (7, 21)];
+    let ranges = [
+        (0, 23),
+        (0, 1),
+        (4, 9),
+        (9, 11),
+        (10, 20),
+        (22, 23),
+        (7, 21),
+    ];
     let spill = std::env::temp_dir();
-    for (workers, spill) in [(1, None), (2, None), (3, Some(&spill)), (8, None), (8, Some(&spill))] {
+    for (workers, spill) in [
+        (1, None),
+        (2, None),
+        (3, Some(&spill)),
+        (8, None),
+        (8, Some(&spill)),
+    ] {
         for (lookahead, ahead) in [(1, 1), (2, 1), (5, 1), (1, 2), (2, 3), (3, 9)] {
             let mut decoder = TiledDecoder::new(
                 TiledFile::open(Cursor::new(&file[..]), &limits).unwrap(),
@@ -599,5 +632,6 @@ fn progressive_decode_under_a_memory_envelope_is_exact_and_releases_its_leases()
                 }
             }
         }
-    }    let _ = std::fs::remove_dir_all(&spill);
+    }
+    let _ = std::fs::remove_dir_all(&spill);
 }

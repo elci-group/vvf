@@ -27,7 +27,7 @@ use std::io::BufReader;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 use vvf_container::coded::{
-    collect_residuals, colour_priors, coded_mode, decode_samples_range, encode_samples,
+    coded_mode, collect_residuals, colour_priors, decode_samples_range, encode_samples,
     set_prior_params, set_prior_table, take_residuals,
 };
 use vvf_container::tiled::TiledFile;
@@ -75,7 +75,9 @@ fn nodes(w: &[f64]) -> Vec<u16> {
 /// The two-sided geometric leaf distribution of ratio `r`/2^16.
 fn geometric(r: u16) -> Vec<f64> {
     let q = f64::from(r) / 65536.0;
-    let w: Vec<f64> = (0..256usize).map(|v| q.powi(v.min(256 - v) as i32)).collect();
+    let w: Vec<f64> = (0..256usize)
+        .map(|v| q.powi(v.min(256 - v) as i32))
+        .collect();
     let total: f64 = w.iter().sum();
     w.into_iter().map(|x| x / total).collect()
 }
@@ -110,7 +112,8 @@ impl Model {
             .collect();
         let grid: Vec<(u16, Vec<f64>)> = (1..=255u32)
             .map(|i| {
-                let r = (65536.0 * (1.0 - (1.0 - f64::from(i) / 256.0).powi(3))).min(65535.0) as u16;
+                let r =
+                    (65536.0 * (1.0 - (1.0 - f64::from(i) / 256.0).powi(3))).min(65535.0) as u16;
                 (r.max(1), geometric(r.max(1)))
             })
             .collect();
@@ -178,7 +181,9 @@ fn main() {
         for _ in 0..workers {
             scope.spawn(|| loop {
                 let i = next.fetch_add(1, Ordering::Relaxed);
-                let Some((brick, bytes)) = samples.get(i) else { break };
+                let Some((brick, bytes)) = samples.get(i) else {
+                    break;
+                };
                 let (tile, window) = plan.brick(*brick);
                 let rect = plan.tile(tile);
                 let (start, end) = plan.window(window);
@@ -215,10 +220,12 @@ fn main() {
                         // Controls: the presets' own tree, and their fitted
                         // ratios, must reproduce `fresh` (or come close).
                         set_prior_table(Some(colour_priors(2)));
-                        let control_table = encode_samples(&v, &limits).expect("control").len() as u64;
+                        let control_table =
+                            encode_samples(&v, &limits).expect("control").len() as u64;
                         set_prior_table(None);
                         set_prior_params(Some(model.preset_ratio.clone()));
-                        let control_ratio = encode_samples(&v, &limits).expect("control").len() as u64;
+                        let control_ratio =
+                            encode_samples(&v, &limits).expect("control").len() as u64;
                         set_prior_params(None);
                         sums[5] += control_table;
                         sums[6] += control_ratio;
@@ -247,7 +254,13 @@ fn main() {
         t[4]
     );
     println!("cuts 1.. fresh bytes {:.3} MB", t[0] as f64 / 1e6);
-    for (name, i) in [("control: preset tree", 5), ("control: preset ratios refitted", 6), ("inherit (tree, dependent)", 1), ("seed-inh (96 ratios, dependent)", 2), ("seed-self (96 ratios + 192 B, independent)", 3)] {
+    for (name, i) in [
+        ("control: preset tree", 5),
+        ("control: preset ratios refitted", 6),
+        ("inherit (tree, dependent)", 1),
+        ("seed-inh (96 ratios, dependent)", 2),
+        ("seed-self (96 ratios + 192 B, independent)", 3),
+    ] {
         println!(
             "  {name:44} {} vs fresh ({:+.2}%)",
             mb(t[i] as i64 - t[0] as i64),

@@ -1,0 +1,2 @@
+file target/msc-work/4k-block.vvf: 262 samples bricks, 16768 tile frames, serial decode 116.063 s
+ 12:47:15 up 14:48,  1 user,  load average: 11.98, 12.66, 8.64

@@ -1,0 +1,182 @@
+{
+  "caches": [
+    "L1 Data: 48K",
+    "L1 Instruction: 32K",
+    "L2 Unified: 1280K",
+    "L3 Unified: 12288K"
+  ],
+  "canonical_oracle": "not run",
+  "cpu": "Intel(R) Core(TM) 5 120U",
+  "executor": "vvf_gbr::sandbox::run_r1 through the experimental profile",
+  "fixture": "[x mod 256, y mod 256, 255 - (x mod 256)]",
+  "frames": [
+    {
+      "height": 1024,
+      "instructions": 1536,
+      "parse_candidate": true,
+      "pixels": 1048576,
+      "production_sandbox": "within the 1024 square cap; measured on the experimental profile",
+      "programme_bytes": 68568,
+      "variants": [
+        {
+          "iterations": 30,
+          "max_ns": 251434,
+          "mean_ns": 173766.73333333334,
+          "median_ns": 169431.5,
+          "min_ns": 160355,
+          "name": "monolithic",
+          "p95_ns": 202297,
+          "warmup": 3
+        }
+      ],
+      "width": 1024
+    },
+    {
+      "height": 2048,
+      "instructions": 2816,
+      "parse_candidate": true,
+      "pixels": 4194304,
+      "production_sandbox": "rejected by Task::pixels",
+      "programme_bytes": 122313,
+      "variants": [
+        {
+          "iterations": 30,
+          "max_ns": 1322318,
+          "mean_ns": 812124.7,
+          "median_ns": 753204.5,
+          "min_ns": 711425,
+          "name": "monolithic",
+          "p95_ns": 1156639,
+          "warmup": 3
+        }
+      ],
+      "width": 2048
+    },
+    {
+      "height": 4096,
+      "instructions": 5120,
+      "parse_candidate": true,
+      "pixels": 16777216,
+      "production_sandbox": "rejected by Task::pixels",
+      "programme_bytes": 219271,
+      "variants": [
+        {
+          "iterations": 30,
+          "max_ns": 20741189,
+          "mean_ns": 16147523.333333334,
+          "median_ns": 15856453.5,
+          "min_ns": 15325256,
+          "name": "monolithic",
+          "p95_ns": 18628719,
+          "warmup": 3
+        },
+        {
+          "iterations": 30,
+          "max_ns": 84312391,
+          "mean_ns": 19329628.866666667,
+          "median_ns": 16439531.0,
+          "min_ns": 15629651,
+          "name": "row-band",
+          "p95_ns": 22811871,
+          "warmup": 3
+        },
+        {
+          "iterations": 30,
+          "max_ns": 33025445,
+          "mean_ns": 24139517.466666665,
+          "median_ns": 22355058.5,
+          "min_ns": 20618868,
+          "name": "tiles-2048",
+          "p95_ns": 32034508,
+          "warmup": 3
+        },
+        {
+          "iterations": 30,
+          "max_ns": 27333448,
+          "mean_ns": 21873540.733333334,
+          "median_ns": 21457539.5,
+          "min_ns": 20639381,
+          "name": "tiles-1024",
+          "p95_ns": 26575695,
+          "warmup": 3
+        },
+        {
+          "iterations": 30,
+          "max_ns": 86068915,
+          "mean_ns": 24816371.8,
+          "median_ns": 22704248.0,
+          "min_ns": 21949162,
+          "name": "tiles-512",
+          "p95_ns": 24539415,
+          "warmup": 3
+        }
+      ],
+      "width": 4096
+    },
+    {
+      "height": 2160,
+      "instructions": 3184,
+      "parse_candidate": true,
+      "pixels": 8294400,
+      "production_sandbox": "rejected by Task::pixels",
+      "programme_bytes": 137943,
+      "variants": [
+        {
+          "iterations": 30,
+          "max_ns": 1990441,
+          "mean_ns": 1812766.8,
+          "median_ns": 1771261.5,
+          "min_ns": 1737519,
+          "name": "monolithic",
+          "p95_ns": 1960400,
+          "warmup": 3
+        },
+        {
+          "iterations": 30,
+          "max_ns": 2668608,
+          "mean_ns": 2297785.8333333335,
+          "median_ns": 2239725.5,
+          "min_ns": 2015881,
+          "name": "row-band",
+          "p95_ns": 2648799,
+          "warmup": 3
+        },
+        {
+          "iterations": 30,
+          "max_ns": 8581726,
+          "mean_ns": 7111302.7,
+          "median_ns": 6916849.0,
+          "min_ns": 6636776,
+          "name": "tiles-2048",
+          "p95_ns": 8026638,
+          "warmup": 3
+        },
+        {
+          "iterations": 30,
+          "max_ns": 7416684,
+          "mean_ns": 6537496.266666667,
+          "median_ns": 6474116.0,
+          "min_ns": 6146519,
+          "name": "tiles-1024",
+          "p95_ns": 7030159,
+          "warmup": 3
+        },
+        {
+          "iterations": 30,
+          "max_ns": 8398537,
+          "mean_ns": 7983076.466666667,
+          "median_ns": 7984036.5,
+          "min_ns": 7617191,
+          "name": "tiles-512",
+          "p95_ns": 8376936,
+          "warmup": 3
+        }
+      ],
+      "width": 3840
+    }
+  ],
+  "live_accelerator_eligible": false,
+  "probe": "gbr-003-phase-a",
+  "profile": "release",
+  "thermal_zone0_millicelsius": 70000
+}

@@ -1,0 +1,5 @@
+start 2026-12-12T08:07:07+00:00 minutes=30
+6868920ddd3b44aaec98802f783364a9d01e6eb99c29e9b093de0b4c5df0674b  target/dme/dme_soak
+e395d282e187684d79f7aabacee1d099c871928b2fd427e88dd34bdc184bd5b9  target/rt30/full/4k30-g.vvf
+abort 2026-12-12T08:07:22+00:00 reason=power-loss
+end 2026-12-12T08:07:22+00:00 exit=1

@@ -133,7 +133,8 @@ fn run(root: &Path, out: &Path) -> Result<(), String> {
             format: Format::I32,
             samples,
         };
-        let encoded = encode(&audio, Options::default(), limits).map_err(|error| error.to_string())?;
+        let encoded =
+            encode(&audio, Options::default(), limits).map_err(|error| error.to_string())?;
         let report = envelope_fidelity(&encoded, limits).map_err(|error| error.to_string())?;
         if report.lpc_records != 0 || report.all.scored != 0 {
             return Err(format!(
@@ -156,7 +157,10 @@ fn run(root: &Path, out: &Path) -> Result<(), String> {
         "{{\n  \"schema\":\"vvfa.aud006.spectral-fidelity/v1\",\n  \"fidelity\":\"inspection\",\n  \"listening_conducted\":false,\n  \"disposition\":\"{disposition}\",\n  \"note\":\"Per-record nine-band shape cosine of stored |1/A|^2 against the channel-mixed PCM frames inside each block. Residual power is not applied. The PCM reference was decoded. A weak archival tail is p5 within 0.05 of that row's flat nine-band cosine, or exact peak-band agreement under half the scored records. descriptive_only does not authorise a finer grid, a confidence model, or a compute claim.\",\n  \"rows\":{rows}\n}}\n"
     );
     fs::write(out.join("spectral-fidelity.json"), body).map_err(|error| error.to_string())?;
-    println!("vvfa_ssrf wrote {} disposition={disposition}", out.display());
+    println!(
+        "vvfa_ssrf wrote {} disposition={disposition}",
+        out.display()
+    );
     Ok(())
 }
 
@@ -168,7 +172,10 @@ fn check_census(fixture: &Serial, report: &EnvelopeReport) -> Result<(), String>
         ));
     }
     let mean = report.all.mean_cosine.ok_or("missing mean")?;
-    let uniform = report.all.mean_uniform_cosine.ok_or("missing flat cosine")?;
+    let uniform = report
+        .all
+        .mean_uniform_cosine
+        .ok_or("missing flat cosine")?;
     if (mean - fixture.mean).abs() > 1e-6 || (uniform - fixture.uniform).abs() > 1e-6 {
         return Err(format!(
             "{} {} mean {mean} flat {uniform} disagrees with AUD-003 {} / {}",

@@ -21,7 +21,8 @@ fn main() {
         max_work: usize::MAX / 4,
         ..Limits::default()
     };
-    let mut file = TiledFile::open(BufReader::new(File::open(&path).expect("open")), &limits).expect("tiled file");
+    let mut file = TiledFile::open(BufReader::new(File::open(&path).expect("open")), &limits)
+        .expect("tiled file");
     let plan = file.plan();
     // mode -> (bricks, frames, keys, bytes)
     let mut modes: BTreeMap<&str, (u64, u64, u64, u64)> = BTreeMap::new();
@@ -32,7 +33,9 @@ fn main() {
             let brick = window as usize * plan.tile_count() + tile;
             let bytes = file.brick_bytes(brick, &limits).expect("brick bytes");
             let name = coded_mode(&bytes).unwrap_or("native");
-            let keys = key_frames(&bytes, &limits).expect("keys").map_or(0, |k| k.len() as u64);
+            let keys = key_frames(&bytes, &limits)
+                .expect("keys")
+                .map_or(0, |k| k.len() as u64);
             let m = modes.entry(name).or_default();
             m.0 += 1;
             m.1 += u64::from(end - start);
@@ -43,10 +46,19 @@ fn main() {
             }
         }
     }
-    println!("file={path} frames={} windows={} tiles={}", plan.frame_count, plan.window_count(), plan.tile_count());
+    println!(
+        "file={path} frames={} windows={} tiles={}",
+        plan.frame_count,
+        plan.window_count(),
+        plan.tile_count()
+    );
     println!("mode\tbricks\tframes\tkeys\tframes_per_key\tbytes");
     for (name, (bricks, frames, keys, bytes)) in &modes {
-        let per = if *keys > 0 { format!("{:.1}", *frames as f64 / *keys as f64) } else { "-".into() };
+        let per = if *keys > 0 {
+            format!("{:.1}", *frames as f64 / *keys as f64)
+        } else {
+            "-".into()
+        };
         println!("{name}\t{bricks}\t{frames}\t{keys}\t{per}\t{bytes}");
     }
     println!("keys_per_brick histogram: {histogram:?}");

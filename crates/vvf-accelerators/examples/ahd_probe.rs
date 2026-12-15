@@ -137,7 +137,11 @@ fn reference(bits: &[u32], frames: u32, out: &mut [u32]) -> u32 {
                 let mut up = [0i32; 3];
                 if y > 0 {
                     let v = out[(y - 1) * w + x];
-                    up = [(v & 255) as i32, ((v >> 8) & 255) as i32, ((v >> 16) & 255) as i32];
+                    up = [
+                        (v & 255) as i32,
+                        ((v >> 8) & 255) as i32,
+                        ((v >> 16) & 255) as i32,
+                    ];
                 }
                 let mut pix = [0i32; 3];
                 for ch in 0..3 {
@@ -261,7 +265,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let start = Instant::now();
     for s in 0..o.streams as usize {
         let ring = &bits[s * RING_WORDS as usize..(s + 1) * RING_WORDS as usize];
-        let out = &mut expected[s * pixels_per_stream as usize..(s + 1) * pixels_per_stream as usize];
+        let out =
+            &mut expected[s * pixels_per_stream as usize..(s + 1) * pixels_per_stream as usize];
         cursors.push(reference(ring, o.frames, out));
     }
     let cpu_seconds = start.elapsed().as_secs_f64();
@@ -361,14 +366,27 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         label: Some("ahd-probe"),
         layout: &pipeline.get_bind_group_layout(0),
         entries: &[
-            wgpu::BindGroupEntry { binding: 0, resource: params.as_entire_binding() },
-            wgpu::BindGroupEntry { binding: 1, resource: bit_buffer.as_entire_binding() },
-            wgpu::BindGroupEntry { binding: 2, resource: out.as_entire_binding() },
-            wgpu::BindGroupEntry { binding: 3, resource: cursor.as_entire_binding() },
+            wgpu::BindGroupEntry {
+                binding: 0,
+                resource: params.as_entire_binding(),
+            },
+            wgpu::BindGroupEntry {
+                binding: 1,
+                resource: bit_buffer.as_entire_binding(),
+            },
+            wgpu::BindGroupEntry {
+                binding: 2,
+                resource: out.as_entire_binding(),
+            },
+            wgpu::BindGroupEntry {
+                binding: 3,
+                resource: cursor.as_entire_binding(),
+            },
         ],
     });
     let dispatch = |readback: bool| {
-        let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: None });
+        let mut encoder =
+            device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: None });
         {
             let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
                 label: None,
@@ -403,7 +421,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .map(|b| u32::from_le_bytes(*b))
             .collect();
         let (samples, got_cursors) = words.split_at(expected.len());
-        let wrong = samples.iter().zip(&expected).filter(|(a, b)| a != b).count();
+        let wrong = samples
+            .iter()
+            .zip(&expected)
+            .filter(|(a, b)| a != b)
+            .count();
         if wrong != 0 || got_cursors != cursors.as_slice() {
             return Err(format!(
                 "GPU differs from the reference: {wrong} pixels, cursors equal: {}",
@@ -413,7 +435,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     }
     staging.unmap();
-    eprintln!("exact: {} pixels and {} cursors equal the Rust reference", expected.len(), cursors.len());
+    eprintln!(
+        "exact: {} pixels and {} cursors equal the Rust reference",
+        expected.len(),
+        cursors.len()
+    );
 
     let mut log = match &o.log {
         Some(path) => Some(std::io::BufWriter::new(std::fs::File::create(path)?)),

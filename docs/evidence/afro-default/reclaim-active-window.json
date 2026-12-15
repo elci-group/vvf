@@ -1,0 +1,90 @@
+{
+  "generated_utc": "2026-12-14T17:41:49.705854+00:00",
+  "platform": "Linux-6.18.7-76061807-generic-x86_64-with-glibc2.39",
+  "cpu_count": 12,
+  "git_head": "840e67e9fbdf2fe206bd842fd3be419a2be60dd5",
+  "source_sha256_at_run": {
+    "crates/vvf-decoder/src/prepared.rs": "b7b89246d41b34942c13c03c6de7dba9eec5a775351e7d086917a602343381e1",
+    "crates/vvf-decoder/examples/prepared_probe.rs": "bb7ed8d36e33dddce19a423730b9642cd256bc7421dbea18399f72d83a6d243b",
+    "crates/vvf-decoder/src/tiled.rs": "4c3b28176a167b04f72eb3aa6488eee92834991a9126ad426101fb84b5b048f9",
+    "crates/vvf-decoder/src/lib.rs": "b40924d847f0dfdfd2f621635a8a8d890784619a521c6383f7d125ec0e0ce35e",
+    "crates/vvf-container/src/tiled.rs": "a79f691a111570bd729ed8889327ce6d5658dbbb161df18d61a2e7a0241ef20e",
+    "crates/vvf-container/src/coded.rs": "1e4131b607fad101efe41189591a9d6c4b692af5e09bc5847878534df58a7227",
+    "apps/vvf-cli/src/prepared_afro.rs": "60d5a53f59f330263869acd58092a34142e30859f412117c472d3fdd0f084c2a",
+    "apps/vvf-cli/src/tiled.rs": "ab77b86d6e98bfe96fbf64601f78967a376887a697a5aebad11e1125a768e117",
+    "apps/vvf-cli/src/main.rs": "b29378c065cec0a10107cd5715cc4073bff5639055adea0cd7f0ca00f23ad95e"
+  },
+  "working_diff_sha256": "a148dabfbc52d8ba18fb599484f4d39e983d6ce92f632949cd8ba8f06c798067",
+  "executable_sha256": "d59d3b63a902de758c5fd3c90a7f6da9131a242d410dfdf0d8c4185afc798626",
+  "harness_sha256": "96b35ff01afe55cfd9321dd3236adc046df866c6a2f1045d4550e4b21baf1f3a",
+  "settings": {
+    "inputs": [
+      "target/ahd/4k-e256.vvf"
+    ],
+    "probe": "target/release/examples/prepared_probe",
+    "cli": null,
+    "modes": [
+      "prepared",
+      "pressure"
+    ],
+    "cadence_fps": 480,
+    "rounds": 1,
+    "batch": 3,
+    "workers": 4,
+    "limit_bytes": 4294967296,
+    "end": 6,
+    "timeout": 300,
+    "output": "docs/evidence/afro-default/reclaim-active-window.json"
+  },
+  "scope": "Unpaced fixed batches; prefix of each clip; includes RGBV writes and SHA-256 pipe consumer. Warm filesystem, alternating order. RSS is GNU time maximum resident set in KiB, not a hard allocation guarantee.",
+  "inputs": [
+    {
+      "path": "target/ahd/4k-e256.vvf",
+      "sha256": "9016409d6062c706aaa86ca4979b11bf24e52af571f6f01afa9476ca71d487d5",
+      "bytes": 48441734
+    }
+  ],
+  "runs": [
+    {
+      "input": "target/ahd/4k-e256.vvf",
+      "round": 0,
+      "mode": "prepared",
+      "wall_s": 1.79,
+      "user_s": 2.77,
+      "system_s": 0.39,
+      "max_rss_kib": 239216,
+      "elapsed_s": 1.804496915996424,
+      "rgbv_sha256": "c274d58a8d09af0e8b698e0179c0d42f8bb2dda595da803949e6b4fca8a5af6f",
+      "output_bytes": 149299224,
+      "rgbv_header": {
+        "width": 3840,
+        "height": 2160,
+        "num": 1,
+        "den": 24,
+        "frames": 6
+      },
+      "diagnostics": "mode=prepared frames=6 batches=2 fetches=135 loads=0 stream_attempts=0 fallbacks=0 wall_s=1.768345 scene_jobs=0 sample_jobs=135 width=3840 height=2160 source_frames=128 window_frames=64 tiles=135"
+    },
+    {
+      "input": "target/ahd/4k-e256.vvf",
+      "round": 0,
+      "mode": "pressure",
+      "wall_s": 7.93,
+      "user_s": 7.53,
+      "system_s": 0.35,
+      "max_rss_kib": 237332,
+      "elapsed_s": 7.943280915002106,
+      "rgbv_sha256": "c274d58a8d09af0e8b698e0179c0d42f8bb2dda595da803949e6b4fca8a5af6f",
+      "output_bytes": 149299224,
+      "rgbv_header": {
+        "width": 3840,
+        "height": 2160,
+        "num": 1,
+        "den": 24,
+        "frames": 6
+      },
+      "diagnostics": "adaptive_frames=6 prepared_sessions=1 releases=1 capacity_fallbacks=0 serial_frames=3 rss_before_kib=237640 rss_after_join_kib=121296\nmode=pressure frames=6 batches=4 fetches=135 loads=0 stream_attempts=405 fallbacks=0 wall_s=7.916585 scene_jobs=0 sample_jobs=0 width=3840 height=2160 source_frames=128 window_frames=64 tiles=135"
+    }
+  ],
+  "all_outputs_equal_per_input": true
+}

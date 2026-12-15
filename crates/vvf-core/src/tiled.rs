@@ -106,9 +106,8 @@ pub enum Expanded {
 /// `job(from, to, limits, emit)`, it does what `stream_brick` does for ticks
 /// `from..to` of the brick's window, or returns the scene `load_brick`
 /// would have, under `limits`.
-pub type BrickJob = Box<
-    dyn FnOnce(u32, u32, &Limits, &mut FrameSink<'_>) -> Result<Expanded, Error> + Send,
->;
+pub type BrickJob =
+    Box<dyn FnOnce(u32, u32, &Limits, &mut FrameSink<'_>) -> Result<Expanded, Error> + Send>;
 
 /// One tile's pixel rectangle.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

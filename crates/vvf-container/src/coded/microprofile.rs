@@ -337,15 +337,39 @@ struct Variant {
 }
 
 const fn variant(name: &'static str, selection: Selection, zero_flag: bool) -> Variant {
-    Variant { name, selection, zero_flag, copy: false, zero_block: false, copy_edge: 0, quadtree: false }
+    Variant {
+        name,
+        selection,
+        zero_flag,
+        copy: false,
+        zero_block: false,
+        copy_edge: 0,
+        quadtree: false,
+    }
 }
 
 const fn iwc(name: &'static str, n: usize, copy: bool, zero_block: bool) -> Variant {
-    Variant { name, selection: Selection::Block(n), zero_flag: true, copy, zero_block, copy_edge: 0, quadtree: false }
+    Variant {
+        name,
+        selection: Selection::Block(n),
+        zero_flag: true,
+        copy,
+        zero_block,
+        copy_edge: 0,
+        quadtree: false,
+    }
 }
 
 const fn copy_map(name: &'static str, edge: usize) -> Variant {
-    Variant { name, selection: Selection::Block(16), zero_flag: true, copy: false, zero_block: false, copy_edge: edge, quadtree: false }
+    Variant {
+        name,
+        selection: Selection::Block(16),
+        zero_flag: true,
+        copy: false,
+        zero_block: false,
+        copy_edge: edge,
+        quadtree: false,
+    }
 }
 
 const VARIANTS: [Variant; 16] = [
@@ -422,7 +446,15 @@ struct Ladder {
     counts: [u64; 5],
 }
 
-fn block_equal(f: &[Rgb], previous: &[Rgb], width: usize, height: usize, x: usize, y: usize, n: usize) -> bool {
+fn block_equal(
+    f: &[Rgb],
+    previous: &[Rgb],
+    width: usize,
+    height: usize,
+    x: usize,
+    y: usize,
+    n: usize,
+) -> bool {
     (y..(y + n).min(height)).all(|yy| {
         let row = yy * width;
         let end = row + (x + n).min(width);
@@ -443,7 +475,11 @@ fn zero_value(colours: &Colours, (set, (predicted, contexts)): (usize, Predictio
     [r as u8, g as u8, b as u8]
 }
 
-fn all_zero(colours: &Colours, (set, (predicted, contexts)): (usize, Prediction), value: Rgb) -> bool {
+fn all_zero(
+    colours: &Colours,
+    (set, (predicted, contexts)): (usize, Prediction),
+    value: Rgb,
+) -> bool {
     let v = rct(value);
     (0..3).all(|ch| {
         let p = colours.context(set, ch, contexts[ch], predicted[ch]).1;
@@ -535,8 +571,12 @@ impl Ladder {
             return Ok(());
         }
         let (ys, xs) = (y8..(y8 + cells).min(rows), x8..(x8 + cells).min(cols));
-        let last = ys.clone().all(|yy| xs.clone().all(|xx| self.map_last[yy * cols + xx] == 1));
-        let want = given.is_some_and(|f| block_equal(f, &self.previous, width, height, x8 * 8, y8 * 8, cells * 8));
+        let last = ys
+            .clone()
+            .all(|yy| xs.clone().all(|xx| self.map_last[yy * cols + xx] == 1));
+        let want = given.is_some_and(|f| {
+            block_equal(f, &self.previous, width, height, x8 * 8, y8 * 8, cells * 8)
+        });
         if coder.bit(&mut self.quad_bits[level * 2 + usize::from(last)], want)? {
             for yy in ys {
                 for xx in xs.clone() {
@@ -576,7 +616,9 @@ impl Ladder {
                 let value = given.map_or([0; 3], |f| f[index]);
                 let prediction = self.predict(index, true);
                 if let Some(shadow) = &mut self.shadow {
-                    shadow.colours.code(&mut CostCoder::default(), (SPATIAL, prediction), value)?;
+                    shadow
+                        .colours
+                        .code(&mut CostCoder::default(), (SPATIAL, prediction), value)?;
                 }
                 self.current[index] = self.colours.code(coder, (SPATIAL, prediction), value)?;
             }
@@ -609,8 +651,14 @@ impl Ladder {
             for ry in 0..height.div_ceil(c) {
                 for rx in 0..map_row {
                     let r = ry * map_row + rx;
-                    let want = given.is_some_and(|f| block_equal(f, &self.previous, width, height, rx * c, ry * c, c));
-                    let left = if rx > 0 { self.map[r - 1] } else { self.map_last[r] };
+                    let want = given.is_some_and(|f| {
+                        block_equal(f, &self.previous, width, height, rx * c, ry * c, c)
+                    });
+                    let left = if rx > 0 {
+                        self.map[r - 1]
+                    } else {
+                        self.map_last[r]
+                    };
                     let ctx = usize::from(self.map_last[r]) * 2 + usize::from(left);
                     let bit = coder.bit(&mut self.map_bits[ctx], want)?;
                     self.map.push(u8::from(bit));
@@ -634,8 +682,14 @@ impl Ladder {
                         let [es, et] = s.errors[index];
                         et <= es
                     });
-                    let up = if index >= width { self.last[index - width] } else { self.last[index] };
-                    let ctx = usize::from(self.last[index]) * 4 + usize::from(left_choice) * 2 + usize::from(up);
+                    let up = if index >= width {
+                        self.last[index - width]
+                    } else {
+                        self.last[index]
+                    };
+                    let ctx = usize::from(self.last[index]) * 4
+                        + usize::from(left_choice) * 2
+                        + usize::from(up);
                     let t = coder.bit(&mut self.choice[ctx], want)?;
                     self.last[index] = u8::from(t);
                     left_choice = u8::from(t);
@@ -652,17 +706,32 @@ impl Ladder {
                         }
                         coder.category(3);
                         let copy = self.v.copy && {
-                            let want = given.is_some_and(|f| block_equal(f, &self.previous, width, height, x, y, n));
-                            let left = if bx > 0 { self.last_copy[b - 1] } else { self.last_copy[b] };
+                            let want = given.is_some_and(|f| {
+                                block_equal(f, &self.previous, width, height, x, y, n)
+                            });
+                            let left = if bx > 0 {
+                                self.last_copy[b - 1]
+                            } else {
+                                self.last_copy[b]
+                            };
                             let ctx = usize::from(self.last_copy[b]) * 2 + usize::from(left);
                             let c = coder.bit(&mut self.block_bits[ctx], want)?;
                             self.last_copy[b] = u8::from(c);
                             c
                         };
                         let zero = self.v.zero_block && !copy && {
-                            let want = given.is_some() && !self.hint.is_empty() && (y..(y + n).min(height))
-                                .all(|yy| self.hint[yy * width + x..yy * width + (x + n).min(width)].iter().all(|&z| z == 1));
-                            let left = if bx > 0 { self.last_zero[b - 1] } else { self.last_zero[b] };
+                            let want = given.is_some()
+                                && !self.hint.is_empty()
+                                && (y..(y + n).min(height)).all(|yy| {
+                                    self.hint[yy * width + x..yy * width + (x + n).min(width)]
+                                        .iter()
+                                        .all(|&z| z == 1)
+                                });
+                            let left = if bx > 0 {
+                                self.last_zero[b - 1]
+                            } else {
+                                self.last_zero[b]
+                            };
                             let ctx = 4 + usize::from(self.last_zero[b]) * 2 + usize::from(left);
                             let z = coder.bit(&mut self.block_bits[ctx], want)?;
                             self.last_zero[b] = u8::from(z);
@@ -703,12 +772,17 @@ impl Ladder {
                         // last choice, uncoded.
                         let copied = c > 0
                             && (y / c..=((y + n).min(height) - 1) / c).all(|ry| {
-                                (x / c..=((x + n).min(width) - 1) / c).all(|rx| self.map[ry * map_row + rx] == 1)
+                                (x / c..=((x + n).min(width) - 1) / c)
+                                    .all(|rx| self.map[ry * map_row + rx] == 1)
                             });
                         let t = if copied {
                             self.last[b] == 1
                         } else {
-                            let left = if bx > 0 { self.last[b - 1] } else { self.last[b] };
+                            let left = if bx > 0 {
+                                self.last[b - 1]
+                            } else {
+                                self.last[b]
+                            };
                             let ctx = usize::from(self.last[b]) * 2 + usize::from(left);
                             coder.bit(&mut self.choice[ctx], want)?
                         };
@@ -736,19 +810,37 @@ impl Ladder {
                 _ => false,
             };
             let chosen = if let (Some(_), Some(shadow)) = (given, self.shadow.as_mut()) {
-                let (spatial, temporal_p) = predict_both(&self.current, &self.previous, width, index);
+                let (spatial, temporal_p) =
+                    predict_both(&self.current, &self.previous, width, index);
                 // Today's rule, on today's model (the shadow).
                 let [es, et] = shadow.errors[index];
                 let (mut ds, mut dt) = (0u32, 0u32);
                 if et <= es {
-                    let coded = shadow.colours.code_costed(&mut shadow_coder, (TEMPORAL, temporal_p), value, &mut dt)?;
+                    let coded = shadow.colours.code_costed(
+                        &mut shadow_coder,
+                        (TEMPORAL, temporal_p),
+                        value,
+                        &mut dt,
+                    )?;
                     ds = shadow.colours.cost((SPATIAL, spatial), coded);
                 } else {
-                    let coded = shadow.colours.code_costed(&mut shadow_coder, (SPATIAL, spatial), value, &mut ds)?;
+                    let coded = shadow.colours.code_costed(
+                        &mut shadow_coder,
+                        (SPATIAL, spatial),
+                        value,
+                        &mut ds,
+                    )?;
                     dt = shadow.colours.cost((TEMPORAL, temporal_p), coded);
                 }
-                shadow.errors[index] = [es - (es >> SELECTION_SHIFT) + ds, et - (et >> SELECTION_SHIFT) + dt];
-                if temporal { (TEMPORAL, temporal_p) } else { (SPATIAL, spatial) }
+                shadow.errors[index] = [
+                    es - (es >> SELECTION_SHIFT) + ds,
+                    et - (et >> SELECTION_SHIFT) + dt,
+                ];
+                if temporal {
+                    (TEMPORAL, temporal_p)
+                } else {
+                    (SPATIAL, spatial)
+                }
             } else if temporal {
                 (TEMPORAL, self.predict(index, true))
             } else {
@@ -756,15 +848,23 @@ impl Ladder {
             };
             coder.category(1);
             let coded = if self.v.zero_flag {
-                let up = if index >= width { self.zeros[index - width] } else { 1 };
-                let ctx = ((((chosen.1).1[0] & 15) * 2 + usize::from(temporal)) * 2 + left_zero) * 4
+                let up = if index >= width {
+                    self.zeros[index - width]
+                } else {
+                    1
+                };
+                let ctx = ((((chosen.1).1[0] & 15) * 2 + usize::from(temporal)) * 2 + left_zero)
+                    * 4
                     + usize::from(up) * 2
                     + usize::from(self.zeros[index]);
                 let z = if zero_block {
                     self.counts[4] += 1;
                     true
                 } else {
-                    coder.bit(&mut self.zero[ctx], given.is_some() && all_zero(&self.colours, chosen, value))?
+                    coder.bit(
+                        &mut self.zero[ctx],
+                        given.is_some() && all_zero(&self.colours, chosen, value),
+                    )?
                 };
                 left_zero = usize::from(z);
                 self.zeros[index] = u8::from(z);
@@ -792,7 +892,6 @@ impl Ladder {
         Ok(&self.previous)
     }
 }
-
 
 /// Encoder side of a knockout: decisions in the `knocked` cost slots are
 /// recorded (and their probabilities left unadapted) instead of coded.
@@ -835,7 +934,10 @@ impl Coder for Oracle<'_> {
 
     fn bit(&mut self, probability: &mut u16, bit: bool) -> Result<bool, Error> {
         if self.knocked[self.slot] {
-            let b = *self.oracle.get(self.at).ok_or(Error::Invalid("knockout oracle ended"))?;
+            let b = *self
+                .oracle
+                .get(self.at)
+                .ok_or(Error::Invalid("knockout oracle ended"))?;
             self.at += 1;
             Ok(b)
         } else {
@@ -872,15 +974,38 @@ pub fn knockout_ladder(video: &Video, rounds: usize) -> Result<Vec<KnockRow>, Er
     let rows: [(&'static str, [bool; 5], bool, bool); 8] = [
         ("full", none, false, false),
         ("free predictions", none, true, false),
-        ("free zero-flag coding", [false, true, false, false, false], false, false),
-        ("free colour-tree coding", [false, false, true, false, false], false, false),
-        ("free choice+copy-map coding", [true, false, false, true, false], false, false),
-        ("free key-frame coding", [false, false, false, false, true], false, false),
+        (
+            "free zero-flag coding",
+            [false, true, false, false, false],
+            false,
+            false,
+        ),
+        (
+            "free colour-tree coding",
+            [false, false, true, false, false],
+            false,
+            false,
+        ),
+        (
+            "free choice+copy-map coding",
+            [true, false, false, true, false],
+            false,
+            false,
+        ),
+        (
+            "free key-frame coding",
+            [false, false, false, false, true],
+            false,
+            false,
+        ),
         ("free all coding", [true; 5], false, false),
         ("free all coding+predictions", [true; 5], true, false),
     ];
     let mut out = Vec::new();
-    for (name, knocked, free_pred, _) in rows.into_iter().chain([("no-bias codec", none, false, true)]) {
+    for (name, knocked, free_pred, _) in
+        rows.into_iter()
+            .chain([("no-bias codec", none, false, true)])
+    {
         let no_bias = name == "no-bias codec";
         let fresh = |encoding: bool| {
             let mut l = Ladder::new(v, width, pixels, encoding);
@@ -889,7 +1014,12 @@ pub fn knockout_ladder(video: &Video, rounds: usize) -> Result<Vec<KnockRow>, Er
             }
             l
         };
-        let mut split = Split { enc: RangeEncoder::new(), knocked, slot: 0, oracle: Vec::new() };
+        let mut split = Split {
+            enc: RangeEncoder::new(),
+            knocked,
+            slot: 0,
+            oracle: Vec::new(),
+        };
         let mut encoder = fresh(true);
         if free_pred {
             encoder.pred_record = Some(Vec::new());
@@ -904,7 +1034,13 @@ pub fn knockout_ladder(video: &Video, rounds: usize) -> Result<Vec<KnockRow>, Er
         let oracle = split.oracle;
         let mut key_best = u128::MAX;
         let (_, nanos) = best(rounds, || {
-            let mut coder = Oracle { dec: RangeDecoder::new(&bytes)?, knocked, slot: 0, oracle: &oracle, at: 0 };
+            let mut coder = Oracle {
+                dec: RangeDecoder::new(&bytes)?,
+                knocked,
+                slot: 0,
+                oracle: &oracle,
+                at: 0,
+            };
             let mut ladder = fresh(false);
             ladder.pred_oracle = predictions.clone();
             for (t, frame) in video.frames.iter().enumerate() {
@@ -918,7 +1054,12 @@ pub fn knockout_ladder(video: &Video, rounds: usize) -> Result<Vec<KnockRow>, Er
             }
             coder.dec.finish()
         })?;
-        out.push(KnockRow { name, bytes: bytes.len() as u64, nanos, key_nanos: key_best });
+        out.push(KnockRow {
+            name,
+            bytes: bytes.len() as u64,
+            nanos,
+            key_nanos: key_best,
+        });
     }
     Ok(out)
 }
@@ -942,7 +1083,11 @@ fn fast_predictions(
     };
     let d = |i: usize| -> [i32; 3] {
         match prev {
-            Some(p) => [cur[i][0] - p[i][0], cur[i][1] - p[i][1], cur[i][2] - p[i][2]],
+            Some(p) => [
+                cur[i][0] - p[i][0],
+                cur[i][1] - p[i][1],
+                cur[i][2] - p[i][2],
+            ],
             None => cur[i],
         }
     };
@@ -993,8 +1138,17 @@ pub fn decode_ladder(video: &Video, rounds: usize, only: &[&str]) -> Result<Vec<
         }
         decoder.finish()
     })?;
-    rows.push(LadderRow { variant: "today", bytes: today.len() as u64, nanos, parts: [0; 4], counts: [0; 5] });
-    for v in VARIANTS.into_iter().filter(|v| only.is_empty() || only.contains(&v.name)) {
+    rows.push(LadderRow {
+        variant: "today",
+        bytes: today.len() as u64,
+        nanos,
+        parts: [0; 4],
+        counts: [0; 5],
+    });
+    for v in VARIANTS
+        .into_iter()
+        .filter(|v| only.is_empty() || only.contains(&v.name))
+    {
         let mut coder = RangeEncoder::new();
         let mut ladder = Ladder::new(v, width, pixels, true);
         for frame in &video.frames {
@@ -1019,7 +1173,13 @@ pub fn decode_ladder(video: &Video, rounds: usize, only: &[&str]) -> Result<Vec<
             ladder.encode(&mut cost, frame)?;
         }
         let parts = std::array::from_fn(|i| cost.tally[i] / 2048);
-        rows.push(LadderRow { variant: v.name, bytes: bytes.len() as u64, nanos, parts, counts: ladder.counts });
+        rows.push(LadderRow {
+            variant: v.name,
+            bytes: bytes.len() as u64,
+            nanos,
+            parts,
+            counts: ladder.counts,
+        });
     }
     let (_, nanos) = best(rounds, || {
         for t in 1..video.frames.len() {
@@ -1030,7 +1190,13 @@ pub fn decode_ladder(video: &Video, rounds: usize, only: &[&str]) -> Result<Vec<
         }
         Ok(())
     })?;
-    rows.push(LadderRow { variant: "predict_both only", bytes: 0, nanos, parts: [0; 4], counts: [0; 5] });
+    rows.push(LadderRow {
+        variant: "predict_both only",
+        bytes: 0,
+        nanos,
+        parts: [0; 4],
+        counts: [0; 5],
+    });
     let (_, nanos) = best(rounds, || {
         for t in 1..video.frames.len() {
             let (now, then) = (&video.frames[t], &video.frames[t - 1]);
@@ -1040,7 +1206,13 @@ pub fn decode_ladder(video: &Video, rounds: usize, only: &[&str]) -> Result<Vec<
         }
         Ok(())
     })?;
-    rows.push(LadderRow { variant: "predict temporal only", bytes: 0, nanos, parts: [0; 4], counts: [0; 5] });
+    rows.push(LadderRow {
+        variant: "predict temporal only",
+        bytes: 0,
+        nanos,
+        parts: [0; 4],
+        counts: [0; 5],
+    });
     let (_, nanos) = best(rounds, || {
         for t in 1..video.frames.len() {
             for i in 0..pixels {
@@ -1049,7 +1221,13 @@ pub fn decode_ladder(video: &Video, rounds: usize, only: &[&str]) -> Result<Vec<
         }
         Ok(())
     })?;
-    rows.push(LadderRow { variant: "predict spatial only", bytes: 0, nanos, parts: [0; 4], counts: [0; 5] });
+    rows.push(LadderRow {
+        variant: "predict spatial only",
+        bytes: 0,
+        nanos,
+        parts: [0; 4],
+        counts: [0; 5],
+    });
     // Fast row-wise predictions, checked equal, then timed (the rct planes
     // of both frames included, as a decoder keeping them would pay one
     // transform per pixel).
@@ -1076,14 +1254,26 @@ pub fn decode_ladder(video: &Video, rounds: usize, only: &[&str]) -> Result<Vec<
             for t in 1..video.frames.len() {
                 planes.clear();
                 planes.push(video.frames[t].iter().map(|&v| rct(v)).collect());
-                let prev = temporal.then(|| &video.frames[t - 1]).map(|f| f.iter().map(|&v| rct(v)).collect::<Vec<_>>());
+                let prev = temporal
+                    .then(|| &video.frames[t - 1])
+                    .map(|f| f.iter().map(|&v| rct(v)).collect::<Vec<_>>());
                 fast_predictions(&planes[0], prev.as_deref(), width, &mut out);
                 black_box(&out);
             }
             Ok(())
         })?;
-        let variant = if temporal { "predict temporal fast" } else { "predict spatial fast" };
-        rows.push(LadderRow { variant, bytes: 0, nanos, parts: [0; 4], counts: [0; 5] });
+        let variant = if temporal {
+            "predict temporal fast"
+        } else {
+            "predict spatial fast"
+        };
+        rows.push(LadderRow {
+            variant,
+            bytes: 0,
+            nanos,
+            parts: [0; 4],
+            counts: [0; 5],
+        });
     }
     Ok(rows)
 }

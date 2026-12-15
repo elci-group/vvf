@@ -1,0 +1,4 @@
+file 4k-today.vvf: 179 programme bricks (0 fell back to A), 0 samples bricks hashed
+  path A sha256 71d53aa95bd69d65420df04b47bb393ceff7162d14aee710b85ca47c8831d7e7
+  path C sha256 71d53aa95bd69d65420df04b47bb393ceff7162d14aee710b85ca47c8831d7e7
+  identical

@@ -1,0 +1,605 @@
+{
+  "schema": "vvf.acr.continuation-summary/v1",
+  "assets": {
+    "asset0": {
+      "direct/P0": {
+        "bricks": 8,
+        "rounds": 3,
+        "median_initial_ratio": 1.0,
+        "median_cumulative_ratio": 1.0,
+        "median_cumulative_s": 0.545231176,
+        "max_paused_bytes_one_brick": 0,
+        "max_reserved_bytes_one_brick": 0,
+        "max_retained_contexts_one_brick": 0,
+        "decoded_frame_visits_by_round": {
+          "0": 512,
+          "1": 512,
+          "2": 512
+        },
+        "required_frame_visits_per_round": 512,
+        "max_channel_error": 0,
+        "psnr_db": null
+      },
+      "prepared_restart/P1": {
+        "bricks": 8,
+        "rounds": 3,
+        "median_initial_ratio": 0.4926906123637108,
+        "median_cumulative_ratio": 1.4316763298949728,
+        "median_cumulative_s": 0.780594569,
+        "max_paused_bytes_one_brick": 0,
+        "max_reserved_bytes_one_brick": 0,
+        "max_retained_contexts_one_brick": 0,
+        "decoded_frame_visits_by_round": {
+          "0": 768,
+          "1": 768,
+          "2": 768
+        },
+        "required_frame_visits_per_round": 512,
+        "max_channel_error": 247,
+        "psnr_db": 17.48527863261406
+      },
+      "prepared_restart/P2": {
+        "bricks": 8,
+        "rounds": 3,
+        "median_initial_ratio": 0.348370515601706,
+        "median_cumulative_ratio": 1.2884410832002755,
+        "median_cumulative_s": 0.702498247,
+        "max_paused_bytes_one_brick": 0,
+        "max_reserved_bytes_one_brick": 0,
+        "max_retained_contexts_one_brick": 0,
+        "decoded_frame_visits_by_round": {
+          "0": 688,
+          "1": 688,
+          "2": 688
+        },
+        "required_frame_visits_per_round": 512,
+        "max_channel_error": 246,
+        "psnr_db": 14.717036376440955
+      },
+      "priority_8m/P1": {
+        "bricks": 8,
+        "rounds": 3,
+        "median_initial_ratio": 0.4960734847873988,
+        "median_cumulative_ratio": 0.9956068579614751,
+        "median_cumulative_s": 0.548815642,
+        "max_paused_bytes_one_brick": 1055400,
+        "max_reserved_bytes_one_brick": 5275648,
+        "max_retained_contexts_one_brick": 1,
+        "decoded_frame_visits_by_round": {
+          "0": 512,
+          "1": 512,
+          "2": 512
+        },
+        "required_frame_visits_per_round": 512,
+        "max_channel_error": 247,
+        "psnr_db": 17.48527863261406
+      },
+      "priority_8m/P2": {
+        "bricks": 8,
+        "rounds": 3,
+        "median_initial_ratio": 0.34143624795218974,
+        "median_cumulative_ratio": 0.9976497327071407,
+        "median_cumulative_s": 0.543949737,
+        "max_paused_bytes_one_brick": 1055400,
+        "max_reserved_bytes_one_brick": 5275648,
+        "max_retained_contexts_one_brick": 1,
+        "decoded_frame_visits_by_round": {
+          "0": 512,
+          "1": 512,
+          "2": 512
+        },
+        "required_frame_visits_per_round": 512,
+        "max_channel_error": 246,
+        "psnr_db": 14.717036376440955
+      },
+      "restart/P1": {
+        "bricks": 8,
+        "rounds": 3,
+        "median_initial_ratio": 0.503534181618404,
+        "median_cumulative_ratio": 1.4636974219460719,
+        "median_cumulative_s": 0.800737535,
+        "max_paused_bytes_one_brick": 0,
+        "max_reserved_bytes_one_brick": 0,
+        "max_retained_contexts_one_brick": 0,
+        "decoded_frame_visits_by_round": {
+          "0": 768,
+          "1": 768,
+          "2": 768
+        },
+        "required_frame_visits_per_round": 512,
+        "max_channel_error": 247,
+        "psnr_db": 17.48527863261406
+      },
+      "restart/P2": {
+        "bricks": 8,
+        "rounds": 3,
+        "median_initial_ratio": 0.3522639266687861,
+        "median_cumulative_ratio": 1.3128226266252232,
+        "median_cumulative_s": 0.713474517,
+        "max_paused_bytes_one_brick": 0,
+        "max_reserved_bytes_one_brick": 0,
+        "max_retained_contexts_one_brick": 0,
+        "decoded_frame_visits_by_round": {
+          "0": 688,
+          "1": 688,
+          "2": 688
+        },
+        "required_frame_visits_per_round": 512,
+        "max_channel_error": 246,
+        "psnr_db": 14.717036376440955
+      },
+      "resume_128m/P1": {
+        "bricks": 8,
+        "rounds": 3,
+        "median_initial_ratio": 0.5049538198087191,
+        "median_cumulative_ratio": 1.0061370665275384,
+        "median_cumulative_s": 0.551669639,
+        "max_paused_bytes_one_brick": 1055400,
+        "max_reserved_bytes_one_brick": 5275648,
+        "max_retained_contexts_one_brick": 1,
+        "decoded_frame_visits_by_round": {
+          "0": 512,
+          "1": 512,
+          "2": 512
+        },
+        "required_frame_visits_per_round": 512,
+        "max_channel_error": 247,
+        "psnr_db": 17.48527863261406
+      },
+      "resume_128m/P2": {
+        "bricks": 8,
+        "rounds": 3,
+        "median_initial_ratio": 0.34398434634240255,
+        "median_cumulative_ratio": 1.0042053858994158,
+        "median_cumulative_s": 0.547427314,
+        "max_paused_bytes_one_brick": 1055400,
+        "max_reserved_bytes_one_brick": 5275648,
+        "max_retained_contexts_one_brick": 1,
+        "decoded_frame_visits_by_round": {
+          "0": 512,
+          "1": 512,
+          "2": 512
+        },
+        "required_frame_visits_per_round": 512,
+        "max_channel_error": 246,
+        "psnr_db": 14.717036376440955
+      },
+      "resume_8m/P1": {
+        "bricks": 8,
+        "rounds": 3,
+        "median_initial_ratio": 0.49440220931167,
+        "median_cumulative_ratio": 0.9959782288751589,
+        "median_cumulative_s": 0.547213661,
+        "max_paused_bytes_one_brick": 1055400,
+        "max_reserved_bytes_one_brick": 5275648,
+        "max_retained_contexts_one_brick": 1,
+        "decoded_frame_visits_by_round": {
+          "0": 512,
+          "1": 512,
+          "2": 512
+        },
+        "required_frame_visits_per_round": 512,
+        "max_channel_error": 247,
+        "psnr_db": 17.48527863261406
+      },
+      "resume_8m/P2": {
+        "bricks": 8,
+        "rounds": 3,
+        "median_initial_ratio": 0.35103141120308834,
+        "median_cumulative_ratio": 1.0268510012714314,
+        "median_cumulative_s": 0.559871179,
+        "max_paused_bytes_one_brick": 1055400,
+        "max_reserved_bytes_one_brick": 5275648,
+        "max_retained_contexts_one_brick": 1,
+        "decoded_frame_visits_by_round": {
+          "0": 512,
+          "1": 512,
+          "2": 512
+        },
+        "required_frame_visits_per_round": 512,
+        "max_channel_error": 246,
+        "psnr_db": 14.717036376440955
+      }
+    },
+    "asset1": {
+      "direct/P0": {
+        "bricks": 8,
+        "rounds": 3,
+        "median_initial_ratio": 1.0,
+        "median_cumulative_ratio": 1.0,
+        "median_cumulative_s": 1.80122919,
+        "max_paused_bytes_one_brick": 0,
+        "max_reserved_bytes_one_brick": 0,
+        "max_retained_contexts_one_brick": 0,
+        "decoded_frame_visits_by_round": {
+          "0": 512,
+          "1": 512,
+          "2": 512
+        },
+        "required_frame_visits_per_round": 512,
+        "max_channel_error": 0,
+        "psnr_db": null
+      },
+      "prepared_restart/P1": {
+        "bricks": 8,
+        "rounds": 3,
+        "median_initial_ratio": 0.531006820877141,
+        "median_cumulative_ratio": 1.5030032452449873,
+        "median_cumulative_s": 2.707253318,
+        "max_paused_bytes_one_brick": 0,
+        "max_reserved_bytes_one_brick": 0,
+        "max_retained_contexts_one_brick": 0,
+        "decoded_frame_visits_by_round": {
+          "0": 768,
+          "1": 768,
+          "2": 768
+        },
+        "required_frame_visits_per_round": 512,
+        "max_channel_error": 252,
+        "psnr_db": 15.482485183872441
+      },
+      "prepared_restart/P2": {
+        "bricks": 8,
+        "rounds": 3,
+        "median_initial_ratio": 0.3837305912192107,
+        "median_cumulative_ratio": 1.3506110929725716,
+        "median_cumulative_s": 2.432760125,
+        "max_paused_bytes_one_brick": 0,
+        "max_reserved_bytes_one_brick": 0,
+        "max_retained_contexts_one_brick": 0,
+        "decoded_frame_visits_by_round": {
+          "0": 688,
+          "1": 688,
+          "2": 688
+        },
+        "required_frame_visits_per_round": 512,
+        "max_channel_error": 251,
+        "psnr_db": 14.519668231771783
+      },
+      "priority_8m/P1": {
+        "bricks": 8,
+        "rounds": 3,
+        "median_initial_ratio": 0.5324505219162587,
+        "median_cumulative_ratio": 1.0096610821339775,
+        "median_cumulative_s": 1.817416614,
+        "max_paused_bytes_one_brick": 1055400,
+        "max_reserved_bytes_one_brick": 5275648,
+        "max_retained_contexts_one_brick": 1,
+        "decoded_frame_visits_by_round": {
+          "0": 512,
+          "1": 512,
+          "2": 512
+        },
+        "required_frame_visits_per_round": 512,
+        "max_channel_error": 252,
+        "psnr_db": 15.482485183872441
+      },
+      "priority_8m/P2": {
+        "bricks": 8,
+        "rounds": 3,
+        "median_initial_ratio": 0.3853223279177763,
+        "median_cumulative_ratio": 1.0054031689317162,
+        "median_cumulative_s": 1.817478012,
+        "max_paused_bytes_one_brick": 1055400,
+        "max_reserved_bytes_one_brick": 5275648,
+        "max_retained_contexts_one_brick": 1,
+        "decoded_frame_visits_by_round": {
+          "0": 512,
+          "1": 512,
+          "2": 512
+        },
+        "required_frame_visits_per_round": 512,
+        "max_channel_error": 251,
+        "psnr_db": 14.519668231771783
+      },
+      "restart/P1": {
+        "bricks": 8,
+        "rounds": 3,
+        "median_initial_ratio": 0.5476414262457174,
+        "median_cumulative_ratio": 1.5360057955756314,
+        "median_cumulative_s": 2.766698475,
+        "max_paused_bytes_one_brick": 0,
+        "max_reserved_bytes_one_brick": 0,
+        "max_retained_contexts_one_brick": 0,
+        "decoded_frame_visits_by_round": {
+          "0": 768,
+          "1": 768,
+          "2": 768
+        },
+        "required_frame_visits_per_round": 512,
+        "max_channel_error": 252,
+        "psnr_db": 15.482485183872441
+      },
+      "restart/P2": {
+        "bricks": 8,
+        "rounds": 3,
+        "median_initial_ratio": 0.3973895675245178,
+        "median_cumulative_ratio": 1.3813377696816027,
+        "median_cumulative_s": 2.488105912,
+        "max_paused_bytes_one_brick": 0,
+        "max_reserved_bytes_one_brick": 0,
+        "max_retained_contexts_one_brick": 0,
+        "decoded_frame_visits_by_round": {
+          "0": 688,
+          "1": 688,
+          "2": 688
+        },
+        "required_frame_visits_per_round": 512,
+        "max_channel_error": 251,
+        "psnr_db": 14.519668231771783
+      },
+      "resume_128m/P1": {
+        "bricks": 8,
+        "rounds": 3,
+        "median_initial_ratio": 0.5358888504355184,
+        "median_cumulative_ratio": 1.006133172869578,
+        "median_cumulative_s": 1.81227644,
+        "max_paused_bytes_one_brick": 1055400,
+        "max_reserved_bytes_one_brick": 5275648,
+        "max_retained_contexts_one_brick": 1,
+        "decoded_frame_visits_by_round": {
+          "0": 512,
+          "1": 512,
+          "2": 512
+        },
+        "required_frame_visits_per_round": 512,
+        "max_channel_error": 252,
+        "psnr_db": 15.482485183872441
+      },
+      "resume_128m/P2": {
+        "bricks": 8,
+        "rounds": 3,
+        "median_initial_ratio": 0.384482425797029,
+        "median_cumulative_ratio": 1.0054773651541813,
+        "median_cumulative_s": 1.81109518,
+        "max_paused_bytes_one_brick": 1055400,
+        "max_reserved_bytes_one_brick": 5275648,
+        "max_retained_contexts_one_brick": 1,
+        "decoded_frame_visits_by_round": {
+          "0": 512,
+          "1": 512,
+          "2": 512
+        },
+        "required_frame_visits_per_round": 512,
+        "max_channel_error": 251,
+        "psnr_db": 14.519668231771783
+      },
+      "resume_8m/P1": {
+        "bricks": 8,
+        "rounds": 3,
+        "median_initial_ratio": 0.5330025472450528,
+        "median_cumulative_ratio": 1.0035441606842206,
+        "median_cumulative_s": 1.809676613,
+        "max_paused_bytes_one_brick": 1055400,
+        "max_reserved_bytes_one_brick": 5275648,
+        "max_retained_contexts_one_brick": 1,
+        "decoded_frame_visits_by_round": {
+          "0": 512,
+          "1": 512,
+          "2": 512
+        },
+        "required_frame_visits_per_round": 512,
+        "max_channel_error": 252,
+        "psnr_db": 15.482485183872441
+      },
+      "resume_8m/P2": {
+        "bricks": 8,
+        "rounds": 3,
+        "median_initial_ratio": 0.38758604843664785,
+        "median_cumulative_ratio": 1.0048023239063764,
+        "median_cumulative_s": 1.811030222,
+        "max_paused_bytes_one_brick": 1055400,
+        "max_reserved_bytes_one_brick": 5275648,
+        "max_retained_contexts_one_brick": 1,
+        "decoded_frame_visits_by_round": {
+          "0": 512,
+          "1": 512,
+          "2": 512
+        },
+        "required_frame_visits_per_round": 512,
+        "max_channel_error": 251,
+        "psnr_db": 14.519668231771783
+      }
+    },
+    "asset2": {
+      "direct/P0": {
+        "bricks": 9,
+        "rounds": 3,
+        "median_initial_ratio": 1.0,
+        "median_cumulative_ratio": 1.0,
+        "median_cumulative_s": 0.726387578,
+        "max_paused_bytes_one_brick": 0,
+        "max_reserved_bytes_one_brick": 0,
+        "max_retained_contexts_one_brick": 0,
+        "decoded_frame_visits_by_round": {
+          "0": 576,
+          "1": 576,
+          "2": 576
+        },
+        "required_frame_visits_per_round": 576,
+        "max_channel_error": 0,
+        "psnr_db": null
+      },
+      "prepared_restart/P1": {
+        "bricks": 9,
+        "rounds": 3,
+        "median_initial_ratio": 0.5430985792183679,
+        "median_cumulative_ratio": 1.4873479723764373,
+        "median_cumulative_s": 1.049061553,
+        "max_paused_bytes_one_brick": 0,
+        "max_reserved_bytes_one_brick": 0,
+        "max_retained_contexts_one_brick": 0,
+        "decoded_frame_visits_by_round": {
+          "0": 864,
+          "1": 864,
+          "2": 864
+        },
+        "required_frame_visits_per_round": 576,
+        "max_channel_error": 253,
+        "psnr_db": 17.58360072551968
+      },
+      "prepared_restart/P2": {
+        "bricks": 9,
+        "rounds": 3,
+        "median_initial_ratio": 0.37639013652508396,
+        "median_cumulative_ratio": 1.3315187247579758,
+        "median_cumulative_s": 0.938230015,
+        "max_paused_bytes_one_brick": 0,
+        "max_reserved_bytes_one_brick": 0,
+        "max_retained_contexts_one_brick": 0,
+        "decoded_frame_visits_by_round": {
+          "0": 774,
+          "1": 774,
+          "2": 774
+        },
+        "required_frame_visits_per_round": 576,
+        "max_channel_error": 255,
+        "psnr_db": 14.829338232742003
+      },
+      "priority_8m/P1": {
+        "bricks": 9,
+        "rounds": 3,
+        "median_initial_ratio": 0.5415767895394953,
+        "median_cumulative_ratio": 1.006046730790756,
+        "median_cumulative_s": 0.730745659,
+        "max_paused_bytes_one_brick": 1055400,
+        "max_reserved_bytes_one_brick": 5275648,
+        "max_retained_contexts_one_brick": 1,
+        "decoded_frame_visits_by_round": {
+          "0": 576,
+          "1": 576,
+          "2": 576
+        },
+        "required_frame_visits_per_round": 576,
+        "max_channel_error": 253,
+        "psnr_db": 17.58360072551968
+      },
+      "priority_8m/P2": {
+        "bricks": 9,
+        "rounds": 3,
+        "median_initial_ratio": 0.38272265666135163,
+        "median_cumulative_ratio": 1.0087325211575235,
+        "median_cumulative_s": 0.733296113,
+        "max_paused_bytes_one_brick": 1055400,
+        "max_reserved_bytes_one_brick": 5275648,
+        "max_retained_contexts_one_brick": 1,
+        "decoded_frame_visits_by_round": {
+          "0": 576,
+          "1": 576,
+          "2": 576
+        },
+        "required_frame_visits_per_round": 576,
+        "max_channel_error": 255,
+        "psnr_db": 14.829338232742003
+      },
+      "restart/P1": {
+        "bricks": 9,
+        "rounds": 3,
+        "median_initial_ratio": 0.5492399206246416,
+        "median_cumulative_ratio": 1.5394613590669475,
+        "median_cumulative_s": 1.084752942,
+        "max_paused_bytes_one_brick": 0,
+        "max_reserved_bytes_one_brick": 0,
+        "max_retained_contexts_one_brick": 0,
+        "decoded_frame_visits_by_round": {
+          "0": 864,
+          "1": 864,
+          "2": 864
+        },
+        "required_frame_visits_per_round": 576,
+        "max_channel_error": 253,
+        "psnr_db": 17.58360072551968
+      },
+      "restart/P2": {
+        "bricks": 9,
+        "rounds": 3,
+        "median_initial_ratio": 0.3972851020094356,
+        "median_cumulative_ratio": 1.363102132869956,
+        "median_cumulative_s": 0.981750274,
+        "max_paused_bytes_one_brick": 0,
+        "max_reserved_bytes_one_brick": 0,
+        "max_retained_contexts_one_brick": 0,
+        "decoded_frame_visits_by_round": {
+          "0": 774,
+          "1": 774,
+          "2": 774
+        },
+        "required_frame_visits_per_round": 576,
+        "max_channel_error": 255,
+        "psnr_db": 14.829338232742003
+      },
+      "resume_128m/P1": {
+        "bricks": 9,
+        "rounds": 3,
+        "median_initial_ratio": 0.5464891388877798,
+        "median_cumulative_ratio": 1.0044579624581247,
+        "median_cumulative_s": 0.730188731,
+        "max_paused_bytes_one_brick": 1055400,
+        "max_reserved_bytes_one_brick": 5275648,
+        "max_retained_contexts_one_brick": 1,
+        "decoded_frame_visits_by_round": {
+          "0": 576,
+          "1": 576,
+          "2": 576
+        },
+        "required_frame_visits_per_round": 576,
+        "max_channel_error": 253,
+        "psnr_db": 17.58360072551968
+      },
+      "resume_128m/P2": {
+        "bricks": 9,
+        "rounds": 3,
+        "median_initial_ratio": 0.3815413608298241,
+        "median_cumulative_ratio": 1.0145849300302876,
+        "median_cumulative_s": 0.733235446,
+        "max_paused_bytes_one_brick": 1055400,
+        "max_reserved_bytes_one_brick": 5275648,
+        "max_retained_contexts_one_brick": 1,
+        "decoded_frame_visits_by_round": {
+          "0": 576,
+          "1": 576,
+          "2": 576
+        },
+        "required_frame_visits_per_round": 576,
+        "max_channel_error": 255,
+        "psnr_db": 14.829338232742003
+      },
+      "resume_8m/P1": {
+        "bricks": 9,
+        "rounds": 3,
+        "median_initial_ratio": 0.5399324477701586,
+        "median_cumulative_ratio": 1.0003784985571267,
+        "median_cumulative_s": 0.712587681,
+        "max_paused_bytes_one_brick": 1055400,
+        "max_reserved_bytes_one_brick": 5275648,
+        "max_retained_contexts_one_brick": 1,
+        "decoded_frame_visits_by_round": {
+          "0": 576,
+          "1": 576,
+          "2": 576
+        },
+        "required_frame_visits_per_round": 576,
+        "max_channel_error": 253,
+        "psnr_db": 17.58360072551968
+      },
+      "resume_8m/P2": {
+        "bricks": 9,
+        "rounds": 3,
+        "median_initial_ratio": 0.3823864413606478,
+        "median_cumulative_ratio": 1.005032475334165,
+        "median_cumulative_s": 0.730606372,
+        "max_paused_bytes_one_brick": 1055400,
+        "max_reserved_bytes_one_brick": 5275648,
+        "max_retained_contexts_one_brick": 1,
+        "decoded_frame_visits_by_round": {
+          "0": 576,
+          "1": 576,
+          "2": 576
+        },
+        "required_frame_visits_per_round": 576,
+        "max_channel_error": 255,
+        "psnr_db": 14.829338232742003
+      }
+    }
+  }
+}

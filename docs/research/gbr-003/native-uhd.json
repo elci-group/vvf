@@ -1,0 +1,109 @@
+{
+  "caches": [
+    "L1 Data: 48K",
+    "L1 Instruction: 32K",
+    "L2 Unified: 1280K",
+    "L3 Unified: 12288K"
+  ],
+  "content": "native interview",
+  "cpu": "Intel(R) Core(TM) 5 120U",
+  "discovery_tick0": {
+    "compiled_per_pixel": false,
+    "ns": 4225,
+    "periodic_r1": false,
+    "programme_count": 0,
+    "programmes": [],
+    "r1_bytes": null,
+    "r1_instructions": null,
+    "single_shot": true,
+    "unstructured_pixels": 8294400
+  },
+  "file": {
+    "bytes": 57021128,
+    "frames": 128,
+    "height": 2160,
+    "path": "/home/sal/vvf/target/weft-work/4k-today.vvf",
+    "sha256": "3c323c7fa04163345a7952d6d7a73752d44edcf9ef42f6ca2058b020c7804ba2",
+    "tile_height": 256,
+    "tile_width": 256,
+    "timebase_den": 24,
+    "timebase_num": 1,
+    "uhd_3840x2160": true,
+    "width": 3840,
+    "window_frames": 64
+  },
+  "limits": {
+    "max_file_bytes": 268435456,
+    "max_height": 4096,
+    "max_output_bytes": 268435456,
+    "max_pixels": 16777216,
+    "max_width": 4096,
+    "workers": 1
+  },
+  "live_input": {
+    "ceiling": "absent",
+    "issued": false,
+    "provider_does_not_receive": [
+      "pixels",
+      "pixel digest",
+      "native bricks",
+      "earlier programmes"
+    ],
+    "provider_receives": [
+      "width",
+      "height",
+      "timebase",
+      "tick",
+      "content class interview"
+    ],
+    "tick": 0
+  },
+  "loadavg_end": "1.84 1.75 1.69 2/2207 549208",
+  "loadavg_start": "1.37 1.35 1.63 1/2138 546934",
+  "measurement": {
+    "iterations": 30,
+    "median": "even count: mean of the two central samples",
+    "p95": "nearest rank, N=30 selects sorted index 28",
+    "span_frames": 8,
+    "span_note": "per_frame_from_median_ns divides the span median by the frame count; it is not a per-frame median",
+    "warmup": 3
+  },
+  "method": "TiledDecoder::with_workers(1), serial decode of an existing sealed file",
+  "native_video": true,
+  "one_gate_per_pixel_compile": false,
+  "paid_inference": "suspended; no model call",
+  "phase_d": "not started",
+  "probe": "gbr-003-native-uhd",
+  "production_sandbox": "unchanged; Task::pixels was not consulted",
+  "profile": "release",
+  "rustc": "rustc 1.99.0 (b940084d7 2026-09-28)",
+  "span": {
+    "frames": 8,
+    "iterations": 30,
+    "max_ns": 14988021359,
+    "mean_ns": 14394311665.433332,
+    "median_ns": 14334922312.5,
+    "min_ns": 14186035947,
+    "p95_ns": 14849183741,
+    "per_frame_from_median_ns": 1791865289.0625,
+    "warmup": 3
+  },
+  "status": "experimental, not admitted",
+  "thermal_zone0_millicelsius_end": 82000,
+  "thermal_zone0_millicelsius_start": 64000,
+  "tick0": {
+    "decode": {
+      "iterations": 30,
+      "max_ns": 11707362509,
+      "mean_ns": 11382621263.5,
+      "median_ns": 11355423087.0,
+      "min_ns": 11311596387,
+      "p95_ns": 11459422199,
+      "warmup": 3
+    },
+    "pixel_sha256": "82e5464357754782878bbdc3728667febec77377940320c8cfb8b37530721453",
+    "pixels": 8294400,
+    "tick": 0
+  },
+  "vm_hwm_kib": 423396
+}

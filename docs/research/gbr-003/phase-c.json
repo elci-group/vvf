@@ -1,0 +1,908 @@
+{
+  "caches": [
+    "L1 Data: 48K",
+    "L1 Instruction: 32K",
+    "L2 Unified: 1280K",
+    "L3 Unified: 12288K"
+  ],
+  "cpu": "Intel(R) Core(TM) 5 120U",
+  "discovery": [
+    {
+      "class": "periodic",
+      "executed": true,
+      "height": 1024,
+      "ir2_candidates": [
+        {
+          "at_least_50_percent_smaller": true,
+          "bytes": 155,
+          "discriminating": false,
+          "label": "periodic_field",
+          "ninety_percent_smaller": true,
+          "ops": 1
+        },
+        {
+          "at_least_50_percent_smaller": true,
+          "bytes": 202,
+          "discriminating": true,
+          "label": "ramp_2d+repeat_2d",
+          "ninety_percent_smaller": true,
+          "ops": 2
+        }
+      ],
+      "periodic_r1": true,
+      "planner_has_compact_ir2": true,
+      "r1_bytes": 68568,
+      "r1_covers_frames": 1,
+      "r1_instructions": 1536,
+      "source_frames": 1,
+      "temporal": false,
+      "unstructured_pixels": null,
+      "width": 1024
+    },
+    {
+      "class": "periodic",
+      "executed": true,
+      "height": 2160,
+      "ir2_candidates": [
+        {
+          "at_least_50_percent_smaller": true,
+          "bytes": 155,
+          "discriminating": false,
+          "label": "periodic_field",
+          "ninety_percent_smaller": true,
+          "ops": 1
+        },
+        {
+          "at_least_50_percent_smaller": true,
+          "bytes": 202,
+          "discriminating": true,
+          "label": "ramp_2d+repeat_2d",
+          "ninety_percent_smaller": true,
+          "ops": 2
+        }
+      ],
+      "periodic_r1": true,
+      "planner_has_compact_ir2": true,
+      "r1_bytes": 137943,
+      "r1_covers_frames": 1,
+      "r1_instructions": 3184,
+      "source_frames": 1,
+      "temporal": false,
+      "unstructured_pixels": null,
+      "width": 3840
+    },
+    {
+      "class": "periodic",
+      "executed": false,
+      "height": 2048,
+      "ir2_candidates": [
+        {
+          "at_least_50_percent_smaller": true,
+          "bytes": 155,
+          "discriminating": false,
+          "label": "periodic_field",
+          "ninety_percent_smaller": true,
+          "ops": 1
+        },
+        {
+          "at_least_50_percent_smaller": true,
+          "bytes": 202,
+          "discriminating": true,
+          "label": "ramp_2d+repeat_2d",
+          "ninety_percent_smaller": true,
+          "ops": 2
+        }
+      ],
+      "note": "JSON size only; execution is in the timed section",
+      "r1_bytes": 122313,
+      "width": 2048
+    },
+    {
+      "class": "periodic",
+      "executed": false,
+      "height": 4096,
+      "ir2_candidates": [
+        {
+          "at_least_50_percent_smaller": true,
+          "bytes": 155,
+          "discriminating": false,
+          "label": "periodic_field",
+          "ninety_percent_smaller": true,
+          "ops": 1
+        },
+        {
+          "at_least_50_percent_smaller": true,
+          "bytes": 202,
+          "discriminating": true,
+          "label": "ramp_2d+repeat_2d",
+          "ninety_percent_smaller": true,
+          "ops": 2
+        }
+      ],
+      "note": "JSON size only; execution is in the timed section",
+      "r1_bytes": 219271,
+      "width": 4096
+    },
+    {
+      "class": "constant",
+      "executed": true,
+      "height": 256,
+      "ir2_candidates": [
+        {
+          "at_least_50_percent_smaller": false,
+          "bytes": 121,
+          "discriminating": true,
+          "label": "affine_field",
+          "ninety_percent_smaller": false,
+          "ops": 1
+        }
+      ],
+      "periodic_r1": false,
+      "planner_has_compact_ir2": true,
+      "r1_bytes": 151,
+      "r1_covers_frames": 1,
+      "r1_instructions": 1,
+      "source_frames": 1,
+      "temporal": false,
+      "unstructured_pixels": null,
+      "width": 256
+    },
+    {
+      "class": "affine",
+      "executed": true,
+      "height": 256,
+      "ir2_candidates": [
+        {
+          "at_least_50_percent_smaller": true,
+          "bytes": 118,
+          "discriminating": true,
+          "label": "affine_field",
+          "ninety_percent_smaller": true,
+          "ops": 1
+        }
+      ],
+      "periodic_r1": false,
+      "planner_has_compact_ir2": true,
+      "r1_bytes": 15098,
+      "r1_covers_frames": 1,
+      "r1_instructions": 256,
+      "source_frames": 1,
+      "temporal": false,
+      "unstructured_pixels": null,
+      "width": 256
+    },
+    {
+      "class": "split",
+      "executed": true,
+      "height": 256,
+      "ir2_candidates": [
+        {
+          "at_least_50_percent_smaller": true,
+          "bytes": 255,
+          "discriminating": true,
+          "label": "ramp_2d+ramp_2d",
+          "ninety_percent_smaller": true,
+          "ops": 2
+        },
+        {
+          "at_least_50_percent_smaller": false,
+          "bytes": 7175,
+          "discriminating": true,
+          "label": "patch+repeat_2d",
+          "ninety_percent_smaller": false,
+          "ops": 2
+        }
+      ],
+      "periodic_r1": false,
+      "planner_has_compact_ir2": true,
+      "r1_bytes": 9363,
+      "r1_covers_frames": 1,
+      "r1_instructions": 257,
+      "source_frames": 1,
+      "temporal": false,
+      "unstructured_pixels": null,
+      "width": 256
+    },
+    {
+      "class": "sparse",
+      "executed": true,
+      "height": 64,
+      "ir2_candidates": [
+        {
+          "at_least_50_percent_smaller": true,
+          "bytes": 229,
+          "discriminating": true,
+          "label": "affine_field+patch",
+          "ninety_percent_smaller": true,
+          "ops": 2
+        }
+      ],
+      "periodic_r1": false,
+      "planner_has_compact_ir2": true,
+      "r1_bytes": 4026,
+      "r1_covers_frames": 1,
+      "r1_instructions": 70,
+      "source_frames": 1,
+      "temporal": false,
+      "unstructured_pixels": null,
+      "width": 64
+    },
+    {
+      "class": "repeated_row",
+      "executed": true,
+      "height": 64,
+      "ir2_candidates": [
+        {
+          "at_least_50_percent_smaller": true,
+          "bytes": 269,
+          "discriminating": true,
+          "label": "patch+repeat+repeat_2d",
+          "ninety_percent_smaller": true,
+          "ops": 3
+        }
+      ],
+      "periodic_r1": false,
+      "planner_has_compact_ir2": true,
+      "r1_bytes": 4803,
+      "r1_covers_frames": 1,
+      "r1_instructions": 127,
+      "source_frames": 1,
+      "temporal": false,
+      "unstructured_pixels": null,
+      "width": 64
+    },
+    {
+      "class": "noise",
+      "executed": true,
+      "height": 16,
+      "ir2_candidates": [],
+      "periodic_r1": false,
+      "planner_has_compact_ir2": false,
+      "r1_bytes": 11002,
+      "r1_covers_frames": 1,
+      "r1_instructions": 256,
+      "source_frames": 1,
+      "temporal": false,
+      "unstructured_pixels": null,
+      "width": 16
+    },
+    {
+      "class": "noise",
+      "executed": true,
+      "height": 52,
+      "ir2_candidates": [],
+      "periodic_r1": false,
+      "planner_has_compact_ir2": false,
+      "r1_bytes": null,
+      "r1_covers_frames": 1,
+      "r1_instructions": null,
+      "source_frames": 1,
+      "temporal": false,
+      "unstructured_pixels": 4160,
+      "width": 80
+    },
+    {
+      "class": "temporal_periodic",
+      "executed": true,
+      "height": 64,
+      "ir2_candidates": [
+        {
+          "at_least_50_percent_smaller": true,
+          "bytes": 159,
+          "discriminating": true,
+          "label": "affine_field+temporal_copy",
+          "ninety_percent_smaller": true,
+          "ops": 2
+        },
+        {
+          "at_least_50_percent_smaller": true,
+          "bytes": 191,
+          "discriminating": false,
+          "label": "periodic_field+temporal_copy",
+          "ninety_percent_smaller": true,
+          "ops": 2
+        }
+      ],
+      "periodic_r1": true,
+      "planner_has_compact_ir2": true,
+      "r1_bytes": 3935,
+      "r1_covers_frames": 1,
+      "r1_instructions": 64,
+      "source_frames": 2,
+      "temporal": true,
+      "unstructured_pixels": null,
+      "width": 64
+    }
+  ],
+  "execute": [
+    {
+      "class": "periodic",
+      "height": 1024,
+      "periodic_field": {
+        "note": "non-discriminating single opcode",
+        "programme": {
+          "at_least_50_percent_smaller": true,
+          "bytes": 155,
+          "discriminating": false,
+          "label": "periodic_field",
+          "ninety_percent_smaller": true,
+          "ops": 1
+        },
+        "time": {
+          "iterations": 30,
+          "max_ns": 6144097,
+          "mean_ns": 6021734.066666666,
+          "median_ns": 6014157.5,
+          "min_ns": 5952259,
+          "p95_ns": 6127050,
+          "warmup": 3
+        }
+      },
+      "r1": {
+        "iterations": 30,
+        "max_ns": 245101,
+        "mean_ns": 215214.96666666667,
+        "median_ns": 215135.0,
+        "min_ns": 200426,
+        "p95_ns": 236379,
+        "warmup": 3
+      },
+      "r1_bytes": 68568,
+      "tile": {
+        "note": "discriminating ramp of the 256 tile plus repeat_2d when the frame is larger",
+        "programme": {
+          "at_least_50_percent_smaller": true,
+          "bytes": 202,
+          "discriminating": true,
+          "label": "ramp_2d+repeat_2d",
+          "ninety_percent_smaller": true,
+          "ops": 2
+        },
+        "time": {
+          "iterations": 30,
+          "max_ns": 799458,
+          "mean_ns": 790491.2,
+          "median_ns": 790677.5,
+          "min_ns": 782832,
+          "p95_ns": 795391,
+          "warmup": 3
+        }
+      },
+      "width": 1024
+    },
+    {
+      "class": "periodic",
+      "height": 2048,
+      "periodic_field": {
+        "note": "non-discriminating single opcode",
+        "programme": {
+          "at_least_50_percent_smaller": true,
+          "bytes": 155,
+          "discriminating": false,
+          "label": "periodic_field",
+          "ninety_percent_smaller": true,
+          "ops": 1
+        },
+        "time": {
+          "iterations": 30,
+          "max_ns": 28953938,
+          "mean_ns": 25014510.133333333,
+          "median_ns": 24788725.0,
+          "min_ns": 24477535,
+          "p95_ns": 25823904,
+          "warmup": 3
+        }
+      },
+      "r1": {
+        "iterations": 30,
+        "max_ns": 984291,
+        "mean_ns": 782361.2,
+        "median_ns": 762776.0,
+        "min_ns": 716716,
+        "p95_ns": 891504,
+        "warmup": 3
+      },
+      "r1_bytes": 122313,
+      "tile": {
+        "note": "discriminating ramp of the 256 tile plus repeat_2d when the frame is larger",
+        "programme": {
+          "at_least_50_percent_smaller": true,
+          "bytes": 202,
+          "discriminating": true,
+          "label": "ramp_2d+repeat_2d",
+          "ninety_percent_smaller": true,
+          "ops": 2
+        },
+        "time": {
+          "iterations": 30,
+          "max_ns": 4185929,
+          "mean_ns": 3501540.7666666666,
+          "median_ns": 3425223.0,
+          "min_ns": 3169734,
+          "p95_ns": 3930671,
+          "warmup": 3
+        }
+      },
+      "width": 2048
+    },
+    {
+      "class": "periodic",
+      "height": 2160,
+      "periodic_field": {
+        "note": "non-discriminating single opcode",
+        "programme": {
+          "at_least_50_percent_smaller": true,
+          "bytes": 155,
+          "discriminating": false,
+          "label": "periodic_field",
+          "ninety_percent_smaller": true,
+          "ops": 1
+        },
+        "time": {
+          "iterations": 30,
+          "max_ns": 66637611,
+          "mean_ns": 50900820.5,
+          "median_ns": 49734219.5,
+          "min_ns": 49109788,
+          "p95_ns": 65613146,
+          "warmup": 3
+        }
+      },
+      "r1": {
+        "iterations": 30,
+        "max_ns": 2043015,
+        "mean_ns": 1877836.7666666666,
+        "median_ns": 1861679.5,
+        "min_ns": 1767676,
+        "p95_ns": 2035121,
+        "warmup": 3
+      },
+      "r1_bytes": 137943,
+      "tile": {
+        "note": "discriminating ramp of the 256 tile plus repeat_2d when the frame is larger",
+        "programme": {
+          "at_least_50_percent_smaller": true,
+          "bytes": 202,
+          "discriminating": true,
+          "label": "ramp_2d+repeat_2d",
+          "ninety_percent_smaller": true,
+          "ops": 2
+        },
+        "time": {
+          "iterations": 30,
+          "max_ns": 8605986,
+          "mean_ns": 7914819.9,
+          "median_ns": 7840267.0,
+          "min_ns": 7607141,
+          "p95_ns": 8564489,
+          "warmup": 3
+        }
+      },
+      "width": 3840
+    },
+    {
+      "class": "periodic",
+      "height": 4096,
+      "periodic_field": {
+        "note": "non-discriminating single opcode",
+        "programme": {
+          "at_least_50_percent_smaller": true,
+          "bytes": 155,
+          "discriminating": false,
+          "label": "periodic_field",
+          "ninety_percent_smaller": true,
+          "ops": 1
+        },
+        "time": {
+          "iterations": 30,
+          "max_ns": 123730723,
+          "mean_ns": 110712888.76666667,
+          "median_ns": 109234426.0,
+          "min_ns": 107798259,
+          "p95_ns": 122504415,
+          "warmup": 3
+        }
+      },
+      "r1": {
+        "iterations": 30,
+        "max_ns": 16108209,
+        "mean_ns": 14959832.9,
+        "median_ns": 14964907.0,
+        "min_ns": 14442609,
+        "p95_ns": 15422230,
+        "warmup": 3
+      },
+      "r1_bytes": 219271,
+      "tile": {
+        "note": "discriminating ramp of the 256 tile plus repeat_2d when the frame is larger",
+        "programme": {
+          "at_least_50_percent_smaller": true,
+          "bytes": 202,
+          "discriminating": true,
+          "label": "ramp_2d+repeat_2d",
+          "ninety_percent_smaller": true,
+          "ops": 2
+        },
+        "time": {
+          "iterations": 30,
+          "max_ns": 25756015,
+          "mean_ns": 23700842.866666667,
+          "median_ns": 23573091.5,
+          "min_ns": 23114831,
+          "p95_ns": 24562824,
+          "warmup": 3
+        }
+      },
+      "width": 4096
+    },
+    {
+      "class": "affine_constant",
+      "height": 1024,
+      "note": "steps are zero; a unit step overflows u8 before either axis reaches 1024",
+      "programme": {
+        "at_least_50_percent_smaller": false,
+        "bytes": 120,
+        "discriminating": true,
+        "label": "affine_field",
+        "ninety_percent_smaller": false,
+        "ops": 1
+      },
+      "time": {
+        "iterations": 30,
+        "max_ns": 4152600,
+        "mean_ns": 4058948.1333333333,
+        "median_ns": 4048168.5,
+        "min_ns": 4037731,
+        "p95_ns": 4122694,
+        "warmup": 3
+      },
+      "width": 1024
+    },
+    {
+      "class": "affine_constant",
+      "height": 4096,
+      "note": "steps are zero; a unit step overflows u8 before either axis reaches 1024",
+      "programme": {
+        "at_least_50_percent_smaller": false,
+        "bytes": 120,
+        "discriminating": true,
+        "label": "affine_field",
+        "ninety_percent_smaller": false,
+        "ops": 1
+      },
+      "time": {
+        "iterations": 30,
+        "max_ns": 88220228,
+        "mean_ns": 78548266.7,
+        "median_ns": 77579104.5,
+        "min_ns": 76490903,
+        "p95_ns": 87423291,
+        "warmup": 3
+      },
+      "width": 4096
+    }
+  ],
+  "gate_g3": "open",
+  "hypothesis_h6": "not supported; no generative programme was compared with the planner",
+  "ir2_acceptance": "parse_candidate rejects IR2 JSON",
+  "measurement": {
+    "iterations": 30,
+    "median": "even count: mean of the two central samples",
+    "p95": "nearest rank, N=30 selects sorted index 28",
+    "warmup": 3
+  },
+  "native": [
+    {
+      "class": "periodic",
+      "content": "synthetic",
+      "decode": {
+        "iterations": 30,
+        "max_ns": 23515,
+        "mean_ns": 15870.466666666667,
+        "median_ns": 15570.5,
+        "min_ns": 15349,
+        "p95_ns": 17171,
+        "warmup": 3
+      },
+      "file_bytes": 99,
+      "file_bytes_note": "encode_coded, which may re-plan; single call",
+      "gates": 4096,
+      "height": 64,
+      "ir2_candidates": [
+        {
+          "at_least_50_percent_smaller": true,
+          "bytes": 119,
+          "discriminating": true,
+          "label": "affine_field",
+          "ninety_percent_smaller": true,
+          "ops": 1
+        },
+        {
+          "at_least_50_percent_smaller": true,
+          "bytes": 151,
+          "discriminating": false,
+          "label": "periodic_field",
+          "ninety_percent_smaller": true,
+          "ops": 1
+        }
+      ],
+      "native_video": false,
+      "one_gate_per_pixel": true,
+      "pixels": 4096,
+      "plan_is_single_shot": true,
+      "plan_ns": 654210,
+      "programme_bytes": 127,
+      "r1_bytes": 3935,
+      "r1_instructions": 64,
+      "samples_bytes": 99,
+      "width": 64
+    },
+    {
+      "class": "constant",
+      "content": "synthetic",
+      "decode": {
+        "iterations": 30,
+        "max_ns": 21059,
+        "mean_ns": 15921.5,
+        "median_ns": 15645.0,
+        "min_ns": 15480,
+        "p95_ns": 18569,
+        "warmup": 3
+      },
+      "file_bytes": 86,
+      "file_bytes_note": "encode_coded, which may re-plan; single call",
+      "gates": 4096,
+      "height": 64,
+      "ir2_candidates": [
+        {
+          "at_least_50_percent_smaller": false,
+          "bytes": 119,
+          "discriminating": true,
+          "label": "affine_field",
+          "ninety_percent_smaller": false,
+          "ops": 1
+        }
+      ],
+      "native_video": false,
+      "one_gate_per_pixel": true,
+      "pixels": 4096,
+      "plan_is_single_shot": true,
+      "plan_ns": 333087,
+      "programme_bytes": 86,
+      "r1_bytes": 146,
+      "r1_instructions": 1,
+      "samples_bytes": 96,
+      "width": 64
+    },
+    {
+      "class": "split",
+      "content": "synthetic",
+      "decode": {
+        "iterations": 30,
+        "max_ns": 17358,
+        "mean_ns": 15297.8,
+        "median_ns": 15223.0,
+        "min_ns": 15057,
+        "p95_ns": 15454,
+        "warmup": 3
+      },
+      "file_bytes": 95,
+      "file_bytes_note": "encode_coded, which may re-plan; single call",
+      "gates": 4096,
+      "height": 64,
+      "ir2_candidates": [
+        {
+          "at_least_50_percent_smaller": true,
+          "bytes": 248,
+          "discriminating": true,
+          "label": "ramp_2d+ramp_2d",
+          "ninety_percent_smaller": false,
+          "ops": 2
+        },
+        {
+          "at_least_50_percent_smaller": false,
+          "bytes": 1832,
+          "discriminating": true,
+          "label": "patch+repeat_2d",
+          "ninety_percent_smaller": false,
+          "ops": 2
+        }
+      ],
+      "native_video": false,
+      "one_gate_per_pixel": true,
+      "pixels": 4096,
+      "plan_is_single_shot": true,
+      "plan_ns": 340952,
+      "programme_bytes": 100,
+      "r1_bytes": 2382,
+      "r1_instructions": 65,
+      "samples_bytes": 95,
+      "width": 64
+    },
+    {
+      "class": "noise",
+      "content": "synthetic",
+      "decode": {
+        "iterations": 30,
+        "max_ns": 15835,
+        "mean_ns": 15601.433333333332,
+        "median_ns": 15618.0,
+        "min_ns": 15301,
+        "p95_ns": 15821,
+        "warmup": 3
+      },
+      "file_bytes": 9154,
+      "file_bytes_note": "encode_coded, which may re-plan; single call",
+      "gates": 4096,
+      "height": 64,
+      "ir2_candidates": [],
+      "native_video": false,
+      "one_gate_per_pixel": true,
+      "pixels": 4096,
+      "plan_is_single_shot": true,
+      "plan_ns": 334242,
+      "programme_bytes": 9154,
+      "r1_bytes": 175744,
+      "r1_instructions": 4096,
+      "samples_bytes": 10442,
+      "width": 64
+    },
+    {
+      "class": "affine",
+      "content": "synthetic",
+      "decode": {
+        "iterations": 30,
+        "max_ns": 24714,
+        "mean_ns": 15928.0,
+        "median_ns": 15666.0,
+        "min_ns": 15415,
+        "p95_ns": 15839,
+        "warmup": 3
+      },
+      "file_bytes": 106,
+      "file_bytes_note": "encode_coded, which may re-plan; single call",
+      "gates": 4096,
+      "height": 64,
+      "ir2_candidates": [
+        {
+          "at_least_50_percent_smaller": true,
+          "bytes": 116,
+          "discriminating": true,
+          "label": "affine_field",
+          "ninety_percent_smaller": true,
+          "ops": 1
+        }
+      ],
+      "native_video": false,
+      "one_gate_per_pixel": true,
+      "pixels": 4096,
+      "plan_is_single_shot": true,
+      "plan_ns": 329430,
+      "programme_bytes": 121,
+      "r1_bytes": 3738,
+      "r1_instructions": 64,
+      "samples_bytes": 106,
+      "width": 64
+    },
+    {
+      "class": "periodic",
+      "content": "synthetic",
+      "decode": {
+        "iterations": 30,
+        "max_ns": 279117,
+        "mean_ns": 261528.5,
+        "median_ns": 256952.5,
+        "min_ns": 248800,
+        "p95_ns": 276493,
+        "warmup": 3
+      },
+      "file_bytes": 385,
+      "file_bytes_note": "encode_coded, which may re-plan; single call",
+      "gates": 65536,
+      "height": 256,
+      "ir2_candidates": [
+        {
+          "at_least_50_percent_smaller": true,
+          "bytes": 121,
+          "discriminating": true,
+          "label": "affine_field",
+          "ninety_percent_smaller": true,
+          "ops": 1
+        },
+        {
+          "at_least_50_percent_smaller": true,
+          "bytes": 153,
+          "discriminating": false,
+          "label": "periodic_field",
+          "ninety_percent_smaller": true,
+          "ops": 1
+        }
+      ],
+      "native_video": false,
+      "one_gate_per_pixel": true,
+      "pixels": 65536,
+      "plan_is_single_shot": true,
+      "plan_ns": 5434148,
+      "programme_bytes": 440,
+      "r1_bytes": 15871,
+      "r1_instructions": 256,
+      "samples_bytes": 385,
+      "width": 256
+    },
+    {
+      "class": "constant",
+      "content": "synthetic",
+      "decode": {
+        "iterations": 30,
+        "max_ns": 294923,
+        "mean_ns": 255314.03333333333,
+        "median_ns": 252362.0,
+        "min_ns": 241534,
+        "p95_ns": 277895,
+        "warmup": 3
+      },
+      "file_bytes": 380,
+      "file_bytes_note": "encode_coded, which may re-plan; single call",
+      "gates": 65536,
+      "height": 256,
+      "ir2_candidates": [
+        {
+          "at_least_50_percent_smaller": false,
+          "bytes": 121,
+          "discriminating": true,
+          "label": "affine_field",
+          "ninety_percent_smaller": false,
+          "ops": 1
+        }
+      ],
+      "native_video": false,
+      "one_gate_per_pixel": true,
+      "pixels": 65536,
+      "plan_is_single_shot": true,
+      "plan_ns": 5544636,
+      "programme_bytes": 405,
+      "r1_bytes": 151,
+      "r1_instructions": 1,
+      "samples_bytes": 380,
+      "width": 256
+    },
+    {
+      "class": "noise",
+      "content": "synthetic",
+      "decode": {
+        "iterations": 30,
+        "max_ns": 797170,
+        "mean_ns": 344314.1666666667,
+        "median_ns": 282614.0,
+        "min_ns": 249631,
+        "p95_ns": 690473,
+        "warmup": 3
+      },
+      "file_bytes": 135458,
+      "file_bytes_note": "encode_coded, which may re-plan; single call",
+      "gates": 65536,
+      "height": 256,
+      "ir2_candidates": [],
+      "native_video": false,
+      "one_gate_per_pixel": true,
+      "pixels": 65536,
+      "plan_is_single_shot": true,
+      "plan_ns": 5375144,
+      "programme_bytes": 135458,
+      "r1_bytes": null,
+      "r1_instructions": null,
+      "samples_bytes": 160108,
+      "width": 256
+    }
+  ],
+  "paid_inference": "suspended; no model call",
+  "phase_a_execution_baseline": "retained; execute samples below are an IR comparison",
+  "probe": "gbr-003-phase-c",
+  "production_sandbox": "unchanged; Task::pixels still refuses a frame above 1024",
+  "profile": "release",
+  "status": "experimental, not admitted",
+  "suspension_condition_4": "open; native video was not measured",
+  "thermal_zone0_millicelsius_end": 74000,
+  "thermal_zone0_millicelsius_start": 70000,
+  "verification": "V2 canonical decode, unchanged"
+}

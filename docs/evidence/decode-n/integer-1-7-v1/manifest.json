@@ -1,0 +1,219 @@
+{
+  "schema": "vvf.decode-n.measurement/v1",
+  "policy": "suffix-hold-v1",
+  "requested_levels": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "utc": "2026-12-12T10:49:13Z",
+  "revision": "157bebdca57e9c53288b34794452576b4c2ed77f",
+  "binary_sha256": "969725c30a7610f11a44fd03ec169b96b9ebecf1680138793ec81d4c3d457ddd",
+  "source_sha256": {
+    "/home/sal/vvf/tools/decode_n_benchmark.py": "e215ec4ae09cea497e3f802a91cbe0e45bb6239fe0378cc61c31649aa1de56c0",
+    "crates/vvf-container/src/coded.rs": "1e4131b607fad101efe41189591a9d6c4b692af5e09bc5847878534df58a7227",
+    "crates/vvf-container/src/coded/decode_n.rs": "9bcfcb7954ffc1627b8654002c6dc70b3a028dff2fbb60dc53ebc92ec5d618b9",
+    "crates/vvf-container/examples/decode_n_probe.rs": "dc013b6d27cf498c94637d1803abe5cbd6ca3090ff2a3c64ca32b2f42799967e"
+  },
+  "build": "cargo build --release --locked --offline -p vvf-container --example decode_n_probe",
+  "scope": "selected warm bricks; retrieval, checks, reconstruction and output materialisation timed; truth and scoring excluded; no full-playback claim",
+  "cpu": "/proc/thread-self/schedstat scheduled runtime, not energy; unavailable fields blank",
+  "quality": "RGB8 against exact decoded asset; no listening or viewing qualification; PSNR null means exact",
+  "runs": [
+    {
+      "asset": "target/nx/4k-np.vvf",
+      "sha256": "9016409d6062c706aaa86ca4979b11bf24e52af571f6f01afa9476ca71d487d5",
+      "comparators": {},
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/integer-1-7-v1/decode_n_probe",
+        "target/nx/4k-np.vvf",
+        "8",
+        "5",
+        "-",
+        "/home/sal/vvf/docs/evidence/decode-n/integer-1-7-v1/asset0.frames.tsv",
+        "0,1,2,3,4,5,6,7,8"
+      ],
+      "before": {
+        "loadavg": "5.77 4.20 2.31 3/2254 2063185",
+        "memory": [
+          "MemAvailable:    3070600 kB",
+          "SwapFree:        8144380 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 49000,
+          "SENA": 49050,
+          "SEN8": 35050,
+          "SEN3": 47050,
+          "SEN6": 43050,
+          "SEN1": 45050,
+          "SEN4": 52050,
+          "TCPU_PCI": 62000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 42050,
+          "SEN2": 42050,
+          "SEN5": 50050,
+          "x86_pkg_temp": 61000,
+          "TCPU": 61050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "4.37 4.00 2.30 2/2247 2063261",
+        "memory": [
+          "MemAvailable:    3048360 kB",
+          "SwapFree:        8146876 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 50000,
+          "SENA": 50050,
+          "SEN8": 35050,
+          "SEN3": 47050,
+          "SEN6": 43050,
+          "SEN1": 45050,
+          "SEN4": 52050,
+          "TCPU_PCI": 65000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 42050,
+          "SEN2": 42050,
+          "SEN5": 50050,
+          "x86_pkg_temp": 66000,
+          "TCPU": 66050
+        }
+      }
+    },
+    {
+      "asset": "target/nx/iphone-np.vvf",
+      "sha256": "2cd30e1270d2ba9711cc774ba73acdf821cf0ac5269186f85a2e78b33ad6ac83",
+      "comparators": {},
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/integer-1-7-v1/decode_n_probe",
+        "target/nx/iphone-np.vvf",
+        "8",
+        "5",
+        "-",
+        "/home/sal/vvf/docs/evidence/decode-n/integer-1-7-v1/asset1.frames.tsv",
+        "0,1,2,3,4,5,6,7,8"
+      ],
+      "before": {
+        "loadavg": "4.37 4.00 2.30 1/2247 2063261",
+        "memory": [
+          "MemAvailable:    3048364 kB",
+          "SwapFree:        8146876 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 50000,
+          "SENA": 50050,
+          "SEN8": 35050,
+          "SEN3": 47050,
+          "SEN6": 43050,
+          "SEN1": 45050,
+          "SEN4": 52050,
+          "TCPU_PCI": 66000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 42050,
+          "SEN2": 42050,
+          "SEN5": 50050,
+          "x86_pkg_temp": 65000,
+          "TCPU": 65050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "2.49 3.50 2.28 2/2248 2063402",
+        "memory": [
+          "MemAvailable:    3037312 kB",
+          "SwapFree:        8149528 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 51000,
+          "SENA": 51050,
+          "SEN8": 35050,
+          "SEN3": 47050,
+          "SEN6": 43050,
+          "SEN1": 45050,
+          "SEN4": 54050,
+          "TCPU_PCI": 69000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 42050,
+          "SEN2": 43050,
+          "SEN5": 52050,
+          "x86_pkg_temp": 69000,
+          "TCPU": 69050
+        }
+      }
+    },
+    {
+      "asset": "target/nx/4k30-np.vvf",
+      "sha256": "ee4bfa38b60849bb7f2080139128a9794d0ab69310e4f4b08d4454348a53e502",
+      "comparators": {},
+      "argv": [
+        "/home/sal/vvf/docs/evidence/decode-n/integer-1-7-v1/decode_n_probe",
+        "target/nx/4k30-np.vvf",
+        "8",
+        "5",
+        "-",
+        "/home/sal/vvf/docs/evidence/decode-n/integer-1-7-v1/asset2.frames.tsv",
+        "0,1,2,3,4,5,6,7,8"
+      ],
+      "before": {
+        "loadavg": "2.49 3.50 2.28 2/2248 2063402",
+        "memory": [
+          "MemAvailable:    3122740 kB",
+          "SwapFree:        8149528 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 51000,
+          "SENA": 51050,
+          "SEN8": 35050,
+          "SEN3": 47050,
+          "SEN6": 43050,
+          "SEN1": 45050,
+          "SEN4": 54050,
+          "TCPU_PCI": 69000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 42050,
+          "SEN2": 43050,
+          "SEN5": 52050,
+          "x86_pkg_temp": 68000,
+          "TCPU": 68050
+        }
+      },
+      "returncode": 0,
+      "after": {
+        "loadavg": "2.25 3.31 2.27 2/2247 2063459",
+        "memory": [
+          "MemAvailable:    3048308 kB",
+          "SwapFree:        8151020 kB"
+        ],
+        "thermal_millidegrees": {
+          "acpitz": 52000,
+          "SENA": 52050,
+          "SEN8": 36050,
+          "SEN3": 48050,
+          "SEN6": 44050,
+          "SEN1": 45050,
+          "SEN4": 54050,
+          "TCPU_PCI": 69000,
+          "INT3400 Thermal": 20000,
+          "SEN9": 40050,
+          "SEN7": 42050,
+          "SEN2": 43050,
+          "SEN5": 52050,
+          "x86_pkg_temp": 69000,
+          "TCPU": 69050
+        }
+      }
+    }
+  ]
+}

@@ -31,11 +31,24 @@ use vvf_verify::sha256::{hex, Sha256};
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
-    let path = args.get(1).expect("usage: dme_soak FILE.vvf --minutes M [...]").clone();
-    let value = |name: &str| args.iter().position(|a| a == name).and_then(|i| args.get(i + 1)).cloned();
-    let number = |name: &str, default: usize| value(name).map_or(default, |v| v.parse().expect("number"));
+    let path = args
+        .get(1)
+        .expect("usage: dme_soak FILE.vvf --minutes M [...]")
+        .clone();
+    let value = |name: &str| {
+        args.iter()
+            .position(|a| a == name)
+            .and_then(|i| args.get(i + 1))
+            .cloned()
+    };
+    let number =
+        |name: &str, default: usize| value(name).map_or(default, |v| v.parse().expect("number"));
     let minutes = value("--minutes").map_or(30.0, |v| v.parse::<f64>().expect("minutes"));
-    let (workers, ahead, lookahead) = (number("--workers", 8), number("--ahead", 4), number("--lookahead", 2));
+    let (workers, ahead, lookahead) = (
+        number("--workers", 8),
+        number("--ahead", 4),
+        number("--lookahead", 2),
+    );
     let hash_every = number("--hash-every", 10).max(1);
     let expect = value("--expect");
     let envelope_arg = value("--envelope").unwrap_or_else(|| "dynamic".into());
@@ -50,13 +63,16 @@ fn main() {
         max_work: usize::MAX / 4,
         ..Limits::default()
     };
-    let file = TiledFile::open(BufReader::new(File::open(&path).expect("open")), &limits).expect("tiled file");
+    let file = TiledFile::open(BufReader::new(File::open(&path).expect("open")), &limits)
+        .expect("tiled file");
     let plan = file.plan();
     let (num, den) = file.timebase();
     let log: Option<Box<dyn Write + Send>> =
         value("--log").map(|p| Box::new(File::create(p).expect("log")) as Box<dyn Write + Send>);
     let envelope = policy.map(|_| Envelope::new(0));
-    let _governor = policy.zip(envelope.clone()).map(|(policy, envelope)| Governor::start(envelope, policy, log));
+    let _governor = policy
+        .zip(envelope.clone())
+        .map(|(policy, envelope)| Governor::start(envelope, policy, log));
     let mut decoder = TiledDecoder::new(file, limits)
         .expect("decoder")
         .with_workers(workers)
@@ -125,7 +141,10 @@ fn main() {
         );
         pass += 1;
     }
-    println!("# passes={pass} mismatches={mismatches} minutes={:.1}", started.elapsed().as_secs_f64() / 60.0);
+    println!(
+        "# passes={pass} mismatches={mismatches} minutes={:.1}",
+        started.elapsed().as_secs_f64() / 60.0
+    );
     if mismatches > 0 {
         std::process::exit(1);
     }
@@ -134,14 +153,27 @@ fn main() {
 fn status_kib(key: &str) -> u64 {
     std::fs::read_to_string("/proc/self/status")
         .ok()
-        .and_then(|t| t.lines().find_map(|l| l.strip_prefix(key)).and_then(|r| r.trim().trim_end_matches("kB").trim().parse().ok()))
+        .and_then(|t| {
+            t.lines()
+                .find_map(|l| l.strip_prefix(key))
+                .and_then(|r| r.trim().trim_end_matches("kB").trim().parse().ok())
+        })
         .unwrap_or(0)
 }
 
 fn pkg_temp() -> Option<i64> {
-    std::fs::read_dir("/sys/class/thermal").ok()?.flatten().find_map(|zone| {
-        let kind = std::fs::read_to_string(zone.path().join("type")).ok()?;
-        (kind.trim() == "x86_pkg_temp")
-            .then(|| std::fs::read_to_string(zone.path().join("temp")).ok()?.trim().parse::<i64>().ok().map(|t| t / 1000))?
-    })
+    std::fs::read_dir("/sys/class/thermal")
+        .ok()?
+        .flatten()
+        .find_map(|zone| {
+            let kind = std::fs::read_to_string(zone.path().join("type")).ok()?;
+            (kind.trim() == "x86_pkg_temp").then(|| {
+                std::fs::read_to_string(zone.path().join("temp"))
+                    .ok()?
+                    .trim()
+                    .parse::<i64>()
+                    .ok()
+                    .map(|t| t / 1000)
+            })?
+        })
 }

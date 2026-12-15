@@ -1,0 +1,16 @@
+[package]
+name = "vvf-weft"
+description = "WEFT (VVF-WEFT-001): reconstruction IR, reference executor and research CPU executor for VVF field programmes"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+vvf-core = { workspace = true }
+
+[dev-dependencies]
+vvf-decoder = { workspace = true }
+proptest = "1"
+
+[lints]
+workspace = true

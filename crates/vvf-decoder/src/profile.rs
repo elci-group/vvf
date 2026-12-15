@@ -65,9 +65,24 @@ pub fn time<T>(stage: Stage, f: impl FnOnce() -> T) -> T {
     value
 }
 
-/// One line per stage: name, seconds, calls.
+/// Programme bricks reconstructed by frame carry and per frame
+/// (VVF-WEFT-001), counted when profiling is on.
+static PATHS: [AtomicU64; 2] = [const { AtomicU64::new(0) }; 2];
+
+/// Counts one programme brick's reconstruction path when profiling is on.
+pub fn programme_brick(path: crate::SequencePath) {
+    if on() {
+        let slot = match path {
+            crate::SequencePath::Carry => 0,
+            crate::SequencePath::PerFrame => 1,
+        };
+        PATHS[slot].fetch_add(1, Ordering::Relaxed);
+    }
+}
+
+/// One line per stage: name, seconds, calls; then the programme-brick paths.
 pub fn report() -> String {
-    STAGES
+    let mut lines: String = STAGES
         .iter()
         .map(|&(stage, name)| {
             format!(
@@ -76,5 +91,11 @@ pub fn report() -> String {
                 COUNTS[stage as usize].load(Ordering::Relaxed)
             )
         })
-        .collect()
+        .collect();
+    lines.push_str(&format!(
+        "profile programme_bricks carry={} per_frame={}\n",
+        PATHS[0].load(Ordering::Relaxed),
+        PATHS[1].load(Ordering::Relaxed)
+    ));
+    lines
 }

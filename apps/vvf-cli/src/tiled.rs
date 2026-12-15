@@ -12,13 +12,15 @@
 //! bricks in RAM with disk fallback. Consolidation rebuilds each tile's span
 //! timeline while an admitted successor may ingest. Completed span stores are
 //! released after their last consumer; output remains in canonical order.
+#[path = "prepared_afro.rs"]
+mod prepared_afro;
 #[path = "snapshot.rs"]
 mod snapshot;
 #[path = "span_pipeline.rs"]
 mod span_pipeline;
 use super::{
-    hex, io_error, positive_limit, resolve_range, verify_windowed, Held, Ledger, Reference, Sequence, SourceInput,
-    SourceStream, STREAM_BUFFER_BYTES,
+    hex, io_error, positive_limit, resolve_range, verify_windowed, Held, Ledger, Reference,
+    Sequence, SourceInput, SourceStream, STREAM_BUFFER_BYTES,
 };
 use std::fs;
 use std::io::{BufReader, BufWriter, Write};
@@ -31,9 +33,9 @@ use vvf_compiler::tiled::{
 };
 use vvf_compiler::SceneCompileOptions;
 use vvf_container::tiled::{is_tiled, TiledFile, TiledWriter};
+use vvf_core::expenditure::{self, Address, Operation};
 use vvf_core::tiled::{BrickSource, TilePlan};
 use vvf_core::{Error, Limits, Rgb};
-use vvf_core::expenditure::{self, Address, Operation};
 use vvf_decoder::tiled::TiledDecoder;
 
 type FileDecoder = TiledDecoder<TiledFile<BufReader<fs::File>>>;
@@ -476,7 +478,10 @@ fn compile_and_verify_ranked(
         time: started.elapsed(),
     };
     // `--shift-error` (VVF-DMST-001 P1): samples bricks may carry that error.
-    let bound = options.pixels.max_error.max(vvf_container::coded::shift_error());
+    let bound = options
+        .pixels
+        .max_error
+        .max(vvf_container::coded::shift_error());
     let error = verify_brick(&brick, samples, bound, &verify)?;
     Ok((brick, error, measured, compiled))
 }
@@ -634,9 +639,9 @@ where
                     on_tail(1);
                 }
             }
-            let _shadow = shadow.as_ref().map(|context| {
-                context.with_tile(tile).enter()
-            });
+            let _shadow = shadow
+                .as_ref()
+                .map(|context| context.with_tile(tile).enter());
             let compiled = compile(&mut state, tile, &limits);
             let took = begun.elapsed();
             schedule.busy += took;
@@ -673,9 +678,9 @@ where
                 loop {
                     let next = queue.lock().unwrap_or_else(|e| e.into_inner()).recv();
                     let Ok(tile) = next else { break };
-                    let _shadow = shadow.as_ref().map(|context| {
-                        context.with_tile(tile).enter()
-                    });
+                    let _shadow = shadow
+                        .as_ref()
+                        .map(|context| context.with_tile(tile).enter());
                     let begun = Instant::now();
                     // A panicking brick must still report, or the main
                     // thread would wait for it forever.
@@ -943,12 +948,23 @@ fn write_windows<W: Write>(
             return Ok((stats, schedule, index));
         }
         let (start, end) = plan.window(index);
-        let _shadow = expenditure::current().map(|context| context.with_address(Address {
-            phase: 1, frame_start: stream.frames_read(), frames: end - start, tile: None,
-        }).enter());
+        let _shadow = expenditure::current().map(|context| {
+            context
+                .with_address(Address {
+                    phase: 1,
+                    frame_start: stream.frames_read(),
+                    frames: end - start,
+                    tile: None,
+                })
+                .enter()
+        });
         window.resize_with((end - start) as usize, Vec::new);
         for frame in window.iter_mut() {
-            if !expenditure::measure(Operation::SourceRead, Some(info.pixels() as u64 * 3), || stream.read_frame(frame))? {
+            if !expenditure::measure(
+                Operation::SourceRead,
+                Some(info.pixels() as u64 * 3),
+                || stream.read_frame(frame),
+            )? {
                 return Err(Error::Invalid("source length"));
             }
         }
@@ -960,14 +976,16 @@ fn write_windows<W: Write>(
             &|tile| brick_samples(plan.tile(tile).pixels(), window.len()),
             || Ok(()),
             |_: &mut (), tile, brick_limits| {
-                let samples = expenditure::measure(Operation::TileCopy, None, || tile_video(
-                    window,
-                    plan.width,
-                    plan.tile(tile),
-                    info.timebase_num,
-                    info.timebase_den,
-                    &limits,
-                ))?;
+                let samples = expenditure::measure(Operation::TileCopy, None, || {
+                    tile_video(
+                        window,
+                        plan.width,
+                        plan.tile(tile),
+                        info.timebase_num,
+                        info.timebase_den,
+                        &limits,
+                    )
+                })?;
                 match spill {
                     Some(SpillCoder::Samples) if coded => spill_and_verify(&samples, brick_limits),
                     _ => compile_and_verify(&samples, options, coded, brick_limits),
@@ -991,7 +1009,9 @@ fn write_windows<W: Write>(
 fn spill_and_verify(samples: &vvf_core::Video, limits: &Limits) -> Compiled {
     // Exact whatever `--shift-error` sets: pass 2 rebuilds its samples from
     // the spill, so a lossy spill would add its error to the output's.
-    let brick = expenditure::measure(Operation::SpillEncode, None, || vvf_container::coded::encode_samples_exact(samples, limits))?;
+    let brick = expenditure::measure(Operation::SpillEncode, None, || {
+        vvf_container::coded::encode_samples_exact(samples, limits)
+    })?;
     let verify = Limits {
         max_output_bytes: limits.max_output_bytes.saturating_sub(brick.capacity()),
         ..*limits
@@ -1468,23 +1488,26 @@ pub(crate) fn decode(
     afro_device_fps: Option<u32>,
     requested: (Option<u32>, Option<u32>),
     envelope: Option<EnvelopeSettings>,
+    control: Option<vvf_container::coded::decode_n::DecodeN>,
     limits: &Limits,
 ) -> Result<(), Error> {
     let mut decoder = open_decoder(path, limits, workers)?;
+    decoder.source_mut().set_decode_n(control.clone());
     let plan = decoder.plan();
     let (num, den) = decoder.source().timebase();
     let (first, last) = resolve_range(requested, plan.frame_count)?;
-    if afro_device_fps.is_some() && (first, last) != (0, plan.frame_count) {
-        return Err(Error::Invalid("--afro-device-fps decodes whole files"));
-    }
     // The decode windows, cut to the requested frames.
-    let windows: Vec<(u32, u32)> = decode_windows(plan, window)
-        .into_iter()
-        .filter_map(|(start, end)| {
-            let (start, end) = (start.max(first), end.min(last));
-            (start < end).then_some((start, end))
-        })
-        .collect();
+    let windows: Vec<(u32, u32)> = if afro_device_fps.is_some() {
+        Vec::new()
+    } else {
+        decode_windows(plan, window)
+    }
+    .into_iter()
+    .filter_map(|(start, end)| {
+        let (start, end) = (start.max(first), end.min(last));
+        (start < end).then_some((start, end))
+    })
+    .collect();
     let mut afro = afro_device_fps
         .map(|cap| {
             // Keep at least half the configured decoder allocation ceiling
@@ -1501,16 +1524,11 @@ pub(crate) fn decode(
             // RGBV uses seconds per tick. Ceil only the scheduling seed;
             // the serialized rational timebase is preserved exactly.
             let initial = den.div_ceil(num);
-            vvf_execution::afro::Controller::new(plan.frame_count, initial, cap, max_batch)
+            vvf_execution::afro::Controller::new_range(first, last, initial, cap, max_batch)
         })
         .transpose()?;
     let progressive =
         envelope.is_some() || std::env::var_os("VVF_PROGRESSIVE").is_some_and(|v| v != "0");
-    if afro.is_some() && progressive {
-        return Err(Error::Invalid(
-            "AFRO and progressive decoding (VVF_PROGRESSIVE, --memory-envelope) are separate decode modes",
-        ));
-    }
     // `-o -` streams RGBV to stdout (for a player or another encoder); a file
     // is created exclusively and removed again unless decoding completes.
     // `Send`, so a writer thread can own it (`VVF_OUTPUT=thread`).
@@ -1537,50 +1555,15 @@ pub(crate) fn decode(
     }
     let mut row = Vec::new();
     if let Some(controller) = afro.as_mut() {
-        use vvf_execution::afro::Observation;
-
-        let initial_fps = controller.target_fps();
-        let mut requests = 0u32;
-        let mut increases = 0u32;
-        let mut decreases = 0u32;
-        while controller.next_tick() < plan.frame_count {
-            let (_, boundary) = plan.window(controller.next_tick() / plan.window_frames);
-            let request = controller
-                .request(boundary)?
-                .ok_or(Error::Invalid("AFRO stopped before end of stream"))?;
-            let started = Instant::now();
-            for frame in decoder
-                .decode_sequence(request.start(), request.end())?
-                .frames
-            {
-                // Bounded serialization scratch, independent of resolution.
-                for chunk in frame.chunks(4096) {
-                    row.clear();
-                    row.extend(chunk.iter().flatten());
-                    out.write_all(&row).map_err(io_error)?;
-                }
-            }
-            out.flush().map_err(io_error)?;
-            controller.complete(
-                request,
-                Observation {
-                    service_time: started.elapsed(),
-                    pressure: false,
-                },
-            )?;
-            requests += 1;
-            increases += u32::from(controller.target_fps() > request.fps());
-            decreases += u32::from(controller.target_fps() < request.fps());
-            // Never catch up by bursting after a late request. EOF may return
-            // immediately; the interval governs dispatch, not presentation.
-            if controller.next_tick() < plan.frame_count {
-                std::thread::sleep(request.interval().saturating_sub(started.elapsed()));
-            }
-        }
-        eprintln!(
-            "afro_frames={} requests={} initial_fps={} final_fps={} increases={} decreases={}",
-            plan.frame_count, requests, initial_fps, controller.target_fps(), increases, decreases
-        );
+        prepared_afro::decode(
+            &mut decoder,
+            controller,
+            &mut out,
+            window,
+            (first, last),
+            envelope,
+            limits,
+        )?;
         if let Some(pending) = pending.as_mut() {
             pending.complete = true;
         }
@@ -1600,7 +1583,11 @@ pub(crate) fn decode(
         let ahead = std::env::var("VVF_PROGRESSIVE_AHEAD")
             .ok()
             .and_then(|v| v.parse().ok())
-            .unwrap_or(if envelope.is_some() { DME_DEFAULT_AHEAD } else { 1 });
+            .unwrap_or(if envelope.is_some() {
+                DME_DEFAULT_AHEAD
+            } else {
+                1
+            });
         let dme = envelope
             .map(|settings| -> Result<_, Error> {
                 let log: Option<Box<dyn Write + Send>> = match &settings.log {
@@ -1678,23 +1665,33 @@ pub(crate) fn decode(
                 });
                 let decoded = (|| -> Result<(), Error> {
                     for &(start, end) in &ranges {
-                        decoder.decode_progressive(start, end, lookahead, ahead, &mut |_, frame| {
-                            let mut bytes = spare.try_recv().unwrap_or_default();
-                            time(Stage::CliFlatten, || {
-                                bytes.clear();
-                                bytes.extend_from_slice(frame.as_flattened());
-                            });
-                            time(Stage::CliWrite, || {
-                                to_writer.send(bytes).map_err(|_| Error::Io("output writer ended".into()))
-                            })
-                        })?;
+                        decoder.decode_progressive(
+                            start,
+                            end,
+                            lookahead,
+                            ahead,
+                            &mut |_, frame| {
+                                let mut bytes = spare.try_recv().unwrap_or_default();
+                                time(Stage::CliFlatten, || {
+                                    bytes.clear();
+                                    bytes.extend_from_slice(frame.as_flattened());
+                                });
+                                time(Stage::CliWrite, || {
+                                    to_writer
+                                        .send(bytes)
+                                        .map_err(|_| Error::Io("output writer ended".into()))
+                                })
+                            },
+                        )?;
                     }
                     Ok(())
                 })();
                 drop(to_writer);
                 // A write error ends the writer first; report it rather
                 // than the send failure it caused.
-                let out = writer.join().map_err(|_| Error::Invalid("output writer panicked"))??;
+                let out = writer
+                    .join()
+                    .map_err(|_| Error::Invalid("output writer panicked"))??;
                 decoded?;
                 Ok(out)
             })?
@@ -1747,7 +1744,9 @@ pub(crate) fn envelope_settings(args: &[String]) -> Result<Option<EnvelopeSettin
     };
     let Some(envelope) = value("--memory-envelope") else {
         if value("--host-reserve").is_some() || value("--dme-log").is_some() {
-            return Err(Error::Invalid("--host-reserve and --dme-log need --memory-envelope"));
+            return Err(Error::Invalid(
+                "--host-reserve and --dme-log need --memory-envelope",
+            ));
         }
         return Ok(None);
     };

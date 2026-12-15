@@ -1,0 +1,18 @@
+{
+  "status": "complete \u2014 exact output verified",
+  "frames": 720,
+  "total_frames": 720,
+  "bytes": 17915904024,
+  "elapsed_s": 2061.8142033750046,
+  "sample": {
+    "ticks": 205843,
+    "rss_kib": 51920,
+    "threads": 2,
+    "gpu_device_fds": [],
+    "elapsed_s": 2061.2616026360047,
+    "frames": 718,
+    "cpu_percent": 99.7243684940126,
+    "rolling_fps": 0.0,
+    "load1": 4.97119140625
+  }
+}

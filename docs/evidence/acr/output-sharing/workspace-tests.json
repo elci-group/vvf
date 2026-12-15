@@ -1,0 +1,8 @@
+{
+  "command": "cargo test --release --locked --workspace --features vvf-container/acr-research",
+  "exit_code": 0,
+  "groups": 112,
+  "passed": 832,
+  "failed": 0,
+  "ignored": 1
+}

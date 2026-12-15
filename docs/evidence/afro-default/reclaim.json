@@ -1,0 +1,136 @@
+{
+  "generated_utc": "2026-12-14T17:39:00.944602+00:00",
+  "platform": "Linux-6.18.7-76061807-generic-x86_64-with-glibc2.39",
+  "cpu_count": 12,
+  "git_head": "840e67e9fbdf2fe206bd842fd3be419a2be60dd5",
+  "source_sha256_at_run": {
+    "crates/vvf-decoder/src/prepared.rs": "b7b89246d41b34942c13c03c6de7dba9eec5a775351e7d086917a602343381e1",
+    "crates/vvf-decoder/examples/prepared_probe.rs": "bb7ed8d36e33dddce19a423730b9642cd256bc7421dbea18399f72d83a6d243b",
+    "crates/vvf-decoder/src/tiled.rs": "81362e700f5cd0e2264d899d54c2c275b4cfc6b81e156b13115ec74c9dc172aa",
+    "crates/vvf-decoder/src/lib.rs": "b40924d847f0dfdfd2f621635a8a8d890784619a521c6383f7d125ec0e0ce35e",
+    "crates/vvf-container/src/tiled.rs": "a79f691a111570bd729ed8889327ce6d5658dbbb161df18d61a2e7a0241ef20e",
+    "crates/vvf-container/src/coded.rs": "1e4131b607fad101efe41189591a9d6c4b692af5e09bc5847878534df58a7227",
+    "apps/vvf-cli/src/prepared_afro.rs": "60d5a53f59f330263869acd58092a34142e30859f412117c472d3fdd0f084c2a",
+    "apps/vvf-cli/src/tiled.rs": "ab77b86d6e98bfe96fbf64601f78967a376887a697a5aebad11e1125a768e117",
+    "apps/vvf-cli/src/main.rs": "b29378c065cec0a10107cd5715cc4073bff5639055adea0cd7f0ca00f23ad95e"
+  },
+  "working_diff_sha256": "3655cdb16cb467354a70672316cb10e07409b04b049ddbb45a5be7a2c94c5a36",
+  "executable_sha256": "d59d3b63a902de758c5fd3c90a7f6da9131a242d410dfdf0d8c4185afc798626",
+  "harness_sha256": "96b35ff01afe55cfd9321dd3236adc046df866c6a2f1045d4550e4b21baf1f3a",
+  "settings": {
+    "inputs": [
+      "target/ahd/4k-e256.vvf",
+      "artifacts/pass-study-20261204/native64-baseline-r0.vvf"
+    ],
+    "probe": "target/release/examples/prepared_probe",
+    "cli": null,
+    "modes": [
+      "prepared",
+      "pressure"
+    ],
+    "cadence_fps": 480,
+    "rounds": 1,
+    "batch": 3,
+    "workers": 4,
+    "limit_bytes": 4294967296,
+    "end": 4,
+    "timeout": 300,
+    "output": "docs/evidence/afro-default/reclaim.json"
+  },
+  "scope": "Unpaced fixed batches; prefix of each clip; includes RGBV writes and SHA-256 pipe consumer. Warm filesystem, alternating order. RSS is GNU time maximum resident set in KiB, not a hard allocation guarantee.",
+  "inputs": [
+    {
+      "path": "target/ahd/4k-e256.vvf",
+      "sha256": "9016409d6062c706aaa86ca4979b11bf24e52af571f6f01afa9476ca71d487d5",
+      "bytes": 48441734
+    },
+    {
+      "path": "artifacts/pass-study-20261204/native64-baseline-r0.vvf",
+      "sha256": "5b24ce4b07913ee571ce63fec55a804ffea3b01169f719e42bf3f800667eac58",
+      "bytes": 68393392
+    }
+  ],
+  "runs": [
+    {
+      "input": "target/ahd/4k-e256.vvf",
+      "round": 0,
+      "mode": "prepared",
+      "wall_s": 1.37,
+      "user_s": 2.21,
+      "system_s": 0.31,
+      "max_rss_kib": 237356,
+      "elapsed_s": 1.4252403020000202,
+      "rgbv_sha256": "10644706649c6c6e65cdf70aa4159988e81f50e14d54492038b6976109b37b51",
+      "output_bytes": 99532824,
+      "rgbv_header": {
+        "width": 3840,
+        "height": 2160,
+        "num": 1,
+        "den": 24,
+        "frames": 4
+      },
+      "diagnostics": "mode=prepared frames=4 batches=2 fetches=135 loads=0 stream_attempts=0 fallbacks=0 wall_s=1.355193 scene_jobs=0 sample_jobs=135 width=3840 height=2160 source_frames=128 window_frames=64 tiles=135"
+    },
+    {
+      "input": "target/ahd/4k-e256.vvf",
+      "round": 0,
+      "mode": "pressure",
+      "wall_s": 4.9,
+      "user_s": 5.47,
+      "system_s": 0.45,
+      "max_rss_kib": 237184,
+      "elapsed_s": 4.929208288005611,
+      "rgbv_sha256": "10644706649c6c6e65cdf70aa4159988e81f50e14d54492038b6976109b37b51",
+      "output_bytes": 99532824,
+      "rgbv_header": {
+        "width": 3840,
+        "height": 2160,
+        "num": 1,
+        "den": 24,
+        "frames": 4
+      },
+      "diagnostics": "adaptive_frames=4 prepared_sessions=1 releases=1 capacity_fallbacks=0 serial_frames=1 rss_before_kib=142492 rss_after_join_kib=118188\nmode=pressure frames=4 batches=2 fetches=135 loads=0 stream_attempts=135 fallbacks=0 wall_s=4.888157 scene_jobs=0 sample_jobs=135 width=3840 height=2160 source_frames=128 window_frames=64 tiles=135"
+    },
+    {
+      "input": "artifacts/pass-study-20261204/native64-baseline-r0.vvf",
+      "round": 0,
+      "mode": "prepared",
+      "wall_s": 20.15,
+      "user_s": 53.76,
+      "system_s": 1.54,
+      "max_rss_kib": 954408,
+      "elapsed_s": 20.181853584996134,
+      "rgbv_sha256": "75097df86c49ee104c87332c31511b8aade8dff00b3103da6047a14a9d756faf",
+      "output_bytes": 33177624,
+      "rgbv_header": {
+        "width": 1440,
+        "height": 1920,
+        "num": 7487,
+        "den": 224400,
+        "frames": 4
+      },
+      "diagnostics": "mode=prepared frames=4 batches=2 fetches=48 loads=0 stream_attempts=0 fallbacks=0 wall_s=20.143768 scene_jobs=43 sample_jobs=5 width=1440 height=1920 source_frames=64 window_frames=64 tiles=48"
+    },
+    {
+      "input": "artifacts/pass-study-20261204/native64-baseline-r0.vvf",
+      "round": 0,
+      "mode": "pressure",
+      "wall_s": 79.93,
+      "user_s": 98.53,
+      "system_s": 1.65,
+      "max_rss_kib": 953140,
+      "elapsed_s": 79.94707366700459,
+      "rgbv_sha256": "75097df86c49ee104c87332c31511b8aade8dff00b3103da6047a14a9d756faf",
+      "output_bytes": 33177624,
+      "rgbv_header": {
+        "width": 1440,
+        "height": 1920,
+        "num": 7487,
+        "den": 224400,
+        "frames": 4
+      },
+      "diagnostics": "adaptive_frames=4 prepared_sessions=1 releases=1 capacity_fallbacks=0 serial_frames=1 rss_before_kib=952844 rss_after_join_kib=104436\nmode=pressure frames=4 batches=2 fetches=48 loads=43 stream_attempts=48 fallbacks=0 wall_s=79.902453 scene_jobs=43 sample_jobs=1 width=1440 height=1920 source_frames=64 window_frames=64 tiles=48"
+    }
+  ],
+  "all_outputs_equal_per_input": true
+}

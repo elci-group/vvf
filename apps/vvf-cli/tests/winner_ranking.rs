@@ -263,9 +263,20 @@ fn no_programme_codes_samples_only_and_stays_lossless() -> Result<()> {
         &dir,
         "skipped.vvf",
         source,
-        &["--workers", "2", "--no-programme", "--rank-log", log.to_str().unwrap()],
+        &[
+            "--workers",
+            "2",
+            "--no-programme",
+            "--rank-log",
+            log.to_str().unwrap(),
+        ],
     )?;
-    assert!(skipped.len() > default.len(), "{} vs {}", skipped.len(), default.len());
+    assert!(
+        skipped.len() > default.len(),
+        "{} vs {}",
+        skipped.len(),
+        default.len()
+    );
     let text = std::fs::read_to_string(&log)?;
     let mut lines = text.lines();
     let header: Vec<&str> = lines.next().ok_or("header")?.split('\t').collect();
@@ -279,23 +290,54 @@ fn no_programme_codes_samples_only_and_stays_lossless() -> Result<()> {
     }
     assert!(rows > 0);
     // `--profile playback` is the same compile.
-    let (playback, _) = encode(&dir, "playback.vvf", source, &["--workers", "2", "--profile", "playback"])?;
+    let (playback, _) = encode(
+        &dir,
+        "playback.vvf",
+        source,
+        &["--workers", "2", "--profile", "playback"],
+    )?;
     assert_eq!(playback, skipped);
     // It needs a tiled, lossless encode.
     let untiled = dir.join("untiled.vvf");
-    let output = vvf(&["encode", source, "-o", untiled.to_str().unwrap(), "--profile", "playback"])?;
+    let output = vvf(&[
+        "encode",
+        source,
+        "-o",
+        untiled.to_str().unwrap(),
+        "--profile",
+        "playback",
+    ])?;
     assert!(!output.status.success());
     assert!(String::from_utf8_lossy(&output.stderr).contains("playback profile requires --tiled"));
     let lossy = dir.join("lossy.vvf");
     let output = vvf(&[
-        "encode", source, "-o", lossy.to_str().unwrap(), "--tiled", "--profile", "playback", "--max-error", "2",
+        "encode",
+        source,
+        "-o",
+        lossy.to_str().unwrap(),
+        "--tiled",
+        "--profile",
+        "playback",
+        "--max-error",
+        "2",
     ])?;
     assert!(!output.status.success());
-    assert!(String::from_utf8_lossy(&output.stderr).contains("playback profile requires --max-error 0"));
+    assert!(
+        String::from_utf8_lossy(&output.stderr).contains("playback profile requires --max-error 0")
+    );
     let decoded = dir.join("decoded.rgbv");
     let skipped_path = dir.join("skipped.vvf");
-    let output = vvf(&["decode", skipped_path.to_str().unwrap(), "-o", decoded.to_str().unwrap()])?;
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    let output = vvf(&[
+        "decode",
+        skipped_path.to_str().unwrap(),
+        "-o",
+        decoded.to_str().unwrap(),
+    ])?;
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
     assert_eq!(std::fs::read(source)?, std::fs::read(&decoded)?);
     std::fs::remove_dir_all(dir)?;
     Ok(())

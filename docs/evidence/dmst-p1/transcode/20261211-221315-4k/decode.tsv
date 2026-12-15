@@ -1,0 +1,22 @@
+level	round	bytes	wall_s	user_s	rss_mib	start_C	end_C	load1	pacer
+0	1	48441734	2.44	18.69	305	53	60	0.82	pacer frames=128/128 first=0.160 total=2.429 startup_for_24=0.160 late_24_at_1s=0 startup_for_30=0.160 late_30_at_1s=0 worst_30frame_fps=49.2 mean_fps=55.9
+2	1	37082622	2.73	17.68	301	51	54	0.98	pacer frames=128/128 first=0.174 total=2.719 startup_for_24=0.174 late_24_at_1s=0 startup_for_30=0.174 late_30_at_1s=0 worst_30frame_fps=44.4 mean_fps=49.9
+4	1	28180719	3.02	17.13	298	50	54	1.21	pacer frames=128/128 first=0.159 total=3.009 startup_for_24=0.159 late_24_at_1s=0 startup_for_30=0.159 late_30_at_1s=0 worst_30frame_fps=39.3 mean_fps=44.6
+8	1	21075914	3.19	14.84	294	52	54	1.06	pacer frames=128/128 first=0.150 total=3.185 startup_for_24=0.150 late_24_at_1s=0 startup_for_30=0.150 late_30_at_1s=0 worst_30frame_fps=38.0 mean_fps=41.8
+16	1	14754310	3.20	12.16	290	52	53	0.90	pacer frames=128/128 first=0.119 total=3.198 startup_for_24=0.119 late_24_at_1s=0 startup_for_30=0.119 late_30_at_1s=0 worst_30frame_fps=36.0 mean_fps=41.2
+32	1	8716451	3.15	8.91	287	51	54	0.80	pacer frames=128/128 first=0.149 total=3.145 startup_for_24=0.149 late_24_at_1s=0 startup_for_30=0.149 late_30_at_1s=0 worst_30frame_fps=38.0 mean_fps=42.4
+64	1	4496073	3.15	7.92	284	50	52	0.57	pacer frames=128/128 first=0.165 total=3.142 startup_for_24=0.165 late_24_at_1s=0 startup_for_30=0.165 late_30_at_1s=0 worst_30frame_fps=38.0 mean_fps=42.7
+64	2	4496073	3.26	8.00	283	50	53	0.52	pacer frames=128/128 first=0.182 total=3.264 startup_for_24=0.182 late_24_at_1s=0 startup_for_30=0.182 late_30_at_1s=0 worst_30frame_fps=36.2 mean_fps=41.2
+32	2	8716451	3.39	10.09	286	52	52	0.54	pacer frames=128/128 first=0.183 total=3.386 startup_for_24=0.183 late_24_at_1s=0 startup_for_30=0.183 late_30_at_1s=0 worst_30frame_fps=34.1 mean_fps=39.7
+16	2	14754310	3.28	12.31	289	50	52	0.47	pacer frames=128/128 first=0.186 total=3.284 startup_for_24=0.186 late_24_at_1s=0 startup_for_30=0.186 late_30_at_1s=0 worst_30frame_fps=35.7 mean_fps=41.0
+8	2	21075914	3.24	15.84	292	50	53	0.61	pacer frames=128/128 first=0.197 total=3.236 startup_for_24=0.197 late_24_at_1s=0 startup_for_30=0.197 late_30_at_1s=0 worst_30frame_fps=35.8 mean_fps=41.8
+4	2	28180719	3.08	17.35	298	51	54	0.62	pacer frames=128/128 first=0.158 total=3.069 startup_for_24=0.158 late_24_at_1s=0 startup_for_30=0.158 late_30_at_1s=0 worst_30frame_fps=38.1 mean_fps=43.6
+2	2	37082622	2.73	17.71	299	50	54	1.06	pacer frames=128/128 first=0.164 total=2.721 startup_for_24=0.164 late_24_at_1s=0 startup_for_30=0.164 late_30_at_1s=0 worst_30frame_fps=39.6 mean_fps=49.7
+0	2	48441734	2.53	19.41	305	50	59	0.76	pacer frames=128/128 first=0.196 total=2.523 startup_for_24=0.196 late_24_at_1s=0 startup_for_30=0.196 late_30_at_1s=0 worst_30frame_fps=46.1 mean_fps=54.6
+0	3	48441734	2.56	19.54	306	51	58	1.07	pacer frames=128/128 first=0.223 total=2.549 startup_for_24=0.223 late_24_at_1s=0 startup_for_30=0.223 late_30_at_1s=0 worst_30frame_fps=45.7 mean_fps=54.6
+2	3	37082622	2.79	17.97	301	51	57	0.79	pacer frames=128/128 first=0.168 total=2.786 startup_for_24=0.168 late_24_at_1s=0 startup_for_30=0.168 late_30_at_1s=0 worst_30frame_fps=40.1 mean_fps=48.5
+4	3	28180719	3.08	17.53	296	50	53	0.57	pacer frames=128/128 first=0.195 total=3.080 startup_for_24=0.195 late_24_at_1s=0 startup_for_30=0.195 late_30_at_1s=0 worst_30frame_fps=36.8 mean_fps=44.0
+8	3	21075914	3.22	15.65	292	50	53	1.16	pacer frames=128/128 first=0.185 total=3.222 startup_for_24=0.185 late_24_at_1s=0 startup_for_30=0.185 late_30_at_1s=0 worst_30frame_fps=35.3 mean_fps=41.8
+16	3	14754310	3.33	13.03	292	51	52	0.90	pacer frames=128/128 first=0.187 total=3.327 startup_for_24=0.187 late_24_at_1s=0 startup_for_30=0.187 late_30_at_1s=0 worst_30frame_fps=35.9 mean_fps=40.4
+32	3	8716451	3.24	9.55	286	50	52	0.84	pacer frames=128/128 first=0.182 total=3.237 startup_for_24=0.182 late_24_at_1s=0 startup_for_30=0.182 late_30_at_1s=0 worst_30frame_fps=39.1 mean_fps=41.6
+64	3	4496073	3.40	8.40	284	50	52	0.79	pacer frames=128/128 first=0.190 total=3.398 startup_for_24=0.190 late_24_at_1s=0 startup_for_30=0.190 late_30_at_1s=0 worst_30frame_fps=34.3 mean_fps=39.6

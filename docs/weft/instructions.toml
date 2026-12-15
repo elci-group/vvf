@@ -1,0 +1,133 @@
+# WEFT instruction admission matrix (machine-readable). VVF-WEFT-001 W0 deliverable.
+# status: admitted (implemented in WEFT-I, WEFT-REF and WEFT-CPU, differentially tested)
+#       | implicit (semantics present, no separate instruction needed in the W1 subset)
+#       | deferred (useful VVF equivalent exists, outside the W1 subset; needs evidence)
+#       | not-admitted (no VVF construct needs it, or it cannot be separated from entropy decoding)
+# vvf: the existing construct it corresponds to. evidence: why.
+spec_version = "0.1"
+
+[[instruction]]
+name = "fill"
+status = "admitted"
+vvf = "GateKind::Constant (one-tick span)"
+semantics = "every pixel of region keeps payload value over span"
+evidence = "Lifted 1:1 from Constant gates; lowered to a one-shot write under frame carry."
+
+[[instruction]]
+name = "hold"
+status = "admitted"
+alias_of = "fill"
+vvf = "GateKind::Constant (multi-tick span)"
+semantics = "fill over a span longer than one tick; WEFT-I does not distinguish the two"
+evidence = "A separate opcode would duplicate fill; the span length already says it."
+
+[[instruction]]
+name = "ramp"
+status = "admitted"
+vvf = "GateKind::Linear; PiecewiseLinear knot intervals"
+semantics = "from + round_half_away((to-from)*o/den), clamp 0..=255; den >= 1, len-1 <= den"
+evidence = "Identical to vvf_core::interpolate_rgb (property-tested). WEFT-CPU uses an exact division-free accumulator."
+
+[[instruction]]
+name = "piecewise"
+status = "admitted"
+vvf = "GateKind::PiecewiseLinear"
+semantics = "knot ticks shared by the region; on-knot exact, between knots the ramp rule"
+evidence = "Lowered by split-piecewise into ramps/fills; tested at every ablation."
+
+[[instruction]]
+name = "sample"
+status = "admitted"
+vvf = "GateKind::Raw"
+semantics = "explicit samples, pixel-major in WEFT-I, frame-major in WEFT-E"
+
+[[instruction]]
+name = "copy"
+status = "not-admitted"
+vvf = "IWC copy blocks (research modes 5-8, --copy-blocks), inside samples bricks"
+evidence = "The copy decision is a range-coded bit interleaved with the samples chain (VVF-IWC-001, VVF-NX-001 §3). Lifting it would require decoding the brick first; WEFT may not replace entropy coding (§3). Already executed as copy_from_slice."
+
+[[instruction]]
+name = "move"
+status = "deferred"
+vvf = "MotionCache (translated opaque sprites, scene stages)"
+evidence = "Only with --animation; census counts scene-transform bricks. Needs compose ordering."
+
+[[instruction]]
+name = "gain"
+status = "deferred"
+vvf = "Scene GainCurve, RegionalGain"
+evidence = "Scene stages only. Requires defined Q8 rounding order relative to modulation (VVF decoder order)."
+
+[[instruction]]
+name = "offset"
+status = "deferred"
+vvf = "RegionalGain offset curves"
+
+[[instruction]]
+name = "modulate"
+status = "deferred"
+vvf = "Modulation curves with parent composition"
+
+[[instruction]]
+name = "correct"
+status = "not-admitted"
+vvf = "Samples-mode residuals (colour trees after the zero flag)"
+evidence = "Residual contexts and the bias table depend on reconstructed neighbours; residuals cannot be separated from reconstruction without materialising them (VVF-LD-001 §2, VVF-NX-001 §3)."
+
+[[instruction]]
+name = "select"
+status = "not-admitted"
+vvf = "Per-16x16 predictor choice (MSC P1), inside samples bricks"
+evidence = "As for correct: a range-coded decision inside the serial chain."
+
+[[instruction]]
+name = "compose"
+status = "deferred"
+vvf = "Motion cache priority compositing"
+evidence = "Needed only with move."
+
+[[instruction]]
+name = "emit"
+status = "implicit"
+evidence = "WEFT-CPU publishes each tick as soon as its live actions finish (execute_with callback). With exclusive coverage the dependency is derivable from spans."
+
+[[instruction]]
+name = "release"
+status = "implicit"
+evidence = "Ramp accumulator state is freed when its span ends; payloads are moved, not copied, into WEFT-E."
+
+[[instruction]]
+name = "barrier"
+status = "not-admitted"
+evidence = "Exclusive coverage means no RWU reads another's output in the W1 subset; no barrier is ever needed."
+
+[[instruction]]
+name = "batch"
+status = "implicit"
+evidence = "merge-rows / merge-rects produce batched regions; no opcode needed."
+
+[[instruction]]
+name = "parallel"
+status = "implicit"
+evidence = "Every pair of W1 RWUs is independent (disjoint cells). Parallelism in today's decoder is across bricks (--workers)."
+
+[[instruction]]
+name = "repeat"
+status = "not-admitted"
+evidence = "No VVF construct repeats a bounded sequence."
+
+[[instruction]]
+name = "bind"
+status = "not-admitted"
+evidence = "No buffer references in the W1 subset; payloads are inline."
+
+[[instruction]]
+name = "allocate"
+status = "not-admitted"
+evidence = "No programme-visible scratch; executors account their own (carry frame, ramp state)."
+
+[[instruction]]
+name = "assert"
+status = "not-admitted"
+evidence = "Validation is structural (exclusive coverage, shapes, limits); no programme-level invariants needed yet."

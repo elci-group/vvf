@@ -1,7 +1,10 @@
 // Copyright (c) 2026 VVF contributors
 // SPDX-License-Identifier: MIT
-//! Frame-carry sequence decoding for field-only programmes (VVF-WEFT-001,
-//! path D2; measured in `/home/sal/WEFT/docs/weft/`).
+//! Frame-carry sequence decoding for field-only programmes: WEFT's
+//! reconstruction path and the default for programme bricks (VVF-WEFT-001,
+//! path D2; record and evidence in `docs/directives/VVF-WEFT-001.md`). The
+//! WEFT IR and reference executor in `crates/vvf-weft` check it
+//! differentially.
 //!
 //! A sequence request `[start, end)` over the whole picture is reconstructed
 //! tick by tick into one carried frame:
@@ -42,7 +45,14 @@ struct Channel {
 }
 
 fn linear_at(from: Rgb, to: Rgb, den: u32, offset: u32) -> [Channel; 3] {
-    let mut ch = [Channel { base: 0, negative: false, step_q: 0, step_r: 0, q: 0, r: 0 }; 3];
+    let mut ch = [Channel {
+        base: 0,
+        negative: false,
+        step_q: 0,
+        step_r: 0,
+        q: 0,
+        r: 0,
+    }; 3];
     for c in 0..3 {
         let d = i32::from(to[c]) - i32::from(from[c]);
         let a = d.unsigned_abs();
@@ -81,12 +91,23 @@ fn step(ch: &mut [Channel; 3], den: u32) -> Rgb {
 }
 
 enum Body<'a> {
-    Linear { den: u32, ch: Vec<[Channel; 3]> },
-    UniformLinear { den: u32, ch: [Channel; 3] },
+    Linear {
+        den: u32,
+        ch: Vec<[Channel; 3]>,
+    },
+    UniformLinear {
+        den: u32,
+        ch: [Channel; 3],
+    },
     Raw(&'a [Rgb]),
     /// Borrowed per-pixel samples, and up to [`RAW_CHUNK`] frame-major rows
     /// holding offsets `[base, base + filled)`.
-    RawRows { cols: Vec<&'a [Rgb]>, rows: Vec<Rgb>, base: u32, filled: u32 },
+    RawRows {
+        cols: Vec<&'a [Rgb]>,
+        rows: Vec<Rgb>,
+        base: u32,
+        filled: u32,
+    },
     Piecewise(Vec<GateSampler<'a>>),
 }
 
@@ -124,7 +145,11 @@ struct Pending<'a> {
 }
 
 /// Group `pending` (ascending pixels) into row runs and append them to `live`.
-fn group<'a>(pending: &mut Vec<Pending<'a>>, width: u32, live: &mut Vec<Run<'a>>) -> Result<(), Error> {
+fn group<'a>(
+    pending: &mut Vec<Pending<'a>>,
+    width: u32,
+    live: &mut Vec<Run<'a>>,
+) -> Result<(), Error> {
     let mut i = 0;
     while i < pending.len() {
         let first = &pending[i];
@@ -151,11 +176,14 @@ fn group<'a>(pending: &mut Vec<Pending<'a>>, width: u32, live: &mut Vec<Run<'a>>
                     GateKind::Linear { end } => Ok(end),
                     _ => Err(Error::Invalid("carry run kind")),
                 };
-                let same = members
-                    .iter()
-                    .all(|m| m.gate.reference == first.gate.reference && m.gate.kind == first.gate.kind);
+                let same = members.iter().all(|m| {
+                    m.gate.reference == first.gate.reference && m.gate.kind == first.gate.kind
+                });
                 if same && w > 1 {
-                    Body::UniformLinear { den, ch: linear_at(first.gate.reference, end_of(first.gate)?, den, offset) }
+                    Body::UniformLinear {
+                        den,
+                        ch: linear_at(first.gate.reference, end_of(first.gate)?, den, offset),
+                    }
                 } else {
                     let ch = members
                         .iter()
@@ -172,14 +200,33 @@ fn group<'a>(pending: &mut Vec<Pending<'a>>, width: u32, live: &mut Vec<Run<'a>>
                 if w == 1 {
                     Body::Raw(samples_of(first.gate)?)
                 } else {
-                    let cols = members.iter().map(|m| samples_of(m.gate)).collect::<Result<Vec<_>, _>>()?;
+                    let cols = members
+                        .iter()
+                        .map(|m| samples_of(m.gate))
+                        .collect::<Result<Vec<_>, _>>()?;
                     let rows = vec![[0u8; 3]; w as usize * RAW_CHUNK];
-                    Body::RawRows { cols, rows, base: offset, filled: 0 }
+                    Body::RawRows {
+                        cols,
+                        rows,
+                        base: offset,
+                        filled: 0,
+                    }
                 }
             }
-            Tag::Piecewise => Body::Piecewise(members.iter().map(|m| m.gate.sampler()).collect::<Result<_, _>>()?),
+            Tag::Piecewise => Body::Piecewise(
+                members
+                    .iter()
+                    .map(|m| m.gate.sampler())
+                    .collect::<Result<_, _>>()?,
+            ),
         };
-        live.push(Run { p0: first.pixel, w, end: first.gate.end, offset, body });
+        live.push(Run {
+            p0: first.pixel,
+            w,
+            end: first.gate.end,
+            offset,
+            body,
+        });
         i = j;
     }
     pending.clear();
@@ -206,7 +253,10 @@ pub(crate) fn sequence_work(programme: &Programme, start: u32, end: u32) -> Resu
             let lo = gate.start.max(start);
             let hi = gate.end.min(end);
             if lo < hi {
-                work = add(work, mul(crate::evaluation_cost(&gate.kind)?, (hi - lo) as usize)?)?;
+                work = add(
+                    work,
+                    mul(crate::evaluation_cost(&gate.kind)?, (hi - lo) as usize)?,
+                )?;
             }
         }
     }
@@ -229,13 +279,25 @@ pub(crate) fn scratch_bound(programme: &Programme) -> Result<usize, Error> {
         }
     }
     let frame = mul(pixels, std::mem::size_of::<Rgb>())?;
-    let events = mul(gates, std::mem::size_of::<(u32, u32)>() + std::mem::size_of::<Pending<'_>>())?;
-    let heads = mul(add(programme.frame_count as usize, 1)?, 2 * std::mem::size_of::<u32>())?;
-    let runs = mul(pixels, std::mem::size_of::<Run<'_>>() + std::mem::size_of::<[Channel; 3]>())?;
+    let events = mul(
+        gates,
+        std::mem::size_of::<(u32, u32)>() + std::mem::size_of::<Pending<'_>>(),
+    )?;
+    let heads = mul(
+        add(programme.frame_count as usize, 1)?,
+        2 * std::mem::size_of::<u32>(),
+    )?;
+    let runs = mul(
+        pixels,
+        std::mem::size_of::<Run<'_>>() + std::mem::size_of::<[Channel; 3]>(),
+    )?;
     let raw_rows = if raw == 0 {
         0
     } else {
-        mul(pixels, RAW_CHUNK * std::mem::size_of::<Rgb>() + std::mem::size_of::<&[Rgb]>())?
+        mul(
+            pixels,
+            RAW_CHUNK * std::mem::size_of::<Rgb>() + std::mem::size_of::<&[Rgb]>(),
+        )?
     };
     add(add(add(frame, events)?, add(heads, runs)?)?, raw_rows)
 }
@@ -279,7 +341,12 @@ pub(crate) fn sequence(
             } else if gate.start <= start && start < gate.end {
                 match tag(gate) {
                     None => frame[pixel] = gate.reference,
-                    Some(tag) => pending.push(Pending { pixel: pixel as u32, gate, tag, offset: start - gate.start }),
+                    Some(tag) => pending.push(Pending {
+                        pixel: pixel as u32,
+                        gate,
+                        tag,
+                        offset: start - gate.start,
+                    }),
                 }
             }
         }
@@ -293,7 +360,12 @@ pub(crate) fn sequence(
                 let gate = &programme.pixels[pixel as usize][g as usize];
                 match tag(gate) {
                     None => frame[pixel as usize] = gate.reference,
-                    Some(tag) => pending.push(Pending { pixel, gate, tag, offset: 0 }),
+                    Some(tag) => pending.push(Pending {
+                        pixel,
+                        gate,
+                        tag,
+                        offset: 0,
+                    }),
                 }
             }
             group(&mut pending, width, &mut live)?;
@@ -310,7 +382,12 @@ pub(crate) fn sequence(
                 }
                 Body::UniformLinear { den, ch } => slice.fill(step(ch, *den)),
                 Body::Raw(samples) => slice[0] = samples[run.offset as usize],
-                Body::RawRows { cols, rows, base, filled } => {
+                Body::RawRows {
+                    cols,
+                    rows,
+                    base,
+                    filled,
+                } => {
                     if run.offset >= *base + *filled {
                         // Transpose the next chunk: rows r hold offset base + r.
                         let o0 = run.offset as usize;
@@ -342,7 +419,7 @@ pub(crate) fn sequence(
 
 #[cfg(test)]
 mod tests {
-    use crate::Decoder;
+    use crate::{Decoder, SequencePath};
     use vvf_core::{Error, Gate, GateKind, Limits, Programme, Rgb};
 
     struct Rng(u64);
@@ -388,7 +465,11 @@ mod tests {
         let shared_cuts = cuts_for(&mut rng);
         let mut pixels = Vec::new();
         for _ in 0..width * height {
-            let cuts = if shared { shared_cuts.clone() } else { cuts_for(&mut rng) };
+            let cuts = if shared {
+                shared_cuts.clone()
+            } else {
+                cuts_for(&mut rng)
+            };
             let mut schedule = Vec::new();
             for w in cuts.windows(2) {
                 let (start, end) = (w[0], w[1]);
@@ -396,7 +477,9 @@ mod tests {
                 let reference = colour(&mut rng);
                 let kind = match rng.below(if len >= 2 { 4 } else { 1 }) {
                     0 => GateKind::Constant,
-                    1 => GateKind::Linear { end: colour(&mut rng) },
+                    1 => GateKind::Linear {
+                        end: colour(&mut rng),
+                    },
                     2 => {
                         let mut ticks = vec![0];
                         for o in 1..len - 1 {
@@ -418,15 +501,36 @@ mod tests {
                         GateKind::Raw { samples }
                     }
                 };
-                schedule.push(Gate { start, end, reference, kind });
+                schedule.push(Gate {
+                    start,
+                    end,
+                    reference,
+                    kind,
+                });
             }
             pixels.push(schedule);
         }
-        Programme { width, height, timebase_num: 1, timebase_den: 30, frame_count: frames, pixels }
+        Programme {
+            width,
+            height,
+            timebase_num: 1,
+            timebase_den: 30,
+            frame_count: frames,
+            pixels,
+        }
     }
 
-    fn decode(p: &Programme, limits: Limits, carry: bool, start: u32, end: u32) -> Result<Vec<Vec<Rgb>>, Error> {
-        Ok(Decoder::new(p.clone(), limits)?.with_carry(carry).decode_sequence(start, end)?.frames)
+    fn decode(
+        p: &Programme,
+        limits: Limits,
+        carry: bool,
+        start: u32,
+        end: u32,
+    ) -> Result<Vec<Vec<Rgb>>, Error> {
+        Ok(Decoder::new(p.clone(), limits)?
+            .with_carry(carry)
+            .decode_sequence(start, end)?
+            .frames)
     }
 
     #[test]
@@ -435,11 +539,19 @@ mod tests {
             let p = generate(seed);
             let f = p.frame_count;
             let limits = Limits::default();
-            assert_eq!(decode(&p, limits, true, 0, f), decode(&p, limits, false, 0, f), "seed {seed}");
+            assert_eq!(
+                decode(&p, limits, true, 0, f),
+                decode(&p, limits, false, 0, f),
+                "seed {seed}"
+            );
             let mut rng = Rng(seed ^ 0x9e37_79b9);
             let s = rng.below(u64::from(f)) as u32;
             let e = s + 1 + rng.below(u64::from(f - s)) as u32;
-            assert_eq!(decode(&p, limits, true, s, e), decode(&p, limits, false, s, e), "seed {seed} [{s},{e})");
+            assert_eq!(
+                decode(&p, limits, true, s, e),
+                decode(&p, limits, false, s, e),
+                "seed {seed} [{s},{e})"
+            );
         }
     }
 
@@ -453,7 +565,10 @@ mod tests {
             }
             let w = super::sequence_work(&p, 0, f).unwrap();
             for max_work in [w, w - 1] {
-                let limits = Limits { max_work, ..Limits::default() };
+                let limits = Limits {
+                    max_work,
+                    ..Limits::default()
+                };
                 // Validation itself must pass under this limit for the comparison to mean anything.
                 if Decoder::new(p.clone(), limits).is_err() {
                     continue;
@@ -461,7 +576,11 @@ mod tests {
                 let with = decode(&p, limits, true, 0, f);
                 let without = decode(&p, limits, false, 0, f);
                 assert_eq!(with, without, "seed {seed} max_work {max_work}");
-                assert_eq!(without.is_ok(), max_work == w, "seed {seed}: charge differs from the per-pixel path");
+                assert_eq!(
+                    without.is_ok(),
+                    max_work == w,
+                    "seed {seed}: charge differs from the per-pixel path"
+                );
             }
         }
     }
@@ -471,10 +590,119 @@ mod tests {
         for seed in 1..200 {
             let p = generate(seed);
             let f = p.frame_count;
-            let output = p.pixels.len() * f as usize * 3 + f as usize * std::mem::size_of::<Vec<Rgb>>();
+            let output =
+                p.pixels.len() * f as usize * 3 + f as usize * std::mem::size_of::<Vec<Rgb>>();
             // Room for the output (and the cursor) but not the carry scratch.
-            let limits = Limits { max_output_bytes: output + p.pixels.len() * 64, ..Limits::default() };
-            assert_eq!(decode(&p, limits, true, 0, f), decode(&p, limits, false, 0, f), "seed {seed}");
+            let limits = Limits {
+                max_output_bytes: output + p.pixels.len() * 64,
+                ..Limits::default()
+            };
+            assert_eq!(
+                decode(&p, limits, true, 0, f),
+                decode(&p, limits, false, 0, f),
+                "seed {seed}"
+            );
+        }
+    }
+
+    fn stream(
+        p: &Programme,
+        limits: Limits,
+        carry: bool,
+        start: u32,
+        end: u32,
+    ) -> Result<(Vec<Vec<Rgb>>, SequencePath), Error> {
+        let mut frames = Vec::new();
+        let mut next = start;
+        let path = Decoder::new(p.clone(), limits)?
+            .with_carry(carry)
+            .stream_sequence(start, end, |tick, frame| {
+                assert_eq!(tick, next, "ticks in order");
+                next += 1;
+                frames.push(frame.to_vec());
+                Ok(())
+            })?;
+        Ok((frames, path))
+    }
+
+    /// The streamed default path (every programme brick of a tiled file)
+    /// equals `decode_sequence` with and without carry, over random
+    /// intervals, and takes carry whenever it is enabled and there are at
+    /// least two ticks.
+    #[test]
+    fn streamed_sequence_matches_decode_sequence() {
+        for seed in 1..600 {
+            let p = generate(seed);
+            let f = p.frame_count;
+            let limits = Limits::default();
+            let mut rng = Rng(seed ^ 0x5bd1_e995);
+            let s = rng.below(u64::from(f)) as u32;
+            let e = s + 1 + rng.below(u64::from(f - s)) as u32;
+            for (start, end) in [(0, f), (s, e)] {
+                let expected = decode(&p, limits, false, start, end).unwrap();
+                for carry in [true, false] {
+                    let (frames, path) = stream(&p, limits, carry, start, end).unwrap();
+                    assert_eq!(
+                        frames, expected,
+                        "seed {seed} [{start},{end}) carry {carry}"
+                    );
+                    let carried = carry && end - start >= 2;
+                    assert_eq!(path == SequencePath::Carry, carried, "seed {seed} path");
+                }
+            }
+        }
+    }
+
+    /// Streaming charges the same work, holds one frame instead of the
+    /// interval, and falls back to the per-frame path when the carry scratch
+    /// does not fit.
+    #[test]
+    fn streamed_sequence_limits() {
+        for seed in 1..300 {
+            let p = generate(seed);
+            let f = p.frame_count;
+            if f < 2 {
+                continue;
+            }
+            let w = super::sequence_work(&p, 0, f).unwrap();
+            for max_work in [w, w - 1] {
+                let limits = Limits {
+                    max_work,
+                    ..Limits::default()
+                };
+                if Decoder::new(p.clone(), limits).is_err() {
+                    continue;
+                }
+                let decoded = decode(&p, limits, false, 0, f);
+                assert_eq!(
+                    stream(&p, limits, true, 0, f).map(|r| r.0),
+                    decoded,
+                    "seed {seed} carry"
+                );
+                assert_eq!(
+                    stream(&p, limits, false, 0, f).map(|r| r.0),
+                    decoded,
+                    "seed {seed} per frame"
+                );
+            }
+            let frame = p.pixels.len() * 3;
+            let tight = Limits {
+                max_output_bytes: frame + p.pixels.len() * 64,
+                ..Limits::default()
+            };
+            if Decoder::new(p.clone(), tight).is_ok() {
+                let (frames, path) = stream(&p, tight, true, 0, f).unwrap();
+                assert_eq!(
+                    frames,
+                    decode(&p, Limits::default(), false, 0, f).unwrap(),
+                    "seed {seed} tight"
+                );
+                assert_eq!(
+                    path,
+                    SequencePath::PerFrame,
+                    "seed {seed}: scratch cannot fit"
+                );
+            }
         }
     }
 }

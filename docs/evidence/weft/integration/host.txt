@@ -1,0 +1,23 @@
+date_utc=2026-12-14T18:01:46Z
+d556cad97aa49b10
+597bf67b5c6386b5
+840e67e9fbdf2fe206bd842fd3be419a2be60dd5
+ Cargo.lock                           | 237 ++++++++++++++++++++++++++++++++++-
+ Cargo.toml                           |   3 +-
+ apps/vvf-cli/src/main.rs             |  25 ++++
+ apps/vvf-cli/src/tiled.rs            |   9 +-
+ apps/vvf-cli/tests/tiled.rs          |  83 ++++++++++++
+ apps/vvf-cli/tests/winner_ranking.rs |   4 +
+ benchmarks/tdqb/src/snapshot.rs      |   4 +-
+ benchmarks/tdqb/tests/primitives.rs  |   5 +-
+ crates/vvf-container/src/coded.rs    | 176 ++++++++++++++++++++++++--
+ crates/vvf-container/src/scene.rs    |   4 +-
+ crates/vvf-container/src/tiled.rs    |   5 +-
+ crates/vvf-container/src/zoned.rs    |   8 +-
+ crates/vvf-decoder/src/carry.rs      |  77 +++++++++++-
+ crates/vvf-decoder/src/lib.rs        |  79 +++++++++++-
+ crates/vvf-decoder/src/profile.rs    |  27 +++-
+ crates/vvf-decoder/src/tiled.rs      |  82 ++++++------
+ crates/vvf-network/src/session.rs    |   2 +-
+ 17 files changed, 754 insertions(+), 76 deletions(-)
+ 18:01:46 up 16:03,  1 user,  load average: 11.28, 17.78, 19.94

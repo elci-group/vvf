@@ -1,0 +1,4 @@
+4k-today:8  16:18:19 up  3:12,  1 user,  load average: 7.42, 5.49, 4.36
+4k-block:8  16:19:52 up  3:14,  1 user,  load average: 7.15, 5.88, 4.60
+iphone-block:8  16:20:49 up  3:15,  1 user,  load average: 8.17, 6.37, 4.85
+4k-today:1  16:29:05 up  3:23,  1 user,  load average: 1.50, 2.51, 3.49

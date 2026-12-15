@@ -89,6 +89,23 @@ These quality levels come from watching the 30 s 4K clip at each `--shift-error`
 
 ![File size at each --shift-error level for 30 s of 4K: 338 MB exact, 262 MB at N=2, 197 MB at N=4, 144 MB at N=8, 101 MB at N=16, 61 MB at N=32, 31 MB at N=64](docs/img/shift-levels-size.svg)
 
+**Speed.** Every level still plays 4K at 30 fps with no late frames. Lossy files need up to 59% less decoding CPU, which saves battery and frees cores. They do not decode faster in wall time, though: 128 frames take 2.5 s exact and 3.2–3.3 s at N ≥ 8. Encoding to any N costs about the same as lossless.
+
+**Re-encoding a lossy file loses quality again** (about 2–3 dB per generation), so always encode from the original.
+
+**Decoder-side work control (experimental):** `decode` and `play` now accept
+`--decode-n 0..64`. Zero is exact. Positive dN omits independent segment tails
+and holds the last picture, saving reconstruction work without rewriting the
+file. It has no pixel-error guarantee and is a different scale from encoder
+N. The [integer 1–7 measurements](docs/evidence/decode-n/README.md) show small
+low-N savings and a severe transition-related quality cliff at dN=7 on the
+tested 4K source. See the [policy and runtime API](docs/decoder-n.md).
+
+For alternatives targeting the requested moment, see the [same-time decoder
+controls](docs/evidence/decode-controls/same-time-v1/README.md): measured
+viewport/spatial-coverage controls and output resolution/colour formats,
+with compute, source reads and retained-buffer savings accounted separately.
+
 The error never grows over time: every encoder decision compares the source with what the decoder will reconstruct. Key frames and still areas stay exact at every level. The details, stills and measurements are in [VVF-DMST-001](docs/directives/VVF-DMST-001.md).
 
 ## Playing a file
@@ -118,7 +135,7 @@ All of the playback options and how they behave are in the [reference](docs/cli-
 | the comparison with FFV1, x264, AV1 and FLAC | the [website](site/index.html) and the [benchmark protocol](docs/benchmark.md) |
 | guides to individual experiments | [modulation](docs/modulation.md), [curve fitting](docs/curve-fitting.md), [gain](docs/gain.md), [temporal scenes](docs/temporal.md), [zones](docs/zonalism.md), [property video](docs/property-video.md), [depth planes](docs/cidm.md), [HDLS](docs/hdls.md), [AFRO](docs/afro.md), [hardware acceleration](docs/hardware-acceleration.md) |
 | lossless audio | the [audio guide](docs/audio.md) and the [`.vvfa` converter](apps/vvfa-convert/README.md) |
-| networked and distributed encoding | [LAN networking](docs/networking.md), [DX sprint](docs/dx-luna-sprint.md), [VVF-DX](docs/directives/VVF-DX.md) |
+| networked and distributed encoding | [LAN networking](docs/networking.md), [DX sprint](docs/dx-luna-sprint.md), [VVF-DX](docs/directives/VVF-DX.md), [LANA](docs/directives/VVF-LANA-001.md) |
 | cost telemetry | [VDB shadow ledger](docs/vdb.md) |
 | the evidence registry | [PAMPER artefact map](docs/elci/registry.md) |
 

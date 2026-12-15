@@ -27,7 +27,7 @@ Each section opens with a short plain-language summary. The detail beneath it is
 
 Experimental Rust reference implementation of Sprints VVF-001 and VVF-002, with restricted SS-1 storage and additive shared-curve experiments. This repository tests independently gated pixel timelines; it does not claim a production codec or general compression advantage. Core codec runtime crates use safe Rust and the standard library only; the separate optional network worker uses TLS and discovery libraries.
 
-The compiler fits constant section means, endpoint-linear functions and piecewise-linear curves, and falls back to exact raw samples. A deterministic byte-cost dynamic programme selects gate boundaries separately for every pixel. An optional container dictionary shares normalized temporal functions while preserving each gate’s reference and interval. Optional opaque translated sprites composite over a persistent field. The container parser and decoder require no compiler, inference system, filesystem or network access. Integer-tick frame/region/sequence queries seek directly into validated pixel schedules. Sequence queries then carry each pixel's active gate from frame to frame instead of searching for it again, with identical output and limits ([VVF-SSA-001](directives/VVF-SSA-001.md); `VVF_NO_GATE_CURSOR=1` disables it).
+The compiler fits constant section means, endpoint-linear functions and piecewise-linear curves, and falls back to exact raw samples. A deterministic byte-cost dynamic programme selects gate boundaries separately for every pixel. An optional container dictionary shares normalized temporal functions while preserving each gate’s reference and interval. Optional opaque translated sprites composite over a persistent field. The container parser and decoder require no compiler, inference system, filesystem or network access. Integer-tick frame/region/sequence queries seek directly into validated pixel schedules. Sequence queries then carry each pixel's active gate from frame to frame instead of searching for it again, with identical output and limits ([VVF-SSA-001](directives/VVF-SSA-001.md); `VVF_NO_GATE_CURSOR=1` disables it). Whole-picture sequences of field-only programmes, and every programme brick of a tiled file, are reconstructed by frame carry instead, the default path from [VVF-WEFT-001](directives/VVF-WEFT-001.md): a constant gate is written once per span rather than once per tick, raw samples are copied as row slices, and ramps are stepped without division. A tiled programme brick is reconstructed in one pass and each frame is handed on as it is made, in serial, parallel and progressive decoding. Output, accepted requests and work charges are unchanged; carry falls back to the per-frame path when its scratch does not fit the output byte limit. `VVF_NO_CARRY=1` disables it.
 
 ## Encoding basics
 
@@ -47,6 +47,17 @@ For lossy compilation, add `--max-error 3`: every reconstructed RGB8 channel dif
 The report ends with `verification=… source_sha256=… decoded_sha256=…`. `vvf verify output.vvf --source input.rgbv|- [--max-error N]` checks any container against a source stream in the same windowed way. `vvf inspect input.rgbv|-` streams a source and reports its header and SHA-256. `inspect` and `verify` accept `--max-work` and `--max-output-bytes` for large containers.
 
 ## Decoding
+
+Native unpaged tiled decoding defaults to adaptive AFRO scheduling and memory
+step-down. `--no-afro` selects the previous unpaced path. Both preserve exact
+source output; scheduling affects when frames arrive.
+
+Experimental decoder work control: `decode` and `play` accept `--decode-n
+0..64`. Zero reconstructs the encoded asset exactly. Positive values use
+`suffix-hold-v1` to omit keyed-segment tails and hold the last reconstructed
+picture, reducing entropy/prediction work. dN is not the encoder's pixel-error
+tolerance eN. See the [policy, runtime API and measurements](decoder-n.md).
+The default remains exact.
 
 > **In short:** `vvf decode` writes raw RGB frames, to a file or to stdout, for the whole clip or a frame range.
 
@@ -79,7 +90,9 @@ The report ends with `verification=… source_sha256=… decoded_sha256=…`. `v
 
 **The telemetry overlay.** `--overlay` draws the resources of playback over the picture, sampled twice a second: frame shown and the rate actually shown, decode progress and rate, the buffer (frames, seconds of lead, MB of capacity, rebuffers), the CPU cores and resident memory of the decoder, `play` and ffplay, the system's busy cores and available memory, and the CPU package temperature (`x86_pkg_temp`, when the kernel has one). It is drawn by ffplay's `drawtext` from a text file that is replaced atomically and removed when playback ends; it needs the buffer, so it excludes `--no-buffer`.
 
-**Why `play` does not use AFRO.** `play` does not use [AFRO](afro.md) (`decode --afro-device-fps`): AFRO requests about fps/8 frames at a time and backs off to one, and each request parses its bricks again. Decoding the 128-frame 4K clip to stdout took 113 s with AFRO at 24 fps against 10.4 s without (677 against 61 CPU-seconds, 240 against 656 MB peak), and the 1440×1920 phone clip 197 s against 8.5 s.
+**Adaptive scheduling and memory.** Native tiled `decode` and tiled `play` now use [AFRO](afro.md) by default. It retains one window's preparation while memory permits, shrinks batches under amber pressure, and releases that preparation at a completed batch under red/critical pressure or envelope debt. Decoder allocation caps also follow live headroom; a large expert allocation setting does not bypass admission. It resumes exact source ticks with one-frame, one-brick decoding; persistence returns only after ten seconds of healthy headroom at a stored-window boundary. `--afro-device-fps N` optionally limits dispatch; `--afro-prepared` is a compatibility alias. `decode --no-afro` disables scheduling for unpaced exports; `play --no-afro` restores the previous progressive path, and `play --no-progressive` disables both. `VVF_PROGRESSIVE` and its ahead/lookahead tuning apply to the explicit `--no-afro` progressive path. DME envelopes now work with default AFRO. See [the contract and tests](afro.md#dynamic-memory-step-down).
+
+Historical repeated-preparation AFRO decoded the 128-frame 4K clip in 113 s against 10.4 s without it, and the phone clip in 197 s against 8.5 s. Persistent preparation removed most repeated work; memory step-down deliberately trades some of that speed for a smaller working set. Use `--no-afro` for measurements intended to isolate raw decoder throughput.
 
 ## Memory budget
 
@@ -116,7 +129,7 @@ A budget that cannot hold the encode fails with a resource limit and writes noth
         - The frames are the same with any envelope.
     - `vvf play --memory-envelope SIZE|dynamic [--host-reserve SIZE]` passes the envelope to the decoder and puts the play buffer under an envelope of its own (class `Output`). Each buffered frame takes a lease and returns it when the frame goes to the player. The buffer holds when the envelope has no room, but always takes one frame when it is empty. The buffer's envelope starts at 1 GiB and grows in steps, so it does not claim the same free memory the decoder sees at its start. A `play buffer dme …` line reports it at the end. It excludes `--no-buffer` and `--no-progressive`.
     - `VVF_OUTPUT=thread|direct|flatten` (VVF-R2S-001): how frames reach the output. `thread` (the default) hands each frame to a writer thread, so the next frame is assembled while this one is written; it costs at most two extra frame buffers. `direct` writes each frame on the decoding thread without a copy. `flatten` is the earlier byte-by-byte copy, kept for comparison.
-    - `VVF_DECODE_PROFILE=1`: prints the time each stage of the progressive decode and output took, summed over threads, to stderr ([VVF-R2S-001](directives/VVF-R2S-001.md)).
+    - `VVF_DECODE_PROFILE=1`: prints the time each stage of the progressive decode and output took, summed over threads, to stderr ([VVF-R2S-001](directives/VVF-R2S-001.md)), and how many programme bricks frame carry reconstructed (`programme_bricks carry=N per_frame=M`, [VVF-WEFT-001](directives/VVF-WEFT-001.md)).
   - **Measured, with output equal to the source hash:** the first 4K frame arrives in 3.4–4.6 s instead of 12–17 s, and total time is no worse.
   - **Why it is opt-in:** every brick of a window is held live, so 4K peaks at about 2.9 GiB against 1.8 GiB, above the default memory budget ([VVF-PDR-001](directives/VVF-PDR-001.md)).
   - **With block samples:** bricks in those modes (see below) stream with two tile frames resident, so the same 4K clip decodes progressively in 447 MiB. The first frame arrives in about 1.1 s.

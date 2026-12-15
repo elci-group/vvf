@@ -1,0 +1,10 @@
+{
+  "source_cases_checked": 3,
+  "source_rows_per_case": 5,
+  "output_rows_per_case": 8,
+  "same_frame_labels": true,
+  "invalid_fragment_fallback": true,
+  "mobile_overflow": false,
+  "javascript_errors": [],
+  "failed_http_responses": []
+}

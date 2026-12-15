@@ -1,0 +1,81 @@
+{
+  "generated_utc": "2026-12-14T17:05:19.527239+00:00",
+  "platform": "Linux-6.18.7-76061807-generic-x86_64-with-glibc2.39",
+  "cpu_count": 12,
+  "git_head": "840e67e9fbdf2fe206bd842fd3be419a2be60dd5",
+  "source_sha256_at_run": {
+    "crates/vvf-decoder/src/prepared.rs": "2d7f8ce4c6aca91ab45b17573dda125b7d8f6be0887096fd81d7a8fd686a6438",
+    "crates/vvf-decoder/examples/prepared_probe.rs": "e1f0e3ba45d58a5889f3348118d69ab82005d56ab46eb2b4df0b4a88bdd7f641",
+    "crates/vvf-decoder/src/tiled.rs": "c34a19aaebc14f71984bf83a9aabaf2e729b37cdd809a2aa95e7746cda9ac506",
+    "crates/vvf-decoder/src/lib.rs": "b40924d847f0dfdfd2f621635a8a8d890784619a521c6383f7d125ec0e0ce35e",
+    "crates/vvf-container/src/tiled.rs": "a79f691a111570bd729ed8889327ce6d5658dbbb161df18d61a2e7a0241ef20e",
+    "crates/vvf-container/src/coded.rs": "1e4131b607fad101efe41189591a9d6c4b692af5e09bc5847878534df58a7227"
+  },
+  "working_diff_sha256": "bfb999ebb3f979400cfe71750bef6eea704019a52582a4deb00d105ae07c556b",
+  "executable_sha256": "61997966cdc8c32af6e2695c9cff4eee5823d65a27a1c554be97a749541d665d",
+  "settings": {
+    "inputs": [
+      "target/ahd/4k-e256.vvf"
+    ],
+    "probe": "target/release/examples/prepared_probe",
+    "cli": "target/afro-prepared/frozen/vvf",
+    "cadence_fps": 24,
+    "rounds": 1,
+    "batch": 3,
+    "workers": 4,
+    "limit_bytes": 4294967296,
+    "end": null,
+    "timeout": 300,
+    "output": "docs/evidence/afro-prepared/cli-full-4k.json"
+  },
+  "scope": "Full-file AFRO versus progressive; includes pacing sleeps.",
+  "inputs": [
+    {
+      "path": "target/ahd/4k-e256.vvf",
+      "sha256": "9016409d6062c706aaa86ca4979b11bf24e52af571f6f01afa9476ca71d487d5",
+      "bytes": 48441734
+    }
+  ],
+  "runs": [
+    {
+      "input": "target/ahd/4k-e256.vvf",
+      "round": 0,
+      "mode": "repeat",
+      "wall_s": 297.2,
+      "user_s": 926.89,
+      "system_s": 2.81,
+      "max_rss_kib": 85660,
+      "elapsed_s": 297.2145878110023,
+      "rgbv_sha256": "921f3bf2750765c81c8f7a91117053791d240107c4d4d1439c2c3b5728fdfeae",
+      "output_bytes": 3185049624,
+      "diagnostics": "afro_frames=128 requests=126 initial_fps=24 final_fps=1 increases=1 decreases=3"
+    },
+    {
+      "input": "target/ahd/4k-e256.vvf",
+      "round": 0,
+      "mode": "prepared",
+      "wall_s": 33.96,
+      "user_s": 32.81,
+      "system_s": 2.04,
+      "max_rss_kib": 251096,
+      "elapsed_s": 33.99139577100141,
+      "rgbv_sha256": "921f3bf2750765c81c8f7a91117053791d240107c4d4d1439c2c3b5728fdfeae",
+      "output_bytes": 3185049624,
+      "diagnostics": "afro_frames=128 requests=126 initial_fps=24 final_fps=4 increases=25 decreases=8 preparation=persistent largest_batch=3"
+    },
+    {
+      "input": "target/ahd/4k-e256.vvf",
+      "round": 0,
+      "mode": "progressive",
+      "wall_s": 15.86,
+      "user_s": 35.47,
+      "system_s": 3.08,
+      "max_rss_kib": 297660,
+      "elapsed_s": 15.8832219659962,
+      "rgbv_sha256": "921f3bf2750765c81c8f7a91117053791d240107c4d4d1439c2c3b5728fdfeae",
+      "output_bytes": 3185049624,
+      "diagnostics": ""
+    }
+  ],
+  "all_outputs_equal_per_input": true
+}

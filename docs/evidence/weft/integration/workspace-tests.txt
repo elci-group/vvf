@@ -1,0 +1,1707 @@
+warning: function `neighbours_at` is never used
+    --> crates/vvf-container/src/coded.rs:1895:4
+     |
+1895 | fn neighbours_at(current: &[Rgb], previous: &[Rgb], width: usize, x: usize, y: usize) -> Neighbours {
+     |    ^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `predict_at` is never used
+    --> crates/vvf-container/src/coded.rs:1933:4
+     |
+1933 | fn predict_at(current: &[Rgb], previous: &[Rgb], width: usize, x: usize, y: usize) -> Prediction {
+     |    ^^^^^^^^^^
+
+warning: `vvf-container` (lib) generated 2 warnings
+   Compiling vvf-execution v0.0.1 (/home/sal/vvf-weft-wt/crates/vvf-execution)
+   Compiling libc v0.2.191
+   Compiling once_cell v1.21.4
+   Compiling find-msvc-tools v0.1.16
+   Compiling rand_core v0.10.1
+   Compiling shlex v2.0.1
+   Compiling autocfg v1.5.1
+   Compiling getrandom v0.4.3
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling cpufeatures v0.3.1
+   Compiling untrusted v0.9.0
+   Compiling zeroize v1.9.2
+   Compiling chacha20 v0.10.2
+   Compiling pin-project-lite v0.2.18
+   Compiling cfg_aliases v0.2.2
+   Compiling rustls v0.23.45
+   Compiling tracing-core v0.1.36
+   Compiling thiserror v2.0.21
+   Compiling cc v1.12.0
+   Compiling rustls-pki-types v1.16.0
+   Compiling subtle v2.6.1
+   Compiling rustix v1.1.6
+   Compiling bytes v1.12.2
+   Compiling scopeguard v1.2.0
+   Compiling polling v2.8.0
+   Compiling quinn-udp v0.5.16
+   Compiling powerfmt v0.2.1
+   Compiling lock_api v0.4.14
+   Compiling tracing v0.1.44
+   Compiling vvf-decoder v0.0.1 (/home/sal/vvf-weft-wt/crates/vvf-decoder)
+   Compiling getrandom v0.2.17
+   Compiling socket2 v0.6.5
+   Compiling mio v1.2.5
+   Compiling rand v0.10.4
+   Compiling time-core v0.1.9
+   Compiling syn v3.0.10
+   Compiling num-conv v0.2.2
+   Compiling linux-raw-sys v0.12.1
+   Compiling deranged v0.5.9
+   Compiling bitflags v2.13.2
+   Compiling spin v0.9.9
+   Compiling num-traits v0.2.19
+   Compiling quinn v0.11.12
+   Compiling rand_pcg v0.10.3
+   Compiling log v0.4.35
+   Compiling lru-slab v0.1.3
+   Compiling spin v0.5.2
+   Compiling futures-sink v0.3.34
+   Compiling tinyvec v1.13.3
+   Compiling rustc-hash v2.1.3
+   Compiling untrusted v0.7.1
+   Compiling base64 v0.22.1
+   Compiling fastrand v2.5.0
+   Compiling slab v0.4.12
+   Compiling futures-core v0.3.34
+warning: method `code` is never used
+   --> crates/vvf-decoder/src/ssp.rs:205:8
+    |
+197 | impl BitTree {
+    | ------------ method in this implementation
+...
+205 |     fn code(&mut self, decoder: &mut RangeDecoder, context: usize) -> Result<u32, Error> {
+    |        ^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling flume v0.11.1
+   Compiling pem v3.0.6
+   Compiling vvf-compiler v0.0.1 (/home/sal/vvf-weft-wt/crates/vvf-compiler)
+   Compiling if-addrs v0.13.4
+   Compiling time v0.3.55
+   Compiling wait-timeout v0.2.1
+   Compiling socket2 v0.5.10
+   Compiling bit-vec v0.10.2
+   Compiling ring v0.17.14
+   Compiling ring v0.16.20
+   Compiling fnv v1.0.7
+   Compiling quick-error v1.2.3
+   Compiling bit-set v0.11.1
+   Compiling mdns-sd v0.11.5
+   Compiling rand_xorshift v0.5.0
+warning: unused variable: `limits`
+   --> crates/vvf-compiler/src/ssp.rs:134:32
+    |
+134 | fn detect_shots(video: &Video, limits: &Limits) -> Result<Vec<(usize, usize)>, Error> {
+    |                                ^^^^^^ help: if this is intentional, prefix it with an underscore: `_limits`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling unarray v0.1.4
+   Compiling core_detect v1.0.0
+warning: constant `V13_FRAMING_BYTES` is never used
+  --> crates/vvf-compiler/src/ssp.rs:80:7
+   |
+80 | const V13_FRAMING_BYTES: usize = 45;
+   |       ^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling yasna v0.5.2
+   Compiling regex-syntax v0.8.12
+   Compiling vvf-weft v0.0.1 (/home/sal/vvf-weft-wt/crates/vvf-weft)
+   Compiling vvf-accelerators v0.0.1 (/home/sal/vvf-weft-wt/crates/vvf-accelerators)
+   Compiling tempfile v3.27.0
+   Compiling tokio-macros v2.7.2
+   Compiling thiserror-impl v2.0.21
+   Compiling vvf-verify v0.0.1 (/home/sal/vvf-weft-wt/crates/vvf-verify)
+   Compiling tokio v1.54.1
+   Compiling rusty-fork v0.3.1
+   Compiling vvf-tdqb v0.0.1 (/home/sal/vvf-weft-wt/benchmarks/tdqb)
+   Compiling proptest v1.12.0
+warning: `vvf-decoder` (lib) generated 1 warning
+   Compiling rustls-webpki v0.103.17
+   Compiling rcgen v0.11.3
+   Compiling vvfa-convert v0.0.1 (/home/sal/vvf-weft-wt/apps/vvfa-convert)
+   Compiling quinn-proto v0.11.19
+   Compiling tokio-rustls v0.26.6
+   Compiling vvf-weft-cli v0.0.1 (/home/sal/vvf-weft-wt/apps/weft)
+   Compiling vvf-container v0.0.1 (/home/sal/vvf-weft-wt/crates/vvf-container)
+   Compiling vvf-network v0.0.1 (/home/sal/vvf-weft-wt/crates/vvf-network)
+warning: `vvf-compiler` (lib) generated 2 warnings (run `cargo fix --lib -p vvf-compiler` to apply 1 suggestion)
+   Compiling vvf-cli v0.0.1 (/home/sal/vvf-weft-wt/apps/vvf-cli)
+warning: unused import: `Video`
+  --> crates/vvf-verify/tests/regional_gain.rs:13:12
+   |
+13 |     Scene, Video, MAX_GAIN_REGIONS,
+   |            ^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `prior`
+   --> crates/vvf-verify/tests/regional_gain.rs:506:9
+    |
+506 |     let prior = compile_scene(&video, &compile_options(false), &Limits::default()).unwrap();
+    |         ^^^^^ help: if this is intentional, prefix it with an underscore: `_prior`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `vvf-decoder` (lib test) generated 1 warning (1 duplicate)
+warning: `vvf-verify` (test "regional_gain") generated 2 warnings (run `cargo fix --test "regional_gain" -p vvf-verify` to apply 2 suggestions)
+warning: `vvf-compiler` (lib test) generated 2 warnings (2 duplicates)
+   Compiling vvf-core v0.0.1 (/home/sal/vvf-weft-wt/crates/vvf-core)
+    Finished `release` profile [optimized] target(s) in 8m 10s
+     Running unittests src/lib.rs (target/release/deps/vvf_accelerators-6915471f9ceb1ba1)
+
+running 3 tests
+test tests::invalid_profile_rejects_before_execution_and_empty_is_valid ... ok
+test tests::packed_matches_reference_for_ties_endpoints_descending_and_tail ... ok
+test tests::exhaustive_channel_rounding_for_short_spans ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running unittests src/main.rs (target/release/deps/vvf-aeaf6dad467f5c4b)
+
+running 22 tests
+test hdls_source::tests::changed_source_digest_is_rejected_before_candidate_admission ... ok
+test memory_budget_tests::a_dynamic_ceiling_is_held_bytes_plus_half_the_free_within_the_range ... ok
+test memory_budget_tests::the_default_budget_is_one_gib ... ok
+test play::tests::a_fast_decoder_plays_once_the_next_window_is_covered ... ok
+test play::tests::a_slow_decoder_waits_until_the_rest_arrives_before_it_is_due ... ok
+test memory_budget_tests::a_dynamic_ledger_starts_in_range_and_its_sampler_stops_with_it ... ok
+test play::tests::downscale_speed ... ignored
+test play::tests::decode_windows_split_the_file_window_evenly_within_half_the_limit ... ok
+test play::tests::downscaling_averages_each_block_and_rounds ... ok
+test play::tests::large_pictures_fit_the_window_box_keeping_their_aspect ... ok
+test play::tests::overlay_paths_are_escaped_for_the_filtergraph ... ok
+test play::tests::pictures_are_buffered_no_smaller_than_the_window_box ... ok
+test play::tests::proc_files_parse_into_ticks_memory_and_busy_time ... ok
+test play::tests::start_and_end_times_parse_to_exact_frames ... ok
+test play::tests::the_decode_rate_believes_a_slowdown_at_once ... ok
+test spill::tests::child_and_parent_reservations_live_until_the_last_reader_finishes ... ok
+test spill::tests::memory_spills_read_back_and_seek_across_chunks ... ok
+test tiled::async_tests::slow_head_bounds_pending_results_and_preserves_source_pixels ... ok
+test spill::tests::spills_past_their_allowance_move_to_disk_and_are_removed ... ok
+test play::tests::an_envelope_bounds_the_buffer_and_releases_every_frame ... ok
+test tiled::async_tests::costly_bricks_start_first_and_the_file_keeps_tile_order ... ok
+test play::tests::a_slow_decoder_plays_through_without_running_dry ... ok
+
+test result: ok. 21 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.95s
+
+     Running unittests src/audio_main.rs (target/release/deps/vvf_audio-62636c1f1a6b6252)
+
+running 7 tests
+test tests::decode_ahead_cli_is_exact_and_removes_failed_outputs ... ok
+test tests::streaming_cli_roundtrip_refusal_and_cleanup ... ok
+test tests::rice_and_adaptive_cli_roundtrip ... ok
+test tests::wav_extensible_exactness_strict_geometry_and_staging_publication ... ok
+test tests::parallel_cli_and_sample_seek ... ok
+test tests::balanced_profile_matches_explicit_settings_and_respects_option_order ... ok
+test tests::wav_ingestion_lpc_and_archival_profile ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
+
+     Running tests/async_pipeline.rs (target/release/deps/async_pipeline-9a41656d4f91543c)
+
+running 4 tests
+test ram_needs_no_spill_directory_and_lookahead_failure_reclaims_files ... ok
+test media_workers_overlap_and_budget_preserve_canonical_bytes ... ok
+test lookahead_yields_to_full_brick_parallelism_and_intra_brick_helpers ... ok
+test overflowing_ram_store_falls_back_without_changing_output ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 31.63s
+
+     Running tests/audio.rs (target/release/deps/audio-5d9ef7e4b7d8fc50)
+
+running 1 test
+test streaming_cli_roundtrip_refusal_and_cleanup ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/audio_process.rs (target/release/deps/audio_process-f258ba18b5c713af)
+
+running 2 tests
+test standalone_float_words_and_invalid_invocations ... ok
+test installed_interface_exact_parallel_seek_and_failure_publication ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+
+     Running tests/candidate_exclusion.rs (target/release/deps/candidate_exclusion-70d9ef906b0aa231)
+
+running 1 test
+test tiled_encode_reports_candidates_and_accepts_the_ablation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/cidm.rs (target/release/deps/cidm-de802de666327602)
+
+running 1 test
+test seeded_encoding_roundtrip_inspect_verify_and_native_fallback ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/cli.rs (target/release/deps/cli-6c51b722a641da2c)
+
+running 2 tests
+test command_contract_rejects_bad_options_and_unsupported_input ... ok
+test cli_roundtrip_protects_existing_output_and_validates_error_bound ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/default_coded.rs (target/release/deps/default_coded-8a9ab4f49511f266)
+
+running 2 tests
+test default_encode_considers_v13_from_stdin_lossy_and_under_a_budget ... ok
+test default_encode_keeps_the_smaller_of_native_and_entropy_coded ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s
+
+     Running tests/directive_profiles.rs (target/release/deps/directive_profiles-7ff37d0941b78880)
+
+running 2 tests
+test profiles_and_cached_decode_preserve_exact_source_and_complete_size_admission ... ok
+test storage_profile_selects_a_field_expert_alongside_a_motion_cache ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/footprint_quota.rs (target/release/deps/footprint_quota-d7f5c5e174ccac2b)
+
+running 2 tests
+test footprint_quota_refuses_winner_ranking_and_unknown_rules ... ok
+test footprint_quota_keeps_files_exact_and_reports_cancellations ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.17s
+
+     Running tests/hdls.rs (target/release/deps/hdls-2fc76db1919d418f)
+
+running 2 tests
+test cli_selects_inspects_verifies_decodes_and_disables_hdls ... ok
+test source_candidate_limit_retains_exact_baseline_and_invalid_modes_write_nothing ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests/hdls_scopes.rs (target/release/deps/hdls_scopes-29aa656769680102)
+
+running 1 test
+test scoped_dots_are_selected_decoded_and_ablated ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/keyed.rs (target/release/deps/keyed-65a2cd587c00d8a9)
+
+running 2 tests
+test ranges_apply_to_other_files_and_bad_requests_fail ... ok
+test cuts_become_keys_and_ranges_decode_from_the_nearest_one ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.84s
+
+     Running tests/ledger.rs (target/release/deps/ledger-cb7a370edbe40840)
+
+running 4 tests
+test an_insufficient_budget_fails_gracefully_without_output ... ok
+test budget_flags_are_validated ... ok
+test a_dynamic_budget_moves_within_the_range_and_keeps_the_bytes ... ok
+test every_budget_in_range_reproduces_the_default_file ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.99s
+
+     Running tests/property_video.rs (target/release/deps/property_video-c7598747ff561461)
+
+running 2 tests
+test serialized_properties_and_local_breaks_decode_inspect_and_verify ... ok
+test storage_profile_measures_property_candidate_and_preserves_exact_source ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests/shadow.rs (target/release/deps/shadow-fcdc2d289d3d58c4)
+
+running 3 tests
+test invalid_paths_options_and_corruption_keep_failure_contract ... ok
+test event_cap_and_serial_context_preserve_output ... ok
+test shadow_preserves_parallel_bytes_snapshots_and_decode ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+
+     Running tests/snapshot.rs (target/release/deps/snapshot-5bf95ada2b94e32b)
+
+running 8 tests
+test pass1_first_rejects_unaligned_spans ... ok
+test snapshot_refuses_the_output_path_and_an_existing_file ... ok
+test one_pass_encodes_publish_nothing ... ok
+test publication_failure_is_fatal_only_when_snapshot_is_the_spill ... ok
+test all_first_passes_precede_any_refinement ... ok
+test lossy_snapshots_are_exact ... ok
+test pass_orders_match_with_a_short_final_window ... ok
+test snapshots_are_exact_prefixes_and_the_output_is_unchanged ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.61s
+
+     Running tests/streaming.rs (target/release/deps/streaming-9f4c6003a9bfb8b0)
+
+running 3 tests
+test inspect_streams_sources_from_files_and_stdin ... ok
+test verification_against_a_different_or_malformed_source_fails ... ok
+test stdin_and_file_encodes_are_identical_and_verified_in_windows ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+
+     Running tests/tail_protocol.rs (target/release/deps/tail_protocol-da98bb5c1fe21924)
+
+running 1 test
+test tail_protocol_never_changes_the_file ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 35.74s
+
+     Running tests/temporal.rs (target/release/deps/temporal-25a9b7b1e6b2c02f)
+
+running 2 tests
+test temporal_breaks_ablation_flag_removes_the_v8_candidate ... ok
+test storage_profile_selects_v8_and_decodes_inspects_and_verifies_exactly ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/tiled.rs (target/release/deps/tiled-3a835d6952557996)
+
+running 10 tests
+test budgets_choose_plans_and_unsealed_files_are_rejected ... ok
+test spill_quota_and_failures_remove_every_file ... ok
+test untiled_decodes_stream_the_same_rgbv_to_stdout ... ok
+test ranges_decode_and_play_exactly_the_requested_frames ... ok
+test afro_keeps_exact_rgbv_and_reports_to_stderr ... ok
+test play_hands_the_player_the_exact_frames_and_their_geometry ... ok
+test tiled_encodes_round_trip_from_files_and_stdin ... ok
+test spans_bound_the_spill_and_match_single_pass_windows ... ok
+test two_passes_equal_one_window_over_the_clip ... ok
+test worker_counts_never_change_the_file ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.66s
+
+     Running tests/winner_ranking.rs (target/release/deps/winner_ranking-7cfcb8f3887640a6)
+
+running 3 tests
+test no_programme_codes_samples_only_and_stays_lossless ... ok
+test rank_log_has_one_row_per_brick_and_changes_nothing ... ok
+test pass_two_skip_matches_the_ablation_at_two_worker_counts ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.42s
+
+     Running tests/zone_tree.rs (target/release/deps/zone_tree-3d17d8af6769abab)
+
+running 1 test
+test zone_tree_encodes_decode_inspect_and_verify ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running unittests src/lib.rs (target/release/deps/vvf_compiler-643deb335e418f89)
+
+running 81 tests
+test advisor::tests::rejects_nonfinite_probabilities_duplicates_unknown_ids_and_stale_context ... ok
+test cidm::tests::wrong_depth_repairs_can_outweigh_reference ... ok
+test advisor::tests::accepts_complete_shadow_rankings_and_unavailable_falls_back ... ok
+test cidm::tests::confidence_measures_prediction_before_corrections ... ok
+test cidm::tests::empty_search_and_resource_limits_are_bounded ... ok
+test cidm::tests::fitting_work_is_cumulative_across_hypotheses ... ok
+test cidm::tests::unobserved_planes_have_no_confidence ... ok
+test cidm::tests::chromatic_remapping_does_not_change_depth_evidence ... ok
+test cidm::tests::invalid_metadata_and_preexisting_residuals_are_explicit ... ok
+test cidm::tests::lossy_bound_is_checked_for_every_channel ... ok
+test cidm::tests::selects_depth_by_all_observations_and_repeats_identical_bytes ... ok
+test cidm::tests::ties_and_larger_files_retain_reference ... ok
+test curve_fit::tests::constant_one_frame_is_one_knot ... ok
+test curve_fit::tests::exact_full_span_fast_path_needs_only_its_output_bytes ... ok
+test curve_fit::tests::long_exact_linear_curve_uses_two_knots ... ok
+test curve_fit::tests::signed_ties_round_away_from_zero ... ok
+test curve_fit::tests::preserves_piecewise_cut_and_flash ... ok
+test curve_fit::tests::resource_limits_are_checked ... ok
+test experts::tests::profile_aliases_parse_and_invalid_values_reject ... ok
+test experts::tests::unsupported_zonal_mechanisms_keep_native_layers_and_report_ineligibility ... ok
+test curve_opt::tests::parent_curve_is_composed_before_flat_and_child_fitting ... ok
+test gain_opt::tests::optional_low_budget_returns_the_exact_prior_scene ... ok
+test gain_opt::tests::rounded_interval_includes_both_half_up_extrema ... ok
+test gain_opt::tests::zero_base_rejects_nonzero_source ... ok
+test hdls_scoped::tests::exceptions_merge_short_gaps_and_respect_the_run_bound ... ok
+test experts::tests::exhausted_optional_candidate_retains_reference ... ok
+test experts::tests::zonal_choice_preserves_decoded_scene_and_never_exceeds_reference ... ok
+test gain_opt::tests::exact_full_span_gain_fit_can_thin_before_knot_limit_check ... ok
+test experts::tests::native_fallback_is_reported_truthfully_and_repeated_selection_is_exact ... ok
+test experts::tests::caller_capabilities_disable_property_video_without_changing_fidelity ... ok
+test curve_fit::tests::deterministic_random_corpus_matches_decoder_at_every_tick ... ok
+test motion::tests::delayed_entry_found_in_residual_iteration ... ok
+test contest::tests::observer_preserves_ties_bytes_and_resource_errors ... ok
+test motion::tests::crossing_objects_derive_stacking_order ... ok
+test motion::tests::overlap_conflict_drops_later_track_or_rejects ... ok
+test motion::tests::max_tracks_cap_keeps_first_four_in_discovery_order ... ok
+test motion::tests::tiny_work_budget_degrades_to_none ... ok
+test motion::tests::two_components_at_first_tick_split_into_two_tracks ... ok
+test planner_reference::tests::invalid_cost_models_are_refused ... ok
+test motion::tests::single_object_matches_previous_bytes ... ok
+test property_video::tests::noisy_source_is_exact_and_tight_budgets_fail_boundedly ... ok
+test property_video::tests::round_trips_shared_channel_trajectories ... ok
+test property_video::tests::sparse_flash_break_expires_to_constant_baseline ... ok
+test motion::tests::sha256_known_vector ... ok
+test motion::tests::ambiguity_and_interior_absence_drop_only_that_track ... ok
+test temporal::tests::fitted_curves_reproduce_every_sample ... ok
+test experts::tests::temporal_breaks_are_selected_only_when_strictly_smaller ... ok
+test temporal::tests::offset_trajectories_join_a_population_through_a_deviation ... ok
+test temporal::tests::dense_exceptions_are_not_lifted ... ok
+test temporal::tests::rectangle_cover_partitions_pixel_sets ... ok
+test temporal::tests::scenes_without_exceptions_return_none ... ok
+test temporal::tests::motion_gain_and_modulation_scenes_return_none ... ok
+test temporal::tests::sparse_fixtures_lift_exactly_with_break_rules ... ok
+test modulation_reference::static_tests::bucketed_grouping_is_linear_on_a_static_region ... ok
+test temporal::tests::repeated_exception_shapes_share_one_population ... ok
+test tests::farthest_exact_line_loses_to_a_shorter_cut ... ok
+test temporal::tests::exceptions_fixture_lifts_to_a_smaller_exact_file ... ok
+test tests::finite_generated_corpus_obeys_error_thresholds ... ok
+test tests::disabled_motion_preserves_independent_pixel_programme ... ok
+test motion::tests::same_input_same_bytes ... ok
+test tests::independently_timed_constant_linear_and_cut ... ok
+test tests::lossy_threshold_is_per_channel_and_fitting_is_repeatable ... ok
+test tests::no_majority_background_retains_exact_independent_fallback ... ok
+test tests::noisy_timeline_uses_exact_raw_fallback ... ok
+test tests::optional_curve_work_exhaustion_returns_the_dense_scene ... ok
+test tests::motion_extracts_exact_reused_appearance_and_reveals_background ... ok
+test tests::rejects_invalid_options_and_exhausted_budget ... ok
+test tests::changing_appearance_or_interior_absence_retains_pixel_fallback ... ok
+test tests::piecewise_is_opt_in_and_a_pure_ramp_skips_the_search ... ok
+test tests::tiny_motion_is_rejected_when_container_overhead_exceeds_savings ... ok
+test tests::twin_timelines_get_the_shifted_plan_and_the_same_work ... ok
+test tests::repeated_exact_delta_trajectories_use_shared_modulation ... ok
+test modulation_reference::tests::bucketed_grouping_charges_less_work_on_distinct_signatures ... ok
+test temporal::tests::allocation_is_charged_as_held_not_as_worst_case_keys ... ok
+test temporal::tests::tight_limits_fail_boundedly_or_return_none ... ok
+test planner_reference::tests::planner_work_never_exceeds_the_reference ... ok
+test modulation_reference::tests::bucketed_grouping_matches_the_per_signature_rescan ... ok
+test experts::tests::temporal_selection_under_tight_work_never_panics ... ok
+test tests::fast_segment_interpolation_is_exact ... ok
+test tests::helped_planning_is_the_serial_plan_under_every_budget ... ok
+test planner_reference::tests::planner_selects_exactly_the_reference_gates ... ok
+
+test result: ok. 81 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.14s
+
+     Running tests/hd_motion.rs (target/release/deps/hd_motion-0f844d31f532cb50)
+
+running 3 tests
+test box_beside_unexplained_changes_becomes_motion_cache ... ok
+test alternatives_expose_field_only_baseline_beside_motion_primary ... ok
+test fast_box_in_wide_frame_engages_within_default_budget ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.78s
+
+     Running tests/mesut.rs (target/release/deps/mesut-18492062230fc735)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/multi_object_motion.rs (target/release/deps/multi_object_motion-dcb1b401dad79657)
+
+running 3 tests
+test overlap_compiles_to_two_exact_sprites_that_pay ... ok
+test two_objects_compiles_to_two_exact_sprites_that_pay ... ok
+test multi_object_compilation_is_deterministic ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/property_video_scale.rs (target/release/deps/property_video_scale-258ea44b3d5fee14)
+
+running 3 tests
+test exhausted_candidate_reason_names_the_limit ... ok
+test field_only_alternative_is_selected_over_a_mechanism_scene ... ok
+test structured_clip_yields_exact_compact_property_candidate ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.33s
+
+     Running unittests src/lib.rs (target/release/deps/vvf_container-4c9da02efc33414a)
+
+running 74 tests
+test audio::delivery::predictor::tests::pole_stabilisation_caps_reflection ... ok
+test audio::delivery::packet::tests::saturated_codes_use_fixed_width_and_round_trip ... ok
+test audio::delivery::packet::tests::small_codes_stay_on_the_rice_path ... ok
+test audio::presentation::fft_check::impulse_spectrum_is_flat ... ok
+test audio::presentation::fft_check::inverse_restores_the_sequence ... ok
+test cidm::tests::parser_and_encoder_enforce_budgets ... ok
+test cidm::tests::roundtrip_deterministic_and_all_truncations_rejected ... ok
+test cidm::tests::valid_crc_semantic_mutations_are_rejected ... ok
+test coded::tests::crc32_matches_the_ieee_check_value ... ok
+test audio::lpc::tests::models_are_bounded_and_predict_a_sinusoid ... ok
+test audio::rice::tests::sparse_and_escaped_values_roundtrip_and_bound_unary ... ok
+test audio::presentation::attribution::first_sample_inside_the_block_selects_the_frame ... ok
+test coded::tests::geometric_priors_are_valid_probabilities ... ok
+test coded::tests::predict_at_equals_predict_sample ... ok
+test coded::tests::projected_quota_holds_the_recent_rate ... ok
+test audio::rice::tests::partitioned_rice_roundtrips_and_rejects_bad_framing ... ok
+test audio::parallel::tests::reversed_completion_and_hostile_worker_results ... ok
+test coded::tests::samples_bound_validates_inputs_even_when_the_bound_is_zero ... ok
+test coded::tests::integers_and_symbols_round_trip ... ok
+test coded::tests::the_range_coder_round_trips_any_bit_sequence_exactly ... ok
+test coded::tests::transformed_rows_equal_neighbours_at ... ok
+test dcss::tests::contracted_colour_round_trip_per_channel ... ok
+test dcss::tests::property_block_round_trip ... ok
+test dcss::tests::rejects_inverted_bounds_and_out_of_space_colours ... ok
+test property_video::tests::rejects_corruption_truncation_bad_tags_and_budgets ... ok
+test property_video::tests::rejects_large_counts_before_reserving_and_charges_spare_capacity ... ok
+test property_video::tests::rejects_overlong_varint_and_partition_overlap ... ok
+test property_video::tests::roundtrip_every_value_kind_and_break_operation ... ok
+test scene::dictionary::tests::indexed_find_matches_ordered_scan_and_its_work ... ok
+test audio::delivery::structure::tests::description_round_trips_and_normative_decode_rejects_it ... ok
+test ssp::tests::is_ssp_recognises_only_version_15_prefixes ... ok
+test ssp::tests::primed_payloads_decode_exactly_against_their_foundation ... ok
+test ssp::tests::residency_and_geometry_limits_are_enforced_on_open ... ok
+test ssp::tests::writers_refuse_bad_plans_orders_and_quotas ... ok
+test coded::tests::the_cost_estimate_tracks_the_real_coder ... ok
+test temporal::tests::arbitrary_byte_sequences_never_panic ... ok
+test ssp::tests::written_files_open_and_children_round_trip ... ok
+test ssp::tests::unsealed_truncated_and_damaged_files_are_refused ... ok
+test temporal::tests::each_operation_and_layer_part_round_trips_alone ... ok
+test temporal::tests::embedded_base_version_dispatch ... ok
+test temporal::tests::empty_layer_costs_sixty_bytes_and_round_trips ... ok
+test temporal::tests::encoder_honours_limits ... ok
+test temporal::tests::full_layer_round_trips_with_byte_identical_reencode ... ok
+test coded::tests::colour_residuals_invert_for_every_prediction ... ok
+test temporal::tests::gain_base_embeds_version_five ... ok
+test temporal::tests::legacy_parsers_reject_version_eight ... ok
+test temporal::tests::publishes_only_validated_scenes ... ok
+test temporal::tests::rejects_outer_header_faults ... ok
+test temporal::tests::record_counts_are_bounded_before_reservation ... ok
+test temporal::tests::rejects_noncanonical_and_oversized_varints ... ok
+test temporal::tests::rejects_section_framing_faults ... ok
+test temporal::tests::rejects_unknown_operations_modes_and_flags ... ok
+test temporal::tests::single_rule_payload_matches_encoder ... ok
+test temporal::tests::version_seven_base_is_accepted ... ok
+test tests::arbitrary_short_byte_sequences_never_panic ... ok
+test tests::crc_standard_vector ... ok
+test tests::rejects_every_truncation_and_corruption ... ok
+test temporal::tests::every_truncation_is_rejected ... ok
+test tests::rejects_unknown_features_and_malicious_counts_with_valid_crc ... ok
+test tests::resource_budgets_fail_before_allocation ... ok
+test tests::round_trip_all_modes_and_independent_boundaries ... ok
+test temporal::tests::varint_helpers_are_canonical ... ok
+test tiled::tests::sealed_files_reopen_and_bricks_read_back ... ok
+test tiled::tests::unsealed_corrupt_and_mismatched_files_are_rejected ... ok
+test coded::tests::samples_bound_preserves_exact_bytes_and_rejects_only_non_improvements ... ok
+test coded::tests::active_quota_cancels_only_programmes_that_cannot_win ... ok
+test tiled::tests::samples_bricks_stream_and_programme_bricks_do_not ... ok
+test temporal::tests::single_byte_mutations_with_repaired_crc_never_panic ... ok
+test coded::tests::every_refinement_combination_round_trips ... ok
+test coded::tests::fast_forms_equal_their_definitions ... ok
+test coded::tests::shift_regions_stay_within_the_tolerance_and_seek_identically ... ok
+test coded::tests::proven_minimum_never_exceeds_the_final_size ... ok
+test coded::tests::block_samples_round_trip_and_seek_exactly ... ok
+test coded::tests::programmes_round_trip_under_every_context_model ... ok
+
+test result: ok. 74 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.92s
+
+     Running tests/audio.rs (target/release/deps/audio-2cdbbad124fc1407)
+
+running 9 tests
+test streaming_io_failures_and_declared_limits ... ok
+test float_preserves_nan_payloads_and_signed_zero ... ok
+test delayed_and_inverted_channels ... ok
+test malformed_and_limits ... ok
+test effective_depth_and_widened_side_minimum ... ok
+test hostile_independent_blocks_and_exact_stereo_extremes ... ok
+test raw_fallback_and_silence_cost ... ok
+test streaming_equivalence_and_fail_closed ... ok
+test exact_experts_and_ablations ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+
+     Running tests/audio_conformance.rs (target/release/deps/audio_conformance-2122a7527177139f)
+
+running 6 tests
+test malformed_features_padding_lengths_and_truncations_are_rejected ... ok
+test hand_authored_raw_integer_and_float_word_vectors ... ok
+test hand_authored_stereo_mid_side_preserves_negative_floor_signs ... ok
+test bounded_mutation_campaign_never_panics_and_successes_obey_geometry ... ok
+test hand_authored_rice_escape_and_uneven_partitions ... ok
+test hand_authored_signed_predictor_vectors ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/audio_delivery.rs (target/release/deps/audio_delivery-3a8cfb0ea293b621)
+
+running 11 tests
+test shift_zero_independent_matches_the_source ... ok
+test playback_filter_does_not_change_reconstruction ... ok
+test truncated_and_corrupt_packets_are_rejected ... ok
+test normative_bytes_survive_delivery_and_index_without_residuals ... ok
+test unstable_stored_predictor_stays_synchronised ... ok
+test mono_and_midside_round_trip ... ok
+test uniform_shift_four_error_is_bounded ... ok
+test warm_predictor_grows_and_closed_loop_does_not ... ok
+test correction_modes_stay_synchronised ... ok
+test constrained_budget_is_the_serialised_length ... ok
+test larger_budget_keeps_the_finer_quantiser ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.37s
+
+     Running tests/audio_lane.rs (target/release/deps/audio_lane-eab69f7b77a22246)
+
+running 8 tests
+test producer_panics_are_controlled_errors ... ok
+test rational_audio_video_timing_has_no_accumulated_rounding ... ok
+test cancellation_drops_full_queue_and_wakes_the_producer ... ok
+test empty_tail_admission_and_hostile_block_sizes ... ok
+test timeout_can_be_retried_without_poisoning_the_lane ... ok
+test valid_prefix_then_persistent_corruption_error ... ok
+test exact_lane_order_and_bounded_prefetch ... ok
+test retryable_timeout_and_bounded_shutdown_for_blocked_io ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/audio_lpc.rs (target/release/deps/audio_lpc-74ce242cf9a2575a)
+
+running 4 tests
+test wasted_bits_extremes_and_float_bits_roundtrip ... ok
+test mutated_lpc_payloads_never_panic_or_overflow ... ok
+test lpc_and_partitions_shrink_tonal_audio_and_are_feature_negotiated ... ok
+test parallel_archival_matches_serial_bytes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.16s
+
+     Running tests/audio_parallel.rs (target/release/deps/audio_parallel-dccfd8dc32ba546e)
+
+running 4 tests
+test direct_seek_matches_sample_ranges_and_respects_index_budget ... ok
+test seeking_does_not_reconstruct_preceding_blocks ... ok
+test admission_and_partial_input_fail_closed ... ok
+test workers_are_exact_deterministic_and_window_bounded ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/audio_profiles.rs (target/release/deps/audio_profiles-82be358a9a74df6b)
+
+running 3 tests
+test balanced_is_explicit_and_keeps_its_compatibility_baseline ... ok
+test default_balanced_and_archival_roundtrip_pcm_and_float_words ... ok
+test balanced_serial_and_worker_streams_are_byte_identical ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+
+     Running tests/audio_projection.rs (target/release/deps/audio_projection-ebc139a6c2953550)
+
+running 9 tests
+test truncated_stream_is_refused ... ok
+test ramp_tie_keeps_hold_and_responds_to_periodic_anchors ... ok
+test noise_is_not_an_open_loop_signal ... ok
+test empty_and_float_streams_stay_exact ... ok
+test constant_signal_is_exact_without_transmitted_corrections ... ok
+test default_profile_keeps_source_block_size ... ok
+test quantised_closed_loop_shift_zero_reproduces_stored_residual_bytes ... ok
+test inspection_reconciles_bytes_and_matches_the_normative_decoder ... ok
+test presentation_census_separates_tone_noise_silence_and_stereo ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/audio_residual.rs (target/release/deps/audio_residual-70fb77e131bddd6b)
+
+running 5 tests
+test segmentation_beats_full_framing_cost_and_preserves_direct_seeks ... ok
+test residual_expert_works_without_predictors_and_rejects_hostile_unary ... ok
+test rice_and_adaptive_are_identical_across_serial_parallel_lane_and_seek ... ok
+test rice_reduces_sparse_predictive_residuals_and_is_feature_negotiated ... ok
+test extreme_samples_float_bits_cost_weights_and_ablation_remain_exact ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running unittests src/lib.rs (target/release/deps/vvf_core-3891f4031e9778d2)
+
+running 100 tests
+test chroma::tests::contraction_is_exact_and_rejects_out_of_space ... ok
+test chroma::tests::regions_own_half_open_rectangles_and_validate_bases ... ok
+test chroma::tests::rejects_non_lines_constants_and_out_of_gamut ... ok
+test cidm::tests::residual_addresses_must_be_unique_ordered_and_in_bounds ... ok
+test colour::tests::black_white_limited_bt709 ... ok
+test cidm::tests::depth_controls_parallax_and_near_plane_occludes ... ok
+test cidm::tests::negative_subpixel_camera_uses_floor_and_zoom_is_shared ... ok
+test cidm::tests::rejects_invalid_geometry_without_panicking ... ok
+test colour::tests::bt601_limited_roundtrip_8bit ... ok
+test colour::tests::bt709_limited_roundtrip_8bit ... ok
+test colour::tests::check_supported_passes ... ok
+test colour::tests::depth_narrowing_preserves_midpoints ... ok
+test colour::tests::full_range_roundtrip ... ok
+test colour::tests::unsupported_tags_rejected ... ok
+test colour::tests::y4m_tags_roundtrip ... ok
+test expenditure::tests::bounded_events_keep_all_summary_counts_and_restore_context ... ok
+test colour::tests::bt2020_limited_roundtrip_8bit ... ok
+test expenditure::tests::failure_and_thread_contexts_are_isolated ... ok
+test cidm::tests::enforces_cumulative_texture_work_and_resident_capacity_limits ... ok
+test chroma::tests::five_pixels_and_signed_deviations_are_exact ... ok
+test monotonic::tests::ticks_outside_the_domain_or_span_are_errors ... ok
+test monotonic::tests::construction_rejects_degenerate_topologies_and_directions ... ok
+test monotonic::tests::cost_and_encoded_len_are_deterministic_in_knot_count ... ok
+test palette::tests::construction_deduplicates_sorts_and_is_deterministic ... ok
+test palette::tests::index_of_matches_exactly_and_colour_rejects_out_of_range ... ok
+test monotonic::tests::knot_ticks_return_exact_values_including_the_final_knot ... ok
+test monotonic::tests::rounding_matches_the_house_temporal_rounding ... ok
+test monotonic::tests::sampling_rounds_signed_deltas_to_nearest_ties_away_from_zero ... ok
+test monotonic::tests::split_at_requires_interior_knots_and_preserves_direction ... ok
+test monotonic::tests::turning_knot_is_evaluated_identically_by_both_segments ... ok
+test monotonic::tests::unrepresentable_intermediates_are_errors_not_wrapped ... ok
+test monotonic::tests::knot_limit_precedes_value_scans_and_admits_the_boundary ... ok
+test palette::tests::fit_palette_equals_new_over_the_distinct_sample_set ... ok
+test palette::tests::population_cost_matches_the_hand_computed_formula ... ok
+test properties::tests::break_overlap_priority_and_expiry_resume_base ... ok
+test properties::tests::ancestor_break_is_applied_once_after_child_differential ... ok
+test properties::tests::curve_seek_redefinition_and_signed_rounding_are_direct ... ok
+test monotonic::tests::valid_vectors_round_trip_accessors_costs_and_splitting ... ok
+test properties::tests::definition_ties_keep_the_earliest_table_record ... ok
+test properties::tests::enforces_counts_and_per_resolve_work_budget ... ok
+test properties::tests::depth_and_actual_curve_capacity_are_bounded ... ok
+test palette::tests::index_width_follows_the_zero_one_two_byte_boundaries ... ok
+test properties::tests::failed_scope_reserve_is_transactional ... ok
+test property_video::tests::patch_partition_lifetimes_and_aggregate_build_budgets_are_checked ... ok
+test regional_gain::tests::one_frame_domain_needs_one_knot_per_curve_and_bounds_offsets ... ok
+test regional_gain::tests::region_cap_and_first_match_selection ... ok
+test regional_gain::tests::resources_aggregate_groups_and_honour_limits ... ok
+test regional_gain::tests::scene_rejects_competing_gain_models ... ok
+test regional_gain::tests::zero_base_group_rule_is_encoder_side_and_gain_range_shared ... ok
+test ssp::tests::plans_accept_flat_causal_references_and_sum_the_frames ... ok
+test ssp::tests::plans_refuse_bad_geometry_and_counts ... ok
+test ssp::tests::plans_refuse_bad_references ... ok
+test temporal::tests::empty_layer_is_identity_over_gain_modulation_and_gates ... ok
+test temporal::tests::evaluation_charges_work_and_output_and_rejects_bad_queries ... ok
+test temporal::tests::expiry_resumes_underlying_at_domain_end ... ok
+test temporal::tests::gamut_is_rejected_never_clamped ... ok
+test temporal::tests::limits_charge_temporal_and_base_together ... ok
+test properties::tests::inherits_and_respects_scope_and_definition_termination ... ok
+test properties::tests::missing_invalidation_and_differential_are_distinct ... ok
+test properties::tests::rejects_bad_hierarchy_knots_and_checked_overflow ... ok
+test property_video::tests::prepared_runtime_preserves_inheritance_break_expiry_and_counted_work ... ok
+test regional_gain::tests::rejects_overlapping_out_of_frame_and_empty_regions ... ok
+test temporal::tests::motion_caches_are_unsupported ... ok
+test temporal::tests::precedence_is_priority_then_lowest_ordinal ... ok
+test temporal::tests::root_validation_rejects_topology_and_range ... ok
+test temporal::tests::region_arithmetic_and_curve_sampling_never_wrap_or_panic ... ok
+test temporal::tests::root_curve_rounds_signed_ties_away_from_zero ... ok
+test temporal::tests::rule_validation_rejects_domains_order_shapes_and_references ... ok
+test temporal::tests::trajectory_delta_and_population_members_use_local_ticks ... ok
+test temporal::tests::unvalidated_inconsistent_layers_fail_without_panic ... ok
+test temporal::tests::zonal_children_compose_parent_once_and_deepest_zone_wins ... ok
+test temporal::tests::zonal_validation_rejects_topology_depth_overlap_and_range ... ok
+test tests::asynchronous_ownership_and_half_open_boundaries ... ok
+test tests::gain_curve_interpolates_signed_deltas_and_enforces_shape_and_range ... ok
+test tests::interpolation_large_ticks_is_bounded ... ok
+test tests::malformed_modes_fail_without_panics ... ok
+test tests::modulation_accepts_single_frame_and_rejects_topology_and_limits ... ok
+test tests::modulation_resource_limits_precede_malformed_payload_scans ... ok
+test tests::modulation_rounds_signed_ties_away_from_zero ... ok
+test tests::piecewise_exact_knots_and_descending_segments ... ok
+test tests::rejects_gaps_overlaps_empty_and_missing_coverage ... ok
+test tests::resource_limits_fail_before_traversal ... ok
+test tests::scene_knot_limit_aggregates_field_and_modulation ... ok
+test tests::scene_knot_limit_aggregates_field_modulation_and_gain ... ok
+test tests::scene_knot_limit_aggregates_regional_groups ... ok
+test tests::signed_rounding_and_endpoints ... ok
+test tests::video_shape_and_timebase_validation ... ok
+test tiled::tests::budgeted_plans_are_deterministic_and_bounded ... ok
+test tiled::tests::invalid_plans_are_rejected ... ok
+test tiled::tests::spans_bound_the_spill_and_widen_tiles ... ok
+test tiled::tests::tiles_and_windows_cover_the_picture_and_timeline_exactly ... ok
+test tiled::tests::two_pass_plans_share_tiles_and_bound_the_full_timeline ... ok
+test zones::tests::rejects_dependency_cycles_including_parent_edges ... ok
+test zones::tests::rejects_duplicate_ids_reserved_ids_and_self_dependencies ... ok
+test zones::tests::rejects_parent_chains_deeper_than_the_limit ... ok
+test zones::tests::rejects_unknown_parent_dependency_and_self_references ... ok
+test zones::tests::rejects_zero_overflowing_and_oversized_rectangles ... ok
+test zones::tests::temporal_ranges_reject_empty_spans_and_out_of_programme_lifetimes ... ok
+test zones::tests::valid_registry_round_trips_accessors_and_geometry ... ok
+test zones::tests::zone_and_dependency_count_bounds_are_enforced ... ok
+
+test result: ok. 100 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src/lib.rs (target/release/deps/vvf_decoder-5928ba69ea4f475e)
+
+running 39 tests
+test cidm::tests::cumulative_work_and_resident_plus_output_are_bounded ... ok
+test cidm::tests::direct_seek_region_occlusion_and_residual ... ok
+test property_video::tests::break_addition_expires_and_invalid_state_is_distinct_from_zero ... ok
+test property_video::tests::child_differential_and_replacement_break_resume_on_expiry ... ok
+test property_video::tests::partial_region_crossing_patch_boundaries_is_row_major ... ok
+test property_video::tests::random_access_curve_sampling_and_rectangular_region ... ok
+test property_video::tests::rejects_out_of_range_values_timestamps_regions_and_tight_budgets ... ok
+test temporal::tests::region_maps_rect_and_matches_full_frame_crop ... ok
+test temporal::tests::rejects_bad_queries_and_invalid_scenes ... ok
+test temporal::tests::tight_limits_fail_with_limit_errors ... ok
+test tests::direct_seek_boundary_order_and_cropped_region ... ok
+test tests::gain_rounds_per_channel_supports_full_range_and_direct_seeks ... ok
+test temporal::tests::empty_layer_matches_base_decoder ... ok
+test tests::gain_then_additive_composition_precedes_gamut_check_and_motion ... ok
+test property_video::tests::static_zero_is_a_valid_rgb_channel_value ... ok
+test temporal::tests::motion_bases_are_unsupported ... ok
+test tests::block_headers_match_direct_seeks_work_and_limits ... ok
+test tests::gate_cursor_sequences_match_direct_seeks_byte_for_byte ... ok
+test carry::tests::work_charge_and_acceptance_are_unchanged ... ok
+test carry::tests::declines_when_scratch_does_not_fit ... ok
+test tests::gate_cursor_steps_only_to_the_same_or_next_tick ... ok
+test tests::modulation_composes_once_and_applies_before_motion_in_regions_and_seeks ... ok
+test tests::modulation_rejects_out_of_gamut_instead_of_clamping ... ok
+test tests::regional_group_sampling_and_selection_are_bounded_by_work ... ok
+test tests::regional_groups_apply_per_region_on_direct_seeks_and_default_elsewhere ... ok
+test tests::regional_offset_composes_after_gain_and_shares_one_gamut_check ... ok
+test tests::regional_offset_interpolates_with_house_rounding ... ok
+test tests::sequence_allocation_and_aggregate_work_are_bounded ... ok
+test zonal_cache::tests::constant_gate_cache_survives_neighbor_gate_changes ... ok
+test zonal_cache::tests::cropped_region_visits_only_its_rows_within_a_tight_budget ... ok
+test zonal_cache::tests::sequence_and_invalid_region_or_resource_budget ... ok
+test zonal_cache::tests::tight_output_budget_and_sequence_work_are_bounded ... ok
+test zonal_cache::tests::random_access_full_and_region_match_reference_decoder ... ok
+test carry::tests::streamed_sequence_limits ... ok
+test tests::rejects_invalid_queries_and_invalid_programmes ... ok
+test tests::gate_cursor_never_changes_accepted_requests_or_work ... ok
+test zonal_cache::tests::distinct_schedules_group_within_a_linear_work_envelope ... ok
+test carry::tests::carry_matches_per_pixel_path ... ok
+test carry::tests::streamed_sequence_matches_decode_sequence ... ok
+
+test result: ok. 39 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
+
+     Running tests/mesut.rs (target/release/deps/mesut-8a4acd46cb1acb06)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/multi_sprite.rs (target/release/deps/multi_sprite-d50e1b8a6519396f)
+
+running 4 tests
+test cache_overlay_work_is_bounded ... ok
+test caches_composite_in_priority_then_cache_id_order ... ok
+test sprites_outside_the_field_are_clipped ... ok
+test transparent_samples_let_lower_caches_show_through ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/release/deps/vvf_execution-b06252c300f84a45)
+
+running 24 tests
+test delegation::tests::share_above_one_is_rejected ... ok
+test delegation::tests::slower_device_at_thirty_percent_finishes_in_73_seconds ... ok
+test delegation::tests::sweep_finds_a_slower_device_win_and_rejects_full_offload ... ok
+test delegation::tests::zero_delegation_keeps_the_baseline ... ok
+test digest::tests::domain_separation_binds_lengths_domains_and_order ... ok
+test digest::tests::split_updates_match_one_update ... ok
+test dme::tests::a_cgroup_limit_bounds_the_target_with_its_own_margin ... ok
+test dme::tests::contraction_never_revokes_a_lease_and_red_refuses_optional_work ... ok
+test dme::tests::dynamic_starts_at_what_a_green_host_can_give ... ok
+test dme::tests::host_files_parse ... ok
+test dme::tests::leases_account_by_class_and_release_on_drop ... ok
+test dme::tests::mandatory_work_is_admitted_and_overshoot_is_debt ... ok
+test dme::tests::optional_requests_are_checked_at_their_measured_size ... ok
+test dme::tests::pressure_follows_available_memory_and_psi ... ok
+test dme::tests::reserve_is_the_larger_of_one_gib_and_fifteen_percent ... ok
+test dme::tests::retained_memory_is_reused_not_counted_twice ... ok
+test dme::tests::sizes_parse ... ok
+test dme::tests::split_moves_bytes_between_leases_and_both_release ... ok
+test dme::tests::the_target_contracts_at_once_and_grows_one_step_after_ten_green_seconds ... ok
+test dme::tests::the_tightest_cgroup_limit_wins_and_max_means_unlimited ... ok
+test dme::tests::uncertainty_counts_against_the_target ... ok
+test dme::tests::a_panicking_holder_releases_its_lease ... ok
+test digest::tests::fips_180_4_vectors ... ok
+test dme::tests::a_governor_sets_a_target_and_stops_when_dropped ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/afro.rs (target/release/deps/afro-c111cda93fc31104)
+
+running 4 tests
+test adapts_up_with_hysteresis_and_down_under_load ... ok
+test cancels_without_skipping_and_ignores_stale_completions ... ok
+test rejects_zero_parameters_and_has_a_one_fps_floor ... ok
+test respects_both_caps_and_contiguous_bounded_ranges ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/cache.rs (target/release/deps/cache-48538494d1e1bdd2)
+
+running 14 tests
+test insert_applies_expiry_before_making_room ... ok
+test derive_key_binds_every_declared_field ... ok
+test insert_get_roundtrip_counts_hits_and_misses ... ok
+test eviction_ties_break_toward_the_lowest_key ... ok
+test duplicate_insert_replaces_value_and_recounts_capacity ... ok
+test retain_expires_aged_entries_and_get_purges_on_reach ... ok
+test lru_eviction_prefers_untouched_entries_and_lowest_key_ties ... ok
+test limits_and_policy_validation_rejects_zero_and_inverted_bounds ... ok
+test oversized_values_are_rejected_before_any_mutation ... ok
+test namespaces_isolate_storage_and_purges ... ok
+test purge_removes_exactly_one_entry_and_confidential_wipe_keeps_books ... ok
+test exhausted_eviction_budget_returns_limit_until_retain ... ok
+test backwards_clock_samples_are_rejected_on_every_entry_point ... ok
+test derive_key_rejects_unset_namespaces_and_oversized_parts ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/capacity.rs (target/release/deps/capacity-763d867af8e2cc65)
+
+running 5 tests
+test chooses_remote_only_when_supported_measurably_better_and_deterministically ... ok
+test rejects_unknown_or_ineligible_telemetry_and_unsupported_operations ... ok
+test scheduling_uses_current_completion_state_and_rejects_duplicate_worker_ids ... ok
+test unused_metrics_remain_unknown_and_queue_wait_is_explicit ... ok
+test validates_nonfinite_cost_inputs_and_resource_limits ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint.rs (target/release/deps/checkpoint-6158dd43fa396c67)
+
+running 5 tests
+test decode_rejects_wrong_version_kind_and_lengths ... ok
+test encoded_records_roundtrip_with_exact_lengths_and_field_offsets ... ok
+test replay_preserves_acceptance_order_and_supports_lookup ... ok
+test replay_rejects_invalid_sequences ... ok
+test result_digests_pass_through_unmodified ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/distributed.rs (target/release/deps/distributed-57150bb6a3437f99)
+
+running 2 tests
+test rejects_ambiguous_unbounded_or_cyclic_graphs ... ok
+test dependency_readiness_and_canonical_order_survive_reordered_completion ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/governor.rs (target/release/deps/governor-277d0d71f20cb9ac)
+
+running 3 tests
+test a_moved_ceiling_admits_growth_and_never_drops_below_reservations ... ok
+test competing_operations_share_one_ceiling_and_failures_release_reservations ... ok
+test expensive_sections_reduce_admitted_concurrency ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/journal.rs (target/release/deps/journal-c7ae313dfd81948a)
+
+running 7 tests
+test limits_validation_rejects_zero_and_unfittable_bounds ... ok
+test torn_tail_truncates_to_last_good_frame ... ok
+test corrupted_payload_drops_last_record_on_reopen ... ok
+test create_existing_wrong_magic_and_empty_file_recovery ... ok
+test roundtrip_replay_includes_zero_length_record ... ok
+test append_bounds_reject_without_mutating_journal ... ok
+test reopen_replays_identical_payloads_and_accumulates ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/leases.rs (target/release/deps/leases-c4aae2e3d094fad9)
+
+running 4 tests
+test expired_attempt_cannot_complete_or_renew_a_reassigned_task ... ok
+test renewal_and_cancellation_obey_exclusive_deadlines ... ok
+test result_identity_includes_job_task_worker_and_attempt ... ok
+test zero_excessive_overflow_and_backwards_times_leave_work_retryable ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/mesut.rs (target/release/deps/mesut-c35256197677ddb8)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/playback.rs (target/release/deps/playback-7bbddf6f321b86d6)
+
+running 7 tests
+test bounded_fidelity_can_stabilize_and_regress_without_rewriting_first_tors ... ok
+test invalid_targets_fail_without_constructing_tracker ... ok
+test late_results_do_not_wait_and_lossless_never_implicitly_falls_back_to_lossy ... ok
+test quality_oscillation_deadlines_discontinuity_and_silence_reset_the_window ... ok
+test rejects_stale_or_unverified_results_even_when_late_caching_is_permitted ... ok
+test stale_generations_and_backward_clocks_do_not_corrupt_current_run ... ok
+test tors_requires_a_full_continuous_window_and_counts_startup_delay ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/protocol.rs (target/release/deps/protocol-c629177b772dc0f6)
+
+running 9 tests
+test checked_reader_does_not_advance_until_payload_validated_and_permit_committed ... ok
+test checked_reader_rejects_session_and_sequence_before_payload_read ... ok
+test fixed_wire_layout_and_registry_round_trip ... ok
+test oversized_header_is_rejected_before_payload_read ... ok
+test rejects_truncated_headers_reserved_flags_versions_and_lengths ... ok
+test reliable_stream_handles_short_reads_and_consecutive_frames ... ok
+test stream_io_faults_propagate_including_partial_headers_and_payloads ... ok
+test unsupported_negotiated_minor_never_enables_a_future_wire_profile ... ok
+test version_negotiation_and_session_replay_checks_are_explicit ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/recovery.rs (target/release/deps/recovery-0e55f97407fda66c)
+
+running 6 tests
+test completed_job_restores_fully_and_becomes_idempotent ... ok
+test duplicate_restore_counts_nothing_new ... ok
+test live_lease_blocks_restore_until_cancelled ... ok
+test partial_restore_leaves_dependents_ready ... ok
+test recover_job_replays_from_any_record_source ... ok
+test restore_rejects_out_of_dependency_order ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/result_store.rs (target/release/deps/result_store-b99b268b90353760)
+
+running 6 tests
+test out_of_order_results_drain_once_in_canonical_order ... ok
+test enforces_capacity_and_retries_without_losing_existing_results ... ok
+test result_and_lease_commit_together_and_duplicate_delivery_is_idempotent ... ok
+test stale_and_quota_rejected_results_change_neither_side_of_transaction ... ok
+test suffix_results_cannot_exhaust_space_reserved_for_the_missing_head ... ok
+test transaction_store_cannot_mix_jobs_with_identical_task_ids ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/retention.rs (target/release/deps/retention-1fbc142f15edbef7)
+
+running 5 tests
+test examination_cap_leaves_the_rest_for_the_next_call ... ok
+test missing_directory_is_an_io_error ... ok
+test removal_budget_stops_between_calls ... ok
+test sweep_arguments_are_validated_before_the_filesystem ... ok
+test sweep_removes_rejected_files_in_sorted_order_and_skips_others ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/source_order.rs (target/release/deps/source_order-78238984990eb2ae)
+
+running 5 tests
+test invalid_source_addresses_are_rejected_before_scheduling ... ok
+test lease_policy_changes_respect_dependencies_live_assignments_and_expiry ... ok
+test source_position_dispatch_priority_and_output_order_are_independent ... ok
+test every_valid_completion_permutation_assembles_the_same_bytes ... ok
+test diamond_and_duplicate_completions_release_only_affected_dependencies ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/thermal.rs (target/release/deps/thermal-125d45fd93153cd9)
+
+running 5 tests
+test burst_boundary_enters_recovery_until_cooldown_completes ... ok
+test explicit_drain_without_active_work_returns_to_standby ... ok
+test invalid_policies_clock_reversal_and_recovery_overflow_fail ... ok
+test pressure_change_stops_new_work_and_drain_finishes_current_task ... ok
+test unknown_or_out_of_range_telemetry_fails_closed ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/trust.rs (target/release/deps/trust-420acbb75da372e1)
+
+running 4 tests
+test expiry_capacity_replacement_and_monotonic_time_are_bounded ... ok
+test replacing_pairing_invalidates_old_token_and_identity_binding ... ok
+test pairing_requires_token_and_pins_identity_then_revocation_is_immediate ... ok
+test managed_group_is_explicit_and_idempotent ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/worker.rs (target/release/deps/worker-f4114313ae94d20e)
+
+running 3 tests
+test missing_telemetry_and_clock_reversal_are_rejected ... ok
+test limits_replay_cancellation_and_drain_keep_accounting_bounded ... ok
+test unauthorised_or_unsupported_requests_cannot_reserve_resources ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/release/deps/vvf_network-af595efa148e7322)
+
+running 14 tests
+test discovery::tests::accepts_only_the_advertised_tls_tcp_worker_protocol ... ok
+test discovery::tests::instance_suffix_is_safe_and_distinguishes_opaque_ids ... ok
+test transport::tests::rejects_transport_lengths_before_allocating_payload ... ok
+test session::tests::rejects_noncanonical_or_nested_cbor ... ok
+test session::tests::trailing_frames_and_wrong_job_are_rejected ... ok
+test session::tests::unknown_fields_versions_and_operations_produce_structured_error ... ok
+test session::tests::canonical_control_and_exact_encode_decode ... ok
+test identity::tests::persists_identity_and_rejects_partial_files ... ok
+test identity::tests::mutually_pinned_peers_handshake_and_untrusted_peer_fails ... ok
+test enrollment::tests::expiry_attempt_count_and_request_size_are_bounded ... ok
+test enrollment::tests::pinned_pairing_rejects_wrong_pin_and_token_then_records_both_peers ... ok
+test transport::tests::quic_reuses_authenticated_connection_and_applies_live_revocation ... ok
+test transport::tests::tcp_reuses_authenticated_connection_and_applies_live_revocation ... ok
+test transport::tests::auto_falls_back_to_tcp_without_retrying_a_workload ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.24s
+
+     Running unittests src/bin/vvfctl.rs (target/release/deps/vvfctl-3259cacbf83c30b8)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/vvfd.rs (target/release/deps/vvfd-499023c0513edfa2)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/release/deps/vvf_tdqb-5690c6ec105af3d3)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/tdqb.rs (target/release/deps/tdqb-91a06c4b1eebbf83)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/assurance.rs (target/release/deps/assurance-308217b8b17ca2f6)
+
+running 2 tests
+test trusted_t4_scar_is_zero_and_t1_is_not ... ok
+test smoke_profiles_audit_clean_and_digests_match ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/contracts.rs (target/release/deps/contracts-4c044c98218015a6)
+
+running 6 tests
+test fixed_resolution_matrix_is_210_142_387_200_channel_samples ... ok
+test ieee_crc32_check_value ... ok
+test ninety_five_percent_bound_matches_the_rule_of_three ... ok
+test reduced_gate_contracts_hold ... ok
+test small_patterns_round_trip_and_digests_agree ... ok
+test block_headers_gate_cursor_and_partial_ranges_match ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/ees.rs (target/release/deps/ees-e196a003556a4a44)
+
+running 2 tests
+test ees_warm_reuse_keeps_the_same_files_and_stays_exact ... ok
+test ees_splits_the_field_programme_from_the_replan ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.10s
+
+     Running tests/primitives.rs (target/release/deps/primitives-425ce838d2318a80)
+
+running 18 tests
+test digest_only_matches_on_a_tiny_clip ... ok
+test gain_matches_the_rounded_product ... ok
+test gain_half_step_rounds_away_from_zero ... ok
+test stacked_sprites_follow_priority_then_cache_id ... ok
+test temporal_root_is_added_after_base_gain ... ok
+test winning_break_rule_expires_at_its_end ... ok
+test zonal_child_composes_the_parent_once ... ok
+test regional_rectangles_select_before_the_default ... ok
+test sprite_replaces_a_gained_field_without_being_scaled ... ok
+test plan_reuse_shifts_a_twin_and_leaves_a_static_pixel ... ok
+test population_members_use_local_ticks_and_their_mode ... ok
+test motion_sprite_matches_the_independent_painter ... ok
+test modulation_child_adds_the_parent_offset ... ok
+test planner_scenes_round_trip_and_name_the_stage_they_adopt ... ok
+test snapshot_generations_are_exact_prefixes_and_the_output_is_unchanged ... ok
+test brick_size_contest_keeps_the_shorter_field_only_file ... ok
+test long_and_noisy_bricks_still_keep_the_shorter_coded_file ... ok
+test playback_files_match_the_contest_lengths_and_decode ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.48s
+
+     Running unittests src/lib.rs (target/release/deps/vvf_verify-b3567dbec03fb0e1)
+
+running 36 tests
+test probe::tests::layouts_count_what_each_gate_carries ... ok
+test probe::tests::med_and_the_colour_transform_are_exact ... ok
+test media::tests::detect_rgbv ... ok
+test probe::tests::predictive_coding_separates_structure_from_noise ... ok
+test probe::tests::the_registry_finds_shared_and_copied_gates ... ok
+test sha256::tests::split_updates_match_one_update ... ok
+test media::tests::detect_y4m ... ok
+test probe::tests::compiled_programmes_round_trip_through_their_costs ... ok
+test probe::tests::adaptive_costs_track_the_source_entropy ... ok
+test media::tests::reject_unknown ... ok
+test ssp_probe::tests::mad_counts_mean_absolute_difference ... ok
+test ssp_probe::tests::candidates_find_recurrence_within_each_horizon ... ok
+test ssp_probe::tests::cuts_need_absolute_and_relative_jumps ... ok
+test sha256::tests::fips_180_4_vectors ... ok
+test ssp_probe::tests::shots_cover_every_frame_once ... ok
+test ssp_probe::tests::switching_uses_an_exact_reference_and_ignores_a_useless_one ... ok
+test tests::canonical_source_roundtrip ... ok
+test ssp_probe::tests::compensation_recovers_a_translation ... ok
+test tests::known_quality_vector ... ok
+test tests::source_metadata_and_frame_headers_are_bounded ... ok
+test tests::source_stream_admits_by_residency_not_file_bytes ... ok
+test y4m::tests::parse_header_with_matrix_and_range ... ok
+test y4m::tests::read_write_frame ... ok
+test y4m::tests::rejects_interlaced ... ok
+test y4m::tests::rejects_non_444 ... ok
+test y4m::tests::roundtrip_write_read_header ... ok
+test y4m::tests::rejects_unknown_matrix ... ok
+test tests::windowed_quality_equals_whole_quality ... ok
+test y4m::tests::parse_basic_header ... ok
+test ssp_corpus::tests::every_frame_has_the_declared_extent ... ok
+test ssp_corpus::tests::negative_control_has_no_exact_recurrence ... ok
+test ssp_corpus::tests::recurring_plates_are_bit_exact_and_other_elements_differ ... ok
+test ssp_corpus::tests::the_real_detector_finds_the_scripted_cuts ... ok
+test ssp_corpus::tests::corpora_are_deterministic ... ok
+test tests::streaming_source_read_matches_parse ... ok
+test tests::source_stream_matches_parse_and_hashes_the_exact_bytes ... ok
+
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.40s
+
+     Running tests/coded.rs (target/release/deps/coded-502aeb78f9dc5f78)
+
+running 9 tests
+test calibrated_costs_are_always_valid ... ok
+test predictor_selection_is_exact_and_shrinks_mixed_content ... ok
+test phase3_programme_contexts_shrink_compiled_fixtures ... ok
+test programme_costs_account_for_every_part_and_match_the_coder ... ok
+test limits_bound_parsing_and_unsupported_scenes_are_refused ... ok
+test programmes_with_every_gate_kind_round_trip_exactly ... ok
+test compiled_scenes_and_samples_round_trip_and_shrink ... ok
+test the_replanned_candidate_is_exact_and_never_larger ... ok
+test truncated_or_altered_files_are_refused_without_panicking ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.97s
+
+     Running tests/coded_regional.rs (target/release/deps/coded_regional-8ffa7021b3f33eae)
+
+running 1 test
+test programme_only_coding_never_discards_regional_transforms ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/conformance.rs (target/release/deps/conformance-4d106045d0258a26)
+
+running 3 tests
+test neighbouring_pixels_have_independent_gate_boundaries ... ok
+test corpus_exact_lossy_seek_region_and_reproducible_bytes ... ok
+test parser_mutation_regression_never_panics ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.70s
+
+     Running tests/curve_fitting.rs (target/release/deps/curve_fitting-696383bcb84d5b9c)
+
+running 2 tests
+test fitting_preserves_fidelity_and_never_increases_selected_file_size ... ok
+test fitted_parent_differential_beats_flat_and_dense_curves_exactly ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/dcss.rs (target/release/deps/dcss-fd85ce954b0fcfe9)
+
+running 7 tests
+test wrappers_admit_version_six_bases_with_exact_reconstruction ... ok
+test full_span_scenes_and_disabled_flags_retain_legacy_encodings ... ok
+test malformed_property_blocks_and_nulled_operators_are_invalid ... ok
+test dcss_disabled_null_only_files_still_carry_contracted_colours ... ok
+test contraction_and_nulls_round_trip_smaller_with_exact_seeks ... ok
+test rejects_every_truncation_and_single_byte_corruption ... ok
+test compiled_scenes_round_trip_through_version_six_when_admitted ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/dx.rs (target/release/deps/dx-cd7f256fe15d7b8e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/dx_durable.rs (target/release/deps/dx_durable-d6d3ea1ac412d62b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/exclusion.rs (target/release/deps/exclusion-c1d9c5c4075e591c)
+
+running 1 test
+test long_bricks_skip_the_replan_and_short_ones_are_unchanged ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running tests/gain.rs (target/release/deps/gain-8e6e58256d0fd55a)
+
+running 5 tests
+test gain_intermediate_range_is_checked_after_additive_composition ... ok
+test non_global_changes_and_zero_base_channels_keep_the_existing_representation ... ok
+test v5_composes_gain_additive_and_motion_with_direct_seeks ... ok
+test compiler_uses_exact_global_gain_only_on_whole_file_improvement ... ok
+test v5_rejects_recursive_wrappers_metadata_coefficients_and_malicious_counts ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+
+     Running tests/hdls.rs (target/release/deps/hdls-72ae9e622494a198)
+
+running 6 tests
+test sparse_line_count_is_independent_of_screen_width_limit ... ok
+test purely_spatial_fields_have_no_temporal_allocations ... ok
+test packed_roundtrip_preserves_all_gates_direct_seeks_regions_and_expiry ... ok
+test complete_file_admission_ablation_and_budget_fallback ... ok
+test resource_and_query_limits_are_explicit ... ok
+test malformed_wire_and_topology_fail_safely ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/hdls_residency.rs (target/release/deps/hdls_residency-97120f689889de1f)
+
+running 7 tests
+test backing_mutation_truncation_and_io_failure_never_poison_cache ... ok
+test tile_size_is_independent_of_wire_layout_and_partial_tiles_reload ... ok
+test packed_and_paged_frames_regions_and_revelation_match_for_every_gate ... ok
+test lru_cache_reuses_and_evicts_without_historical_playback ... ok
+test work_memory_queries_and_sink_failures_are_bounded ... ok
+test archive_validation_matches_packed_parser_on_malformed_inputs ... ok
+test regions_decode_when_the_whole_spatial_field_exceeds_residency ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/hdls_scopes.rs (target/release/deps/hdls_scopes-e908e0b800a4ce29)
+
+running 7 tests
+test builder_residency_is_bounded ... ok
+test the_builder_keeps_brief_changes_as_dots_and_promotes_long_ones ... ok
+test fields_without_scopes_keep_the_flag_free_v10_bytes ... ok
+test scoped_fields_round_trip_and_decode_exactly ... ok
+test the_scoped_expert_is_admitted_on_complete_size_and_can_be_ablated ... ok
+test the_source_builder_is_exact_under_every_policy ... ok
+test malformed_scoped_files_are_refused ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running tests/hdls_source.rs (target/release/deps/hdls_source-95eea8dfd3c8fbce)
+
+running 7 tests
+test constant_changes_do_not_allocate_temporal_sample_histories ... ok
+test incomplete_or_failed_observation_is_never_admitted ... ok
+test frames_can_come_from_a_stream_without_materializing_video ... ok
+test finish_checks_aggregate_conversion_residency ... ok
+test dynamic_growth_gate_counts_and_work_are_bounded ... ok
+test first_changes_late_revelation_and_direct_regions_are_exact ... ok
+test static_source_has_no_per_pixel_schedules_or_per_frame_history ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/keyed.rs (target/release/deps/keyed-f4c426f458287de6)
+
+running 5 tests
+test the_streaming_encoder_and_range_decoder_refuse_bad_requests ... ok
+test rekeying_preserves_samples_and_is_deterministic ... ok
+test keys_fall_on_cuts_and_pay_for_themselves ... ok
+test every_range_decodes_exactly_from_the_nearest_key ... ok
+test damaged_or_inconsistent_key_indexes_are_refused ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.93s
+
+     Running tests/media_stream.rs (target/release/deps/media_stream-34f091d3ac3653c3)
+
+running 8 tests
+test partial_or_oversized_headers_and_invalid_samples_fail_without_panics ... ok
+test unknown_count_growth_respects_an_exact_materialization_budget ... ok
+test rgbv_short_reads_preserve_frames_count_and_digest ... ok
+test exact_frame_and_work_limits_allow_eof_but_reject_a_further_frame ... ok
+test all_depths_stream_to_clean_eof_and_hash_original_bytes ... ok
+test unknown_length_materialization_is_bounded_and_keeps_timing ... ok
+test truncated_planes_are_rejected_and_cannot_produce_a_digest ... ok
+test finish_rejects_unconsumed_frames_and_extra_rgbv_payload ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/modulation.rs (target/release/deps/modulation-ab0b65287cd70a92)
+
+running 5 tests
+test v4_hierarchy_signed_rounding_composition_and_direct_seeking ... ok
+test modulation_expansion_queries_and_out_of_gamut_are_bounded ... ok
+test unsampled_exception_is_verified_and_curve_limit_retains_baseline ... ok
+test v4_rejects_corruption_recursive_containers_and_invalid_graphs ... ok
+test compiler_ablation_keeps_fidelity_and_selects_only_smaller_files ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+
+     Running tests/property_video.rs (target/release/deps/property_video-1112dc01d75465bf)
+
+running 2 tests
+test property_expert_decode_equals_the_canonical_gate_sample_path ... ok
+test parser_mutation_wave_never_panics_and_accepts_only_canonical_files ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.93s
+
+     Running tests/regional_gain.rs (target/release/deps/regional_gain-e65ce4fe542cc7f1)
+
+running 16 tests
+test core_rejects_competing_gain_models ... ok
+test core_resources_and_scene_aggregates_reject_tight_limits ... ok
+test core_rejects_overlap_out_of_frame_empty_and_bad_topology ... ok
+test exhausted_regional_work_returns_the_prior_scene_exactly ... ok
+test v16_accepts_plain_and_wrapper_bases ... ok
+test stats_report_regional_groups_and_bytes ... ok
+test v16_rejects_recursive_and_foreign_embedded_bases ... ok
+test v16_round_trip_is_byte_identical_and_reports_stats ... ok
+test v16_structural_mutations_with_repaired_crc_are_rejected ... ok
+test field_only_alternative_is_retained_for_regional_scenes ... ok
+test global_gain_result_is_retained_on_exposure_and_colour_gain ... ok
+test regional_admitted_on_regional_exposure_and_smaller_than_global_attempt ... ok
+test repeated_regional_encodes_are_byte_identical ... ok
+test joint_regional_admitted_on_exposure_offset ... ok
+test v16_rejects_every_truncation_and_every_single_byte_corruption ... ok
+test compiled_regional_scene_decodes_exact_on_seeks_and_regions ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/sprint002.rs (target/release/deps/sprint002-2482ec2d8832da74)
+
+running 5 tests
+test normalized_dictionary_preserves_different_gate_boundaries_and_durations ... ok
+test cache_reveals_persistent_field_and_overlap_tie_breaks_by_identifier ... ok
+test lossy_scene_compilation_obeys_hard_channel_error_limit ... ok
+test v2_scene_parser_rejects_truncation_and_mutation_without_panics ... ok
+test feature_ablations_preserve_source_quality_and_byte_determinism ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/ssp_gate.rs (target/release/deps/ssp_gate-058e7827985565d2)
+
+running 3 tests
+test gate_rejects_the_negative_control ... ok
+test an_admitted_shot_saves_bytes_on_the_positive_corpus ... ok
+test gate_numbers_come_from_the_real_coder_only ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 33.10s
+
+     Running tests/ssp_v15.rs (target/release/deps/ssp_v15-590de09601cc8fe8)
+
+running 10 tests
+test damaged_children_fail_only_the_reads_that_need_them ... ok
+test truncated_altered_and_unsealed_files_are_refused ... ok
+test foundation_frames_are_reused_within_the_residency_bound ... ok
+test ssp_plan_validation_refuses_bad_references ... ok
+test primed_children_are_not_standalone_v13_files ... ok
+test random_access_decodes_exact_ranges_from_shot_starts ... ok
+test ssp_file_round_trips_exactly_with_causal_references ... ok
+test ssp_encoding_is_byte_deterministic ... ok
+test admission_keeps_the_independent_file_when_ssp_does_not_pay ... ok
+test corpora_round_trip_with_admission_selectivity ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 34.65s
+
+     Running tests/subspacing.rs (target/release/deps/subspacing-822723130a0261a4)
+
+running 12 tests
+test five_pixel_example_fits_but_whole_file_overhead_rejects_it ... ok
+test limits_bound_v14_expansion_and_search_falls_back ... ok
+test resource_limits_bound_expansion_and_optional_search_falls_back ... ok
+test all_gate_modes_mixed_rows_dictionary_motion_and_direct_seeks ... ok
+test v14_with_colour_plan_contracts_uncovered_pixels ... ok
+test mixed_regions_rows_constants_dictionary_motion ... ok
+test wrappers_embed_v14 ... ok
+test baseshift_is_not_modelled_and_stays_exact ... ok
+test regions_two_bands_emit_v14_exact_and_seek_directly ... ok
+test compiler_corpus_is_exact_or_error_bounded_and_never_larger_per_scene ... ok
+test malformed_v3_models_counts_and_checksums_are_rejected_without_panics ... ok
+test malformed_v14_region_tables_are_rejected_without_panics ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/temporal_decode.rs (target/release/deps/temporal_decode-8de084e9220b7b16)
+
+running 17 tests
+test empty_layer_fails_exactly_where_the_base_decoder_fails ... ok
+test delta_member_adds_population_plus_deviation ... ok
+test delta_adds_house_rounded_offsets_to_the_underlying_value ... ok
+test motion_cache_bases_are_unsupported ... ok
+test nested_zones_compose_root_parent_and_child_once ... ok
+test empty_layer_matches_base_decoder_frames_regions_and_sequences ... ok
+test out_of_gamut_values_are_rejected_not_clamped_or_masked ... ok
+test population_members_share_one_shape_at_different_times ... ok
+test precedence_is_total_per_tick_and_rules_do_not_stack ... ok
+test queries_outside_the_scene_are_invalid ... ok
+test replace_overrides_only_inside_its_rectangle_and_range ... ok
+test sequence_output_bytes_cover_the_whole_sequence ... ok
+test random_access_seeks_equal_sequential_decoding ... ok
+test trajectory_emits_house_rounded_samples_in_local_ticks ... ok
+test trajectory_member_emits_population_plus_deviation ... ok
+test sequence_work_is_shared_across_frames_and_enforced ... ok
+test tight_limits_fail_with_limit_errors_never_panics_or_other_errors ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+     Running tests/tiled.rs (target/release/deps/tiled-cd38914e606e69ce)
+
+running 9 tests
+test streamed_samples_bricks_equal_loaded_scenes ... ok
+test ranges_straddling_windows_and_lossy_bounds ... ok
+test parallel_bricks_decode_as_serial_at_every_worker_count ... ok
+test progressive_decode_under_a_memory_envelope_is_exact_and_releases_its_leases ... ok
+test spilled_timelines_are_exact_and_consolidate_to_the_full_window_file ... ok
+test progressive_decode_publishes_the_serial_frames_in_order ... ok
+test one_brick_equals_the_whole_frame_native_file_plus_framing ... ok
+test brick_search_keeps_the_smaller_of_motion_and_motion_free ... ok
+test synthetic_sources_round_trip_exactly_under_every_plan ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 23.90s
+
+     Running tests/winner_ranking.rs (target/release/deps/winner_ranking-cf40e068fd745a5d)
+
+running 3 tests
+test margin_is_strictly_over_two_percent ... ok
+test short_bricks_and_a_missing_or_thin_margin_run_both ... ok
+test skipping_the_loser_matches_the_full_brick ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.49s
+
+     Running tests/zonal.rs (target/release/deps/zonal-19d01259d666f479)
+
+running 8 tests
+test shared_raw_and_piecewise_payload_expansion_is_bounded ... ok
+test holes_overlaps_and_child_timeline_mismatch_are_rejected ... ok
+test near_cap_scenes_never_admit_unparseable_candidates ... ok
+test unprofitable_zones_retain_reference ... ok
+test raw_piecewise_mixed_rows_and_single_frame_are_exact ... ok
+test aggregate_expansion_budgets_apply_before_clone ... ok
+test complete_file_win_exact_roundtrip_and_direct_seek ... ok
+test malformed_rectangles_counts_versions_and_timeline_fail_closed ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+
+     Running tests/zonal_hd.rs (target/release/deps/zonal_hd-6acd07f06be9cc85)
+
+running 2 tests
+test column_coherent_field_engages_v7_with_maximal_rectangles ... ok
+test exhausted_zone_cap_still_retains_reference ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.95s
+
+     Running tests/zone_tree.rs (target/release/deps/zone_tree-198fd5f2c8d79447)
+
+running 5 tests
+test content_without_zone_structure_is_not_planned ... ok
+test hand_built_trees_round_trip_and_composite_in_dependency_order ... ok
+test structurally_invalid_trees_are_refused ... ok
+test every_truncation_and_altered_byte_is_refused_or_consistent ... ok
+test planned_trees_reconstruct_exactly_and_are_admitted_only_when_smaller ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
+
+     Running unittests src/lib.rs (target/release/deps/vvf_weft-424b2636da9b7b5d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial.rs (target/release/deps/adversarial-21a2bbf675d75383)
+
+running 6 tests
+test operation_shapes_are_checked ... ok
+test resource_limits_bound_allocation ... ok
+test seed_programme_is_valid_and_agrees ... ok
+test coverage_must_be_exclusive_and_complete ... ok
+test arbitrary_text_never_panics ... ok
+test mutated_programmes_never_panic ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.47s
+
+     Running tests/differential.rs (target/release/deps/differential-eaf637f5f654c694)
+
+running 4 tests
+test interpolation_matches_vvf ... ok
+test incremental_ramp_is_exact ... ok
+test fixed_seeds ... ok
+test generated_programmes_agree ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.51s
+
+     Running unittests src/main.rs (target/release/deps/weft-db0d963aa6e31022)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/release/deps/vvfa_convertd-d6aa86801db6dbf1)
+
+running 12 tests
+test convert::tests::only_lossless_codecs_pass ... ok
+test convert::tests::sniffs_lossless_containers_and_nothing_else ... ok
+test http::tests::decodes_queries ... ok
+test http::tests::rejects_bad_heads ... ok
+test http::tests::names_are_safe ... ok
+test tests::options_parse_and_validate ... ok
+test convert::tests::widening_matches_the_cli ... ok
+test convert::tests::probe_output_parses ... ok
+test http::tests::parses_a_post ... ok
+test convert::tests::layout_keeps_every_bit ... ok
+test tests::page_shows_tips_only_when_verified ... ok
+test tests::slots_bound_concurrency ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/service.rs (target/release/deps/service-9362c39358c2b51d)
+
+running 3 tests
+[flac @ 0x56f518444940] Channel layout not supported by Flac, output stream will have incorrect channel layout.
+test serves_the_page_and_the_brave_verification_file ... ok
+test refuses_what_it_cannot_keep_exactly ... ok
+test lossless_inputs_round_trip_exactly ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.28s
+
+   Doc-tests vvf_accelerators
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests vvf_compiler
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests vvf_container
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests vvf_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests vvf_decoder
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests vvf_execution
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests vvf_network
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests vvf_tdqb
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests vvf_verify
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests vvf_weft
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0

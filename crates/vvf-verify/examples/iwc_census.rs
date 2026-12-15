@@ -96,7 +96,11 @@ fn main() {
     println!("tolerance\tindependent\theld_copied\theld_psnr_db\theld_samples_wrong");
     for (k, t) in TOLERANCES.iter().enumerate() {
         let mse = squared[k] / samples;
-        let psnr = if mse == 0.0 { f64::INFINITY } else { 10.0 * (255.0f64 * 255.0 / mse).log10() };
+        let psnr = if mse == 0.0 {
+            f64::INFINITY
+        } else {
+            10.0 * (255.0f64 * 255.0 / mse).log10()
+        };
         println!(
             "{t}\t{:.1}%\t{:.1}%\t{psnr:.2}\t{:.2}%",
             100.0 * independent[k] as f64 / blocks as f64,

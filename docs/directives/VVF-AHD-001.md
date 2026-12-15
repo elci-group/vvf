@@ -1,6 +1,6 @@
 # VVF — Asymmetric Heterogeneous Decoding
 
-**Directive:** VVF-AHD-001, revision 1.0 (pasted 2026-12-10). Classification: core architectural development, P0 decoder performance. Authorised for experimental development. Associated programmes: REV, AFRO, VVFD, WEFT.
+**Directive:** VVF-AHD-001, revision 1.0 (pasted 2026-12-10). Classification: core architectural development, P0 decoder performance. Authorised for experimental development. Associated programmes: REV, AFRO, VVFD, WEFT ([VVF-WEFT-001](VVF-WEFT-001.md), complete 2026-12-14: frame carry is the default programme-brick path; the IR is the reference oracle).
 **Status:** Phase 0 measured on 2026-12-10 ([evidence](../evidence/ahd-phase0/)). P1 (the real brick decoder in WGSL) built and measured on 2026-12-11 ([evidence](../evidence/ahd-p1/), §6). **Phases 2–6 are not admitted on this host.** The alternating variant (AHD-T, the GPU as a relief decoder while the CPU recovers) was measured on 2026-12-11 and is **not admitted** either (§7, [evidence](../evidence/ahd-t/)).
 
 - **The port is exact.** The real samples-brick decoder (research modes 11 and 12) runs on the iGPU and equals `decode_samples_range` on every frame tested: 64,896 frames, 1,014 lanes. The same holds for every coder's final byte position.

@@ -178,7 +178,10 @@ impl HostSnapshot {
 
     /// Bytes the cgroup still allows before its tightest limit.
     pub fn cgroup_room(&self) -> Option<u64> {
-        Some(self.cgroup_limit()?.saturating_sub(self.cgroup_current.unwrap_or(0)))
+        Some(
+            self.cgroup_limit()?
+                .saturating_sub(self.cgroup_current.unwrap_or(0)),
+        )
     }
 
     /// What the host can still give: `MemAvailable`, capped by the cgroup's
@@ -222,7 +225,11 @@ pub fn parse_psi(text: &str) -> (Option<f64>, Option<f64>) {
 /// The cgroup v2 directory of `/proc/self/cgroup` (`0::/path`).
 pub fn cgroup_path(text: &str) -> Option<String> {
     let path = text.lines().find_map(|line| line.strip_prefix("0::"))?;
-    Some(format!("/sys/fs/cgroup{}", path.trim()).trim_end_matches('/').to_string())
+    Some(
+        format!("/sys/fs/cgroup{}", path.trim())
+            .trim_end_matches('/')
+            .to_string(),
+    )
 }
 
 #[derive(Debug, Default, PartialEq)]
@@ -236,9 +243,8 @@ pub struct CgroupLimits {
 /// root, with the `memory.current` of the cgroup that set the tightest one.
 /// `read(dir, file)` returns a file's text; `max` means unlimited.
 pub fn cgroup_limits(dir: &str, read: impl Fn(&str, &str) -> Option<String>) -> CgroupLimits {
-    let value = |dir: &str, name: &str| {
-        read(dir, name).and_then(|text| text.trim().parse::<u64>().ok())
-    };
+    let value =
+        |dir: &str, name: &str| read(dir, name).and_then(|text| text.trim().parse::<u64>().ok());
     let mut limits = CgroupLimits::default();
     let mut tightest: Option<u64> = None;
     let mut at = dir.to_string();
@@ -559,7 +565,10 @@ impl State {
     fn projected_with(&self, bytes: u64) -> u64 {
         let ledger = self.outstanding().saturating_add(bytes);
         let calibrated = (ledger as f64 * self.calibration).min(u64::MAX as f64) as u64;
-        self.resident.saturating_add(bytes).max(calibrated).max(ledger)
+        self.resident
+            .saturating_add(bytes)
+            .max(calibrated)
+            .max(ledger)
     }
     fn projected(&self) -> u64 {
         self.projected_with(0)
@@ -632,7 +641,11 @@ impl Envelope {
     pub fn lease(&self, class: Class, bytes: u64) -> Lease {
         let mut state = self.lock();
         state.mandatory += 1;
-        if state.outstanding().saturating_add(state.uncertainty).saturating_add(bytes) > state.target
+        if state
+            .outstanding()
+            .saturating_add(state.uncertainty)
+            .saturating_add(bytes)
+            > state.target
         {
             state.mandatory_over += 1;
         }
@@ -1066,7 +1079,9 @@ impl Drop for Governor {
 /// Parses `N`, `NKiB`, `NMiB` or `NGiB` (also `K`/`M`/`G`) into bytes.
 pub fn parse_size(text: &str) -> Option<u64> {
     let text = text.trim();
-    let split = text.find(|c: char| !c.is_ascii_digit()).unwrap_or(text.len());
+    let split = text
+        .find(|c: char| !c.is_ascii_digit())
+        .unwrap_or(text.len());
     let (digits, unit) = text.split_at(split);
     let scale = match unit {
         "" => 1,
@@ -1154,7 +1169,10 @@ mod tests {
     fn host_files_parse() {
         let meminfo = "MemTotal:        7724544 kB\nMemFree:  1 kB\nMemAvailable:    3864576 kB\n";
         assert_eq!(meminfo_field(meminfo, "MemTotal:"), Some(7_724_544 * KIB));
-        assert_eq!(meminfo_field(meminfo, "MemAvailable:"), Some(3_864_576 * KIB));
+        assert_eq!(
+            meminfo_field(meminfo, "MemAvailable:"),
+            Some(3_864_576 * KIB)
+        );
         assert_eq!(meminfo_field(meminfo, "SwapFree:"), None);
         let psi = "some avg10=1.50 avg60=0.00 avg300=0.00 total=3\nfull avg10=0.25 avg60=0 avg300=0 total=1\n";
         assert_eq!(parse_psi(psi), (Some(1.5), Some(0.25)));
@@ -1201,7 +1219,10 @@ mod tests {
         };
         assert_eq!(snapshot.cgroup_room(), Some(500));
         assert_eq!(snapshot.available(), Some(500));
-        assert_eq!(cgroup_limits("/sys/fs/cgroup/x", |_, _| None), CgroupLimits::default());
+        assert_eq!(
+            cgroup_limits("/sys/fs/cgroup/x", |_, _| None),
+            CgroupLimits::default()
+        );
     }
 
     #[test]
@@ -1315,7 +1336,10 @@ mod tests {
         assert_eq!(envelope.outstanding(), 300);
         a.commit();
         let b = envelope.try_lease(Class::CpuState, 600).expect("fits");
-        assert!(envelope.try_lease(Class::Frames, 200).is_none(), "1100 > 1000");
+        assert!(
+            envelope.try_lease(Class::Frames, 200).is_none(),
+            "1100 > 1000"
+        );
         assert_eq!(envelope.outstanding(), 900, "a refusal changes nothing");
         drop(b);
         assert_eq!(envelope.outstanding(), 300);
@@ -1355,7 +1379,10 @@ mod tests {
         assert_eq!(envelope.room(), 0);
         assert!(envelope.try_lease(Class::Frames, 1).is_none());
         envelope.set_target(1000, Pressure::Amber);
-        assert!(envelope.try_lease(Class::Frames, 1).is_some(), "amber freezes growth only");
+        assert!(
+            envelope.try_lease(Class::Frames, 1).is_some(),
+            "amber freezes growth only"
+        );
     }
 
     #[test]

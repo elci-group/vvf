@@ -398,12 +398,23 @@ fn parse_brick_in(
 pub struct TiledFile<R> {
     reader: R,
     index: TiledIndex,
+    decode_n: Option<crate::coded::decode_n::DecodeN>,
 }
 
 impl<R: Read + Seek> TiledFile<R> {
     pub fn open(mut reader: R, limits: &Limits) -> Result<Self, Error> {
         let index = open_tiled(&mut reader, limits)?;
-        Ok(Self { reader, index })
+        Ok(Self {
+            reader,
+            index,
+            decode_n: None,
+        })
+    }
+
+    /// Set a runtime work controller for streamed sample bricks. Programme
+    /// bricks retain exact decoding. The default remains the exact path.
+    pub fn set_decode_n(&mut self, control: Option<crate::coded::decode_n::DecodeN>) {
+        self.decode_n = control;
     }
 
     pub fn index(&self) -> &TiledIndex {
@@ -454,9 +465,9 @@ impl<R: Read + Seek> vvf_core::tiled::BrickSource for TiledFile<R> {
             &bytes,
             Geometry::of(&self.index),
             brick,
-            from,
-            to,
+            from..to,
             limits,
+            self.decode_n.as_ref(),
             emit,
         ))
     }
@@ -478,10 +489,19 @@ impl<R: Read + Seek> vvf_core::tiled::BrickSource for TiledFile<R> {
             Err(error) => return Some(Err(error)),
         };
         let geometry = Geometry::of(&self.index);
+        let decode_n = self.decode_n.clone();
         Some(Ok(Box::new(move |from, to, limits, emit| {
             if streams(&bytes) {
-                stream_samples_brick(&bytes, geometry, brick, from, to, limits, emit)
-                    .map(|()| vvf_core::tiled::Expanded::Streamed)
+                stream_samples_brick(
+                    &bytes,
+                    geometry,
+                    brick,
+                    from..to,
+                    limits,
+                    decode_n.as_ref(),
+                    emit,
+                )
+                .map(|()| vvf_core::tiled::Expanded::Streamed)
             } else {
                 parse_brick_in(&bytes, geometry, brick, limits)
                     .map(|scene| vvf_core::tiled::Expanded::Scene(Box::new(scene)))
@@ -503,11 +523,12 @@ fn stream_samples_brick(
     bytes: &[u8],
     geometry: Geometry,
     brick: usize,
-    from: u32,
-    to: u32,
+    range: std::ops::Range<u32>,
     limits: &Limits,
+    control: Option<&crate::coded::decode_n::DecodeN>,
     emit: &mut vvf_core::tiled::FrameSink<'_>,
 ) -> Result<(), Error> {
+    let (from, to) = (range.start, range.end);
     let (tile, window) = geometry.plan.brick(brick);
     let rect = geometry.plan.tile(tile);
     let (start, end) = geometry.plan.window(window);
@@ -533,12 +554,23 @@ fn stream_samples_brick(
         return Err(Error::Invalid("brick interval"));
     }
     let pixels = rect.pixels();
-    crate::coded::decode_samples_range(bytes, from, to, limits, |tick, frame| {
+    let mut checked_emit = |tick, frame: &[vvf_core::Rgb]| {
         if frame.len() != pixels {
             return Err(Error::Invalid("tiled brick geometry"));
         }
         emit(tick, frame)
-    })
+    };
+    match control {
+        Some(control) => crate::coded::decode_n::decode_samples_range_with_n(
+            bytes,
+            from,
+            to,
+            limits,
+            control,
+            &mut checked_emit,
+        ),
+        None => crate::coded::decode_samples_range(bytes, from, to, limits, &mut checked_emit),
+    }
     .map(|_| ())
 }
 

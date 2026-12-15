@@ -1,0 +1,38 @@
+[
+  {
+    "probe": "timing_probe",
+    "date": "2026-12-16",
+    "fixture": "[x mod 256, y mod 256, 255-(x mod 256)] repeated, constant gates, frames=1",
+    "width": 512,
+    "height": 512,
+    "pixels": 262144,
+    "iterations": 30,
+    "build": "release, warm (3 warmup iterations), planner R1 candidate, V2 verify",
+    "exact": true,
+    "planner_instructions": 1024,
+    "programme_json_bytes": 52406,
+    "raw_rgb_bytes": 786432,
+    "programme_vs_raw_pct": 6.663767496744792,
+    "execution_ns": { "min": 237959, "median": 239882, "mean": 246797.17 },
+    "reference_ns": { "min": 10013243, "median": 10638141, "mean": 10678764.33 },
+    "comparison_ns": { "min": 760872, "median": 776329, "mean": 796519.7 }
+  },
+  {
+    "probe": "timing_probe",
+    "date": "2026-12-16",
+    "fixture": "[x mod 256, y mod 256, 255-(x mod 256)] repeated, constant gates, frames=1",
+    "width": 1024,
+    "height": 1024,
+    "pixels": 1048576,
+    "iterations": 30,
+    "build": "release, warm (3 warmup iterations), planner R1 candidate, V2 verify",
+    "exact": true,
+    "planner_instructions": 4096,
+    "programme_json_bytes": 188922,
+    "raw_rgb_bytes": 3145728,
+    "programme_vs_raw_pct": 6.005668640136719,
+    "execution_ns": { "min": 457663, "median": 594607, "mean": 590658.93 },
+    "reference_ns": { "min": 56523438, "median": 66182906, "mean": 70415259.8 },
+    "comparison_ns": { "min": 2359003, "median": 3200330, "mean": 3392983.7 }
+  }
+]

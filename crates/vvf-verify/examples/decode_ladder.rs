@@ -22,13 +22,13 @@
 use std::collections::BTreeMap;
 use std::fs::File;
 use std::io::BufReader;
+use std::time::Instant;
 use vvf_container::coded::microprofile::{decode_ladder, knockout_ladder};
 use vvf_container::coded::{coded_mode, decode_samples_range};
-use std::time::Instant;
 use vvf_container::tiled::{parse_brick, TiledFile};
-use vvf_decoder::Decoder;
 use vvf_core::tiled::BrickSource;
 use vvf_core::{Limits, Rgb, Video};
+use vvf_decoder::Decoder;
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
@@ -64,13 +64,31 @@ fn main() {
             let bytes = file.brick_bytes(b, &limits).expect("brick");
             let samples = matches!(
                 coded_mode(&bytes),
-                Some("samples" | "keyed-samples" | "block-samples" | "keyed-block-samples" | "copy-block-samples" | "keyed-copy-block-samples" | "copy8-block-samples" | "keyed-copy8-block-samples" | "lean8-block-samples" | "keyed-lean8-block-samples" | "golomb8-block-samples" | "keyed-golomb8-block-samples")
+                Some(
+                    "samples"
+                        | "keyed-samples"
+                        | "block-samples"
+                        | "keyed-block-samples"
+                        | "copy-block-samples"
+                        | "keyed-copy-block-samples"
+                        | "copy8-block-samples"
+                        | "keyed-copy8-block-samples"
+                        | "lean8-block-samples"
+                        | "keyed-lean8-block-samples"
+                        | "golomb8-block-samples"
+                        | "keyed-golomb8-block-samples"
+                )
             );
             samples != programme
         })
         .collect();
     let step = (samples.len() / max_bricks.max(1)).max(1);
-    let chosen: Vec<usize> = samples.iter().copied().step_by(step).take(max_bricks).collect();
+    let chosen: Vec<usize> = samples
+        .iter()
+        .copied()
+        .step_by(step)
+        .take(max_bricks)
+        .collect();
     let mut order: Vec<&'static str> = Vec::new();
     // Per variant: bytes, nanoseconds, cost parts, pixel counts.
     type Sum = (u64, u128, [u64; 4], [u64; 5]);
@@ -88,7 +106,10 @@ fn main() {
                 let t = Instant::now();
                 let scene = parse_brick(&bytes, &index, brick, &limits).expect("parse");
                 let decoder = Decoder::new_scene(scene, limits).expect("decoder");
-                frames = decoder.decode_sequence(0, end - start).expect("evaluate").frames;
+                frames = decoder
+                    .decode_sequence(0, end - start)
+                    .expect("evaluate")
+                    .frames;
                 fastest = fastest.min(t.elapsed().as_nanos());
             }
             if !sums.contains_key("stored programme") {
@@ -113,7 +134,11 @@ fn main() {
         };
         pixels += rect.pixels() as u64 * u64::from(end - start);
         if knockout {
-            for (i, row) in knockout_ladder(&video, rounds).expect("knockout").into_iter().enumerate() {
+            for (i, row) in knockout_ladder(&video, rounds)
+                .expect("knockout")
+                .into_iter()
+                .enumerate()
+            {
                 if knocks.len() <= i {
                     knocks.push((row.name, 0, 0, 0));
                 }
@@ -141,7 +166,10 @@ fn main() {
         eprintln!("brick {brick} done");
     }
     if knockout {
-        println!("file={path} bricks={} pixels={pixels} rounds={rounds} decoder=block16+zflag+copy8", chosen.len());
+        println!(
+            "file={path} bricks={} pixels={pixels} rounds={rounds} decoder=block16+zflag+copy8",
+            chosen.len()
+        );
         println!("row\tcoded_bytes\tdecode_ns_per_px\tsaved_vs_full\tkey_frame_ns_per_px_of_all");
         let full = knocks[0].2 as f64;
         for (name, bytes, ns, key) in &knocks {
@@ -155,7 +183,10 @@ fn main() {
         return;
     }
     let (today_bytes, today_ns, _, _) = sums["today"];
-    println!("file={path} bricks={} pixels={pixels} rounds={rounds}", chosen.len());
+    println!(
+        "file={path} bricks={} pixels={pixels} rounds={rounds}",
+        chosen.len()
+    );
     println!("variant\tbytes\tsize_vs_today\tdecode_ns_per_px\tspeedup\tchoice_B\tflag_B\ttree_B\tblock_bits_B\tzero_px\ttemporal_px\tcopy_px\tzero_block_px");
     for name in order {
         let (b, ns, parts, counts) = sums[name];
@@ -164,7 +195,13 @@ fn main() {
         } else {
             format!("{:+.2}%", 100.0 * (b as f64 / today_bytes as f64 - 1.0))
         };
-        let share = |n: u64| if counts[0] == 0 { "-".to_string() } else { format!("{:.1}%", 100.0 * n as f64 / counts[0] as f64) };
+        let share = |n: u64| {
+            if counts[0] == 0 {
+                "-".to_string()
+            } else {
+                format!("{:.1}%", 100.0 * n as f64 / counts[0] as f64)
+            }
+        };
         println!(
             "{name}\t{b}\t{size}\t{:.2}\t{:.2}x\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
             ns as f64 / pixels as f64,

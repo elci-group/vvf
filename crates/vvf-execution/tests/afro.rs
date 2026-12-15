@@ -86,3 +86,104 @@ fn rejects_zero_parameters_and_has_a_one_fps_floor() {
     .unwrap();
     assert_eq!(host.target_fps(), 1);
 }
+
+#[test]
+fn ranges_and_dynamic_batch_limits_keep_exact_ticks() {
+    let mut host = Controller::new_range(17, 24, 80, 80, 4).unwrap();
+    assert_eq!(host.next_tick(), 17);
+    assert!(host.set_batch_limit(0).is_err());
+    let request = host.request(24).unwrap().unwrap();
+    assert!(host.set_batch_limit(1).is_err());
+    host.complete(request, sample(1, false)).unwrap();
+    host.set_batch_limit(1).unwrap();
+    while let Some(request) = host.request(24).unwrap() {
+        assert_eq!(request.frames(), 1);
+        host.complete(request, sample(1, false)).unwrap();
+    }
+    assert_eq!(host.next_tick(), 24);
+    assert!(Controller::new_range(4, 4, 24, 24, 1).is_err());
+}
+
+fn green_memory() -> vvf_execution::dme::HostSnapshot {
+    use vvf_execution::dme::{HostSnapshot, GIB};
+    HostSnapshot {
+        mem_total: Some(8 * GIB),
+        mem_available: Some(4 * GIB),
+        ..HostSnapshot::default()
+    }
+}
+
+#[test]
+fn memory_contraction_is_immediate_recovery_waits_and_does_not_double_charge() {
+    use vvf_execution::{
+        afro::MemoryPolicy,
+        dme::{Policy, GIB, MIB},
+    };
+    let mut memory = MemoryPolicy::new(Policy::fixed(3 * GIB));
+    let mut host = green_memory();
+    assert!(memory.retain(&host, Duration::ZERO, 512 * MIB, false, false));
+    host.mem_available = Some(2 * GIB);
+    // This resident window need not fit a second time in available memory.
+    assert!(memory.retain(&host, Duration::from_secs(1), 2 * GIB, true, false));
+    host.mem_available = Some(100 * MIB);
+    assert!(!memory.retain(&host, Duration::from_secs(2), 512 * MIB, true, false));
+    host = green_memory();
+    assert!(!memory.retain(&host, Duration::from_secs(3), 512 * MIB, false, false));
+    assert!(!memory.retain(&host, Duration::from_secs(12), 512 * MIB, false, false));
+    assert!(memory.retain(&host, Duration::from_secs(13), 512 * MIB, false, false));
+    assert!(!memory.retain(&host, Duration::from_secs(14), 512 * MIB, true, true));
+}
+
+#[test]
+fn cgroup_psi_capacity_and_missing_sensors_are_handled() {
+    use vvf_execution::{
+        afro::MemoryPolicy,
+        dme::{HostSnapshot, Policy, GIB, MIB},
+    };
+    let mut host = green_memory();
+    host.cgroup_max = Some(GIB);
+    host.cgroup_current = Some(GIB - 32 * MIB);
+    assert!(!MemoryPolicy::new(Policy::fixed(GIB)).retain(&host, Duration::ZERO, MIB, true, false));
+    host = green_memory();
+    host.psi_some_avg10 = Some(10.0);
+    assert!(!MemoryPolicy::new(Policy::fixed(GIB)).retain(&host, Duration::ZERO, MIB, true, false));
+    host = green_memory();
+    host.psi_full_avg10 = Some(10.0);
+    assert!(!MemoryPolicy::new(Policy::fixed(GIB)).retain(&host, Duration::ZERO, MIB, true, false));
+    let unknown = HostSnapshot::default();
+    assert!(MemoryPolicy::new(Policy::fixed(GIB)).retain(
+        &unknown,
+        Duration::ZERO,
+        MIB,
+        false,
+        false
+    ));
+    assert!(!MemoryPolicy::new(Policy::fixed(GIB)).retain(
+        &unknown,
+        Duration::ZERO,
+        2 * GIB,
+        false,
+        false
+    ));
+}
+
+#[test]
+fn memory_recovery_resets_on_amber_and_capacity_refusal() {
+    use vvf_execution::{
+        afro::MemoryPolicy,
+        dme::{Policy, GIB, MIB},
+    };
+    let mut policy = MemoryPolicy::new(Policy::fixed(GIB));
+    policy.contract();
+    let green = green_memory();
+    assert!(!policy.retain(&green, Duration::from_secs(1), MIB, false, false));
+    let mut amber = green;
+    amber.psi_some_avg10 = Some(1.0);
+    let mut cold = MemoryPolicy::new(Policy::fixed(GIB));
+    assert!(cold.retain(&amber, Duration::ZERO, MIB, false, false));
+
+    assert!(!policy.retain(&amber, Duration::from_secs(9), MIB, false, false));
+    assert!(!policy.retain(&green, Duration::from_secs(10), MIB, false, false));
+    assert!(!policy.retain(&green, Duration::from_secs(19), MIB, false, false));
+    assert!(policy.retain(&green, Duration::from_secs(20), MIB, false, false));
+}

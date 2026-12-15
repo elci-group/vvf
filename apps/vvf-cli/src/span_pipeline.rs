@@ -60,9 +60,16 @@ fn consolidate(
     tail: TailPolicy<'_>,
     ranks: &mut TileRanks,
 ) -> Result<(BrickStats, Schedule), Error> {
-    let _shadow = expenditure::current().map(|context| context.with_address(Address {
-        phase: 2, frame_start: span.frame_start, frames: span.plan.frame_count, tile: None,
-    }).enter());
+    let _shadow = expenditure::current().map(|context| {
+        context
+            .with_address(Address {
+                phase: 2,
+                frame_start: span.frame_start,
+                frames: span.plan.frame_count,
+                tile: None,
+            })
+            .enter()
+    });
     if writer.next_brick() != Some((0, span.output_window)) {
         return Err(Error::Invalid("span output address"));
     }
@@ -113,7 +120,8 @@ fn consolidate(
                 }
                 // `--no-programme` (VVF-ELIM-001 P1b): the compile runs
                 // samples only; the log records the path it runs.
-                let path = vvf_compiler::coded::effective_path(path, coded, options.pixels.max_error == 0);
+                let path =
+                    vvf_compiler::coded::effective_path(path, coded, options.pixels.max_error == 0);
                 note_rank(enabled, frames, prior, path);
                 let (brick, error, measured, compiled) = compile_and_verify_ranked(
                     &timeline_samples,

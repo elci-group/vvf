@@ -1,0 +1,974 @@
+{
+  "blake3": "blake3 1.8.6 pure Rust AVX2 intrinsics, one thread, AVX-512 omitted",
+  "caches": [
+    "L1 Data: 48K",
+    "L1 Instruction: 32K",
+    "L2 Unified: 1280K",
+    "L3 Unified: 12288K"
+  ],
+  "canonical_oracle": "release V2 verify() at 64 and 256 only",
+  "commitment_source": "closed form, outside the candidate document",
+  "cpu": "Intel(R) Core(TM) 5 120U",
+  "crc32": "IEEE CRC-32 over the same preimage, early reject only",
+  "fixture": "[x mod 256, y mod 256, 255 - (x mod 256)]",
+  "flags": {
+    "avx2": true,
+    "sha_ni": true,
+    "sse2": true,
+    "sse4_1": true,
+    "ssse3": true
+  },
+  "frames": [
+    {
+      "blake3": {
+        "iterations": 30,
+        "max_ns": 48898,
+        "mean_ns": 25444.266666666666,
+        "median_ns": 24041.0,
+        "min_ns": 23962,
+        "p95_ns": 36138,
+        "warmup": 3
+      },
+      "blake3_bytes": 32,
+      "combined_execute_sha256": {
+        "iterations": 30,
+        "max_ns": 98345,
+        "mean_ns": 44154.6,
+        "median_ns": 45542.5,
+        "min_ns": 27626,
+        "p95_ns": 79465,
+        "warmup": 3
+      },
+      "commitment_matches_closed_form": true,
+      "crc32": {
+        "iterations": 30,
+        "max_ns": 135905,
+        "mean_ns": 50409.46666666667,
+        "median_ns": 47878.5,
+        "min_ns": 39267,
+        "p95_ns": 104230,
+        "warmup": 3
+      },
+      "early_reject_crc32_tiles_64": null,
+      "encoder_closed_form_sha256": {
+        "iterations": 30,
+        "max_ns": 11379,
+        "mean_ns": 11166.933333333332,
+        "median_ns": 11155.5,
+        "min_ns": 11126,
+        "p95_ns": 11238,
+        "warmup": 3
+      },
+      "execute": {
+        "iterations": 30,
+        "max_ns": 126827,
+        "mean_ns": 22914.933333333334,
+        "median_ns": 14680.5,
+        "min_ns": 14599,
+        "p95_ns": 51242,
+        "warmup": 3
+      },
+      "height": 64,
+      "parse_candidate": {
+        "iterations": 30,
+        "max_ns": 1038219,
+        "mean_ns": 123108.9,
+        "median_ns": 81194.5,
+        "min_ns": 55931,
+        "p95_ns": 302964,
+        "warmup": 3
+      },
+      "pixels": 4096,
+      "quadrants_sha256": {
+        "iterations": 30,
+        "max_ns": 73210,
+        "mean_ns": 17679.4,
+        "median_ns": 14628.0,
+        "min_ns": 14596,
+        "p95_ns": 33034,
+        "warmup": 3
+      },
+      "raw_rgb_bytes": 12288,
+      "row_band_fused_sha256": null,
+      "row_band_then_sha256": null,
+      "sha256": {
+        "iterations": 30,
+        "max_ns": 23036,
+        "mean_ns": 12913.1,
+        "median_ns": 12555.0,
+        "min_ns": 12527,
+        "p95_ns": 12739,
+        "warmup": 3
+      },
+      "sha256_bytes": 32,
+      "sha256_trunc16": {
+        "iterations": 30,
+        "max_ns": 20399,
+        "mean_ns": 13772.166666666666,
+        "median_ns": 13030.0,
+        "min_ns": 12997,
+        "p95_ns": 18734,
+        "warmup": 3
+      },
+      "sha256_trunc16_bytes": 16,
+      "tiles_256_sha256": null,
+      "tiles_64_sha256": null,
+      "v2": {
+        "compare": {
+          "iterations": 30,
+          "max_ns": 44892,
+          "mean_ns": 36852.53333333333,
+          "median_ns": 35940.0,
+          "min_ns": 35501,
+          "p95_ns": 44480,
+          "warmup": 3
+        },
+        "execution": {
+          "iterations": 30,
+          "max_ns": 23082,
+          "mean_ns": 15011.566666666668,
+          "median_ns": 14455.5,
+          "min_ns": 14269,
+          "p95_ns": 22515,
+          "warmup": 3
+        },
+        "oracle": {
+          "iterations": 30,
+          "max_ns": 490349,
+          "mean_ns": 306356.06666666665,
+          "median_ns": 287571.5,
+          "min_ns": 277431,
+          "p95_ns": 388626,
+          "warmup": 3
+        },
+        "total": {
+          "iterations": 30,
+          "max_ns": 541840,
+          "mean_ns": 358860.93333333335,
+          "median_ns": 339855.0,
+          "min_ns": 327966,
+          "p95_ns": 448724,
+          "warmup": 3
+        }
+      },
+      "width": 64
+    },
+    {
+      "blake3": {
+        "iterations": 30,
+        "max_ns": 1468112,
+        "mean_ns": 528674.6666666666,
+        "median_ns": 428302.0,
+        "min_ns": 393445,
+        "p95_ns": 1360247,
+        "warmup": 3
+      },
+      "blake3_bytes": 32,
+      "combined_execute_sha256": {
+        "iterations": 30,
+        "max_ns": 1613977,
+        "mean_ns": 592316.4333333333,
+        "median_ns": 478873.0,
+        "min_ns": 474415,
+        "p95_ns": 1434103,
+        "warmup": 3
+      },
+      "commitment_matches_closed_form": true,
+      "crc32": {
+        "iterations": 30,
+        "max_ns": 1743098,
+        "mean_ns": 790799.6,
+        "median_ns": 680850.5,
+        "min_ns": 674434,
+        "p95_ns": 1667784,
+        "warmup": 3
+      },
+      "early_reject_crc32_tiles_64": null,
+      "encoder_closed_form_sha256": {
+        "iterations": 30,
+        "max_ns": 241884,
+        "mean_ns": 196518.66666666666,
+        "median_ns": 193645.0,
+        "min_ns": 193195,
+        "p95_ns": 212660,
+        "warmup": 3
+      },
+      "execute": {
+        "iterations": 30,
+        "max_ns": 347972,
+        "mean_ns": 261494.86666666667,
+        "median_ns": 251651.5,
+        "min_ns": 251210,
+        "p95_ns": 333059,
+        "warmup": 3
+      },
+      "height": 256,
+      "parse_candidate": {
+        "iterations": 30,
+        "max_ns": 280360,
+        "mean_ns": 237338.7,
+        "median_ns": 233277.5,
+        "min_ns": 230243,
+        "p95_ns": 255494,
+        "warmup": 3
+      },
+      "pixels": 65536,
+      "quadrants_sha256": {
+        "iterations": 30,
+        "max_ns": 307853,
+        "mean_ns": 232829.2,
+        "median_ns": 228645.0,
+        "min_ns": 228472,
+        "p95_ns": 248534,
+        "warmup": 3
+      },
+      "raw_rgb_bytes": 196608,
+      "row_band_fused_sha256": null,
+      "row_band_then_sha256": null,
+      "sha256": {
+        "iterations": 30,
+        "max_ns": 1720757,
+        "mean_ns": 266067.43333333335,
+        "median_ns": 214371.0,
+        "min_ns": 206010,
+        "p95_ns": 230834,
+        "warmup": 3
+      },
+      "sha256_bytes": 32,
+      "sha256_trunc16": {
+        "iterations": 30,
+        "max_ns": 320814,
+        "mean_ns": 231256.63333333333,
+        "median_ns": 223231.5,
+        "min_ns": 223029,
+        "p95_ns": 302372,
+        "warmup": 3
+      },
+      "sha256_trunc16_bytes": 16,
+      "tiles_256_sha256": null,
+      "tiles_64_sha256": null,
+      "v2": {
+        "compare": {
+          "iterations": 30,
+          "max_ns": 5046086,
+          "mean_ns": 1162728.2,
+          "median_ns": 695897.0,
+          "min_ns": 227140,
+          "p95_ns": 4701096,
+          "warmup": 3
+        },
+        "execution": {
+          "iterations": 30,
+          "max_ns": 6853980,
+          "mean_ns": 654371.5666666667,
+          "median_ns": 263335.5,
+          "min_ns": 119445,
+          "p95_ns": 1819952,
+          "warmup": 3
+        },
+        "oracle": {
+          "iterations": 30,
+          "max_ns": 51335954,
+          "mean_ns": 11929460.966666667,
+          "median_ns": 8124307.0,
+          "min_ns": 2811915,
+          "p95_ns": 41117657,
+          "warmup": 3
+        },
+        "total": {
+          "iterations": 30,
+          "max_ns": 56789791,
+          "mean_ns": 13769068.0,
+          "median_ns": 9195259.0,
+          "min_ns": 3853543,
+          "p95_ns": 47065733,
+          "warmup": 3
+        }
+      },
+      "width": 256
+    },
+    {
+      "blake3": {
+        "iterations": 30,
+        "max_ns": 4144598,
+        "mean_ns": 1228941.9333333333,
+        "median_ns": 893816.5,
+        "min_ns": 880394,
+        "p95_ns": 3987561,
+        "warmup": 3
+      },
+      "blake3_bytes": 32,
+      "combined_execute_sha256": {
+        "iterations": 30,
+        "max_ns": 2465736,
+        "mean_ns": 1820898.8,
+        "median_ns": 2075996.0,
+        "min_ns": 939664,
+        "p95_ns": 2204875,
+        "warmup": 3
+      },
+      "commitment_matches_closed_form": true,
+      "crc32": {
+        "iterations": 30,
+        "max_ns": 1773813,
+        "mean_ns": 1699653.3666666667,
+        "median_ns": 1695216.5,
+        "min_ns": 1682962,
+        "p95_ns": 1721379,
+        "warmup": 3
+      },
+      "early_reject_crc32_tiles_64": null,
+      "encoder_closed_form_sha256": {
+        "iterations": 30,
+        "max_ns": 1671244,
+        "mean_ns": 1583329.5,
+        "median_ns": 1595129.5,
+        "min_ns": 1484181,
+        "p95_ns": 1660966,
+        "warmup": 3
+      },
+      "execute": {
+        "iterations": 30,
+        "max_ns": 327465,
+        "mean_ns": 234202.63333333333,
+        "median_ns": 227767.5,
+        "min_ns": 225907,
+        "p95_ns": 270964,
+        "warmup": 3
+      },
+      "height": 512,
+      "parse_candidate": {
+        "iterations": 30,
+        "max_ns": 925170,
+        "mean_ns": 498600.1,
+        "median_ns": 380009.5,
+        "min_ns": 373916,
+        "p95_ns": 869908,
+        "warmup": 3
+      },
+      "pixels": 262144,
+      "quadrants_sha256": {
+        "iterations": 30,
+        "max_ns": 1707759,
+        "mean_ns": 709935.3333333334,
+        "median_ns": 692864.5,
+        "min_ns": 538033,
+        "p95_ns": 1614062,
+        "warmup": 3
+      },
+      "raw_rgb_bytes": 786432,
+      "row_band_fused_sha256": null,
+      "row_band_then_sha256": null,
+      "sha256": {
+        "iterations": 30,
+        "max_ns": 3958392,
+        "mean_ns": 2094473.9,
+        "median_ns": 2281936.0,
+        "min_ns": 1375431,
+        "p95_ns": 2767419,
+        "warmup": 3
+      },
+      "sha256_bytes": 32,
+      "sha256_trunc16": {
+        "iterations": 30,
+        "max_ns": 576131,
+        "mean_ns": 548728.9,
+        "median_ns": 547722.0,
+        "min_ns": 535177,
+        "p95_ns": 574798,
+        "warmup": 3
+      },
+      "sha256_trunc16_bytes": 16,
+      "tiles_256_sha256": null,
+      "tiles_64_sha256": null,
+      "v2": null,
+      "width": 512
+    },
+    {
+      "blake3": {
+        "iterations": 30,
+        "max_ns": 13234915,
+        "mean_ns": 5712161.466666667,
+        "median_ns": 4548245.5,
+        "min_ns": 3216892,
+        "p95_ns": 12872560,
+        "warmup": 3
+      },
+      "blake3_bytes": 32,
+      "combined_execute_sha256": {
+        "iterations": 30,
+        "max_ns": 2667488,
+        "mean_ns": 2415688.5,
+        "median_ns": 2418585.0,
+        "min_ns": 2359328,
+        "p95_ns": 2475596,
+        "warmup": 3
+      },
+      "commitment_matches_closed_form": true,
+      "crc32": {
+        "iterations": 30,
+        "max_ns": 13692733,
+        "mean_ns": 7402602.2,
+        "median_ns": 7163311.5,
+        "min_ns": 6993824,
+        "p95_ns": 7892889,
+        "warmup": 3
+      },
+      "early_reject_crc32_tiles_64": {
+        "first_tile": {
+          "iterations": 30,
+          "max_ns": 31722,
+          "mean_ns": 28319.266666666666,
+          "median_ns": 28122.0,
+          "min_ns": 28063,
+          "p95_ns": 29328,
+          "warmup": 3
+        },
+        "last_tile": {
+          "iterations": 30,
+          "max_ns": 7586258,
+          "mean_ns": 7067891.466666667,
+          "median_ns": 7034237.0,
+          "min_ns": 6880919,
+          "p95_ns": 7541715,
+          "warmup": 3
+        },
+        "units": 256
+      },
+      "encoder_closed_form_sha256": {
+        "iterations": 30,
+        "max_ns": 2319475,
+        "mean_ns": 2141695.566666667,
+        "median_ns": 2146196.0,
+        "min_ns": 2065412,
+        "p95_ns": 2210282,
+        "warmup": 3
+      },
+      "execute": {
+        "iterations": 30,
+        "max_ns": 241623,
+        "mean_ns": 232668.8,
+        "median_ns": 232160.0,
+        "min_ns": 228433,
+        "p95_ns": 239194,
+        "warmup": 3
+      },
+      "height": 1024,
+      "parse_candidate": {
+        "iterations": 30,
+        "max_ns": 522936,
+        "mean_ns": 492309.06666666665,
+        "median_ns": 490080.5,
+        "min_ns": 479833,
+        "p95_ns": 520165,
+        "warmup": 3
+      },
+      "pixels": 1048576,
+      "quadrants_sha256": {
+        "iterations": 30,
+        "max_ns": 2462714,
+        "mean_ns": 2385625.6666666665,
+        "median_ns": 2380854.5,
+        "min_ns": 2336225,
+        "p95_ns": 2440015,
+        "warmup": 3
+      },
+      "raw_rgb_bytes": 3145728,
+      "row_band_fused_sha256": null,
+      "row_band_then_sha256": null,
+      "sha256": {
+        "iterations": 30,
+        "max_ns": 9958857,
+        "mean_ns": 6794211.233333333,
+        "median_ns": 7379467.5,
+        "min_ns": 2832701,
+        "p95_ns": 9784657,
+        "warmup": 3
+      },
+      "sha256_bytes": 32,
+      "sha256_trunc16": {
+        "iterations": 30,
+        "max_ns": 8813654,
+        "mean_ns": 3769692.933333333,
+        "median_ns": 2742737.0,
+        "min_ns": 2465580,
+        "p95_ns": 7574470,
+        "warmup": 3
+      },
+      "sha256_trunc16_bytes": 16,
+      "tiles_256_sha256": {
+        "algorithm": "Sha256",
+        "iterations": 30,
+        "max_ns": 2607178,
+        "mean_ns": 2411418.0,
+        "median_ns": 2395276.5,
+        "min_ns": 2341400,
+        "p95_ns": 2576628,
+        "units": 16,
+        "warmup": 3
+      },
+      "tiles_64_sha256": {
+        "algorithm": "Sha256",
+        "iterations": 30,
+        "max_ns": 7656477,
+        "mean_ns": 2662496.3333333335,
+        "median_ns": 2394483.0,
+        "min_ns": 2341221,
+        "p95_ns": 5114215,
+        "units": 256,
+        "warmup": 3
+      },
+      "v2": null,
+      "width": 1024
+    },
+    {
+      "blake3": {
+        "iterations": 30,
+        "max_ns": 13818628,
+        "mean_ns": 12965994.366666667,
+        "median_ns": 12918260.0,
+        "min_ns": 12572288,
+        "p95_ns": 13738742,
+        "warmup": 3
+      },
+      "blake3_bytes": 32,
+      "combined_execute_sha256": {
+        "iterations": 30,
+        "max_ns": 13688407,
+        "mean_ns": 11266634.6,
+        "median_ns": 11089311.5,
+        "min_ns": 10942678,
+        "p95_ns": 12739317,
+        "warmup": 3
+      },
+      "commitment_matches_closed_form": true,
+      "crc32": {
+        "iterations": 30,
+        "max_ns": 36114813,
+        "mean_ns": 29178883.9,
+        "median_ns": 26846338.5,
+        "min_ns": 26023703,
+        "p95_ns": 35735419,
+        "warmup": 3
+      },
+      "early_reject_crc32_tiles_64": null,
+      "encoder_closed_form_sha256": {
+        "iterations": 30,
+        "max_ns": 9911353,
+        "mean_ns": 9460099.766666668,
+        "median_ns": 9434127.0,
+        "min_ns": 9127492,
+        "p95_ns": 9901685,
+        "warmup": 3
+      },
+      "execute": {
+        "iterations": 30,
+        "max_ns": 1296289,
+        "mean_ns": 1058825.4,
+        "median_ns": 1021798.5,
+        "min_ns": 947903,
+        "p95_ns": 1235552,
+        "warmup": 3
+      },
+      "height": 2048,
+      "parse_candidate": {
+        "iterations": 30,
+        "max_ns": 1102059,
+        "mean_ns": 959526.6666666666,
+        "median_ns": 940200.0,
+        "min_ns": 924885,
+        "p95_ns": 1061493,
+        "warmup": 3
+      },
+      "pixels": 4194304,
+      "quadrants_sha256": {
+        "iterations": 30,
+        "max_ns": 11650296,
+        "mean_ns": 10603540.2,
+        "median_ns": 10527711.5,
+        "min_ns": 10222466,
+        "p95_ns": 11401235,
+        "warmup": 3
+      },
+      "raw_rgb_bytes": 12582912,
+      "row_band_fused_sha256": {
+        "iterations": 30,
+        "max_ns": 13816486,
+        "mean_ns": 12524415.633333333,
+        "median_ns": 12156790.5,
+        "min_ns": 11625931,
+        "p95_ns": 13620196,
+        "warmup": 3
+      },
+      "row_band_then_sha256": {
+        "iterations": 30,
+        "max_ns": 14562124,
+        "mean_ns": 12690486.733333332,
+        "median_ns": 12570442.5,
+        "min_ns": 11830832,
+        "p95_ns": 14089961,
+        "warmup": 3
+      },
+      "sha256": {
+        "iterations": 30,
+        "max_ns": 9337964,
+        "mean_ns": 9184611.533333333,
+        "median_ns": 9186878.0,
+        "min_ns": 9077808,
+        "p95_ns": 9302696,
+        "warmup": 3
+      },
+      "sha256_bytes": 32,
+      "sha256_trunc16": {
+        "iterations": 30,
+        "max_ns": 9870807,
+        "mean_ns": 9572257.833333334,
+        "median_ns": 9579329.5,
+        "min_ns": 9163725,
+        "p95_ns": 9836381,
+        "warmup": 3
+      },
+      "sha256_trunc16_bytes": 16,
+      "tiles_256_sha256": null,
+      "tiles_64_sha256": null,
+      "v2": null,
+      "width": 2048
+    },
+    {
+      "blake3": {
+        "iterations": 30,
+        "max_ns": 93929543,
+        "mean_ns": 55223222.733333334,
+        "median_ns": 50907364.5,
+        "min_ns": 33788869,
+        "p95_ns": 90643035,
+        "warmup": 3
+      },
+      "blake3_bytes": 32,
+      "combined_execute_sha256": {
+        "iterations": 30,
+        "max_ns": 91210005,
+        "mean_ns": 70358077.06666666,
+        "median_ns": 74145336.0,
+        "min_ns": 46357801,
+        "p95_ns": 89598582,
+        "warmup": 3
+      },
+      "commitment_matches_closed_form": true,
+      "crc32": {
+        "iterations": 30,
+        "max_ns": 291829452,
+        "mean_ns": 142753733.3,
+        "median_ns": 124411098.5,
+        "min_ns": 55369316,
+        "p95_ns": 261610076,
+        "warmup": 3
+      },
+      "early_reject_crc32_tiles_64": {
+        "first_tile": {
+          "iterations": 30,
+          "max_ns": 30943,
+          "mean_ns": 28065.966666666667,
+          "median_ns": 27913.0,
+          "min_ns": 27254,
+          "p95_ns": 28940,
+          "warmup": 3
+        },
+        "last_tile": {
+          "iterations": 30,
+          "max_ns": 281210353,
+          "mean_ns": 123565139.4,
+          "median_ns": 110154629.0,
+          "min_ns": 52328741,
+          "p95_ns": 264093883,
+          "warmup": 3
+        },
+        "units": 2040
+      },
+      "encoder_closed_form_sha256": {
+        "iterations": 30,
+        "max_ns": 383991572,
+        "mean_ns": 95315409.2,
+        "median_ns": 74819922.5,
+        "min_ns": 38388616,
+        "p95_ns": 172204922,
+        "warmup": 3
+      },
+      "execute": {
+        "iterations": 30,
+        "max_ns": 4427230,
+        "mean_ns": 4140966.066666667,
+        "median_ns": 4119409.0,
+        "min_ns": 3880913,
+        "p95_ns": 4362998,
+        "warmup": 3
+      },
+      "height": 2160,
+      "parse_candidate": {
+        "iterations": 30,
+        "max_ns": 4205560,
+        "mean_ns": 3630424.8666666667,
+        "median_ns": 3595506.0,
+        "min_ns": 3433510,
+        "p95_ns": 3890580,
+        "warmup": 3
+      },
+      "pixels": 8294400,
+      "quadrants_sha256": {
+        "iterations": 30,
+        "max_ns": 181892628,
+        "mean_ns": 87521354.9,
+        "median_ns": 73691717.5,
+        "min_ns": 23492687,
+        "p95_ns": 177204881,
+        "warmup": 3
+      },
+      "raw_rgb_bytes": 24883200,
+      "row_band_fused_sha256": {
+        "iterations": 30,
+        "max_ns": 88017033,
+        "mean_ns": 62103662.9,
+        "median_ns": 61406537.5,
+        "min_ns": 40095858,
+        "p95_ns": 82985583,
+        "warmup": 3
+      },
+      "row_band_then_sha256": {
+        "iterations": 30,
+        "max_ns": 76216080,
+        "mean_ns": 64805093.733333334,
+        "median_ns": 66469991.0,
+        "min_ns": 49691433,
+        "p95_ns": 76097099,
+        "warmup": 3
+      },
+      "sha256": {
+        "iterations": 30,
+        "max_ns": 27437690,
+        "mean_ns": 23364674.833333332,
+        "median_ns": 24206977.0,
+        "min_ns": 19386096,
+        "p95_ns": 26717815,
+        "warmup": 3
+      },
+      "sha256_bytes": 32,
+      "sha256_trunc16": {
+        "iterations": 30,
+        "max_ns": 55720720,
+        "mean_ns": 40285301.9,
+        "median_ns": 43331610.5,
+        "min_ns": 18603786,
+        "p95_ns": 54313863,
+        "warmup": 3
+      },
+      "sha256_trunc16_bytes": 16,
+      "tiles_256_sha256": {
+        "algorithm": "Sha256",
+        "iterations": 30,
+        "max_ns": 61658627,
+        "mean_ns": 30062239.966666665,
+        "median_ns": 22234681.0,
+        "min_ns": 18039257,
+        "p95_ns": 53611749,
+        "units": 135,
+        "warmup": 3
+      },
+      "tiles_64_sha256": {
+        "algorithm": "Sha256",
+        "iterations": 30,
+        "max_ns": 79905478,
+        "mean_ns": 58723311.56666667,
+        "median_ns": 63842383.0,
+        "min_ns": 16341691,
+        "p95_ns": 74030042,
+        "units": 2040,
+        "warmup": 3
+      },
+      "v2": null,
+      "width": 3840
+    },
+    {
+      "blake3": {
+        "iterations": 30,
+        "max_ns": 192145188,
+        "mean_ns": 79843419.13333334,
+        "median_ns": 72580014.5,
+        "min_ns": 34020953,
+        "p95_ns": 166494621,
+        "warmup": 3
+      },
+      "blake3_bytes": 32,
+      "combined_execute_sha256": {
+        "iterations": 30,
+        "max_ns": 384138237,
+        "mean_ns": 168052366.3,
+        "median_ns": 155348544.5,
+        "min_ns": 59605192,
+        "p95_ns": 360220503,
+        "warmup": 3
+      },
+      "commitment_matches_closed_form": true,
+      "crc32": {
+        "iterations": 30,
+        "max_ns": 590996716,
+        "mean_ns": 271094535.46666664,
+        "median_ns": 243010999.5,
+        "min_ns": 141465569,
+        "p95_ns": 472619733,
+        "warmup": 3
+      },
+      "early_reject_crc32_tiles_64": null,
+      "encoder_closed_form_sha256": {
+        "iterations": 30,
+        "max_ns": 87917407,
+        "mean_ns": 35751504.43333333,
+        "median_ns": 33714309.0,
+        "min_ns": 32871845,
+        "p95_ns": 35939457,
+        "warmup": 3
+      },
+      "execute": {
+        "iterations": 30,
+        "max_ns": 76517053,
+        "mean_ns": 35568093.733333334,
+        "median_ns": 32090478.0,
+        "min_ns": 26181661,
+        "p95_ns": 55236226,
+        "warmup": 3
+      },
+      "height": 4096,
+      "parse_candidate": {
+        "iterations": 30,
+        "max_ns": 4952520,
+        "mean_ns": 3947967.2,
+        "median_ns": 4482852.5,
+        "min_ns": 2019716,
+        "p95_ns": 4947638,
+        "warmup": 3
+      },
+      "pixels": 16777216,
+      "quadrants_sha256": {
+        "iterations": 30,
+        "max_ns": 159975654,
+        "mean_ns": 81258093.46666667,
+        "median_ns": 77029716.0,
+        "min_ns": 45483950,
+        "p95_ns": 151636625,
+        "warmup": 3
+      },
+      "raw_rgb_bytes": 50331648,
+      "row_band_fused_sha256": {
+        "iterations": 30,
+        "max_ns": 652875295,
+        "mean_ns": 270740973.8333333,
+        "median_ns": 227597789.5,
+        "min_ns": 78658247,
+        "p95_ns": 539961752,
+        "warmup": 3
+      },
+      "row_band_then_sha256": {
+        "iterations": 30,
+        "max_ns": 146347964,
+        "mean_ns": 117989196.2,
+        "median_ns": 119540751.0,
+        "min_ns": 70234646,
+        "p95_ns": 145781004,
+        "warmup": 3
+      },
+      "sha256": {
+        "iterations": 30,
+        "max_ns": 155160102,
+        "mean_ns": 81121779.83333333,
+        "median_ns": 68354024.5,
+        "min_ns": 29173089,
+        "p95_ns": 148661423,
+        "warmup": 3
+      },
+      "sha256_bytes": 32,
+      "sha256_trunc16": {
+        "iterations": 30,
+        "max_ns": 120927131,
+        "mean_ns": 77863991.33333333,
+        "median_ns": 79977700.0,
+        "min_ns": 37388380,
+        "p95_ns": 113938999,
+        "warmup": 3
+      },
+      "sha256_trunc16_bytes": 16,
+      "tiles_256_sha256": null,
+      "tiles_64_sha256": null,
+      "v2": null,
+      "width": 4096
+    }
+  ],
+  "live_accelerator_eligible": false,
+  "overhead": {
+    "assumed_compressed_frame_bytes": 392000,
+    "assumption": "GBR-002 figure of about 392 KB per frame from 353-356 MB over 900 frames",
+    "frame": "3840x2160",
+    "grids": [
+      {
+        "added_bytes": 32640,
+        "assumed_compressed_frame_bytes": 392000,
+        "digest_len": 16,
+        "explicit_sidecar_bytes": 65312,
+        "units": 2040
+      },
+      {
+        "added_bytes": 2160,
+        "assumed_compressed_frame_bytes": 392000,
+        "digest_len": 16,
+        "explicit_sidecar_bytes": 4352,
+        "units": 135
+      },
+      {
+        "added_bytes": 64,
+        "assumed_compressed_frame_bytes": 392000,
+        "digest_len": 16,
+        "explicit_sidecar_bytes": 160,
+        "units": 4
+      },
+      {
+        "added_bytes": 16,
+        "assumed_compressed_frame_bytes": 392000,
+        "digest_len": 16,
+        "explicit_sidecar_bytes": 64,
+        "units": 1
+      },
+      {
+        "added_bytes": 65280,
+        "assumed_compressed_frame_bytes": 392000,
+        "digest_len": 32,
+        "explicit_sidecar_bytes": 97952,
+        "units": 2040
+      },
+      {
+        "added_bytes": 32,
+        "assumed_compressed_frame_bytes": 392000,
+        "digest_len": 32,
+        "explicit_sidecar_bytes": 80,
+        "units": 1
+      }
+    ],
+    "raw_rgb_bytes": 24883200,
+    "tile_256_last": {
+      "height": 112,
+      "width": 256,
+      "x": 3584,
+      "y": 2048
+    },
+    "tile_64_last": {
+      "height": 48,
+      "width": 64,
+      "x": 3776,
+      "y": 2112
+    }
+  },
+  "probe": "gbr-003-phase-b",
+  "profile": "release",
+  "rule": "3 warmup, 30 iterations, even-n median is the mean of the two central samples, p95 is nearest-rank ceil(0.95*n)",
+  "sha256": "sha2 0.10.9 x86 backend; SHA-NI when CPUID sha, sse2, ssse3 and sse4.1 are set. Linux reports that bit as sha_ni",
+  "temporal_bricks": "one frame of this fixture",
+  "thermal_zone0_millicelsius": 76000,
+  "validation": "experimental V3 commitment; verify() remains V2_full_canonical_decode"
+}

@@ -7,6 +7,7 @@
 **Status:** Phase 0 measured on 2026-12-09 ([evidence](../evidence/pdr-phase0.md)).
 
 - **Admitted:** the progressive decoder, as an opt-in (`VVF_PROGRESSIVE=1`), and the resegmenter, as a research tool.
+- **Programme bricks (2026-12-14):** the progressive decoder reconstructs each one in a single frame-carry pass, handing over each frame as it is made. Before, it evaluated 4 frames at a time ([VVF-WEFT-001](VVF-WEFT-001.md) §8).
 - **Not admitted:** statistical seeds, re-picking, write-and-retrieve, and more than one window ahead.
 - **Memory working set:** the progressive decoder held every brick of a window live, peaking at 2.9 GiB on long 4K files. On files encoded with [VVF-MSC-001](VVF-MSC-001.md)'s research block-samples modes, the same 128-frame 4K clip decodes progressively in 447 MiB, inside the 1 GiB default. Those modes are not yet a format. On today's files the working set remains open.
 

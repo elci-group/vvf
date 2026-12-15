@@ -104,7 +104,11 @@ fn main() {
         .as_ref()
         .map(|_| vec![[0u8; 3]; plan.width as usize * plan.height as usize]);
     let mut out = BufWriter::new(std::io::stdout());
-    write!(out, "brick\ttile\twindow\tmode\tbytes\tframes\tsegments\tpixels\tmotion8").unwrap();
+    write!(
+        out,
+        "brick\ttile\twindow\tmode\tbytes\tframes\tsegments\tpixels\tmotion8"
+    )
+    .unwrap();
     for j in 0..LEVELS {
         write!(out, "\tt{j}").unwrap();
     }
@@ -128,7 +132,9 @@ fn main() {
         let mut times: Vec<f64> = Vec::with_capacity(n);
         let keys: Vec<u32>;
         if streams {
-            keys = key_frames(&bytes, &limits).expect("keys").unwrap_or(vec![0]);
+            keys = key_frames(&bytes, &limits)
+                .expect("keys")
+                .unwrap_or(vec![0]);
             let mut t = Instant::now();
             decode_samples_range(&bytes, 0, n as u32, &limits, |_tick, frame| {
                 times.push(t.elapsed().as_secs_f64());
@@ -162,7 +168,11 @@ fn main() {
             let cut = if !streams && j > 0 { LEVELS - 1 } else { j };
             let mut shown: &[Rgb] = &hold0;
             for &(s, e) in &bounds {
-                let keep = if cut == 0 { 0 } else { ((e - s) * cut).div_ceil(LEVELS - 1) };
+                let keep = if cut == 0 {
+                    0
+                } else {
+                    ((e - s) * cut).div_ceil(LEVELS - 1)
+                };
                 for f in s..e {
                     if f < s + keep {
                         t_level[j] += times[f];
@@ -207,7 +217,10 @@ fn main() {
         last_exact[tile] = frames.pop();
         if brick % tiles == tiles - 1 {
             out.flush().unwrap();
-            eprintln!("window {window} done at {:.1} s", wall.elapsed().as_secs_f64());
+            eprintln!(
+                "window {window} done at {:.1} s",
+                wall.elapsed().as_secs_f64()
+            );
         }
     }
     if let (Some((_, _, ppm)), Some(canvas)) = (dump, canvas) {

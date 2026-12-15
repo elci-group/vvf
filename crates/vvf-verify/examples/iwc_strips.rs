@@ -19,8 +19,19 @@ use std::io::{BufReader, Read};
 
 /// Strips run up to a whole tile row (256×1) or column (1×256): tiles are
 /// coded independently, so no copy region can cross a tile edge.
-const SHAPES: [(usize, usize); 11] =
-    [(8, 8), (16, 16), (32, 32), (16, 4), (32, 2), (64, 1), (256, 1), (4, 16), (2, 32), (1, 64), (1, 256)];
+const SHAPES: [(usize, usize); 11] = [
+    (8, 8),
+    (16, 16),
+    (32, 32),
+    (16, 4),
+    (32, 2),
+    (64, 1),
+    (256, 1),
+    (4, 16),
+    (2, 32),
+    (1, 64),
+    (1, 256),
+];
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
@@ -53,7 +64,8 @@ fn main() {
                 for y0 in (0..height).step_by(h) {
                     for x0 in (0..width).step_by(w) {
                         let (x1, y1) = ((x0 + w).min(width), (y0 + h).min(height));
-                        let equal = (y0..y1).all(|y| same[y * width + x0..y * width + x1].iter().all(|&s| s));
+                        let equal = (y0..y1)
+                            .all(|y| same[y * width + x0..y * width + x1].iter().all(|&s| s));
                         for y in y0..y1 {
                             mask[y * width + x0..y * width + x1].fill(equal);
                         }
@@ -62,13 +74,20 @@ fn main() {
                 copied[k] += mask.iter().filter(|&&m| m).count() as u64;
             }
             for k in 0..SHAPES.len() {
-                with_squares[k] += masks[k].iter().zip(&masks[0]).filter(|&(&a, &b)| a || b).count() as u64;
+                with_squares[k] += masks[k]
+                    .iter()
+                    .zip(&masks[0])
+                    .filter(|&(&a, &b)| a || b)
+                    .count() as u64;
             }
         }
         std::mem::swap(&mut previous, &mut current);
     }
     let share = |n: u64| 100.0 * n as f64 / counted.max(1) as f64;
-    println!("frames={frames} size={width}x{height} pixel_ceiling={:.1}%", share(ceiling));
+    println!(
+        "frames={frames} size={width}x{height} pixel_ceiling={:.1}%",
+        share(ceiling)
+    );
     println!("shape\tcopied\tregions_per_frame\twith_8x8_squares");
     for (k, &(w, h)) in SHAPES.iter().enumerate() {
         println!(

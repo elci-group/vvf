@@ -1,0 +1,4215 @@
+{
+  "schema": "vvf.decode-n.fine-analysis/v1",
+  "oracle_warning": "Offline perfect dispatch using reference error. No online detector, achieved correction saving, or certified admission is implied.",
+  "assets": {
+    "target/nx/4k-np.vvf": {
+      "1": {
+        "median_cpu_saved_fraction": 0.014821990525552331,
+        "cpu_saved_range": [
+          -0.020204137639839637,
+          0.01656020084454901
+        ],
+        "psnr_db": 46.09211441115793,
+        "mse": 1.5990753173828125,
+        "mse_ratio_to_previous_n": null,
+        "marginal_mse": 1.5990753173828125,
+        "worst_one_brick_error_share": 0.8608424203460022,
+        "worst_five_brick_frames_error_share": 0.9999950052243862,
+        "error_brick_frames": 6,
+        "worst_brick_frames": [
+          {
+            "kind": "d",
+            "n": 1,
+            "brick": 67,
+            "tick": 63,
+            "global_tick": 63,
+            "samples": 196608,
+            "exact_samples": 95371,
+            "max_error": 171,
+            "sse": 138568248,
+            "source_step_sse": 138568248
+          },
+          {
+            "kind": "d",
+            "n": 1,
+            "brick": 33,
+            "tick": 63,
+            "global_tick": 63,
+            "samples": 196608,
+            "exact_samples": 42408,
+            "max_error": 97,
+            "sse": 22050006,
+            "source_step_sse": 22050006
+          },
+          {
+            "kind": "d",
+            "n": 1,
+            "brick": 202,
+            "tick": 63,
+            "global_tick": 127,
+            "samples": 196608,
+            "exact_samples": 153427,
+            "max_error": 39,
+            "sse": 305691,
+            "source_step_sse": 305691
+          },
+          {
+            "kind": "d",
+            "n": 1,
+            "brick": 101,
+            "tick": 63,
+            "global_tick": 63,
+            "samples": 196608,
+            "exact_samples": 187658,
+            "max_error": 9,
+            "sse": 26089,
+            "source_step_sse": 26089
+          },
+          {
+            "kind": "d",
+            "n": 1,
+            "brick": 0,
+            "tick": 63,
+            "global_tick": 63,
+            "samples": 196608,
+            "exact_samples": 189961,
+            "max_error": 3,
+            "sse": 17354,
+            "source_step_sse": 17354
+          },
+          {
+            "kind": "d",
+            "n": 1,
+            "brick": 236,
+            "tick": 63,
+            "global_tick": 127,
+            "samples": 196608,
+            "exact_samples": 196128,
+            "max_error": 2,
+            "sse": 804,
+            "source_step_sse": 804
+          },
+          {
+            "kind": "d",
+            "n": 1,
+            "brick": 0,
+            "tick": 0,
+            "global_tick": 0,
+            "samples": 196608,
+            "exact_samples": 196608,
+            "max_error": 0,
+            "sse": 0,
+            "source_step_sse": 0
+          },
+          {
+            "kind": "d",
+            "n": 1,
+            "brick": 0,
+            "tick": 1,
+            "global_tick": 1,
+            "samples": 196608,
+            "exact_samples": 196608,
+            "max_error": 0,
+            "sse": 0,
+            "source_step_sse": 498
+          },
+          {
+            "kind": "d",
+            "n": 1,
+            "brick": 0,
+            "tick": 2,
+            "global_tick": 2,
+            "samples": 196608,
+            "exact_samples": 196608,
+            "max_error": 0,
+            "sse": 0,
+            "source_step_sse": 471
+          },
+          {
+            "kind": "d",
+            "n": 1,
+            "brick": 0,
+            "tick": 3,
+            "global_tick": 3,
+            "samples": 196608,
+            "exact_samples": 196608,
+            "max_error": 0,
+            "sse": 0,
+            "source_step_sse": 10179
+          }
+        ],
+        "oracle_exact_dispatch": {
+          "35": {
+            "reconstructed_fraction": 0.984375,
+            "exact_dispatch_bricks": [],
+            "psnr_db": 46.09211441115793
+          },
+          "40": {
+            "reconstructed_fraction": 0.984375,
+            "exact_dispatch_bricks": [],
+            "psnr_db": 46.09211441115793
+          },
+          "45": {
+            "reconstructed_fraction": 0.984375,
+            "exact_dispatch_bricks": [],
+            "psnr_db": 46.09211441115793
+          },
+          "50": {
+            "reconstructed_fraction": 0.986328125,
+            "exact_dispatch_bricks": [
+              67
+            ],
+            "psnr_db": 54.65704574590502
+          }
+        }
+      },
+      "2": {
+        "median_cpu_saved_fraction": 0.027883866034729032,
+        "cpu_saved_range": [
+          0.011322474759979273,
+          0.033333376051732366
+        ],
+        "psnr_db": 42.078814418349644,
+        "mse": 4.029015322526296,
+        "mse_ratio_to_previous_n": 2.519590715164397,
+        "marginal_mse": 2.4299400051434836,
+        "worst_one_brick_error_share": 0.8835348212023533,
+        "worst_five_brick_frames_error_share": 0.9993667320290153,
+        "error_brick_frames": 14,
+        "worst_brick_frames": [
+          {
+            "kind": "d",
+            "n": 2,
+            "brick": 67,
+            "tick": 63,
+            "global_tick": 63,
+            "samples": 196608,
+            "exact_samples": 84988,
+            "max_error": 179,
+            "sse": 239691025,
+            "source_step_sse": 138568248
+          },
+          {
+            "kind": "d",
+            "n": 2,
+            "brick": 67,
+            "tick": 62,
+            "global_tick": 62,
+            "samples": 196608,
+            "exact_samples": 101200,
+            "max_error": 177,
+            "sse": 118647693,
+            "source_step_sse": 118647693
+          },
+          {
+            "kind": "d",
+            "n": 2,
+            "brick": 33,
+            "tick": 63,
+            "global_tick": 63,
+            "samples": 196608,
+            "exact_samples": 34264,
+            "max_error": 104,
+            "sse": 32851378,
+            "source_step_sse": 22050006
+          },
+          {
+            "kind": "d",
+            "n": 2,
+            "brick": 33,
+            "tick": 62,
+            "global_tick": 62,
+            "samples": 196608,
+            "exact_samples": 53809,
+            "max_error": 85,
+            "sse": 13466552,
+            "source_step_sse": 13466552
+          },
+          {
+            "kind": "d",
+            "n": 2,
+            "brick": 202,
+            "tick": 63,
+            "global_tick": 127,
+            "samples": 196608,
+            "exact_samples": 140355,
+            "max_error": 50,
+            "sse": 660477,
+            "source_step_sse": 305691
+          },
+          {
+            "kind": "d",
+            "n": 2,
+            "brick": 202,
+            "tick": 62,
+            "global_tick": 126,
+            "samples": 196608,
+            "exact_samples": 163323,
+            "max_error": 24,
+            "sse": 153116,
+            "source_step_sse": 153116
+          },
+          {
+            "kind": "d",
+            "n": 2,
+            "brick": 101,
+            "tick": 62,
+            "global_tick": 62,
+            "samples": 196608,
+            "exact_samples": 176529,
+            "max_error": 9,
+            "sse": 52709,
+            "source_step_sse": 52709
+          },
+          {
+            "kind": "d",
+            "n": 2,
+            "brick": 101,
+            "tick": 63,
+            "global_tick": 63,
+            "samples": 196608,
+            "exact_samples": 184112,
+            "max_error": 4,
+            "sse": 30488,
+            "source_step_sse": 26089
+          },
+          {
+            "kind": "d",
+            "n": 2,
+            "brick": 0,
+            "tick": 63,
+            "global_tick": 63,
+            "samples": 196608,
+            "exact_samples": 189922,
+            "max_error": 3,
+            "sse": 17388,
+            "source_step_sse": 17354
+          },
+          {
+            "kind": "d",
+            "n": 2,
+            "brick": 236,
+            "tick": 63,
+            "global_tick": 127,
+            "samples": 196608,
+            "exact_samples": 195541,
+            "max_error": 2,
+            "sse": 1910,
+            "source_step_sse": 804
+          }
+        ],
+        "oracle_exact_dispatch": {
+          "35": {
+            "reconstructed_fraction": 0.96875,
+            "exact_dispatch_bricks": [],
+            "psnr_db": 42.078814418349644
+          },
+          "40": {
+            "reconstructed_fraction": 0.96875,
+            "exact_dispatch_bricks": [],
+            "psnr_db": 42.078814418349644
+          },
+          "45": {
+            "reconstructed_fraction": 0.97265625,
+            "exact_dispatch_bricks": [
+              67
+            ],
+            "psnr_db": 51.416853440825804
+          },
+          "50": {
+            "reconstructed_fraction": 0.97265625,
+            "exact_dispatch_bricks": [
+              67
+            ],
+            "psnr_db": 51.416853440825804
+          }
+        }
+      },
+      "3": {
+        "median_cpu_saved_fraction": 0.03734495688588957,
+        "cpu_saved_range": [
+          0.02803266237713753,
+          0.04608106192793371
+        ],
+        "psnr_db": 39.585928730464474,
+        "mse": 7.1529878576596575,
+        "mse_ratio_to_previous_n": 1.7753687402644454,
+        "marginal_mse": 3.123972535133362,
+        "worst_one_brick_error_share": 0.9072795582605866,
+        "worst_five_brick_frames_error_share": 0.9913239805092064,
+        "error_brick_frames": 21,
+        "worst_brick_frames": [
+          {
+            "kind": "d",
+            "n": 3,
+            "brick": 67,
+            "tick": 63,
+            "global_tick": 63,
+            "samples": 196608,
+            "exact_samples": 72968,
+            "max_error": 195,
+            "sse": 321768637,
+            "source_step_sse": 138568248
+          },
+          {
+            "kind": "d",
+            "n": 3,
+            "brick": 67,
+            "tick": 62,
+            "global_tick": 62,
+            "samples": 196608,
+            "exact_samples": 85641,
+            "max_error": 195,
+            "sse": 217028617,
+            "source_step_sse": 118647693
+          },
+          {
+            "kind": "d",
+            "n": 3,
+            "brick": 67,
+            "tick": 61,
+            "global_tick": 61,
+            "samples": 196608,
+            "exact_samples": 99100,
+            "max_error": 195,
+            "sse": 114483344,
+            "source_step_sse": 114483344
+          },
+          {
+            "kind": "d",
+            "n": 3,
+            "brick": 33,
+            "tick": 63,
+            "global_tick": 63,
+            "samples": 196608,
+            "exact_samples": 30588,
+            "max_error": 103,
+            "sse": 38678389,
+            "source_step_sse": 22050006
+          },
+          {
+            "kind": "d",
+            "n": 3,
+            "brick": 33,
+            "tick": 62,
+            "global_tick": 62,
+            "samples": 196608,
+            "exact_samples": 43904,
+            "max_error": 94,
+            "sse": 21837237,
+            "source_step_sse": 13466552
+          },
+          {
+            "kind": "d",
+            "n": 3,
+            "brick": 33,
+            "tick": 61,
+            "global_tick": 61,
+            "samples": 196608,
+            "exact_samples": 73483,
+            "max_error": 68,
+            "sse": 4982479,
+            "source_step_sse": 4982479
+          },
+          {
+            "kind": "d",
+            "n": 3,
+            "brick": 202,
+            "tick": 63,
+            "global_tick": 127,
+            "samples": 196608,
+            "exact_samples": 128631,
+            "max_error": 38,
+            "sse": 735406,
+            "source_step_sse": 305691
+          },
+          {
+            "kind": "d",
+            "n": 3,
+            "brick": 202,
+            "tick": 62,
+            "global_tick": 126,
+            "samples": 196608,
+            "exact_samples": 146150,
+            "max_error": 26,
+            "sse": 266819,
+            "source_step_sse": 153116
+          },
+          {
+            "kind": "d",
+            "n": 3,
+            "brick": 202,
+            "tick": 61,
+            "global_tick": 125,
+            "samples": 196608,
+            "exact_samples": 155886,
+            "max_error": 17,
+            "sse": 133029,
+            "source_step_sse": 133029
+          },
+          {
+            "kind": "d",
+            "n": 3,
+            "brick": 101,
+            "tick": 63,
+            "global_tick": 63,
+            "samples": 196608,
+            "exact_samples": 175807,
+            "max_error": 9,
+            "sse": 54750,
+            "source_step_sse": 26089
+          }
+        ],
+        "oracle_exact_dispatch": {
+          "35": {
+            "reconstructed_fraction": 0.953125,
+            "exact_dispatch_bricks": [],
+            "psnr_db": 39.585928730464474
+          },
+          "40": {
+            "reconstructed_fraction": 0.958984375,
+            "exact_dispatch_bricks": [
+              67
+            ],
+            "psnr_db": 49.914173810170006
+          },
+          "45": {
+            "reconstructed_fraction": 0.958984375,
+            "exact_dispatch_bricks": [
+              67
+            ],
+            "psnr_db": 49.914173810170006
+          },
+          "50": {
+            "reconstructed_fraction": 0.96484375,
+            "exact_dispatch_bricks": [
+              33,
+              67
+            ],
+            "psnr_db": 67.1398768368434
+          }
+        }
+      },
+      "4": {
+        "median_cpu_saved_fraction": 0.05472101044842348,
+        "cpu_saved_range": [
+          0.03218532646731154,
+          0.05678472066226847
+        ],
+        "psnr_db": 37.72304181089008,
+        "mse": 10.984395960966745,
+        "mse_ratio_to_previous_n": 1.5356374398433081,
+        "marginal_mse": 3.8314081033070884,
+        "worst_one_brick_error_share": 0.9093395170694001,
+        "worst_five_brick_frames_error_share": 0.9518399793586383,
+        "error_brick_frames": 27,
+        "worst_brick_frames": [
+          {
+            "kind": "d",
+            "n": 4,
+            "brick": 67,
+            "tick": 63,
+            "global_tick": 63,
+            "samples": 196608,
+            "exact_samples": 65975,
+            "max_error": 191,
+            "sse": 393379785,
+            "source_step_sse": 138568248
+          },
+          {
+            "kind": "d",
+            "n": 4,
+            "brick": 67,
+            "tick": 62,
+            "global_tick": 62,
+            "samples": 196608,
+            "exact_samples": 77114,
+            "max_error": 191,
+            "sse": 297985147,
+            "source_step_sse": 118647693
+          },
+          {
+            "kind": "d",
+            "n": 4,
+            "brick": 67,
+            "tick": 61,
+            "global_tick": 61,
+            "samples": 196608,
+            "exact_samples": 87074,
+            "max_error": 191,
+            "sse": 211829910,
+            "source_step_sse": 114483344
+          },
+          {
+            "kind": "d",
+            "n": 4,
+            "brick": 67,
+            "tick": 60,
+            "global_tick": 60,
+            "samples": 196608,
+            "exact_samples": 100521,
+            "max_error": 189,
+            "sse": 102285052,
+            "source_step_sse": 102285052
+          },
+          {
+            "kind": "d",
+            "n": 4,
+            "brick": 33,
+            "tick": 63,
+            "global_tick": 63,
+            "samples": 196608,
+            "exact_samples": 29580,
+            "max_error": 107,
+            "sse": 46993845,
+            "source_step_sse": 22050006
+          },
+          {
+            "kind": "d",
+            "n": 4,
+            "brick": 33,
+            "tick": 62,
+            "global_tick": 62,
+            "samples": 196608,
+            "exact_samples": 36915,
+            "max_error": 102,
+            "sse": 29943431,
+            "source_step_sse": 13466552
+          },
+          {
+            "kind": "d",
+            "n": 4,
+            "brick": 33,
+            "tick": 61,
+            "global_tick": 61,
+            "samples": 196608,
+            "exact_samples": 51140,
+            "max_error": 89,
+            "sse": 14956765,
+            "source_step_sse": 4982479
+          },
+          {
+            "kind": "d",
+            "n": 4,
+            "brick": 33,
+            "tick": 60,
+            "global_tick": 60,
+            "samples": 196608,
+            "exact_samples": 69348,
+            "max_error": 61,
+            "sse": 6393464,
+            "source_step_sse": 6393464
+          },
+          {
+            "kind": "d",
+            "n": 4,
+            "brick": 202,
+            "tick": 63,
+            "global_tick": 127,
+            "samples": 196608,
+            "exact_samples": 120591,
+            "max_error": 39,
+            "sse": 805846,
+            "source_step_sse": 305691
+          },
+          {
+            "kind": "d",
+            "n": 4,
+            "brick": 202,
+            "tick": 62,
+            "global_tick": 126,
+            "samples": 196608,
+            "exact_samples": 128553,
+            "max_error": 24,
+            "sse": 344693,
+            "source_step_sse": 153116
+          }
+        ],
+        "oracle_exact_dispatch": {
+          "35": {
+            "reconstructed_fraction": 0.9375,
+            "exact_dispatch_bricks": [],
+            "psnr_db": 37.72304181089008
+          },
+          "40": {
+            "reconstructed_fraction": 0.9453125,
+            "exact_dispatch_bricks": [
+              67
+            ],
+            "psnr_db": 48.14886152958706
+          },
+          "45": {
+            "reconstructed_fraction": 0.9453125,
+            "exact_dispatch_bricks": [
+              67
+            ],
+            "psnr_db": 48.14886152958706
+          },
+          "50": {
+            "reconstructed_fraction": 0.953125,
+            "exact_dispatch_bricks": [
+              33,
+              67
+            ],
+            "psnr_db": 65.24115974390509
+          }
+        }
+      },
+      "5": {
+        "median_cpu_saved_fraction": 0.06650200187157895,
+        "cpu_saved_range": [
+          0.04654863304643053,
+          0.0777734630137008
+        ],
+        "psnr_db": 36.369345422202095,
+        "mse": 15.001884539922079,
+        "mse_ratio_to_previous_n": 1.3657450617431812,
+        "marginal_mse": 4.017488578955333,
+        "worst_one_brick_error_share": 0.8869051698457264,
+        "worst_five_brick_frames_error_share": 0.8869051698457264,
+        "error_brick_frames": 35,
+        "worst_brick_frames": [
+          {
+            "kind": "d",
+            "n": 5,
+            "brick": 67,
+            "tick": 63,
+            "global_tick": 63,
+            "samples": 196608,
+            "exact_samples": 62819,
+            "max_error": 192,
+            "sse": 447075559,
+            "source_step_sse": 138568248
+          },
+          {
+            "kind": "d",
+            "n": 5,
+            "brick": 67,
+            "tick": 62,
+            "global_tick": 62,
+            "samples": 196608,
+            "exact_samples": 72703,
+            "max_error": 188,
+            "sse": 359163315,
+            "source_step_sse": 118647693
+          },
+          {
+            "kind": "d",
+            "n": 5,
+            "brick": 67,
+            "tick": 61,
+            "global_tick": 61,
+            "samples": 196608,
+            "exact_samples": 80737,
+            "max_error": 188,
+            "sse": 277493494,
+            "source_step_sse": 114483344
+          },
+          {
+            "kind": "d",
+            "n": 5,
+            "brick": 67,
+            "tick": 60,
+            "global_tick": 60,
+            "samples": 196608,
+            "exact_samples": 93156,
+            "max_error": 187,
+            "sse": 177738926,
+            "source_step_sse": 102285052
+          },
+          {
+            "kind": "d",
+            "n": 5,
+            "brick": 67,
+            "tick": 59,
+            "global_tick": 59,
+            "samples": 196608,
+            "exact_samples": 108430,
+            "max_error": 171,
+            "sse": 77878920,
+            "source_step_sse": 77878920
+          },
+          {
+            "kind": "d",
+            "n": 5,
+            "brick": 33,
+            "tick": 63,
+            "global_tick": 63,
+            "samples": 196608,
+            "exact_samples": 27692,
+            "max_error": 113,
+            "sse": 60569381,
+            "source_step_sse": 22050006
+          },
+          {
+            "kind": "d",
+            "n": 5,
+            "brick": 33,
+            "tick": 62,
+            "global_tick": 62,
+            "samples": 196608,
+            "exact_samples": 30447,
+            "max_error": 107,
+            "sse": 41338039,
+            "source_step_sse": 13466552
+          },
+          {
+            "kind": "d",
+            "n": 5,
+            "brick": 33,
+            "tick": 61,
+            "global_tick": 61,
+            "samples": 196608,
+            "exact_samples": 33383,
+            "max_error": 105,
+            "sse": 29631135,
+            "source_step_sse": 4982479
+          },
+          {
+            "kind": "d",
+            "n": 5,
+            "brick": 33,
+            "tick": 60,
+            "global_tick": 60,
+            "samples": 196608,
+            "exact_samples": 37595,
+            "max_error": 100,
+            "sse": 23120064,
+            "source_step_sse": 6393464
+          },
+          {
+            "kind": "d",
+            "n": 5,
+            "brick": 33,
+            "tick": 59,
+            "global_tick": 59,
+            "samples": 196608,
+            "exact_samples": 48915,
+            "max_error": 77,
+            "sse": 11762084,
+            "source_step_sse": 11762084
+          }
+        ],
+        "oracle_exact_dispatch": {
+          "35": {
+            "reconstructed_fraction": 0.921875,
+            "exact_dispatch_bricks": [],
+            "psnr_db": 36.369345422202095
+          },
+          "40": {
+            "reconstructed_fraction": 0.931640625,
+            "exact_dispatch_bricks": [
+              67
+            ],
+            "psnr_db": 45.834917895209976
+          },
+          "45": {
+            "reconstructed_fraction": 0.931640625,
+            "exact_dispatch_bricks": [
+              67
+            ],
+            "psnr_db": 45.834917895209976
+          },
+          "50": {
+            "reconstructed_fraction": 0.94140625,
+            "exact_dispatch_bricks": [
+              33,
+              67
+            ],
+            "psnr_db": 61.756463082857955
+          }
+        }
+      },
+      "6": {
+        "median_cpu_saved_fraction": 0.0819236966419673,
+        "cpu_saved_range": [
+          0.05182615801388679,
+          0.09443610174276662
+        ],
+        "psnr_db": 35.45607558970551,
+        "mse": 18.51282952229182,
+        "mse_ratio_to_previous_n": 1.2340335957810256,
+        "marginal_mse": 3.510944982369741,
+        "worst_one_brick_error_share": 0.865148895000426,
+        "worst_five_brick_frames_error_share": 0.8344613119960298,
+        "error_brick_frames": 47,
+        "worst_brick_frames": [
+          {
+            "kind": "d",
+            "n": 6,
+            "brick": 67,
+            "tick": 63,
+            "global_tick": 63,
+            "samples": 196608,
+            "exact_samples": 57175,
+            "max_error": 188,
+            "sse": 481274454,
+            "source_step_sse": 138568248
+          },
+          {
+            "kind": "d",
+            "n": 6,
+            "brick": 67,
+            "tick": 62,
+            "global_tick": 62,
+            "samples": 196608,
+            "exact_samples": 63617,
+            "max_error": 188,
+            "sse": 397994944,
+            "source_step_sse": 118647693
+          },
+          {
+            "kind": "d",
+            "n": 6,
+            "brick": 67,
+            "tick": 61,
+            "global_tick": 61,
+            "samples": 196608,
+            "exact_samples": 69882,
+            "max_error": 193,
+            "sse": 318931849,
+            "source_step_sse": 114483344
+          },
+          {
+            "kind": "d",
+            "n": 6,
+            "brick": 67,
+            "tick": 60,
+            "global_tick": 60,
+            "samples": 196608,
+            "exact_samples": 80314,
+            "max_error": 188,
+            "sse": 229017747,
+            "source_step_sse": 102285052
+          },
+          {
+            "kind": "d",
+            "n": 6,
+            "brick": 67,
+            "tick": 59,
+            "global_tick": 59,
+            "samples": 196608,
+            "exact_samples": 91242,
+            "max_error": 185,
+            "sse": 127851763,
+            "source_step_sse": 77878920
+          },
+          {
+            "kind": "d",
+            "n": 6,
+            "brick": 33,
+            "tick": 63,
+            "global_tick": 63,
+            "samples": 196608,
+            "exact_samples": 24244,
+            "max_error": 118,
+            "sse": 73275335,
+            "source_step_sse": 22050006
+          },
+          {
+            "kind": "d",
+            "n": 6,
+            "brick": 67,
+            "tick": 58,
+            "global_tick": 58,
+            "samples": 196608,
+            "exact_samples": 99259,
+            "max_error": 165,
+            "sse": 57188227,
+            "source_step_sse": 57188227
+          },
+          {
+            "kind": "d",
+            "n": 6,
+            "brick": 33,
+            "tick": 62,
+            "global_tick": 62,
+            "samples": 196608,
+            "exact_samples": 25831,
+            "max_error": 105,
+            "sse": 53686529,
+            "source_step_sse": 13466552
+          },
+          {
+            "kind": "d",
+            "n": 6,
+            "brick": 33,
+            "tick": 61,
+            "global_tick": 61,
+            "samples": 196608,
+            "exact_samples": 25755,
+            "max_error": 108,
+            "sse": 41822915,
+            "source_step_sse": 4982479
+          },
+          {
+            "kind": "d",
+            "n": 6,
+            "brick": 33,
+            "tick": 60,
+            "global_tick": 60,
+            "samples": 196608,
+            "exact_samples": 27731,
+            "max_error": 106,
+            "sse": 35183854,
+            "source_step_sse": 6393464
+          }
+        ],
+        "oracle_exact_dispatch": {
+          "35": {
+            "reconstructed_fraction": 0.90625,
+            "exact_dispatch_bricks": [],
+            "psnr_db": 35.45607558970551
+          },
+          "40": {
+            "reconstructed_fraction": 0.91796875,
+            "exact_dispatch_bricks": [
+              67
+            ],
+            "psnr_db": 44.157530494626855
+          },
+          "45": {
+            "reconstructed_fraction": 0.9296875,
+            "exact_dispatch_bricks": [
+              33,
+              67
+            ],
+            "psnr_db": 58.36564361228666
+          },
+          "50": {
+            "reconstructed_fraction": 0.9296875,
+            "exact_dispatch_bricks": [
+              33,
+              67
+            ],
+            "psnr_db": 58.36564361228666
+          }
+        }
+      },
+      "7": {
+        "median_cpu_saved_fraction": 0.10753409482142151,
+        "cpu_saved_range": [
+          0.1031576636868301,
+          0.11135343596250913
+        ],
+        "psnr_db": 19.555734161688292,
+        "mse": 720.2892691195011,
+        "mse_ratio_to_previous_n": 38.90757316444688,
+        "marginal_mse": 701.7764395972093,
+        "worst_one_brick_error_share": 0.6139580146140707,
+        "worst_five_brick_frames_error_share": 0.4387744407724617,
+        "error_brick_frames": 56,
+        "worst_brick_frames": [
+          {
+            "kind": "d",
+            "n": 7,
+            "brick": 202,
+            "tick": 57,
+            "global_tick": 121,
+            "samples": 196608,
+            "exact_samples": 7,
+            "max_error": 247,
+            "sse": 6377640711,
+            "source_step_sse": 6377640711
+          },
+          {
+            "kind": "d",
+            "n": 7,
+            "brick": 202,
+            "tick": 58,
+            "global_tick": 122,
+            "samples": 196608,
+            "exact_samples": 6,
+            "max_error": 246,
+            "sse": 6368612027,
+            "source_step_sse": 385036
+          },
+          {
+            "kind": "d",
+            "n": 7,
+            "brick": 202,
+            "tick": 59,
+            "global_tick": 123,
+            "samples": 196608,
+            "exact_samples": 5,
+            "max_error": 247,
+            "sse": 6356993379,
+            "source_step_sse": 422476
+          },
+          {
+            "kind": "d",
+            "n": 7,
+            "brick": 202,
+            "tick": 61,
+            "global_tick": 125,
+            "samples": 196608,
+            "exact_samples": 6,
+            "max_error": 247,
+            "sse": 6356577018,
+            "source_step_sse": 133029
+          },
+          {
+            "kind": "d",
+            "n": 7,
+            "brick": 202,
+            "tick": 60,
+            "global_tick": 124,
+            "samples": 196608,
+            "exact_samples": 5,
+            "max_error": 247,
+            "sse": 6354260057,
+            "source_step_sse": 85378
+          },
+          {
+            "kind": "d",
+            "n": 7,
+            "brick": 202,
+            "tick": 62,
+            "global_tick": 126,
+            "samples": 196608,
+            "exact_samples": 7,
+            "max_error": 247,
+            "sse": 6351011632,
+            "source_step_sse": 153116
+          },
+          {
+            "kind": "d",
+            "n": 7,
+            "brick": 202,
+            "tick": 63,
+            "global_tick": 127,
+            "samples": 196608,
+            "exact_samples": 7,
+            "max_error": 247,
+            "sse": 6350969783,
+            "source_step_sse": 305691
+          },
+          {
+            "kind": "d",
+            "n": 7,
+            "brick": 168,
+            "tick": 57,
+            "global_tick": 121,
+            "samples": 196608,
+            "exact_samples": 5,
+            "max_error": 176,
+            "sse": 2659759172,
+            "source_step_sse": 2659759172
+          },
+          {
+            "kind": "d",
+            "n": 7,
+            "brick": 168,
+            "tick": 58,
+            "global_tick": 122,
+            "samples": 196608,
+            "exact_samples": 5,
+            "max_error": 176,
+            "sse": 2659759172,
+            "source_step_sse": 0
+          },
+          {
+            "kind": "d",
+            "n": 7,
+            "brick": 168,
+            "tick": 59,
+            "global_tick": 123,
+            "samples": 196608,
+            "exact_samples": 5,
+            "max_error": 176,
+            "sse": 2659755697,
+            "source_step_sse": 63
+          }
+        ],
+        "oracle_exact_dispatch": {
+          "35": {
+            "reconstructed_fraction": 0.9453125,
+            "exact_dispatch_bricks": [
+              67,
+              168,
+              202,
+              236
+            ],
+            "psnr_db": 42.72389109587719
+          },
+          "40": {
+            "reconstructed_fraction": 0.9453125,
+            "exact_dispatch_bricks": [
+              67,
+              168,
+              202,
+              236
+            ],
+            "psnr_db": 42.72389109587719
+          },
+          "45": {
+            "reconstructed_fraction": 0.958984375,
+            "exact_dispatch_bricks": [
+              33,
+              67,
+              168,
+              202,
+              236
+            ],
+            "psnr_db": 51.789476386117066
+          },
+          "50": {
+            "reconstructed_fraction": 0.958984375,
+            "exact_dispatch_bricks": [
+              33,
+              67,
+              168,
+              202,
+              236
+            ],
+            "psnr_db": 51.789476386117066
+          }
+        }
+      },
+      "8": {
+        "median_cpu_saved_fraction": 0.12054929461894381,
+        "cpu_saved_range": [
+          0.11360735774085895,
+          0.12407208553534177
+        ],
+        "psnr_db": 19.533854645939087,
+        "mse": 723.9272027711073,
+        "mse_ratio_to_previous_n": 1.0050506564620258,
+        "marginal_mse": 3.6379336516062417,
+        "worst_one_brick_error_share": 0.610906270020751,
+        "worst_five_brick_frames_error_share": 0.4365934401045082,
+        "error_brick_frames": 64,
+        "worst_brick_frames": [
+          {
+            "kind": "d",
+            "n": 8,
+            "brick": 202,
+            "tick": 57,
+            "global_tick": 121,
+            "samples": 196608,
+            "exact_samples": 7,
+            "max_error": 247,
+            "sse": 6377989880,
+            "source_step_sse": 6377640711
+          },
+          {
+            "kind": "d",
+            "n": 8,
+            "brick": 202,
+            "tick": 58,
+            "global_tick": 122,
+            "samples": 196608,
+            "exact_samples": 6,
+            "max_error": 246,
+            "sse": 6368961196,
+            "source_step_sse": 385036
+          },
+          {
+            "kind": "d",
+            "n": 8,
+            "brick": 202,
+            "tick": 59,
+            "global_tick": 123,
+            "samples": 196608,
+            "exact_samples": 5,
+            "max_error": 247,
+            "sse": 6357342652,
+            "source_step_sse": 422476
+          },
+          {
+            "kind": "d",
+            "n": 8,
+            "brick": 202,
+            "tick": 61,
+            "global_tick": 125,
+            "samples": 196608,
+            "exact_samples": 6,
+            "max_error": 247,
+            "sse": 6356926369,
+            "source_step_sse": 133029
+          },
+          {
+            "kind": "d",
+            "n": 8,
+            "brick": 202,
+            "tick": 60,
+            "global_tick": 124,
+            "samples": 196608,
+            "exact_samples": 5,
+            "max_error": 247,
+            "sse": 6354609260,
+            "source_step_sse": 85378
+          },
+          {
+            "kind": "d",
+            "n": 8,
+            "brick": 202,
+            "tick": 62,
+            "global_tick": 126,
+            "samples": 196608,
+            "exact_samples": 7,
+            "max_error": 247,
+            "sse": 6351360989,
+            "source_step_sse": 153116
+          },
+          {
+            "kind": "d",
+            "n": 8,
+            "brick": 202,
+            "tick": 63,
+            "global_tick": 127,
+            "samples": 196608,
+            "exact_samples": 7,
+            "max_error": 247,
+            "sse": 6351319156,
+            "source_step_sse": 305691
+          },
+          {
+            "kind": "d",
+            "n": 8,
+            "brick": 168,
+            "tick": 57,
+            "global_tick": 121,
+            "samples": 196608,
+            "exact_samples": 24,
+            "max_error": 176,
+            "sse": 2639356424,
+            "source_step_sse": 2659759172
+          },
+          {
+            "kind": "d",
+            "n": 8,
+            "brick": 168,
+            "tick": 58,
+            "global_tick": 122,
+            "samples": 196608,
+            "exact_samples": 24,
+            "max_error": 176,
+            "sse": 2639356424,
+            "source_step_sse": 0
+          },
+          {
+            "kind": "d",
+            "n": 8,
+            "brick": 168,
+            "tick": 59,
+            "global_tick": 123,
+            "samples": 196608,
+            "exact_samples": 24,
+            "max_error": 176,
+            "sse": 2639352965,
+            "source_step_sse": 63
+          }
+        ],
+        "oracle_exact_dispatch": {
+          "35": {
+            "reconstructed_fraction": 0.9375,
+            "exact_dispatch_bricks": [
+              67,
+              168,
+              202,
+              236
+            ],
+            "psnr_db": 42.16401221243815
+          },
+          "40": {
+            "reconstructed_fraction": 0.9375,
+            "exact_dispatch_bricks": [
+              67,
+              168,
+              202,
+              236
+            ],
+            "psnr_db": 42.16401221243815
+          },
+          "45": {
+            "reconstructed_fraction": 0.953125,
+            "exact_dispatch_bricks": [
+              33,
+              67,
+              168,
+              202,
+              236
+            ],
+            "psnr_db": 51.77824612944583
+          },
+          "50": {
+            "reconstructed_fraction": 0.953125,
+            "exact_dispatch_bricks": [
+              33,
+              67,
+              168,
+              202,
+              236
+            ],
+            "psnr_db": 51.77824612944583
+          }
+        }
+      }
+    },
+    "target/nx/iphone-np.vvf": {
+      "1": {
+        "median_cpu_saved_fraction": 0.009153883460931378,
+        "cpu_saved_range": [
+          0.007378671441897411,
+          0.01441926340022548
+        ],
+        "psnr_db": 31.46266940744126,
+        "mse": 46.431575487057366,
+        "mse_ratio_to_previous_n": null,
+        "marginal_mse": 46.431575487057366,
+        "worst_one_brick_error_share": 0.25998969694496404,
+        "worst_five_brick_frames_error_share": 0.9196895663934623,
+        "error_brick_frames": 8,
+        "worst_brick_frames": [
+          {
+            "kind": "d",
+            "n": 1,
+            "brick": 60,
+            "tick": 63,
+            "global_tick": 127,
+            "samples": 196608,
+            "exact_samples": 3777,
+            "max_error": 183,
+            "sse": 1215180255,
+            "source_step_sse": 1215180255
+          },
+          {
+            "kind": "d",
+            "n": 1,
+            "brick": 48,
+            "tick": 63,
+            "global_tick": 127,
+            "samples": 196608,
+            "exact_samples": 13897,
+            "max_error": 184,
+            "sse": 1027136589,
+            "source_step_sse": 1027136589
+          },
+          {
+            "kind": "d",
+            "n": 1,
+            "brick": 12,
+            "tick": 63,
+            "global_tick": 63,
+            "samples": 196608,
+            "exact_samples": 9338,
+            "max_error": 192,
+            "sse": 818176575,
+            "source_step_sse": 818176575
+          },
+          {
+            "kind": "d",
+            "n": 1,
+            "brick": 72,
+            "tick": 63,
+            "global_tick": 127,
+            "samples": 196608,
+            "exact_samples": 13392,
+            "max_error": 178,
+            "sse": 811760373,
+            "source_step_sse": 811760373
+          },
+          {
+            "kind": "d",
+            "n": 1,
+            "brick": 24,
+            "tick": 63,
+            "global_tick": 63,
+            "samples": 196608,
+            "exact_samples": 26533,
+            "max_error": 193,
+            "sse": 426334248,
+            "source_step_sse": 426334248
+          },
+          {
+            "kind": "d",
+            "n": 1,
+            "brick": 0,
+            "tick": 63,
+            "global_tick": 63,
+            "samples": 196608,
+            "exact_samples": 13417,
+            "max_error": 155,
+            "sse": 222636493,
+            "source_step_sse": 222636493
+          },
+          {
+            "kind": "d",
+            "n": 1,
+            "brick": 36,
+            "tick": 63,
+            "global_tick": 63,
+            "samples": 196608,
+            "exact_samples": 25465,
+            "max_error": 203,
+            "sse": 144418309,
+            "source_step_sse": 144418309
+          },
+          {
+            "kind": "d",
+            "n": 1,
+            "brick": 84,
+            "tick": 63,
+            "global_tick": 127,
+            "samples": 196608,
+            "exact_samples": 22758,
+            "max_error": 39,
+            "sse": 8312585,
+            "source_step_sse": 8312585
+          },
+          {
+            "kind": "d",
+            "n": 1,
+            "brick": 0,
+            "tick": 0,
+            "global_tick": 0,
+            "samples": 196608,
+            "exact_samples": 196608,
+            "max_error": 0,
+            "sse": 0,
+            "source_step_sse": 0
+          },
+          {
+            "kind": "d",
+            "n": 1,
+            "brick": 0,
+            "tick": 1,
+            "global_tick": 1,
+            "samples": 196608,
+            "exact_samples": 196608,
+            "max_error": 0,
+            "sse": 0,
+            "source_step_sse": 183843
+          }
+        ],
+        "oracle_exact_dispatch": {
+          "35": {
+            "reconstructed_fraction": 0.990234375,
+            "exact_dispatch_bricks": [
+              48,
+              60,
+              72
+            ],
+            "psnr_db": 36.06469143702041
+          },
+          "40": {
+            "reconstructed_fraction": 0.994140625,
+            "exact_dispatch_bricks": [
+              12,
+              24,
+              48,
+              60,
+              72
+            ],
+            "psnr_db": 42.41494970018476
+          },
+          "45": {
+            "reconstructed_fraction": 0.99609375,
+            "exact_dispatch_bricks": [
+              0,
+              12,
+              24,
+              48,
+              60,
+              72
+            ],
+            "psnr_db": 46.320246133091665
+          },
+          "50": {
+            "reconstructed_fraction": 0.998046875,
+            "exact_dispatch_bricks": [
+              0,
+              12,
+              24,
+              36,
+              48,
+              60,
+              72
+            ],
+            "psnr_db": 58.96215407992666
+          }
+        }
+      },
+      "2": {
+        "median_cpu_saved_fraction": 0.022597103100105875,
+        "cpu_saved_range": [
+          0.016829257866680436,
+          0.03464136813690044
+        ],
+        "psnr_db": 27.548529244468376,
+        "mse": 114.34770074486732,
+        "mse_ratio_to_previous_n": 2.4627142100043824,
+        "marginal_mse": 67.91612525780995,
+        "worst_one_brick_error_share": 0.24989212056923993,
+        "worst_five_brick_frames_error_share": 0.5857808714282494,
+        "error_brick_frames": 16,
+        "worst_brick_frames": [
+          {
+            "kind": "d",
+            "n": 2,
+            "brick": 60,
+            "tick": 63,
+            "global_tick": 127,
+            "samples": 196608,
+            "exact_samples": 1977,
+            "max_error": 192,
+            "sse": 1563927939,
+            "source_step_sse": 1215180255
+          },
+          {
+            "kind": "d",
+            "n": 2,
+            "brick": 48,
+            "tick": 63,
+            "global_tick": 127,
+            "samples": 196608,
+            "exact_samples": 8621,
+            "max_error": 184,
+            "sse": 1402113625,
+            "source_step_sse": 1027136589
+          },
+          {
+            "kind": "d",
+            "n": 2,
+            "brick": 60,
+            "tick": 62,
+            "global_tick": 126,
+            "samples": 196608,
+            "exact_samples": 4022,
+            "max_error": 187,
+            "sse": 1312484414,
+            "source_step_sse": 1312484414
+          },
+          {
+            "kind": "d",
+            "n": 2,
+            "brick": 72,
+            "tick": 63,
+            "global_tick": 127,
+            "samples": 196608,
+            "exact_samples": 8016,
+            "max_error": 182,
+            "sse": 1264204997,
+            "source_step_sse": 811760373
+          },
+          {
+            "kind": "d",
+            "n": 2,
+            "brick": 12,
+            "tick": 63,
+            "global_tick": 63,
+            "samples": 196608,
+            "exact_samples": 3559,
+            "max_error": 197,
+            "sse": 1199967958,
+            "source_step_sse": 818176575
+          },
+          {
+            "kind": "d",
+            "n": 2,
+            "brick": 48,
+            "tick": 62,
+            "global_tick": 126,
+            "samples": 196608,
+            "exact_samples": 12895,
+            "max_error": 183,
+            "sse": 974755886,
+            "source_step_sse": 974755886
+          },
+          {
+            "kind": "d",
+            "n": 2,
+            "brick": 72,
+            "tick": 62,
+            "global_tick": 126,
+            "samples": 196608,
+            "exact_samples": 12620,
+            "max_error": 181,
+            "sse": 898726486,
+            "source_step_sse": 898726486
+          },
+          {
+            "kind": "d",
+            "n": 2,
+            "brick": 12,
+            "tick": 62,
+            "global_tick": 62,
+            "samples": 196608,
+            "exact_samples": 8946,
+            "max_error": 192,
+            "sse": 850079977,
+            "source_step_sse": 850079977
+          },
+          {
+            "kind": "d",
+            "n": 2,
+            "brick": 24,
+            "tick": 63,
+            "global_tick": 63,
+            "samples": 196608,
+            "exact_samples": 17557,
+            "max_error": 194,
+            "sse": 624768662,
+            "source_step_sse": 426334248
+          },
+          {
+            "kind": "d",
+            "n": 2,
+            "brick": 24,
+            "tick": 62,
+            "global_tick": 62,
+            "samples": 196608,
+            "exact_samples": 23674,
+            "max_error": 191,
+            "sse": 474200326,
+            "source_step_sse": 474200326
+          }
+        ],
+        "oracle_exact_dispatch": {
+          "35": {
+            "reconstructed_fraction": 0.984375,
+            "exact_dispatch_bricks": [
+              12,
+              48,
+              60,
+              72
+            ],
+            "psnr_db": 35.053951593641905
+          },
+          "40": {
+            "reconstructed_fraction": 0.9921875,
+            "exact_dispatch_bricks": [
+              12,
+              24,
+              36,
+              48,
+              60,
+              72
+            ],
+            "psnr_db": 40.46513497867072
+          },
+          "45": {
+            "reconstructed_fraction": 0.99609375,
+            "exact_dispatch_bricks": [
+              0,
+              12,
+              24,
+              36,
+              48,
+              60,
+              72
+            ],
+            "psnr_db": 49.857399145941315
+          },
+          "50": {
+            "reconstructed_fraction": 1.0,
+            "exact_dispatch_bricks": [
+              0,
+              12,
+              24,
+              36,
+              48,
+              60,
+              72,
+              84
+            ],
+            "psnr_db": null
+          }
+        }
+      },
+      "3": {
+        "median_cpu_saved_fraction": 0.03792631050911488,
+        "cpu_saved_range": [
+          0.03552354501279553,
+          0.04403132416027811
+        ],
+        "psnr_db": 25.831627272356638,
+        "mse": 169.79216016332308,
+        "mse_ratio_to_previous_n": 1.4848760321133476,
+        "marginal_mse": 55.44445941845576,
+        "worst_one_brick_error_share": 0.20945192922443037,
+        "worst_five_brick_frames_error_share": 0.40063488431713196,
+        "error_brick_frames": 24,
+        "worst_brick_frames": [
+          {
+            "kind": "d",
+            "n": 3,
+            "brick": 60,
+            "tick": 62,
+            "global_tick": 126,
+            "samples": 196608,
+            "exact_samples": 2381,
+            "max_error": 188,
+            "sse": 1590558214,
+            "source_step_sse": 1312484414
+          },
+          {
+            "kind": "d",
+            "n": 3,
+            "brick": 48,
+            "tick": 62,
+            "global_tick": 126,
+            "samples": 196608,
+            "exact_samples": 7523,
+            "max_error": 187,
+            "sse": 1407245731,
+            "source_step_sse": 974755886
+          },
+          {
+            "kind": "d",
+            "n": 3,
+            "brick": 72,
+            "tick": 62,
+            "global_tick": 126,
+            "samples": 196608,
+            "exact_samples": 7235,
+            "max_error": 184,
+            "sse": 1401470412,
+            "source_step_sse": 898726486
+          },
+          {
+            "kind": "d",
+            "n": 3,
+            "brick": 48,
+            "tick": 63,
+            "global_tick": 127,
+            "samples": 196608,
+            "exact_samples": 5736,
+            "max_error": 185,
+            "sse": 1228939958,
+            "source_step_sse": 1027136589
+          },
+          {
+            "kind": "d",
+            "n": 3,
+            "brick": 60,
+            "tick": 61,
+            "global_tick": 125,
+            "samples": 196608,
+            "exact_samples": 4954,
+            "max_error": 183,
+            "sse": 1219372416,
+            "source_step_sse": 1219372416
+          },
+          {
+            "kind": "d",
+            "n": 3,
+            "brick": 12,
+            "tick": 62,
+            "global_tick": 62,
+            "samples": 196608,
+            "exact_samples": 4360,
+            "max_error": 184,
+            "sse": 1190872800,
+            "source_step_sse": 850079977
+          },
+          {
+            "kind": "d",
+            "n": 3,
+            "brick": 72,
+            "tick": 63,
+            "global_tick": 127,
+            "samples": 196608,
+            "exact_samples": 6460,
+            "max_error": 190,
+            "sse": 1064091499,
+            "source_step_sse": 811760373
+          },
+          {
+            "kind": "d",
+            "n": 3,
+            "brick": 12,
+            "tick": 63,
+            "global_tick": 63,
+            "samples": 196608,
+            "exact_samples": 4103,
+            "max_error": 194,
+            "sse": 1053396567,
+            "source_step_sse": 818176575
+          },
+          {
+            "kind": "d",
+            "n": 3,
+            "brick": 72,
+            "tick": 61,
+            "global_tick": 125,
+            "samples": 196608,
+            "exact_samples": 12015,
+            "max_error": 188,
+            "sse": 936010866,
+            "source_step_sse": 936010866
+          },
+          {
+            "kind": "d",
+            "n": 3,
+            "brick": 12,
+            "tick": 61,
+            "global_tick": 61,
+            "samples": 196608,
+            "exact_samples": 8395,
+            "max_error": 179,
+            "sse": 852969923,
+            "source_step_sse": 852969923
+          }
+        ],
+        "oracle_exact_dispatch": {
+          "35": {
+            "reconstructed_fraction": 0.982421875,
+            "exact_dispatch_bricks": [
+              12,
+              24,
+              48,
+              60,
+              72
+            ],
+            "psnr_db": 35.68381596895363
+          },
+          "40": {
+            "reconstructed_fraction": 0.994140625,
+            "exact_dispatch_bricks": [
+              0,
+              12,
+              24,
+              48,
+              60,
+              72,
+              84
+            ],
+            "psnr_db": 41.23082441217831
+          },
+          "45": {
+            "reconstructed_fraction": 1.0,
+            "exact_dispatch_bricks": [
+              0,
+              12,
+              24,
+              36,
+              48,
+              60,
+              72,
+              84
+            ],
+            "psnr_db": null
+          },
+          "50": {
+            "reconstructed_fraction": 1.0,
+            "exact_dispatch_bricks": [
+              0,
+              12,
+              24,
+              36,
+              48,
+              60,
+              72,
+              84
+            ],
+            "psnr_db": null
+          }
+        }
+      },
+      "4": {
+        "median_cpu_saved_fraction": 0.053821743978835324,
+        "cpu_saved_range": [
+          0.03825662323520285,
+          0.05799560859139452
+        ],
+        "psnr_db": 24.649339948515912,
+        "mse": 222.9186303516229,
+        "mse_ratio_to_previous_n": 1.3128911849475116,
+        "marginal_mse": 53.12647018829981,
+        "worst_one_brick_error_share": 0.20074015739888107,
+        "worst_five_brick_frames_error_share": 0.3021043453364485,
+        "error_brick_frames": 32,
+        "worst_brick_frames": [
+          {
+            "kind": "d",
+            "n": 4,
+            "brick": 60,
+            "tick": 61,
+            "global_tick": 125,
+            "samples": 196608,
+            "exact_samples": 2861,
+            "max_error": 185,
+            "sse": 1608064889,
+            "source_step_sse": 1219372416
+          },
+          {
+            "kind": "d",
+            "n": 4,
+            "brick": 72,
+            "tick": 61,
+            "global_tick": 125,
+            "samples": 196608,
+            "exact_samples": 7751,
+            "max_error": 186,
+            "sse": 1448634293,
+            "source_step_sse": 936010866
+          },
+          {
+            "kind": "d",
+            "n": 4,
+            "brick": 48,
+            "tick": 63,
+            "global_tick": 127,
+            "samples": 196608,
+            "exact_samples": 4488,
+            "max_error": 187,
+            "sse": 1282509770,
+            "source_step_sse": 1027136589
+          },
+          {
+            "kind": "d",
+            "n": 4,
+            "brick": 48,
+            "tick": 61,
+            "global_tick": 125,
+            "samples": 196608,
+            "exact_samples": 9838,
+            "max_error": 181,
+            "sse": 1267462569,
+            "source_step_sse": 811837477
+          },
+          {
+            "kind": "d",
+            "n": 4,
+            "brick": 48,
+            "tick": 62,
+            "global_tick": 126,
+            "samples": 196608,
+            "exact_samples": 5448,
+            "max_error": 188,
+            "sse": 1172466629,
+            "source_step_sse": 974755886
+          },
+          {
+            "kind": "d",
+            "n": 4,
+            "brick": 12,
+            "tick": 61,
+            "global_tick": 61,
+            "samples": 196608,
+            "exact_samples": 3622,
+            "max_error": 184,
+            "sse": 1163525367,
+            "source_step_sse": 852969923
+          },
+          {
+            "kind": "d",
+            "n": 4,
+            "brick": 60,
+            "tick": 60,
+            "global_tick": 124,
+            "samples": 196608,
+            "exact_samples": 5838,
+            "max_error": 177,
+            "sse": 1134545545,
+            "source_step_sse": 1134545545
+          },
+          {
+            "kind": "d",
+            "n": 4,
+            "brick": 72,
+            "tick": 62,
+            "global_tick": 126,
+            "samples": 196608,
+            "exact_samples": 6928,
+            "max_error": 186,
+            "sse": 1125044087,
+            "source_step_sse": 898726486
+          },
+          {
+            "kind": "d",
+            "n": 4,
+            "brick": 12,
+            "tick": 62,
+            "global_tick": 62,
+            "samples": 196608,
+            "exact_samples": 5187,
+            "max_error": 185,
+            "sse": 946738652,
+            "source_step_sse": 850079977
+          },
+          {
+            "kind": "d",
+            "n": 4,
+            "brick": 72,
+            "tick": 60,
+            "global_tick": 124,
+            "samples": 196608,
+            "exact_samples": 11636,
+            "max_error": 179,
+            "sse": 944361661,
+            "source_step_sse": 944361661
+          }
+        ],
+        "oracle_exact_dispatch": {
+          "35": {
+            "reconstructed_fraction": 0.984375,
+            "exact_dispatch_bricks": [
+              0,
+              12,
+              24,
+              48,
+              60,
+              72
+            ],
+            "psnr_db": 36.554089425227474
+          },
+          "40": {
+            "reconstructed_fraction": 0.9921875,
+            "exact_dispatch_bricks": [
+              0,
+              12,
+              24,
+              48,
+              60,
+              72,
+              84
+            ],
+            "psnr_db": 40.07423259266501
+          },
+          "45": {
+            "reconstructed_fraction": 1.0,
+            "exact_dispatch_bricks": [
+              0,
+              12,
+              24,
+              36,
+              48,
+              60,
+              72,
+              84
+            ],
+            "psnr_db": null
+          },
+          "50": {
+            "reconstructed_fraction": 1.0,
+            "exact_dispatch_bricks": [
+              0,
+              12,
+              24,
+              36,
+              48,
+              60,
+              72,
+              84
+            ],
+            "psnr_db": null
+          }
+        }
+      },
+      "5": {
+        "median_cpu_saved_fraction": 0.07023192616916274,
+        "cpu_saved_range": [
+          0.062301728649122534,
+          0.0767762089984767
+        ],
+        "psnr_db": 23.486677055549595,
+        "mse": 291.34841200709343,
+        "mse_ratio_to_previous_n": 1.3069720173120216,
+        "marginal_mse": 68.42978165547053,
+        "worst_one_brick_error_share": 0.19753718936824932,
+        "worst_five_brick_frames_error_share": 0.23574998826133126,
+        "error_brick_frames": 40,
+        "worst_brick_frames": [
+          {
+            "kind": "d",
+            "n": 5,
+            "brick": 60,
+            "tick": 60,
+            "global_tick": 124,
+            "samples": 196608,
+            "exact_samples": 3571,
+            "max_error": 177,
+            "sse": 1470073650,
+            "source_step_sse": 1134545545
+          },
+          {
+            "kind": "d",
+            "n": 5,
+            "brick": 72,
+            "tick": 60,
+            "global_tick": 124,
+            "samples": 196608,
+            "exact_samples": 8158,
+            "max_error": 188,
+            "sse": 1444691831,
+            "source_step_sse": 944361661
+          },
+          {
+            "kind": "d",
+            "n": 5,
+            "brick": 48,
+            "tick": 63,
+            "global_tick": 127,
+            "samples": 196608,
+            "exact_samples": 4506,
+            "max_error": 186,
+            "sse": 1424457178,
+            "source_step_sse": 1027136589
+          },
+          {
+            "kind": "d",
+            "n": 5,
+            "brick": 60,
+            "tick": 63,
+            "global_tick": 127,
+            "samples": 196608,
+            "exact_samples": 2036,
+            "max_error": 193,
+            "sse": 1288374389,
+            "source_step_sse": 1215180255
+          },
+          {
+            "kind": "d",
+            "n": 5,
+            "brick": 48,
+            "tick": 60,
+            "global_tick": 124,
+            "samples": 196608,
+            "exact_samples": 9351,
+            "max_error": 179,
+            "sse": 1286500164,
+            "source_step_sse": 782114774
+          },
+          {
+            "kind": "d",
+            "n": 5,
+            "brick": 72,
+            "tick": 61,
+            "global_tick": 125,
+            "samples": 196608,
+            "exact_samples": 6278,
+            "max_error": 190,
+            "sse": 1254824199,
+            "source_step_sse": 936010866
+          },
+          {
+            "kind": "d",
+            "n": 5,
+            "brick": 48,
+            "tick": 62,
+            "global_tick": 126,
+            "samples": 196608,
+            "exact_samples": 4530,
+            "max_error": 189,
+            "sse": 1246374681,
+            "source_step_sse": 974755886
+          },
+          {
+            "kind": "d",
+            "n": 5,
+            "brick": 12,
+            "tick": 60,
+            "global_tick": 60,
+            "samples": 196608,
+            "exact_samples": 3384,
+            "max_error": 181,
+            "sse": 1157662464,
+            "source_step_sse": 887175318
+          },
+          {
+            "kind": "d",
+            "n": 5,
+            "brick": 48,
+            "tick": 61,
+            "global_tick": 125,
+            "samples": 196608,
+            "exact_samples": 6372,
+            "max_error": 183,
+            "sse": 1116188015,
+            "source_step_sse": 811837477
+          },
+          {
+            "kind": "d",
+            "n": 5,
+            "brick": 72,
+            "tick": 63,
+            "global_tick": 127,
+            "samples": 196608,
+            "exact_samples": 4713,
+            "max_error": 191,
+            "sse": 1111437472,
+            "source_step_sse": 811760373
+          }
+        ],
+        "oracle_exact_dispatch": {
+          "35": {
+            "reconstructed_fraction": 0.990234375,
+            "exact_dispatch_bricks": [
+              0,
+              12,
+              24,
+              48,
+              60,
+              72,
+              84
+            ],
+            "psnr_db": 38.69978579105086
+          },
+          "40": {
+            "reconstructed_fraction": 1.0,
+            "exact_dispatch_bricks": [
+              0,
+              12,
+              24,
+              36,
+              48,
+              60,
+              72,
+              84
+            ],
+            "psnr_db": null
+          },
+          "45": {
+            "reconstructed_fraction": 1.0,
+            "exact_dispatch_bricks": [
+              0,
+              12,
+              24,
+              36,
+              48,
+              60,
+              72,
+              84
+            ],
+            "psnr_db": null
+          },
+          "50": {
+            "reconstructed_fraction": 1.0,
+            "exact_dispatch_bricks": [
+              0,
+              12,
+              24,
+              36,
+              48,
+              60,
+              72,
+              84
+            ],
+            "psnr_db": null
+          }
+        }
+      },
+      "6": {
+        "median_cpu_saved_fraction": 0.08268997284997737,
+        "cpu_saved_range": [
+          0.07889579943877745,
+          0.08688441508833411
+        ],
+        "psnr_db": 22.625986080165276,
+        "mse": 355.2071939210097,
+        "mse_ratio_to_previous_n": 1.2191835592100688,
+        "marginal_mse": 63.85878191391627,
+        "worst_one_brick_error_share": 0.19342708530332064,
+        "worst_five_brick_frames_error_share": 0.19787506606016556,
+        "error_brick_frames": 48,
+        "worst_brick_frames": [
+          {
+            "kind": "d",
+            "n": 6,
+            "brick": 60,
+            "tick": 63,
+            "global_tick": 127,
+            "samples": 196608,
+            "exact_samples": 1455,
+            "max_error": 192,
+            "sse": 1566264760,
+            "source_step_sse": 1215180255
+          },
+          {
+            "kind": "d",
+            "n": 6,
+            "brick": 48,
+            "tick": 62,
+            "global_tick": 126,
+            "samples": 196608,
+            "exact_samples": 2977,
+            "max_error": 189,
+            "sse": 1493223121,
+            "source_step_sse": 974755886
+          },
+          {
+            "kind": "d",
+            "n": 6,
+            "brick": 72,
+            "tick": 60,
+            "global_tick": 124,
+            "samples": 196608,
+            "exact_samples": 7023,
+            "max_error": 190,
+            "sse": 1367483536,
+            "source_step_sse": 944361661
+          },
+          {
+            "kind": "d",
+            "n": 6,
+            "brick": 60,
+            "tick": 59,
+            "global_tick": 123,
+            "samples": 196608,
+            "exact_samples": 5941,
+            "max_error": 176,
+            "sse": 1355434920,
+            "source_step_sse": 1009029927
+          },
+          {
+            "kind": "d",
+            "n": 6,
+            "brick": 60,
+            "tick": 60,
+            "global_tick": 124,
+            "samples": 196608,
+            "exact_samples": 4485,
+            "max_error": 180,
+            "sse": 1292879211,
+            "source_step_sse": 1134545545
+          },
+          {
+            "kind": "d",
+            "n": 6,
+            "brick": 48,
+            "tick": 59,
+            "global_tick": 123,
+            "samples": 196608,
+            "exact_samples": 8180,
+            "max_error": 182,
+            "sse": 1272465234,
+            "source_step_sse": 719868714
+          },
+          {
+            "kind": "d",
+            "n": 6,
+            "brick": 72,
+            "tick": 59,
+            "global_tick": 123,
+            "samples": 196608,
+            "exact_samples": 8888,
+            "max_error": 192,
+            "sse": 1267422101,
+            "source_step_sse": 901774212
+          },
+          {
+            "kind": "d",
+            "n": 6,
+            "brick": 72,
+            "tick": 63,
+            "global_tick": 127,
+            "samples": 196608,
+            "exact_samples": 4633,
+            "max_error": 196,
+            "sse": 1233390285,
+            "source_step_sse": 811760373
+          },
+          {
+            "kind": "d",
+            "n": 6,
+            "brick": 48,
+            "tick": 60,
+            "global_tick": 124,
+            "samples": 196608,
+            "exact_samples": 6715,
+            "max_error": 187,
+            "sse": 1187193204,
+            "source_step_sse": 782114774
+          },
+          {
+            "kind": "d",
+            "n": 6,
+            "brick": 48,
+            "tick": 63,
+            "global_tick": 127,
+            "samples": 196608,
+            "exact_samples": 4733,
+            "max_error": 193,
+            "sse": 1170712300,
+            "source_step_sse": 1027136589
+          }
+        ],
+        "oracle_exact_dispatch": {
+          "35": {
+            "reconstructed_fraction": 0.98828125,
+            "exact_dispatch_bricks": [
+              0,
+              12,
+              24,
+              48,
+              60,
+              72,
+              84
+            ],
+            "psnr_db": 37.95138156706537
+          },
+          "40": {
+            "reconstructed_fraction": 1.0,
+            "exact_dispatch_bricks": [
+              0,
+              12,
+              24,
+              36,
+              48,
+              60,
+              72,
+              84
+            ],
+            "psnr_db": null
+          },
+          "45": {
+            "reconstructed_fraction": 1.0,
+            "exact_dispatch_bricks": [
+              0,
+              12,
+              24,
+              36,
+              48,
+              60,
+              72,
+              84
+            ],
+            "psnr_db": null
+          },
+          "50": {
+            "reconstructed_fraction": 1.0,
+            "exact_dispatch_bricks": [
+              0,
+              12,
+              24,
+              36,
+              48,
+              60,
+              72,
+              84
+            ],
+            "psnr_db": null
+          }
+        }
+      },
+      "7": {
+        "median_cpu_saved_fraction": 0.09427878553143809,
+        "cpu_saved_range": [
+          0.09099787871566467,
+          0.09560900139543682
+        ],
+        "psnr_db": 21.923016217073155,
+        "mse": 417.61754802862805,
+        "mse_ratio_to_previous_n": 1.1757012672482559,
+        "marginal_mse": 62.41035410761833,
+        "worst_one_brick_error_share": 0.19057248093847698,
+        "worst_five_brick_frames_error_share": 0.17254565284709658,
+        "error_brick_frames": 56,
+        "worst_brick_frames": [
+          {
+            "kind": "d",
+            "n": 7,
+            "brick": 48,
+            "tick": 62,
+            "global_tick": 126,
+            "samples": 196608,
+            "exact_samples": 2856,
+            "max_error": 192,
+            "sse": 1558368290,
+            "source_step_sse": 974755886
+          },
+          {
+            "kind": "d",
+            "n": 7,
+            "brick": 60,
+            "tick": 62,
+            "global_tick": 126,
+            "samples": 196608,
+            "exact_samples": 1941,
+            "max_error": 191,
+            "sse": 1545843807,
+            "source_step_sse": 1312484414
+          },
+          {
+            "kind": "d",
+            "n": 7,
+            "brick": 60,
+            "tick": 59,
+            "global_tick": 123,
+            "samples": 196608,
+            "exact_samples": 5734,
+            "max_error": 181,
+            "sse": 1419694368,
+            "source_step_sse": 1009029927
+          },
+          {
+            "kind": "d",
+            "n": 7,
+            "brick": 72,
+            "tick": 59,
+            "global_tick": 123,
+            "samples": 196608,
+            "exact_samples": 8220,
+            "max_error": 192,
+            "sse": 1386272950,
+            "source_step_sse": 901774212
+          },
+          {
+            "kind": "d",
+            "n": 7,
+            "brick": 60,
+            "tick": 63,
+            "global_tick": 127,
+            "samples": 196608,
+            "exact_samples": 2130,
+            "max_error": 191,
+            "sse": 1343425676,
+            "source_step_sse": 1215180255
+          },
+          {
+            "kind": "d",
+            "n": 7,
+            "brick": 48,
+            "tick": 58,
+            "global_tick": 122,
+            "samples": 196608,
+            "exact_samples": 8842,
+            "max_error": 189,
+            "sse": 1316730373,
+            "source_step_sse": 736317530
+          },
+          {
+            "kind": "d",
+            "n": 7,
+            "brick": 48,
+            "tick": 59,
+            "global_tick": 123,
+            "samples": 196608,
+            "exact_samples": 5769,
+            "max_error": 190,
+            "sse": 1305614037,
+            "source_step_sse": 719868714
+          },
+          {
+            "kind": "d",
+            "n": 7,
+            "brick": 72,
+            "tick": 63,
+            "global_tick": 127,
+            "samples": 196608,
+            "exact_samples": 4653,
+            "max_error": 196,
+            "sse": 1298093424,
+            "source_step_sse": 811760373
+          },
+          {
+            "kind": "d",
+            "n": 7,
+            "brick": 48,
+            "tick": 61,
+            "global_tick": 125,
+            "samples": 196608,
+            "exact_samples": 4059,
+            "max_error": 191,
+            "sse": 1289720094,
+            "source_step_sse": 811837477
+          },
+          {
+            "kind": "d",
+            "n": 7,
+            "brick": 60,
+            "tick": 58,
+            "global_tick": 122,
+            "samples": 196608,
+            "exact_samples": 7679,
+            "max_error": 181,
+            "sse": 1222795471,
+            "source_step_sse": 931826087
+          }
+        ],
+        "oracle_exact_dispatch": {
+          "35": {
+            "reconstructed_fraction": 0.986328125,
+            "exact_dispatch_bricks": [
+              0,
+              12,
+              24,
+              48,
+              60,
+              72,
+              84
+            ],
+            "psnr_db": 37.504581446113704
+          },
+          "40": {
+            "reconstructed_fraction": 1.0,
+            "exact_dispatch_bricks": [
+              0,
+              12,
+              24,
+              36,
+              48,
+              60,
+              72,
+              84
+            ],
+            "psnr_db": null
+          },
+          "45": {
+            "reconstructed_fraction": 1.0,
+            "exact_dispatch_bricks": [
+              0,
+              12,
+              24,
+              36,
+              48,
+              60,
+              72,
+              84
+            ],
+            "psnr_db": null
+          },
+          "50": {
+            "reconstructed_fraction": 1.0,
+            "exact_dispatch_bricks": [
+              0,
+              12,
+              24,
+              36,
+              48,
+              60,
+              72,
+              84
+            ],
+            "psnr_db": null
+          }
+        }
+      },
+      "8": {
+        "median_cpu_saved_fraction": 0.11092229437216283,
+        "cpu_saved_range": [
+          0.0995453629384433,
+          0.11244012715342377
+        ],
+        "psnr_db": 21.327046370393315,
+        "mse": 479.04435165723163,
+        "mse_ratio_to_previous_n": 1.1470886554422104,
+        "marginal_mse": 61.426803628603615,
+        "worst_one_brick_error_share": 0.18759845558969757,
+        "worst_five_brick_frames_error_share": 0.1521605062550763,
+        "error_brick_frames": 64,
+        "worst_brick_frames": [
+          {
+            "kind": "d",
+            "n": 8,
+            "brick": 60,
+            "tick": 62,
+            "global_tick": 126,
+            "samples": 196608,
+            "exact_samples": 1962,
+            "max_error": 190,
+            "sse": 1603736151,
+            "source_step_sse": 1312484414
+          },
+          {
+            "kind": "d",
+            "n": 8,
+            "brick": 48,
+            "tick": 61,
+            "global_tick": 125,
+            "samples": 196608,
+            "exact_samples": 3098,
+            "max_error": 190,
+            "sse": 1531562330,
+            "source_step_sse": 811837477
+          },
+          {
+            "kind": "d",
+            "n": 8,
+            "brick": 48,
+            "tick": 58,
+            "global_tick": 122,
+            "samples": 196608,
+            "exact_samples": 5517,
+            "max_error": 187,
+            "sse": 1452414365,
+            "source_step_sse": 736317530
+          },
+          {
+            "kind": "d",
+            "n": 8,
+            "brick": 60,
+            "tick": 58,
+            "global_tick": 122,
+            "samples": 196608,
+            "exact_samples": 6284,
+            "max_error": 181,
+            "sse": 1413219129,
+            "source_step_sse": 931826087
+          },
+          {
+            "kind": "d",
+            "n": 8,
+            "brick": 72,
+            "tick": 58,
+            "global_tick": 122,
+            "samples": 196608,
+            "exact_samples": 10190,
+            "max_error": 189,
+            "sse": 1336579859,
+            "source_step_sse": 752818657
+          },
+          {
+            "kind": "d",
+            "n": 8,
+            "brick": 48,
+            "tick": 57,
+            "global_tick": 121,
+            "samples": 196608,
+            "exact_samples": 7353,
+            "max_error": 187,
+            "sse": 1324308899,
+            "source_step_sse": 737136123
+          },
+          {
+            "kind": "d",
+            "n": 8,
+            "brick": 72,
+            "tick": 62,
+            "global_tick": 126,
+            "samples": 196608,
+            "exact_samples": 5620,
+            "max_error": 194,
+            "sse": 1267312724,
+            "source_step_sse": 898726486
+          },
+          {
+            "kind": "d",
+            "n": 8,
+            "brick": 60,
+            "tick": 57,
+            "global_tick": 121,
+            "samples": 196608,
+            "exact_samples": 7858,
+            "max_error": 181,
+            "sse": 1198595482,
+            "source_step_sse": 886096314
+          },
+          {
+            "kind": "d",
+            "n": 8,
+            "brick": 60,
+            "tick": 61,
+            "global_tick": 125,
+            "samples": 196608,
+            "exact_samples": 2726,
+            "max_error": 185,
+            "sse": 1188820393,
+            "source_step_sse": 1219372416
+          },
+          {
+            "kind": "d",
+            "n": 8,
+            "brick": 72,
+            "tick": 63,
+            "global_tick": 127,
+            "samples": 196608,
+            "exact_samples": 5438,
+            "max_error": 193,
+            "sse": 1148573763,
+            "source_step_sse": 811760373
+          }
+        ],
+        "oracle_exact_dispatch": {
+          "35": {
+            "reconstructed_fraction": 0.984375,
+            "exact_dispatch_bricks": [
+              0,
+              12,
+              24,
+              48,
+              60,
+              72,
+              84
+            ],
+            "psnr_db": 37.159313646465726
+          },
+          "40": {
+            "reconstructed_fraction": 1.0,
+            "exact_dispatch_bricks": [
+              0,
+              12,
+              24,
+              36,
+              48,
+              60,
+              72,
+              84
+            ],
+            "psnr_db": null
+          },
+          "45": {
+            "reconstructed_fraction": 1.0,
+            "exact_dispatch_bricks": [
+              0,
+              12,
+              24,
+              36,
+              48,
+              60,
+              72,
+              84
+            ],
+            "psnr_db": null
+          },
+          "50": {
+            "reconstructed_fraction": 1.0,
+            "exact_dispatch_bricks": [
+              0,
+              12,
+              24,
+              36,
+              48,
+              60,
+              72,
+              84
+            ],
+            "psnr_db": null
+          }
+        }
+      }
+    },
+    "target/nx/4k30-np.vvf": {
+      "1": {
+        "median_cpu_saved_fraction": 0.013073130708058933,
+        "cpu_saved_range": [
+          -0.006596082273450543,
+          0.017574739424969232
+        ],
+        "psnr_db": 46.401916839955945,
+        "mse": 1.4889793572602448,
+        "mse_ratio_to_previous_n": null,
+        "marginal_mse": 1.4889793572602448,
+        "worst_one_brick_error_share": 0.8136858372300443,
+        "worst_five_brick_frames_error_share": 0.9999759698162864,
+        "error_brick_frames": 9,
+        "worst_brick_frames": [
+          {
+            "kind": "d",
+            "n": 1,
+            "brick": 843,
+            "tick": 63,
+            "global_tick": 447,
+            "samples": 196608,
+            "exact_samples": 47605,
+            "max_error": 227,
+            "sse": 137204736,
+            "source_step_sse": 137204736
+          },
+          {
+            "kind": "d",
+            "n": 1,
+            "brick": 1417,
+            "tick": 63,
+            "global_tick": 703,
+            "samples": 196608,
+            "exact_samples": 151917,
+            "max_error": 182,
+            "sse": 21762891,
+            "source_step_sse": 21762891
+          },
+          {
+            "kind": "d",
+            "n": 1,
+            "brick": 607,
+            "tick": 63,
+            "global_tick": 319,
+            "samples": 196608,
+            "exact_samples": 114492,
+            "max_error": 127,
+            "sse": 9326542,
+            "source_step_sse": 9326542
+          },
+          {
+            "kind": "d",
+            "n": 1,
+            "brick": 202,
+            "tick": 63,
+            "global_tick": 127,
+            "samples": 196608,
+            "exact_samples": 153427,
+            "max_error": 39,
+            "sse": 305691,
+            "source_step_sse": 305691
+          },
+          {
+            "kind": "d",
+            "n": 1,
+            "brick": 0,
+            "tick": 63,
+            "global_tick": 63,
+            "samples": 196608,
+            "exact_samples": 189961,
+            "max_error": 3,
+            "sse": 17354,
+            "source_step_sse": 17354
+          },
+          {
+            "kind": "d",
+            "n": 1,
+            "brick": 1012,
+            "tick": 63,
+            "global_tick": 511,
+            "samples": 196608,
+            "exact_samples": 195149,
+            "max_error": 4,
+            "sse": 3601,
+            "source_step_sse": 3601
+          },
+          {
+            "kind": "d",
+            "n": 1,
+            "brick": 810,
+            "tick": 63,
+            "global_tick": 447,
+            "samples": 196608,
+            "exact_samples": 196467,
+            "max_error": 2,
+            "sse": 222,
+            "source_step_sse": 222
+          },
+          {
+            "kind": "d",
+            "n": 1,
+            "brick": 405,
+            "tick": 63,
+            "global_tick": 255,
+            "samples": 196608,
+            "exact_samples": 196517,
+            "max_error": 2,
+            "sse": 175,
+            "source_step_sse": 175
+          },
+          {
+            "kind": "d",
+            "n": 1,
+            "brick": 1215,
+            "tick": 63,
+            "global_tick": 639,
+            "samples": 196608,
+            "exact_samples": 196563,
+            "max_error": 2,
+            "sse": 54,
+            "source_step_sse": 54
+          },
+          {
+            "kind": "d",
+            "n": 1,
+            "brick": 0,
+            "tick": 0,
+            "global_tick": 0,
+            "samples": 196608,
+            "exact_samples": 196608,
+            "max_error": 0,
+            "sse": 0,
+            "source_step_sse": 0
+          }
+        ],
+        "oracle_exact_dispatch": {
+          "35": {
+            "reconstructed_fraction": 0.984375,
+            "exact_dispatch_bricks": [],
+            "psnr_db": 46.401916839955945
+          },
+          "40": {
+            "reconstructed_fraction": 0.984375,
+            "exact_dispatch_bricks": [],
+            "psnr_db": 46.401916839955945
+          },
+          "45": {
+            "reconstructed_fraction": 0.984375,
+            "exact_dispatch_bricks": [],
+            "psnr_db": 46.401916839955945
+          },
+          "50": {
+            "reconstructed_fraction": 0.9861111111111112,
+            "exact_dispatch_bricks": [
+              843
+            ],
+            "psnr_db": 53.6994581471902
+          }
+        }
+      },
+      "2": {
+        "median_cpu_saved_fraction": 0.028204828756057898,
+        "cpu_saved_range": [
+          0.024566822275889577,
+          0.03998571837770115
+        ],
+        "psnr_db": 41.39951184363803,
+        "mse": 4.711174346782543,
+        "mse_ratio_to_previous_n": 3.1640293223750318,
+        "marginal_mse": 3.2221949895222983,
+        "worst_one_brick_error_share": 0.898390566863115,
+        "worst_five_brick_frames_error_share": 0.996914385805903,
+        "error_brick_frames": 18,
+        "worst_brick_frames": [
+          {
+            "kind": "d",
+            "n": 2,
+            "brick": 843,
+            "tick": 63,
+            "global_tick": 447,
+            "samples": 196608,
+            "exact_samples": 33613,
+            "max_error": 235,
+            "sse": 331468459,
+            "source_step_sse": 137204736
+          },
+          {
+            "kind": "d",
+            "n": 2,
+            "brick": 843,
+            "tick": 62,
+            "global_tick": 446,
+            "samples": 196608,
+            "exact_samples": 34826,
+            "max_error": 224,
+            "sse": 147843239,
+            "source_step_sse": 147843239
+          },
+          {
+            "kind": "d",
+            "n": 2,
+            "brick": 1417,
+            "tick": 63,
+            "global_tick": 703,
+            "samples": 196608,
+            "exact_samples": 143653,
+            "max_error": 201,
+            "sse": 36347566,
+            "source_step_sse": 21762891
+          },
+          {
+            "kind": "d",
+            "n": 2,
+            "brick": 1417,
+            "tick": 62,
+            "global_tick": 702,
+            "samples": 196608,
+            "exact_samples": 154287,
+            "max_error": 154,
+            "sse": 8817395,
+            "source_step_sse": 8817395
+          },
+          {
+            "kind": "d",
+            "n": 2,
+            "brick": 607,
+            "tick": 63,
+            "global_tick": 319,
+            "samples": 196608,
+            "exact_samples": 116551,
+            "max_error": 111,
+            "sse": 7399726,
+            "source_step_sse": 9326542
+          },
+          {
+            "kind": "d",
+            "n": 2,
+            "brick": 202,
+            "tick": 63,
+            "global_tick": 127,
+            "samples": 196608,
+            "exact_samples": 140355,
+            "max_error": 50,
+            "sse": 660477,
+            "source_step_sse": 305691
+          },
+          {
+            "kind": "d",
+            "n": 2,
+            "brick": 607,
+            "tick": 62,
+            "global_tick": 318,
+            "samples": 196608,
+            "exact_samples": 159414,
+            "max_error": 40,
+            "sse": 342756,
+            "source_step_sse": 342756
+          },
+          {
+            "kind": "d",
+            "n": 2,
+            "brick": 202,
+            "tick": 62,
+            "global_tick": 126,
+            "samples": 196608,
+            "exact_samples": 163323,
+            "max_error": 24,
+            "sse": 153116,
+            "source_step_sse": 153116
+          },
+          {
+            "kind": "d",
+            "n": 2,
+            "brick": 810,
+            "tick": 63,
+            "global_tick": 447,
+            "samples": 196608,
+            "exact_samples": 150050,
+            "max_error": 5,
+            "sse": 108947,
+            "source_step_sse": 222
+          },
+          {
+            "kind": "d",
+            "n": 2,
+            "brick": 810,
+            "tick": 62,
+            "global_tick": 446,
+            "samples": 196608,
+            "exact_samples": 150086,
+            "max_error": 5,
+            "sse": 108939,
+            "source_step_sse": 108939
+          }
+        ],
+        "oracle_exact_dispatch": {
+          "35": {
+            "reconstructed_fraction": 0.96875,
+            "exact_dispatch_bricks": [],
+            "psnr_db": 41.39951184363803
+          },
+          "40": {
+            "reconstructed_fraction": 0.96875,
+            "exact_dispatch_bricks": [],
+            "psnr_db": 41.39951184363803
+          },
+          "45": {
+            "reconstructed_fraction": 0.9722222222222222,
+            "exact_dispatch_bricks": [
+              843
+            ],
+            "psnr_db": 51.33017155853654
+          },
+          "50": {
+            "reconstructed_fraction": 0.9722222222222222,
+            "exact_dispatch_bricks": [
+              843
+            ],
+            "psnr_db": 51.33017155853654
+          }
+        }
+      },
+      "3": {
+        "median_cpu_saved_fraction": 0.0371099982866917,
+        "cpu_saved_range": [
+          0.028802896968479597,
+          0.042238510204927526
+        ],
+        "psnr_db": 38.15937336292847,
+        "mse": 9.934431614699188,
+        "mse_ratio_to_previous_n": 2.1086953874852505,
+        "marginal_mse": 5.223257267916644,
+        "worst_one_brick_error_share": 0.9297957876679382,
+        "worst_five_brick_frames_error_share": 0.9807601789107487,
+        "error_brick_frames": 27,
+        "worst_brick_frames": [
+          {
+            "kind": "d",
+            "n": 3,
+            "brick": 843,
+            "tick": 63,
+            "global_tick": 447,
+            "samples": 196608,
+            "exact_samples": 28314,
+            "max_error": 235,
+            "sse": 521157256,
+            "source_step_sse": 137204736
+          },
+          {
+            "kind": "d",
+            "n": 3,
+            "brick": 843,
+            "tick": 62,
+            "global_tick": 446,
+            "samples": 196608,
+            "exact_samples": 28083,
+            "max_error": 237,
+            "sse": 363489776,
+            "source_step_sse": 147843239
+          },
+          {
+            "kind": "d",
+            "n": 3,
+            "brick": 843,
+            "tick": 61,
+            "global_tick": 445,
+            "samples": 196608,
+            "exact_samples": 35129,
+            "max_error": 204,
+            "sse": 161407361,
+            "source_step_sse": 161407361
+          },
+          {
+            "kind": "d",
+            "n": 3,
+            "brick": 1417,
+            "tick": 63,
+            "global_tick": 703,
+            "samples": 196608,
+            "exact_samples": 144126,
+            "max_error": 210,
+            "sse": 42819755,
+            "source_step_sse": 21762891
+          },
+          {
+            "kind": "d",
+            "n": 3,
+            "brick": 1417,
+            "tick": 62,
+            "global_tick": 702,
+            "samples": 196608,
+            "exact_samples": 149918,
+            "max_error": 174,
+            "sse": 14517056,
+            "source_step_sse": 8817395
+          },
+          {
+            "kind": "d",
+            "n": 3,
+            "brick": 607,
+            "tick": 62,
+            "global_tick": 318,
+            "samples": 196608,
+            "exact_samples": 117920,
+            "max_error": 124,
+            "sse": 7593832,
+            "source_step_sse": 342756
+          },
+          {
+            "kind": "d",
+            "n": 3,
+            "brick": 607,
+            "tick": 61,
+            "global_tick": 317,
+            "samples": 196608,
+            "exact_samples": 121163,
+            "max_error": 118,
+            "sse": 6724480,
+            "source_step_sse": 6724480
+          },
+          {
+            "kind": "d",
+            "n": 3,
+            "brick": 607,
+            "tick": 63,
+            "global_tick": 319,
+            "samples": 196608,
+            "exact_samples": 119075,
+            "max_error": 97,
+            "sse": 2832418,
+            "source_step_sse": 9326542
+          },
+          {
+            "kind": "d",
+            "n": 3,
+            "brick": 1417,
+            "tick": 61,
+            "global_tick": 701,
+            "samples": 196608,
+            "exact_samples": 168587,
+            "max_error": 121,
+            "sse": 2757713,
+            "source_step_sse": 2757713
+          },
+          {
+            "kind": "d",
+            "n": 3,
+            "brick": 202,
+            "tick": 63,
+            "global_tick": 127,
+            "samples": 196608,
+            "exact_samples": 128631,
+            "max_error": 38,
+            "sse": 735406,
+            "source_step_sse": 305691
+          }
+        ],
+        "oracle_exact_dispatch": {
+          "35": {
+            "reconstructed_fraction": 0.953125,
+            "exact_dispatch_bricks": [],
+            "psnr_db": 38.15937336292847
+          },
+          "40": {
+            "reconstructed_fraction": 0.9583333333333334,
+            "exact_dispatch_bricks": [
+              843
+            ],
+            "psnr_db": 49.695741652216384
+          },
+          "45": {
+            "reconstructed_fraction": 0.9583333333333334,
+            "exact_dispatch_bricks": [
+              843
+            ],
+            "psnr_db": 49.695741652216384
+          },
+          "50": {
+            "reconstructed_fraction": 0.9635416666666666,
+            "exact_dispatch_bricks": [
+              843,
+              1417
+            ],
+            "psnr_db": 55.90922838163857
+          }
+        }
+      },
+      "4": {
+        "median_cpu_saved_fraction": 0.05200373634749422,
+        "cpu_saved_range": [
+          0.044590637402508904,
+          0.06558901822598084
+        ],
+        "psnr_db": 35.467438326205155,
+        "mse": 18.46445647875468,
+        "mse_ratio_to_previous_n": 1.8586324004117452,
+        "marginal_mse": 8.530024864055493,
+        "worst_one_brick_error_share": 0.9478072228739514,
+        "worst_five_brick_frames_error_share": 0.9611613030577172,
+        "error_brick_frames": 36,
+        "worst_brick_frames": [
+          {
+            "kind": "d",
+            "n": 4,
+            "brick": 843,
+            "tick": 63,
+            "global_tick": 447,
+            "samples": 196608,
+            "exact_samples": 22915,
+            "max_error": 236,
+            "sse": 703336665,
+            "source_step_sse": 137204736
+          },
+          {
+            "kind": "d",
+            "n": 4,
+            "brick": 843,
+            "tick": 62,
+            "global_tick": 446,
+            "samples": 196608,
+            "exact_samples": 22604,
+            "max_error": 232,
+            "sse": 594582567,
+            "source_step_sse": 147843239
+          },
+          {
+            "kind": "d",
+            "n": 4,
+            "brick": 843,
+            "tick": 61,
+            "global_tick": 445,
+            "samples": 196608,
+            "exact_samples": 26374,
+            "max_error": 235,
+            "sse": 436564092,
+            "source_step_sse": 161407361
+          },
+          {
+            "kind": "d",
+            "n": 4,
+            "brick": 843,
+            "tick": 60,
+            "global_tick": 444,
+            "samples": 196608,
+            "exact_samples": 28379,
+            "max_error": 224,
+            "sse": 247409709,
+            "source_step_sse": 247409709
+          },
+          {
+            "kind": "d",
+            "n": 4,
+            "brick": 1417,
+            "tick": 63,
+            "global_tick": 703,
+            "samples": 196608,
+            "exact_samples": 143053,
+            "max_error": 231,
+            "sse": 27923778,
+            "source_step_sse": 21762891
+          },
+          {
+            "kind": "d",
+            "n": 4,
+            "brick": 1417,
+            "tick": 60,
+            "global_tick": 700,
+            "samples": 196608,
+            "exact_samples": 165880,
+            "max_error": 180,
+            "sse": 26447419,
+            "source_step_sse": 26447419
+          },
+          {
+            "kind": "d",
+            "n": 4,
+            "brick": 1417,
+            "tick": 61,
+            "global_tick": 701,
+            "samples": 196608,
+            "exact_samples": 158978,
+            "max_error": 170,
+            "sse": 21613636,
+            "source_step_sse": 2757713
+          },
+          {
+            "kind": "d",
+            "n": 4,
+            "brick": 607,
+            "tick": 63,
+            "global_tick": 319,
+            "samples": 196608,
+            "exact_samples": 100881,
+            "max_error": 149,
+            "sse": 10435909,
+            "source_step_sse": 9326542
+          },
+          {
+            "kind": "d",
+            "n": 4,
+            "brick": 1417,
+            "tick": 62,
+            "global_tick": 702,
+            "samples": 196608,
+            "exact_samples": 148009,
+            "max_error": 155,
+            "sse": 10216365,
+            "source_step_sse": 8817395
+          },
+          {
+            "kind": "d",
+            "n": 4,
+            "brick": 607,
+            "tick": 60,
+            "global_tick": 316,
+            "samples": 196608,
+            "exact_samples": 118518,
+            "max_error": 100,
+            "sse": 5632999,
+            "source_step_sse": 5632999
+          }
+        ],
+        "oracle_exact_dispatch": {
+          "35": {
+            "reconstructed_fraction": 0.9375,
+            "exact_dispatch_bricks": [],
+            "psnr_db": 35.467438326205155
+          },
+          "40": {
+            "reconstructed_fraction": 0.9444444444444444,
+            "exact_dispatch_bricks": [
+              843
+            ],
+            "psnr_db": 48.291334267704116
+          },
+          "45": {
+            "reconstructed_fraction": 0.9444444444444444,
+            "exact_dispatch_bricks": [
+              843
+            ],
+            "psnr_db": 48.291334267704116
+          },
+          "50": {
+            "reconstructed_fraction": 0.9513888888888888,
+            "exact_dispatch_bricks": [
+              843,
+              1417
+            ],
+            "psnr_db": 55.065968019736474
+          }
+        }
+      },
+      "5": {
+        "median_cpu_saved_fraction": 0.06767407399619096,
+        "cpu_saved_range": [
+          0.054829530186072395,
+          0.07590666542725377
+        ],
+        "psnr_db": 33.35419321739313,
+        "mse": 30.03731016759519,
+        "mse_ratio_to_previous_n": 1.6267638423127326,
+        "marginal_mse": 11.572853688840512,
+        "worst_one_brick_error_share": 0.8977657870230462,
+        "worst_five_brick_frames_error_share": 0.8977657870230462,
+        "error_brick_frames": 45,
+        "worst_brick_frames": [
+          {
+            "kind": "d",
+            "n": 5,
+            "brick": 843,
+            "tick": 63,
+            "global_tick": 447,
+            "samples": 196608,
+            "exact_samples": 17623,
+            "max_error": 236,
+            "sse": 879389783,
+            "source_step_sse": 137204736
+          },
+          {
+            "kind": "d",
+            "n": 5,
+            "brick": 843,
+            "tick": 62,
+            "global_tick": 446,
+            "samples": 196608,
+            "exact_samples": 17595,
+            "max_error": 236,
+            "sse": 772490143,
+            "source_step_sse": 147843239
+          },
+          {
+            "kind": "d",
+            "n": 5,
+            "brick": 843,
+            "tick": 61,
+            "global_tick": 445,
+            "samples": 196608,
+            "exact_samples": 19494,
+            "max_error": 234,
+            "sse": 636905544,
+            "source_step_sse": 161407361
+          },
+          {
+            "kind": "d",
+            "n": 5,
+            "brick": 843,
+            "tick": 60,
+            "global_tick": 444,
+            "samples": 196608,
+            "exact_samples": 20136,
+            "max_error": 233,
+            "sse": 491360305,
+            "source_step_sse": 247409709
+          },
+          {
+            "kind": "d",
+            "n": 5,
+            "brick": 843,
+            "tick": 59,
+            "global_tick": 443,
+            "samples": 196608,
+            "exact_samples": 23183,
+            "max_error": 233,
+            "sse": 273704628,
+            "source_step_sse": 273704628
+          },
+          {
+            "kind": "d",
+            "n": 5,
+            "brick": 1417,
+            "tick": 60,
+            "global_tick": 700,
+            "samples": 196608,
+            "exact_samples": 158490,
+            "max_error": 220,
+            "sse": 72727961,
+            "source_step_sse": 26447419
+          },
+          {
+            "kind": "d",
+            "n": 5,
+            "brick": 1417,
+            "tick": 61,
+            "global_tick": 701,
+            "samples": 196608,
+            "exact_samples": 152671,
+            "max_error": 220,
+            "sse": 66020724,
+            "source_step_sse": 2757713
+          },
+          {
+            "kind": "d",
+            "n": 5,
+            "brick": 1417,
+            "tick": 62,
+            "global_tick": 702,
+            "samples": 196608,
+            "exact_samples": 143952,
+            "max_error": 199,
+            "sse": 48091287,
+            "source_step_sse": 8817395
+          },
+          {
+            "kind": "d",
+            "n": 5,
+            "brick": 1417,
+            "tick": 59,
+            "global_tick": 699,
+            "samples": 196608,
+            "exact_samples": 165843,
+            "max_error": 231,
+            "sse": 39313226,
+            "source_step_sse": 39313226
+          },
+          {
+            "kind": "d",
+            "n": 5,
+            "brick": 1417,
+            "tick": 63,
+            "global_tick": 703,
+            "samples": 196608,
+            "exact_samples": 140612,
+            "max_error": 139,
+            "sse": 29184872,
+            "source_step_sse": 21762891
+          }
+        ],
+        "oracle_exact_dispatch": {
+          "35": {
+            "reconstructed_fraction": 0.9305555555555556,
+            "exact_dispatch_bricks": [
+              843
+            ],
+            "psnr_db": 43.25823063703811
+          },
+          "40": {
+            "reconstructed_fraction": 0.9305555555555556,
+            "exact_dispatch_bricks": [
+              843
+            ],
+            "psnr_db": 43.25823063703811
+          },
+          "45": {
+            "reconstructed_fraction": 0.9392361111111112,
+            "exact_dispatch_bricks": [
+              843,
+              1417
+            ],
+            "psnr_db": 49.01323958863821
+          },
+          "50": {
+            "reconstructed_fraction": 0.9479166666666666,
+            "exact_dispatch_bricks": [
+              607,
+              843,
+              1417
+            ],
+            "psnr_db": 61.4991975927134
+          }
+        }
+      },
+      "6": {
+        "median_cpu_saved_fraction": 0.08807657746194908,
+        "cpu_saved_range": [
+          0.06668849347311478,
+          0.09646991642953462
+        ],
+        "psnr_db": 32.25209165041539,
+        "mse": 38.71428080841347,
+        "mse_ratio_to_previous_n": 1.288873091245672,
+        "marginal_mse": 8.676970640818277,
+        "worst_one_brick_error_share": 0.911963539846455,
+        "worst_five_brick_frames_error_share": 0.8593304368056012,
+        "error_brick_frames": 53,
+        "worst_brick_frames": [
+          {
+            "kind": "d",
+            "n": 6,
+            "brick": 843,
+            "tick": 63,
+            "global_tick": 447,
+            "samples": 196608,
+            "exact_samples": 12410,
+            "max_error": 232,
+            "sse": 1002598604,
+            "source_step_sse": 137204736
+          },
+          {
+            "kind": "d",
+            "n": 6,
+            "brick": 843,
+            "tick": 62,
+            "global_tick": 446,
+            "samples": 196608,
+            "exact_samples": 12347,
+            "max_error": 232,
+            "sse": 894804592,
+            "source_step_sse": 147843239
+          },
+          {
+            "kind": "d",
+            "n": 6,
+            "brick": 843,
+            "tick": 61,
+            "global_tick": 445,
+            "samples": 196608,
+            "exact_samples": 13525,
+            "max_error": 232,
+            "sse": 762564577,
+            "source_step_sse": 161407361
+          },
+          {
+            "kind": "d",
+            "n": 6,
+            "brick": 843,
+            "tick": 60,
+            "global_tick": 444,
+            "samples": 196608,
+            "exact_samples": 13969,
+            "max_error": 230,
+            "sse": 643344780,
+            "source_step_sse": 247409709
+          },
+          {
+            "kind": "d",
+            "n": 6,
+            "brick": 843,
+            "tick": 59,
+            "global_tick": 443,
+            "samples": 196608,
+            "exact_samples": 15193,
+            "max_error": 230,
+            "sse": 464203045,
+            "source_step_sse": 273704628
+          },
+          {
+            "kind": "d",
+            "n": 6,
+            "brick": 843,
+            "tick": 58,
+            "global_tick": 442,
+            "samples": 196608,
+            "exact_samples": 18951,
+            "max_error": 223,
+            "sse": 230756445,
+            "source_step_sse": 230756445
+          },
+          {
+            "kind": "d",
+            "n": 6,
+            "brick": 1417,
+            "tick": 60,
+            "global_tick": 700,
+            "samples": 196608,
+            "exact_samples": 139936,
+            "max_error": 184,
+            "sse": 67985221,
+            "source_step_sse": 26447419
+          },
+          {
+            "kind": "d",
+            "n": 6,
+            "brick": 1417,
+            "tick": 61,
+            "global_tick": 701,
+            "samples": 196608,
+            "exact_samples": 136747,
+            "max_error": 177,
+            "sse": 62403700,
+            "source_step_sse": 2757713
+          },
+          {
+            "kind": "d",
+            "n": 6,
+            "brick": 1417,
+            "tick": 63,
+            "global_tick": 703,
+            "samples": 196608,
+            "exact_samples": 130304,
+            "max_error": 133,
+            "sse": 54213714,
+            "source_step_sse": 21762891
+          },
+          {
+            "kind": "d",
+            "n": 6,
+            "brick": 1417,
+            "tick": 62,
+            "global_tick": 702,
+            "samples": 196608,
+            "exact_samples": 131293,
+            "max_error": 135,
+            "sse": 52770235,
+            "source_step_sse": 8817395
+          }
+        ],
+        "oracle_exact_dispatch": {
+          "35": {
+            "reconstructed_fraction": 0.9166666666666666,
+            "exact_dispatch_bricks": [
+              843
+            ],
+            "psnr_db": 42.805465932989044
+          },
+          "40": {
+            "reconstructed_fraction": 0.9166666666666666,
+            "exact_dispatch_bricks": [
+              843
+            ],
+            "psnr_db": 42.805465932989044
+          },
+          "45": {
+            "reconstructed_fraction": 0.9270833333333334,
+            "exact_dispatch_bricks": [
+              843,
+              1417
+            ],
+            "psnr_db": 51.53884799514707
+          },
+          "50": {
+            "reconstructed_fraction": 0.9270833333333334,
+            "exact_dispatch_bricks": [
+              843,
+              1417
+            ],
+            "psnr_db": 51.53884799514707
+          }
+        }
+      },
+      "7": {
+        "median_cpu_saved_fraction": 0.09267389184136454,
+        "cpu_saved_range": [
+          0.08585111296180459,
+          0.10325375098793255
+        ],
+        "psnr_db": 21.6693281015219,
+        "mse": 442.73876645829944,
+        "mse_ratio_to_previous_n": 11.43605814736154,
+        "marginal_mse": 404.02448564988595,
+        "worst_one_brick_error_share": 0.8878621548303652,
+        "worst_five_brick_frames_error_share": 0.6345242039288431,
+        "error_brick_frames": 61,
+        "worst_brick_frames": [
+          {
+            "kind": "d",
+            "n": 7,
+            "brick": 202,
+            "tick": 57,
+            "global_tick": 121,
+            "samples": 196608,
+            "exact_samples": 7,
+            "max_error": 247,
+            "sse": 6377640711,
+            "source_step_sse": 6377640711
+          },
+          {
+            "kind": "d",
+            "n": 7,
+            "brick": 202,
+            "tick": 58,
+            "global_tick": 122,
+            "samples": 196608,
+            "exact_samples": 6,
+            "max_error": 246,
+            "sse": 6368612027,
+            "source_step_sse": 385036
+          },
+          {
+            "kind": "d",
+            "n": 7,
+            "brick": 202,
+            "tick": 59,
+            "global_tick": 123,
+            "samples": 196608,
+            "exact_samples": 5,
+            "max_error": 247,
+            "sse": 6356993379,
+            "source_step_sse": 422476
+          },
+          {
+            "kind": "d",
+            "n": 7,
+            "brick": 202,
+            "tick": 61,
+            "global_tick": 125,
+            "samples": 196608,
+            "exact_samples": 6,
+            "max_error": 247,
+            "sse": 6356577018,
+            "source_step_sse": 133029
+          },
+          {
+            "kind": "d",
+            "n": 7,
+            "brick": 202,
+            "tick": 60,
+            "global_tick": 124,
+            "samples": 196608,
+            "exact_samples": 5,
+            "max_error": 247,
+            "sse": 6354260057,
+            "source_step_sse": 85378
+          },
+          {
+            "kind": "d",
+            "n": 7,
+            "brick": 202,
+            "tick": 62,
+            "global_tick": 126,
+            "samples": 196608,
+            "exact_samples": 7,
+            "max_error": 247,
+            "sse": 6351011632,
+            "source_step_sse": 153116
+          },
+          {
+            "kind": "d",
+            "n": 7,
+            "brick": 202,
+            "tick": 63,
+            "global_tick": 127,
+            "samples": 196608,
+            "exact_samples": 7,
+            "max_error": 247,
+            "sse": 6350969783,
+            "source_step_sse": 305691
+          },
+          {
+            "kind": "d",
+            "n": 7,
+            "brick": 843,
+            "tick": 63,
+            "global_tick": 447,
+            "samples": 196608,
+            "exact_samples": 9990,
+            "max_error": 235,
+            "sse": 1049182194,
+            "source_step_sse": 137204736
+          },
+          {
+            "kind": "d",
+            "n": 7,
+            "brick": 843,
+            "tick": 62,
+            "global_tick": 446,
+            "samples": 196608,
+            "exact_samples": 10232,
+            "max_error": 235,
+            "sse": 951135222,
+            "source_step_sse": 147843239
+          },
+          {
+            "kind": "d",
+            "n": 7,
+            "brick": 843,
+            "tick": 61,
+            "global_tick": 445,
+            "samples": 196608,
+            "exact_samples": 10703,
+            "max_error": 235,
+            "sse": 833890027,
+            "source_step_sse": 161407361
+          }
+        ],
+        "oracle_exact_dispatch": {
+          "35": {
+            "reconstructed_fraction": 0.9149305555555556,
+            "exact_dispatch_bricks": [
+              202,
+              843
+            ],
+            "psnr_db": 38.787136375850366
+          },
+          "40": {
+            "reconstructed_fraction": 0.9270833333333334,
+            "exact_dispatch_bricks": [
+              202,
+              843,
+              1417
+            ],
+            "psnr_db": 52.2060629814409
+          },
+          "45": {
+            "reconstructed_fraction": 0.9270833333333334,
+            "exact_dispatch_bricks": [
+              202,
+              843,
+              1417
+            ],
+            "psnr_db": 52.2060629814409
+          },
+          "50": {
+            "reconstructed_fraction": 0.9270833333333334,
+            "exact_dispatch_bricks": [
+              202,
+              843,
+              1417
+            ],
+            "psnr_db": 52.2060629814409
+          }
+        }
+      },
+      "8": {
+        "median_cpu_saved_fraction": 0.11079269735830621,
+        "cpu_saved_range": [
+          0.10393361143678603,
+          0.1159367732193568
+        ],
+        "psnr_db": 21.53284274168051,
+        "mse": 456.87362441310177,
+        "mse_ratio_to_previous_n": 1.0319259550453974,
+        "marginal_mse": 14.134857954802337,
+        "worst_one_brick_error_share": 0.8604405508894024,
+        "worst_five_brick_frames_error_share": 0.6149269021342046,
+        "error_brick_frames": 72,
+        "worst_brick_frames": [
+          {
+            "kind": "d",
+            "n": 8,
+            "brick": 202,
+            "tick": 57,
+            "global_tick": 121,
+            "samples": 196608,
+            "exact_samples": 7,
+            "max_error": 247,
+            "sse": 6377989880,
+            "source_step_sse": 6377640711
+          },
+          {
+            "kind": "d",
+            "n": 8,
+            "brick": 202,
+            "tick": 58,
+            "global_tick": 122,
+            "samples": 196608,
+            "exact_samples": 6,
+            "max_error": 246,
+            "sse": 6368961196,
+            "source_step_sse": 385036
+          },
+          {
+            "kind": "d",
+            "n": 8,
+            "brick": 202,
+            "tick": 59,
+            "global_tick": 123,
+            "samples": 196608,
+            "exact_samples": 5,
+            "max_error": 247,
+            "sse": 6357342652,
+            "source_step_sse": 422476
+          },
+          {
+            "kind": "d",
+            "n": 8,
+            "brick": 202,
+            "tick": 61,
+            "global_tick": 125,
+            "samples": 196608,
+            "exact_samples": 6,
+            "max_error": 247,
+            "sse": 6356926369,
+            "source_step_sse": 133029
+          },
+          {
+            "kind": "d",
+            "n": 8,
+            "brick": 202,
+            "tick": 60,
+            "global_tick": 124,
+            "samples": 196608,
+            "exact_samples": 5,
+            "max_error": 247,
+            "sse": 6354609260,
+            "source_step_sse": 85378
+          },
+          {
+            "kind": "d",
+            "n": 8,
+            "brick": 202,
+            "tick": 62,
+            "global_tick": 126,
+            "samples": 196608,
+            "exact_samples": 7,
+            "max_error": 247,
+            "sse": 6351360989,
+            "source_step_sse": 153116
+          },
+          {
+            "kind": "d",
+            "n": 8,
+            "brick": 202,
+            "tick": 63,
+            "global_tick": 127,
+            "samples": 196608,
+            "exact_samples": 7,
+            "max_error": 247,
+            "sse": 6351319156,
+            "source_step_sse": 305691
+          },
+          {
+            "kind": "d",
+            "n": 8,
+            "brick": 843,
+            "tick": 63,
+            "global_tick": 447,
+            "samples": 196608,
+            "exact_samples": 9986,
+            "max_error": 235,
+            "sse": 1046628159,
+            "source_step_sse": 137204736
+          },
+          {
+            "kind": "d",
+            "n": 8,
+            "brick": 843,
+            "tick": 62,
+            "global_tick": 446,
+            "samples": 196608,
+            "exact_samples": 10163,
+            "max_error": 235,
+            "sse": 951327831,
+            "source_step_sse": 147843239
+          },
+          {
+            "kind": "d",
+            "n": 8,
+            "brick": 843,
+            "tick": 61,
+            "global_tick": 445,
+            "samples": 196608,
+            "exact_samples": 10900,
+            "max_error": 235,
+            "sse": 836031530,
+            "source_step_sse": 161407361
+          }
+        ],
+        "oracle_exact_dispatch": {
+          "35": {
+            "reconstructed_fraction": 0.9166666666666666,
+            "exact_dispatch_bricks": [
+              202,
+              843,
+              1417
+            ],
+            "psnr_db": 46.34936632153189
+          },
+          "40": {
+            "reconstructed_fraction": 0.9166666666666666,
+            "exact_dispatch_bricks": [
+              202,
+              843,
+              1417
+            ],
+            "psnr_db": 46.34936632153189
+          },
+          "45": {
+            "reconstructed_fraction": 0.9166666666666666,
+            "exact_dispatch_bricks": [
+              202,
+              843,
+              1417
+            ],
+            "psnr_db": 46.34936632153189
+          },
+          "50": {
+            "reconstructed_fraction": 0.9305555555555556,
+            "exact_dispatch_bricks": [
+              202,
+              607,
+              843,
+              1417
+            ],
+            "psnr_db": 63.951301612779744
+          }
+        }
+      }
+    }
+  }
+}

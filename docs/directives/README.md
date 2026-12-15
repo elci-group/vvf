@@ -13,7 +13,7 @@ Most ideas are measured before anything is built, and most are not admitted: the
 
 | Outcome | Meaning | Count |
 | --- | --- | ---: |
-| Default | built and on for everyone | 5 |
+| Default | built and on for everyone | 6 |
 | Default + opt-in | part on by default, part behind an option | 2 |
 | Opt-in | built; you switch it on | 6 |
 | Research flag | built for measurement only; changes the file in ways no format version covers yet | 3 |
@@ -47,6 +47,7 @@ Most ideas are measured before anything is built, and most are not admitted: the
 | [VVF-AHD-001](VVF-AHD-001.md) | Not admitted | Asymmetric heterogeneous (CPU + iGPU) decoding | P0 and P1 measured; P2–P6 not admitted. Real brick decoder (modes 11/12) ported to WGSL, exact on 64,896 frames. Lockstep fails (4.2 µs per pixel per lane at a full span; no lane count keeps pace with the CPU). Lookahead gives up to +18–27% on short runs but needs a 1.6 GB span ahead (ceiling 128 MiB). Sustained contention −16% even on mains power. 128² tiles: −0.002% size, −7% CPU decode. AHD-T (alternating CPU/GPU, GPU decodes while the CPU rests) not admitted: −7% sustained, +5% J/frame; rest speeds the CPU only 3–7% and the GPU would need ~30 fps in its turns (does 15) |
 | [VVF-AHD-002](VVF-AHD-002.md) | Measured | Doubling the iGPU brick decoder's output | G0 run: the cause is the serial chain (≈715 GPU cycles per coder bit, one lane alone) and lockstep's slowest-lane rule (busiest lane 7.25× the mean work per frame); footprint is not a cause (packing 86→24 KiB/lane: no gain). The heaviest brick alone caps lockstep at 22.8 fps, so 2× needs a shorter chain. G0b: a memory step is ~160 ns and models in workgroup memory gain nothing, so the chain is instruction latency in one in-order thread; the remaining lever is fewer dependent instructions per bit. L2 explored: of 7 exact rewrites only a branch-free bit decision pays (−14–21%); halving the code is slower; packed rows, batched copies and heavy/light lane pairing follow; best 19.3 lane fps at one span (1.27× G0's baseline, 1.6–1.7× same-session; target 29). 2× not reached: the heaviest brick alone is 26.8 fps (≈630 cycles per coder bit) and no cheap rewrite is left |
 | [VVF-IGPU-001](VVF-IGPU-001.md) | Not admitted | Heterogeneous CPU/iGPU decoding (VVFD-G, VEIR) | Not admitted: gate evaluation is 7.5% of decode, and the iGPU is 6.4× slower than one core |
+| [VVF-WEFT-001](VVF-WEFT-001.md) | Default | WEFT: windowed execution and frame transformations (a reconstruction IR for programme bricks) | **Complete.** Frame carry is the default path for every programme brick (serial, parallel, progressive, spill), exact; `VVF_NO_CARRY=1` disables it. INTEGRATION_ROW The IR (WEFT-I, WEFT-REF, `weft` tool) is kept in `crates/vvf-weft` as the specification and differential oracle; not admitted as an execution layer: direct Rust beat it 1.19–1.80× (G14) |
 | [VVF-SSA-001](VVF-SSA-001.md) | Default | Semantic spatial acceleration | Phase 0: the decoder does no classification. Gate cursor built |
 | [VVF-GSEO-001](VVF-GSEO-001.md) | Reconciled | GPU swarm execution optimisation | Reconciled. Phase 0 already covered by VEE and the acceleration benchmark |
 
@@ -94,3 +95,99 @@ strips of 11 returned, each run stopped by HTTP 402. Across 127 requests, 76
 candidates passed V2; no full block of 256×256 or larger was reconstructed.
 Per-64×64 pixel digests would add 8.3% to lossless 4K files. No accelerator is
 admitted. This preliminary programme is excluded from the outcome counts above.
+
+[VVF-GBR-003](VVF-GBR-003.md): proposed large-block profile. The production
+sandbox still stops at 1024². A separate experimental profile reconstructed the
+periodic fixture at 2048², 4096² and 3840×2160. Cache-tiled execution did not
+beat the monolithic 4096² programme. Phase B measured encoder-committed
+digests on the same fixture; the production check is still full canonical
+decode. Phase C measured an experimental IR2 on synthetic classes: the
+compact periodic tile is under the 90% size target and slower than R1. A
+serial decode of one sealed 3840×2160 interview frame is recorded beside it:
+tick 0 median 11.355 s, the planner's catalogue for that frame is empty, and
+the generative gap is still open. A persistent background of 64 synthetic
+frames is measured on the experimental IR: the 256² programme is 2,639 bytes
+at a 0.730 ms median, and the machine retains one frame. A temporal ramp of
+64 frames at 256² is 141 bytes at a 40.786 ms median; each frame is repainted.
+A motion-linked copy of that span is 206 bytes at a 14.319 ms median; each
+later frame samples a scratch of frame 0. Sparse corrections and camera video
+remain open. A resource-envelope account places the serial interview
+probe at 423,396 KiB, above the proposed 256 MiB extended budget, and the
+temporal probe at 9,512 KiB. A wall-clock kill is still absent. An economic
+account records admitted displacement as zero. Repeating the synthetic UHD
+median across a 24 fps minute is 2.551 s of CPU, and that cost stands apart
+from the serial interview decode. A playback account records that `vvf-gbr`
+depends on the decoder and the root workspace does not depend on `vvf-gbr`.
+The provider-failure drill and a paired playback are unrun. A reverse-scheduling
+machine records the §12 labels inside `vvf-gbr`. The obligation stays open until
+`mark_admitted`, which does not call `verify`. Gate G7 stays open. Not admitted. The paid-inference suspension
+in VVF-GBR-002 remains in force.
+
+## Generative encoding research
+
+[VVF-GBR-E-001](VVF-GBR-E-001.md): proposed encoder-side representation
+discovery. A model may propose a programme; the programme enters a bitstream
+only after exact deterministic reconstruction and a measured cost win. Distinct
+from GBR-002 and GBR-003, which are decoder-side reconstruction. Recorded and
+reconciled against the existing planner, the isolated `vvf-gbr` sandbox, WEFT,
+and the Kev advisory result. Contract version 1 in `crates/vvf-gbr` parses
+constant, linear, piecewise-linear, and raw gates, verifies them with the
+canonical decoder, and compares version-13 file size and decode wall time.
+`baseline` records the deterministic plan before a proposal. `opportunity`
+classifies that baseline and does not request inference. `piecewise_control`
+repeats the plan with piecewise search and compares file size. A contest
+reports a smaller file only when that file beats both plans. A proposal that
+repeats the planner programme is marked already emitted. `Governor` retains
+charged contests and refuses a repeat, a late candidate, a spent call
+budget, or a block the planner already stores within the samples file.
+`lifecycle` keeps end-user decode savings off the host books unless the host
+funds that reconstruction. A non-positive host benefit is not viable.
+A configured purse refuses a missing quote or a quote past the per-call,
+per-block, or per-file ceiling without charging it. A treasury is the global
+budget those files draw, and a quote past that budget is refused without a
+charge. A provider ceiling on that treasury refuses a missing name, an
+unknown name, or a quote past that provider's own limit. A termination
+threshold closes the run once spend reaches it, and a later quote is refused
+without a charge. A smaller exact programme is remembered, and the same
+source and gate family is not purchased again. A candidate at or after its deadline is not compiled. The governor keeps that arrival, without the samples and without a charge. A local brief counts the raw sample bytes, a structural summary, and the planner costs. That summary is not exact evidence. The same proposal is not purchased again. A memory ceiling refuses a missing local byte count or a local sum past the ceiling, without charging it. Those counts are not peak memory. It is not wired to the encoder. Not
+admitted. This record does not authorise
+inference expenditure, a format change, or a decoder dependency. The
+paid-inference suspension in VVF-GBR-002 remains in force. Excluded from the
+outcome counts above. Gate numbers G0–G7 in that file are GBR-E gates, not the
+gates in GBR-002 or GBR-003.
+
+## Local-network reconstruction research
+
+[VVF-LANA-001](VVF-LANA-001.md): deterministic reconstruction offered to
+consented machines on the local network. The canonical decoder does not depend
+on it. Native work runs forward; LANA and GBR may be offered eligible blocks
+from the far end. Only a locally checked result removes reconstruction, and a
+failed or missing return leaves the forward chain running. The isolated
+`vvf-lana` crate is a control plane, an execution ledger, a bounded
+reconstruction check, and a brick clock. The check calls the canonical decoder
+on a synthetic constant or linear field; the decoder does not call the crate.
+Exact admission re-decodes that field. On the 8×8 constant programme the
+attributed cost is 226 against 64 avoided visits, and an exact sample
+inspection does not fit in the 30 visits left after transfer, retention, and
+orchestration. A shorter witness is not exact fidelity. A constant 64×64×8
+brick, 65,572 container bytes against 98,304 raw RGB8, was timed with
+`Instant`. Two release medians did not resolve a gain. That clock is a
+constant native scene. A structural read of the 16-byte constant programme
+does not call the decoder. Charging the paint at the native decode leaves
+that quote without a saving, including for a 4096×4096 field that examines
+the same 16 bytes. A samples-coded 64×64×8 window is 229 bytes when flat
+and 456 bytes on a lattice, against 98,304 raw bytes. Expanding it takes
+about 4.7 ms and painting the raw gates takes about 0.09 ms. Checking that
+file by expanding it again leaves no saving. Across 16, 32, and 64 pixel
+edges the expansion median grows with the window. A matching CRC-32 trailer
+does not admit the picture. On that 229-byte flat window a direct samples
+decode, which emits frames without a raw gate per pixel, takes about 4.8 ms
+beside a raw-gate expansion of about 4.6 ms. Skipping the gate programme
+does not remove the cost. A request for the last frame of that one-segment
+window still walks all eight frames and takes about 4.8 ms, the same as
+asking for the whole window. The host keeps the segment that contains its
+cursor. LANA is offered only later segments, each starting at its own key.
+A file with one key has nothing to offer. No sockets and no measured
+speedup. Household figures
+remain caller-supplied, including the 2.73× and 5.05× illustrations. Not
+admitted. Excluded from the outcome counts above.

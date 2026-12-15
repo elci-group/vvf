@@ -25,6 +25,12 @@ use crate::{crc32, EncodeOptions};
 use vvf_core::{Error, Gate, GateKind, Limits, Programme, Rgb, Scene, Video};
 
 pub const CODED_VERSION: u16 = 13;
+#[cfg(feature = "acr-research")]
+pub mod acr;
+
+/// Experimental decoder work scalar; zero reconstructs the encoded asset exactly.
+pub mod decode_n;
+
 const HEADER_BYTES: usize = 32;
 /// Header, mode byte, u64 payload length; then the payload and a CRC32.
 const FRAMING_BYTES: usize = HEADER_BYTES + 1 + 8 + 4;
@@ -92,7 +98,11 @@ pub fn set_copy_blocks(on: bool) {
 /// and 8; 0: none). Any other edge is taken as 0.
 #[doc(hidden)]
 pub fn set_copy_edge(edge: usize) {
-    let edge = if edge == 8 || edge == BLOCK_EDGE { edge } else { 0 };
+    let edge = if edge == 8 || edge == BLOCK_EDGE {
+        edge
+    } else {
+        0
+    };
     COPY_EDGE.store(edge, std::sync::atomic::Ordering::Relaxed);
 }
 
@@ -450,10 +460,7 @@ impl Quota {
             return true;
         }
         if self.rule == FootprintRule::Proven {
-            return active
-                .saturating_add(pending)
-                .saturating_add(remaining_min)
-                >= self.bytes;
+            return active.saturating_add(pending).saturating_add(remaining_min) >= self.bytes;
         }
         if self.rule == FootprintRule::Active || done < 2 || done >= total {
             return false;
@@ -825,8 +832,16 @@ fn spatial(left: Option<Rgb>, up: Option<Rgb>, up_left: Option<Rgb>) -> Predicti
         _ => b,
     };
     (
-        [med(a[0], b[0], c[0]), med(a[1], b[1], c[1]), med(a[2], b[2], c[2])],
-        [activity(a[0], b[0], c[0]), activity(a[1], b[1], c[1]), activity(a[2], b[2], c[2])],
+        [
+            med(a[0], b[0], c[0]),
+            med(a[1], b[1], c[1]),
+            med(a[2], b[2], c[2]),
+        ],
+        [
+            activity(a[0], b[0], c[0]),
+            activity(a[1], b[1], c[1]),
+            activity(a[2], b[2], c[2]),
+        ],
     )
 }
 
@@ -868,7 +883,11 @@ static BIAS_TABLE: [[i8; 2 * BIAS_SPAN as usize + 1]; BIAS_RESET as usize] = {
             let c = (2 * b + n).div_euclid(2 * n);
             // Corrections beyond ±127 (unreachable: |b| ≤ 4n) are left to
             // the division, marked by `i8::MIN`.
-            t[n as usize][(b + BIAS_SPAN) as usize] = if c > -128 && c < 128 { c as i8 } else { i8::MIN };
+            t[n as usize][(b + BIAS_SPAN) as usize] = if c > -128 && c < 128 {
+                c as i8
+            } else {
+                i8::MIN
+            };
             b += 1;
         }
         n += 1;
@@ -880,7 +899,10 @@ static BIAS_TABLE: [[i8; 2 * BIAS_SPAN as usize + 1]; BIAS_RESET as usize] = {
 /// guarantees; the division otherwise.
 #[inline(always)]
 fn bias_correction(b: i32, n: i32) -> i32 {
-    match BIAS_TABLE.get(n as usize).and_then(|row| row.get((b + BIAS_SPAN) as usize)) {
+    match BIAS_TABLE
+        .get(n as usize)
+        .and_then(|row| row.get((b + BIAS_SPAN) as usize))
+    {
         Some(&c) if n > 0 && c != i8::MIN => i32::from(c),
         _ => (2 * b + n).div_euclid(2 * n),
     }
@@ -1112,8 +1134,16 @@ const SIZED_MODEL: usize = 2 + 7 + 28;
 /// probability per class and position. A residual of 0 takes 1 decision,
 /// ±1 takes 3 and ±2–3 takes 5, where the tree takes 8 for every value.
 #[inline]
-fn code_residual_sized(coder: &mut impl Coder, model: &mut [u16; SIZED_MODEL], residual: u32) -> Result<u32, Error> {
-    let signed = if residual < 128 { residual as i32 } else { residual as i32 - 256 };
+fn code_residual_sized(
+    coder: &mut impl Coder,
+    model: &mut [u16; SIZED_MODEL],
+    residual: u32,
+) -> Result<u32, Error> {
+    let signed = if residual < 128 {
+        residual as i32
+    } else {
+        residual as i32 - 256
+    };
     if coder.bit(&mut model[0], signed == 0)? {
         return Ok(0);
     }
@@ -1127,10 +1157,17 @@ fn code_residual_sized(coder: &mut impl Coder, model: &mut [u16; SIZED_MODEL], r
     let base = 9 + k * (k.saturating_sub(1)) / 2;
     let mut value = 1u32;
     for position in 0..k {
-        let bit = coder.bit(&mut model[base + position], (magnitude >> (k - 1 - position)) & 1 == 1)?;
+        let bit = coder.bit(
+            &mut model[base + position],
+            (magnitude >> (k - 1 - position)) & 1 == 1,
+        )?;
         value = (value << 1) | u32::from(bit);
     }
-    let signed = if negative { -(value as i32) } else { value as i32 };
+    let signed = if negative {
+        -(value as i32)
+    } else {
+        value as i32
+    };
     Ok(signed.rem_euclid(256) as u32)
 }
 
@@ -1886,13 +1923,22 @@ impl Neighbours {
 
     #[inline(always)]
     fn prediction(&self) -> Prediction {
-        (self.predicted(), [self.activity(0), self.activity(1), self.activity(2)])
+        (
+            self.predicted(),
+            [self.activity(0), self.activity(1), self.activity(2)],
+        )
     }
 }
 
 /// [`predict_at`]'s inputs, before the median and contexts.
 #[inline(always)]
-fn neighbours_at(current: &[Rgb], previous: &[Rgb], width: usize, x: usize, y: usize) -> Neighbours {
+fn neighbours_at(
+    current: &[Rgb],
+    previous: &[Rgb],
+    width: usize,
+    x: usize,
+    y: usize,
+) -> Neighbours {
     let index = y * width + x;
     let pick = |a: [i32; 3], b: [i32; 3], c: [i32; 3], base: [i32; 3]| Neighbours { a, b, c, base };
     if previous.is_empty() {
@@ -1942,7 +1988,11 @@ fn predict_at(current: &[Rgb], previous: &[Rgb], width: usize, x: usize, y: usiz
                 base[1] + med(a[1], b[1], c[1]),
                 base[2] + med(a[2], b[2], c[2]),
             ],
-            [activity(a[0], b[0], c[0]), activity(a[1], b[1], c[1]), activity(a[2], b[2], c[2])],
+            [
+                activity(a[0], b[0], c[0]),
+                activity(a[1], b[1], c[1]),
+                activity(a[2], b[2], c[2]),
+            ],
         )
     }
     if previous.is_empty() {
@@ -2082,7 +2132,12 @@ struct TransformedRows {
 impl TransformedRows {
     /// Sizes the rows for a frame `width` wide.
     fn prepare(&mut self, width: usize) {
-        for row in [&mut self.current, &mut self.current_up, &mut self.change, &mut self.change_up] {
+        for row in [
+            &mut self.current,
+            &mut self.current_up,
+            &mut self.change,
+            &mut self.change_up,
+        ] {
             row.resize(width, [0; 3]);
         }
     }
@@ -2099,10 +2154,16 @@ impl TransformedRows {
     /// transform.
     #[inline(always)]
     fn neighbours(&self, x: usize, y: usize, temporal: bool, base: [i32; 3]) -> Neighbours {
-        let pick = |a: [i32; 3], b: [i32; 3], c: [i32; 3], base: [i32; 3]| Neighbours { a, b, c, base };
+        let pick =
+            |a: [i32; 3], b: [i32; 3], c: [i32; 3], base: [i32; 3]| Neighbours { a, b, c, base };
         if !temporal {
             return if x > 0 && y > 0 {
-                pick(self.current[x - 1], self.current_up[x], self.current_up[x - 1], [0; 3])
+                pick(
+                    self.current[x - 1],
+                    self.current_up[x],
+                    self.current_up[x - 1],
+                    [0; 3],
+                )
             } else if y > 0 {
                 let u = self.current_up[x];
                 pick(u, u, u, [0; 3])
@@ -2114,7 +2175,12 @@ impl TransformedRows {
             };
         }
         if x > 0 && y > 0 {
-            pick(self.change[x - 1], self.change_up[x], self.change_up[x - 1], base)
+            pick(
+                self.change[x - 1],
+                self.change_up[x],
+                self.change_up[x - 1],
+                base,
+            )
         } else if y > 0 {
             let u = self.change_up[x];
             pick(u, u, u, base)
@@ -2159,7 +2225,10 @@ impl BlockModels {
         self.copy = [PROBABILITY_ONE / 2; 4];
         let edge = copy_edge.max(1);
         self.copied.clear();
-        self.copied.resize(width.div_ceil(edge) * (pixels / width.max(1)).div_ceil(edge), 0);
+        self.copied.resize(
+            width.div_ceil(edge) * (pixels / width.max(1)).div_ceil(edge),
+            0,
+        );
         self.shift = [PROBABILITY_ONE / 2; 4];
         self.shifted.clear();
         self.shifted.resize(self.copied.len(), 0);
@@ -2170,7 +2239,15 @@ impl BlockModels {
 
 /// Whether the [`BLOCK_EDGE`]² block at (`x`, `y`) of `frame` equals the
 /// same block of `previous` (copy-block modes).
-fn block_unchanged(frame: &[Rgb], previous: &[Rgb], width: usize, height: usize, x: usize, y: usize, edge: usize) -> bool {
+fn block_unchanged(
+    frame: &[Rgb],
+    previous: &[Rgb],
+    width: usize,
+    height: usize,
+    x: usize,
+    y: usize,
+    edge: usize,
+) -> bool {
     (y..(y + edge).min(height)).all(|yy| {
         let row = yy * width;
         let end = row + (x + edge).min(width);
@@ -2180,7 +2257,16 @@ fn block_unchanged(frame: &[Rgb], previous: &[Rgb], width: usize, height: usize,
 
 /// Whether every sample of the `edge`² region at (`x`, `y`) of `frame` is
 /// within `error` of `previous` (a lossy copy, modes 13 and 14).
-fn block_within(frame: &[Rgb], previous: &[Rgb], width: usize, height: usize, x: usize, y: usize, edge: usize, error: u8) -> bool {
+fn block_within(
+    frame: &[Rgb],
+    previous: &[Rgb],
+    width: usize,
+    height: usize,
+    x: usize,
+    y: usize,
+    edge: usize,
+    error: u8,
+) -> bool {
     (y..(y + edge).min(height)).all(|yy| {
         let row = yy * width;
         let end = row + (x + edge).min(width);
@@ -2201,7 +2287,16 @@ fn shifted(then: Rgb, delta: [i32; 3]) -> Rgb {
 /// mean change from `previous` to `frame` per channel, when it reconstructs
 /// every sample within `error` and its coded values (green, red and blue
 /// less green) each fit a signed byte. `None` otherwise.
-fn shift_delta(frame: &[Rgb], previous: &[Rgb], width: usize, height: usize, x: usize, y: usize, edge: usize, error: u8) -> Option<[i32; 3]> {
+fn shift_delta(
+    frame: &[Rgb],
+    previous: &[Rgb],
+    width: usize,
+    height: usize,
+    x: usize,
+    y: usize,
+    edge: usize,
+    error: u8,
+) -> Option<[i32; 3]> {
     let (mut sum, mut count) = ([0i64; 3], 0i64);
     for yy in y..(y + edge).min(height) {
         let row = yy * width;
@@ -2212,9 +2307,14 @@ fn shift_delta(frame: &[Rgb], previous: &[Rgb], width: usize, height: usize, x: 
             count += 1;
         }
     }
-    let delta: [i32; 3] = std::array::from_fn(|c| (2 * sum[c] + count).div_euclid(2 * count) as i32);
+    let delta: [i32; 3] =
+        std::array::from_fn(|c| (2 * sum[c] + count).div_euclid(2 * count) as i32);
     let fits = |v: i32| (-128..128).contains(&v);
-    if delta == [0; 3] || !fits(delta[1]) || !fits(delta[0] - delta[1]) || !fits(delta[2] - delta[1]) {
+    if delta == [0; 3]
+        || !fits(delta[1])
+        || !fits(delta[0] - delta[1])
+        || !fits(delta[2] - delta[1])
+    {
         return None;
     }
     let within = (y..(y + edge).min(height)).all(|yy| {
@@ -2228,7 +2328,11 @@ fn shift_delta(frame: &[Rgb], previous: &[Rgb], width: usize, height: usize, x: 
 /// A shift change's value from its coded (mod 256) form.
 #[inline]
 fn signed_byte(value: u32) -> i32 {
-    if value < 128 { value as i32 } else { value as i32 - 256 }
+    if value < 128 {
+        value as i32
+    } else {
+        value as i32 - 256
+    }
 }
 
 /// Decay of the per-pixel selection code lengths: a memory of about 8
@@ -2350,7 +2454,11 @@ impl Samples {
     /// activity bucket, the choice, and the left, upper and previous-frame
     /// flags), then the colour trees only when it is clear. A zero pixel's
     /// bias still learns. Only the chosen prediction is computed.
-    fn code_blocks(&mut self, coder: &mut impl Coder, given: Option<&[Rgb]>) -> Result<&[Rgb], Error> {
+    fn code_blocks(
+        &mut self,
+        coder: &mut impl Coder,
+        given: Option<&[Rgb]>,
+    ) -> Result<&[Rgb], Error> {
         let width = self.width;
         let height = self.pixels / width;
         if self.blocks.zero.is_empty() {
@@ -2409,10 +2517,23 @@ impl Samples {
                             }
                             let r = (cy / edge) * cols + cx / edge;
                             let want = given.is_some_and(|f| match self.shift {
-                                Some(error) if error > 0 => block_within(f, &self.current, width, height, cx, cy, edge, error),
+                                Some(error) if error > 0 => block_within(
+                                    f,
+                                    &self.current,
+                                    width,
+                                    height,
+                                    cx,
+                                    cy,
+                                    edge,
+                                    error,
+                                ),
                                 _ => block_unchanged(f, &self.current, width, height, cx, cy, edge),
                             });
-                            let left = if cx > 0 { self.blocks.copied[r - 1] } else { self.blocks.copied[r] };
+                            let left = if cx > 0 {
+                                self.blocks.copied[r - 1]
+                            } else {
+                                self.blocks.copied[r]
+                            };
                             let ctx = usize::from(self.blocks.copied[r]) * 2 + usize::from(left);
                             let c = coder.bit(&mut self.blocks.copy[ctx], want)?;
                             self.blocks.copied[r] = u8::from(c);
@@ -2426,20 +2547,48 @@ impl Samples {
                                     self.blocks.shifted[r] = 0;
                                 } else {
                                     let delta = given.and_then(|f| {
-                                        shift_delta(f, &self.current, width, height, cx, cy, edge, error)
+                                        shift_delta(
+                                            f,
+                                            &self.current,
+                                            width,
+                                            height,
+                                            cx,
+                                            cy,
+                                            edge,
+                                            error,
+                                        )
                                     });
-                                    let left = if cx > 0 { self.blocks.shifted[r - 1] } else { self.blocks.shifted[r] };
-                                    let ctx = usize::from(self.blocks.shifted[r]) * 2 + usize::from(left);
-                                    moved = coder.bit(&mut self.blocks.shift[ctx], delta.is_some())?;
+                                    let left = if cx > 0 {
+                                        self.blocks.shifted[r - 1]
+                                    } else {
+                                        self.blocks.shifted[r]
+                                    };
+                                    let ctx =
+                                        usize::from(self.blocks.shifted[r]) * 2 + usize::from(left);
+                                    moved =
+                                        coder.bit(&mut self.blocks.shift[ctx], delta.is_some())?;
                                     self.blocks.shifted[r] = u8::from(moved);
                                     if moved {
                                         let d = delta.unwrap_or([0; 3]);
                                         let models = &mut self.blocks.delta;
-                                        let g = signed_byte(code_residual_sized(coder, &mut models[0], d[1].rem_euclid(256) as u32)?);
-                                        let r = signed_byte(code_residual_sized(coder, &mut models[1], (d[0] - d[1]).rem_euclid(256) as u32)?);
-                                        let b = signed_byte(code_residual_sized(coder, &mut models[2], (d[2] - d[1]).rem_euclid(256) as u32)?);
+                                        let g = signed_byte(code_residual_sized(
+                                            coder,
+                                            &mut models[0],
+                                            d[1].rem_euclid(256) as u32,
+                                        )?);
+                                        let r = signed_byte(code_residual_sized(
+                                            coder,
+                                            &mut models[1],
+                                            (d[0] - d[1]).rem_euclid(256) as u32,
+                                        )?);
+                                        let b = signed_byte(code_residual_sized(
+                                            coder,
+                                            &mut models[2],
+                                            (d[2] - d[1]).rem_euclid(256) as u32,
+                                        )?);
                                         self.blocks.row_copy[sy * cols + cx / edge] = 2;
-                                        self.blocks.row_shift[sy * cols + cx / edge] = [r + g, g, b + g];
+                                        self.blocks.row_shift[sy * cols + cx / edge] =
+                                            [r + g, g, b + g];
                                     }
                                 }
                             }
@@ -2451,19 +2600,23 @@ impl Samples {
                 // block then keeps its last choice).
                 if !all_copied {
                     let want = given.is_some_and(|f| {
-                    let (mut st, mut ss) = (0u32, 0u32);
-                    for yy in y..(y + BLOCK_EDGE).min(height) {
-                        for xx in x..(x + BLOCK_EDGE).min(width) {
-                            let i = yy * width + xx;
-                            let (sp, tp) = predict_both(f, &self.current, width, i);
-                            ss += abs_residual(sp, f[i]);
-                            st += abs_residual(tp, f[i]);
+                        let (mut st, mut ss) = (0u32, 0u32);
+                        for yy in y..(y + BLOCK_EDGE).min(height) {
+                            for xx in x..(x + BLOCK_EDGE).min(width) {
+                                let i = yy * width + xx;
+                                let (sp, tp) = predict_both(f, &self.current, width, i);
+                                ss += abs_residual(sp, f[i]);
+                                st += abs_residual(tp, f[i]);
+                            }
                         }
-                    }
-                    st <= ss
-                });
+                        st <= ss
+                    });
                     let b = (y / BLOCK_EDGE) * per_row + bx;
-                    let left = if bx > 0 { self.blocks.last[b - 1] } else { self.blocks.last[b] };
+                    let left = if bx > 0 {
+                        self.blocks.last[b - 1]
+                    } else {
+                        self.blocks.last[b]
+                    };
                     let ctx = usize::from(self.blocks.last[b]) * 2 + usize::from(left);
                     let temporal = coder.bit(&mut self.blocks.choice[ctx], want)?;
                     self.blocks.row[bx] = u8::from(temporal);
@@ -2471,7 +2624,11 @@ impl Samples {
                 }
             }
             let copy_row = ((y % BLOCK_EDGE) >> shift) * cols;
-            let region = if self.copy_edge > 0 { self.blocks.row_copy[copy_row + (x >> shift)] } else { 0 };
+            let region = if self.copy_edge > 0 {
+                self.blocks.row_copy[copy_row + (x >> shift)]
+            } else {
+                0
+            };
             if region == 2 {
                 // A shifted region's span of this row (modes 13 and 14): the
                 // previous frame plus the region's change; no choice,
@@ -2500,7 +2657,11 @@ impl Samples {
                 // bits are not decoded yet (its `row_copy` entries are still
                 // the block row above's), so there the span stops at this
                 // choice block's edge.
-                let limit = if y % BLOCK_EDGE == 0 { ((bx + 1) * BLOCK_EDGE).min(width) } else { width };
+                let limit = if y % BLOCK_EDGE == 0 {
+                    ((bx + 1) * BLOCK_EDGE).min(width)
+                } else {
+                    width
+                };
                 let mut stop = (x | mask) + 1;
                 while stop < limit && self.blocks.row_copy[copy_row + (stop >> shift)] == 1 {
                     stop += edge;
@@ -2521,13 +2682,19 @@ impl Samples {
             let then = rct(self.previous[index]);
             let neighbours = self.blocks.rows.neighbours(x, y, temporal, then);
             let value = given.map_or([0; 3], |f| f[index]);
-            let up = if index >= width { self.blocks.zeros[index - width] } else { 1 };
+            let up = if index >= width {
+                self.blocks.zeros[index - width]
+            } else {
+                1
+            };
             // Only green's activity is needed before the zero flag.
-            let ctx = ((((neighbours.activity(0) & 15) * 2 + usize::from(temporal)) * 2 + left_zero) * 2
-                + usize::from(up))
-                * 2
-                + usize::from(self.blocks.zeros[index]);
-            let zero = given.is_some() && self.colours.all_zero((set, neighbours.prediction()), value);
+            let ctx =
+                ((((neighbours.activity(0) & 15) * 2 + usize::from(temporal)) * 2 + left_zero) * 2
+                    + usize::from(up))
+                    * 2
+                    + usize::from(self.blocks.zeros[index]);
+            let zero =
+                given.is_some() && self.colours.all_zero((set, neighbours.prediction()), value);
             let zero = coder.bit(&mut self.blocks.zero[ctx], zero)?;
             left_zero = usize::from(zero);
             self.blocks.zeros[index] = u8::from(zero);
@@ -2536,11 +2703,16 @@ impl Samples {
                 // itself, and nothing learns.
                 let c = neighbours.predicted();
                 let g = c[0].rem_euclid(256);
-                [(g + c[1]).rem_euclid(256) as u8, g as u8, (g + c[2]).rem_euclid(256) as u8]
+                [
+                    (g + c[1]).rem_euclid(256) as u8,
+                    g as u8,
+                    (g + c[2]).rem_euclid(256) as u8,
+                ]
             } else if zero {
                 self.colours.zero((set, neighbours.prediction()))
             } else {
-                self.colours.code(coder, (set, neighbours.prediction()), value)?
+                self.colours
+                    .code(coder, (set, neighbours.prediction()), value)?
             };
             self.previous[index] = coded;
             self.blocks.rows.set(x, then, rct(coded));
@@ -2562,62 +2734,67 @@ impl Samples {
     /// Encoding is lossless, so the source's own samples serve as the
     /// neighbours.
     fn is_cut(&mut self, frame: &[Rgb]) -> Result<bool, Error> {
-        vvf_core::expenditure::measure(vvf_core::expenditure::Operation::CutSearch, Some(frame.len() as u64 * 3), || {
-        let height = self.pixels / self.width;
-        let step = (height / 64).max(1);
-        let mut fresh = (CostCoder::default(), Colours::for_samples(2));
-        let mut trained = (CostCoder::default(), self.colours.clone());
-        let mut predicted = (CostCoder::default(), self.colours.clone());
-        // The frame after a key predicts temporally everywhere until the
-        // selection errors are relearned.
-        let mut unselected = (CostCoder::default(), self.colours.clone());
-        // Predicted frames after a key also relearn their models.
-        let mut relearned = (CostCoder::default(), Colours::for_samples(2));
-        let mut sampled = 0u64;
-        for y in (0..height).step_by(step) {
-            sampled += self.width as u64;
-            for index in y * self.width..(y + 1) * self.width {
-                let value = frame[index];
-                let intra = predict_sample(frame, &[], self.width, index);
-                fresh.1.code(&mut fresh.0, (SPATIAL, intra), value)?;
-                trained.1.code(&mut trained.0, (SPATIAL, intra), value)?;
-                // The predictor this pixel would select (`code`).
-                let [es, et] = self.errors.get(index).copied().unwrap_or([0; 2]);
-                let temporal = predict_sample(frame, &self.previous, self.width, index);
-                let inter = if !self.select {
-                    (SPATIAL, temporal)
-                } else if et <= es {
-                    (TEMPORAL, temporal)
-                } else {
-                    (SPATIAL, intra)
-                };
-                predicted.1.code(&mut predicted.0, inter, value)?;
-                relearned.1.code(&mut relearned.0, inter, value)?;
-                if self.select {
-                    unselected
-                        .1
-                        .code(&mut unselected.0, (TEMPORAL, temporal), value)?;
+        vvf_core::expenditure::measure(
+            vvf_core::expenditure::Operation::CutSearch,
+            Some(frame.len() as u64 * 3),
+            || {
+                let height = self.pixels / self.width;
+                let step = (height / 64).max(1);
+                let mut fresh = (CostCoder::default(), Colours::for_samples(2));
+                let mut trained = (CostCoder::default(), self.colours.clone());
+                let mut predicted = (CostCoder::default(), self.colours.clone());
+                // The frame after a key predicts temporally everywhere until the
+                // selection errors are relearned.
+                let mut unselected = (CostCoder::default(), self.colours.clone());
+                // Predicted frames after a key also relearn their models.
+                let mut relearned = (CostCoder::default(), Colours::for_samples(2));
+                let mut sampled = 0u64;
+                for y in (0..height).step_by(step) {
+                    sampled += self.width as u64;
+                    for index in y * self.width..(y + 1) * self.width {
+                        let value = frame[index];
+                        let intra = predict_sample(frame, &[], self.width, index);
+                        fresh.1.code(&mut fresh.0, (SPATIAL, intra), value)?;
+                        trained.1.code(&mut trained.0, (SPATIAL, intra), value)?;
+                        // The predictor this pixel would select (`code`).
+                        let [es, et] = self.errors.get(index).copied().unwrap_or([0; 2]);
+                        let temporal = predict_sample(frame, &self.previous, self.width, index);
+                        let inter = if !self.select {
+                            (SPATIAL, temporal)
+                        } else if et <= es {
+                            (TEMPORAL, temporal)
+                        } else {
+                            (SPATIAL, intra)
+                        };
+                        predicted.1.code(&mut predicted.0, inter, value)?;
+                        relearned.1.code(&mut relearned.0, inter, value)?;
+                        if self.select {
+                            unselected
+                                .1
+                                .code(&mut unselected.0, (TEMPORAL, temporal), value)?;
+                        }
+                    }
                 }
-            }
-        }
-        let (fresh, trained, predicted) = (fresh.0.cost, trained.0.cost, predicted.0.cost);
-        let relearning = unselected.0.cost.saturating_sub(predicted)
-            + relearned.0.cost.saturating_sub(predicted);
-        let relearn = relearning.max(self.relearning);
-        self.relearning = relearning;
-        // A segment also costs its index entry and the coder's flush bytes.
-        let overhead = ((INDEX_ENTRY_BYTES + 5) * 8 * 256) as u64;
-        self.estimate = predicted;
-        if let Some((actual, estimated)) = self.cut_scale.filter(|&(_, e)| e > 0) {
-            // Rule 2: both sides for the whole frame, the predicted side as
-            // the last predicted frame really cost per unit of estimate.
-            let key = (fresh + fresh.saturating_sub(trained) + relearn) as u128 * self.pixels as u128
-                / sampled.max(1) as u128;
-            let inter = predicted as u128 * actual as u128 / estimated as u128;
-            return Ok(key + (overhead as u128) < inter);
-        }
-        Ok(fresh + fresh.saturating_sub(trained) + relearn + overhead < predicted)
-        })
+                let (fresh, trained, predicted) = (fresh.0.cost, trained.0.cost, predicted.0.cost);
+                let relearning = unselected.0.cost.saturating_sub(predicted)
+                    + relearned.0.cost.saturating_sub(predicted);
+                let relearn = relearning.max(self.relearning);
+                self.relearning = relearning;
+                // A segment also costs its index entry and the coder's flush bytes.
+                let overhead = ((INDEX_ENTRY_BYTES + 5) * 8 * 256) as u64;
+                self.estimate = predicted;
+                if let Some((actual, estimated)) = self.cut_scale.filter(|&(_, e)| e > 0) {
+                    // Rule 2: both sides for the whole frame, the predicted side as
+                    // the last predicted frame really cost per unit of estimate.
+                    let key = (fresh + fresh.saturating_sub(trained) + relearn) as u128
+                        * self.pixels as u128
+                        / sampled.max(1) as u128;
+                    let inter = predicted as u128 * actual as u128 / estimated as u128;
+                    return Ok(key + (overhead as u128) < inter);
+                }
+                Ok(fresh + fresh.saturating_sub(trained) + relearn + overhead < predicted)
+            },
+        )
     }
 }
 
@@ -2778,37 +2955,40 @@ fn programme_file(
     limits: &Limits,
     quota: Option<Quota>,
 ) -> Result<Vec<u8>, Error> {
-    vvf_core::expenditure::measure_bytes(vvf_core::expenditure::Operation::ProgrammeCandidate, || {
-    if !scene.is_field_only() {
-        return Err(Error::Unsupported(
-            "coded programmes hold field-only scenes",
-        ));
-    }
-    let programme = &scene.field;
-    programme.validate(limits)?;
-    let header = Header {
-        width: programme.width,
-        height: programme.height,
-        timebase_num: programme.timebase_num,
-        timebase_den: programme.timebase_den,
-        frame_count: programme.frame_count,
-    };
-    header.check(limits)?;
-    if quota.is_some_and(|quota| FRAMING_BYTES >= quota.bytes) {
-        return Err(Error::Limit(QUOTA_EXCEEDED));
-    }
-    let mut encoder = RangeEncoder::new();
-    code_programme_in(
-        &mut encoder,
-        &mut ProgrammeModels::new(),
-        &header,
-        Some(programme),
-        model,
-        limits,
-        quota,
-    )?;
-    Ok(header.write(MODE_PROGRAMME, &encoder.finish()))
-    })
+    vvf_core::expenditure::measure_bytes(
+        vvf_core::expenditure::Operation::ProgrammeCandidate,
+        || {
+            if !scene.is_field_only() {
+                return Err(Error::Unsupported(
+                    "coded programmes hold field-only scenes",
+                ));
+            }
+            let programme = &scene.field;
+            programme.validate(limits)?;
+            let header = Header {
+                width: programme.width,
+                height: programme.height,
+                timebase_num: programme.timebase_num,
+                timebase_den: programme.timebase_den,
+                frame_count: programme.frame_count,
+            };
+            header.check(limits)?;
+            if quota.is_some_and(|quota| FRAMING_BYTES >= quota.bytes) {
+                return Err(Error::Limit(QUOTA_EXCEEDED));
+            }
+            let mut encoder = RangeEncoder::new();
+            code_programme_in(
+                &mut encoder,
+                &mut ProgrammeModels::new(),
+                &header,
+                Some(programme),
+                model,
+                limits,
+                quota,
+            )?;
+            Ok(header.write(MODE_PROGRAMME, &encoder.finish()))
+        },
+    )
 }
 
 /// What programme mode spends, by part, for one field-only scene: code
@@ -3030,15 +3210,28 @@ impl SamplesEncoder {
         limits: &Limits,
     ) -> Result<Self, Error> {
         let block = BLOCK_SAMPLES.load(std::sync::atomic::Ordering::Relaxed);
-        let mut encoder = Self::with_scheme(width, height, timebase_num, timebase_den, policy, block, limits)?;
-        encoder.samples.copy_edge = if block { COPY_EDGE.load(std::sync::atomic::Ordering::Relaxed) } else { 0 };
+        let mut encoder = Self::with_scheme(
+            width,
+            height,
+            timebase_num,
+            timebase_den,
+            policy,
+            block,
+            limits,
+        )?;
+        encoder.samples.copy_edge = if block {
+            COPY_EDGE.load(std::sync::atomic::Ordering::Relaxed)
+        } else {
+            0
+        };
         if encoder.samples.copy_edge == 8 && GOLOMB.load(std::sync::atomic::Ordering::Relaxed) {
             encoder.samples.with_sized();
             let error = SHIFT_ERROR.load(std::sync::atomic::Ordering::Relaxed);
             if error > 0 {
                 encoder.samples.shift = Some(error);
             }
-        } else if encoder.samples.copy_edge == 8 && LEAN.load(std::sync::atomic::Ordering::Relaxed) {
+        } else if encoder.samples.copy_edge == 8 && LEAN.load(std::sync::atomic::Ordering::Relaxed)
+        {
             encoder.samples.without_bias();
         }
         Ok(encoder)
@@ -3095,7 +3288,11 @@ impl SamplesEncoder {
             .policy
             .max_interval
             .is_some_and(|interval| self.frames - self.segment_start >= interval);
-        let rule = if self.samples.block { CUT_RULE.load(std::sync::atomic::Ordering::Relaxed) } else { 0 };
+        let rule = if self.samples.block {
+            CUT_RULE.load(std::sync::atomic::Ordering::Relaxed)
+        } else {
+            0
+        };
         // A cut needs a predicted frame since frame 0 or the last cut:
         // until one is coded, the temporal models and selection sums are
         // untrained, and the estimate would favour a key at every frame.
@@ -3126,7 +3323,10 @@ impl SamplesEncoder {
                 None
             } else {
                 let after = self.coder.out.len() as u64 + self.coder.pending;
-                Some((after.saturating_sub(before) * 8 * 256, self.samples.estimate))
+                Some((
+                    after.saturating_sub(before) * 8 * 256,
+                    self.samples.estimate,
+                ))
             };
         }
         self.frames += 1;
@@ -3195,20 +3395,20 @@ pub fn encode_samples(video: &Video, limits: &Limits) -> Result<Vec<u8>, Error> 
 /// encodes that must reconstruct their samples (the tiled spill).
 pub fn encode_samples_exact(video: &Video, limits: &Limits) -> Result<Vec<u8>, Error> {
     vvf_core::expenditure::measure_bytes(vvf_core::expenditure::Operation::SamplesCandidate, || {
-    video.validate(limits)?;
-    let mut encoder = SamplesEncoder::new(
-        video.width,
-        video.height,
-        video.timebase_num,
-        video.timebase_den,
-        KeyPolicy::CUTS,
-        limits,
-    )?;
-    encoder.samples.shift = None;
-    for frame in &video.frames {
-        encoder.push(frame)?;
-    }
-    encoder.finish()
+        video.validate(limits)?;
+        let mut encoder = SamplesEncoder::new(
+            video.width,
+            video.height,
+            video.timebase_num,
+            video.timebase_den,
+            KeyPolicy::CUTS,
+            limits,
+        )?;
+        encoder.samples.shift = None;
+        for frame in &video.frames {
+            encoder.push(frame)?;
+        }
+        encoder.finish()
     })
 }
 
@@ -3219,19 +3419,19 @@ pub fn encode_samples_with(
     limits: &Limits,
 ) -> Result<Vec<u8>, Error> {
     vvf_core::expenditure::measure_bytes(vvf_core::expenditure::Operation::SamplesCandidate, || {
-    video.validate(limits)?;
-    let mut encoder = SamplesEncoder::new(
-        video.width,
-        video.height,
-        video.timebase_num,
-        video.timebase_den,
-        policy,
-        limits,
-    )?;
-    for frame in &video.frames {
-        encoder.push(frame)?;
-    }
-    encoder.finish()
+        video.validate(limits)?;
+        let mut encoder = SamplesEncoder::new(
+            video.width,
+            video.height,
+            video.timebase_num,
+            video.timebase_den,
+            policy,
+            limits,
+        )?;
+        for frame in &video.frames {
+            encoder.push(frame)?;
+        }
+        encoder.finish()
     })
 }
 
@@ -3306,8 +3506,12 @@ fn samples_within(
                 });
             }
             let mut encoder = SamplesEncoder::new(
-                video.width, video.height, video.timebase_num, video.timebase_den,
-                policy, limits,
+                video.width,
+                video.height,
+                video.timebase_num,
+                video.timebase_den,
+                policy,
+                limits,
             )?;
             let mut history = Vec::new();
             history
@@ -3327,10 +3531,15 @@ fn samples_within(
                 // block-samples modes, 24 otherwise.
                 // In the copy-block modes, one decision per block (a copied
                 // block codes nothing else).
-                let per_pixel = if encoder.samples.block { 1 } else { SAMPLES_DECISIONS_PER_PIXEL };
+                let per_pixel = if encoder.samples.block {
+                    1
+                } else {
+                    SAMPLES_DECISIONS_PER_PIXEL
+                };
                 let copy_edge = encoder.samples.copy_edge as u64;
                 let per_frame = if copy_edge > 0 {
-                    (u64::from(video.width).div_ceil(copy_edge)) * (u64::from(video.height).div_ceil(copy_edge))
+                    (u64::from(video.width).div_ceil(copy_edge))
+                        * (u64::from(video.height).div_ceil(copy_edge))
                 } else {
                     u64::from(video.width) * u64::from(video.height) * per_pixel
                 };
@@ -3606,7 +3815,11 @@ pub fn decode_samples_range(
     limits: &Limits,
     emit: impl FnMut(u32, &[Rgb]) -> Result<(), Error>,
 ) -> Result<SeekStats, Error> {
-    vvf_core::expenditure::measure(vvf_core::expenditure::Operation::Decode, Some(bytes.len() as u64), || decode_range(bytes, start, end, limits, false, emit))
+    vvf_core::expenditure::measure(
+        vvf_core::expenditure::Operation::Decode,
+        Some(bytes.len() as u64),
+        || decode_range(bytes, start, end, limits, false, emit),
+    )
 }
 
 /// `decode_samples_range`; `file_checked` when the caller has verified the
@@ -3647,8 +3860,8 @@ fn decode_range(
     samples.block = mode >= MODE_BLOCK;
     samples.copy_edge = match mode {
         MODE_COPY | MODE_COPY_KEYED => BLOCK_EDGE,
-        MODE_COPY8 | MODE_COPY8_KEYED | MODE_LEAN8 | MODE_LEAN8_KEYED | MODE_GOLOMB8 | MODE_GOLOMB8_KEYED
-        | MODE_SHIFT8 | MODE_SHIFT8_KEYED => 8,
+        MODE_COPY8 | MODE_COPY8_KEYED | MODE_LEAN8 | MODE_LEAN8_KEYED | MODE_GOLOMB8
+        | MODE_GOLOMB8_KEYED | MODE_SHIFT8 | MODE_SHIFT8_KEYED => 8,
         _ => 0,
     };
     if mode >= MODE_SHIFT8 {
@@ -3903,10 +4116,10 @@ fn coded_scene(
     ))
 }
 
-#[cfg(feature = "microprofile")]
-pub mod microprofile;
 #[cfg(feature = "layered")]
 pub mod layered;
+#[cfg(feature = "microprofile")]
+pub mod microprofile;
 
 #[cfg(test)]
 mod tests {
@@ -3940,7 +4153,11 @@ mod tests {
         }
         for n in 1..BIAS_RESET {
             for b in -BIAS_SPAN - 40..=BIAS_SPAN + 40 {
-                assert_eq!(bias_correction(b, n), (2 * b + n).div_euclid(2 * n), "bias {b}/{n}");
+                assert_eq!(
+                    bias_correction(b, n),
+                    (2 * b + n).div_euclid(2 * n),
+                    "bias {b}/{n}"
+                );
             }
         }
         // The bias accumulator never leaves the table.
@@ -3950,10 +4167,22 @@ mod tests {
             state ^= state << 13;
             state ^= state >> 17;
             state ^= state << 5;
-            let residual = if state & 1 == 0 { state >> 24 } else { (state >> 28) & 3 };
-            colours.learn(0, 0, ((state >> 8) as usize) % (BIAS_CONTEXTS << 4), residual);
+            let residual = if state & 1 == 0 {
+                state >> 24
+            } else {
+                (state >> 28) & 3
+            };
+            colours.learn(
+                0,
+                0,
+                ((state >> 8) as usize) % (BIAS_CONTEXTS << 4),
+                residual,
+            );
             for &[_, b, n] in &colours.bias {
-                assert!(b.abs() <= BIAS_SPAN && (0..BIAS_RESET).contains(&n), "{b} {n}");
+                assert!(
+                    b.abs() <= BIAS_SPAN && (0..BIAS_RESET).contains(&n),
+                    "{b} {n}"
+                );
             }
         }
     }
@@ -3971,10 +4200,18 @@ mod tests {
             state
         };
         for (width, height) in [(1usize, 1usize), (1, 5), (7, 1), (13, 9)] {
-            let previous: Vec<Rgb> = (0..width * height).map(|_| [next() as u8, next() as u8, next() as u8]).collect();
+            let previous: Vec<Rgb> = (0..width * height)
+                .map(|_| [next() as u8, next() as u8, next() as u8])
+                .collect();
             let copied: Vec<bool> = (0..width * height).map(|_| next() % 3 == 0).collect();
             let current: Vec<Rgb> = (0..width * height)
-                .map(|i| if copied[i] { previous[i] } else { [next() as u8, next() as u8, next() as u8] })
+                .map(|i| {
+                    if copied[i] {
+                        previous[i]
+                    } else {
+                        [next() as u8, next() as u8, next() as u8]
+                    }
+                })
                 .collect();
             let mut rows = TransformedRows::default();
             rows.prepare(width);
@@ -3991,7 +4228,11 @@ mod tests {
                         let got = rows.neighbours(x, y, temporal, then);
                         let reference: &[Rgb] = if temporal { &previous } else { &[] };
                         let want = neighbours_at(&current, reference, width, x, y);
-                        assert_eq!((got.a, got.b, got.c, got.base), (want.a, want.b, want.c, want.base), "{width}x{height} ({x},{y}) {temporal}");
+                        assert_eq!(
+                            (got.a, got.b, got.c, got.base),
+                            (want.a, want.b, want.c, want.base),
+                            "{width}x{height} ({x},{y}) {temporal}"
+                        );
                     }
                     rows.set(x, then, rct(current[index]));
                 }
@@ -4043,27 +4284,47 @@ mod tests {
         let pixels = (width * height) as usize;
         for kind in 0..4 {
             let video = Video {
-                width, height, timebase_num: 1, timebase_den: 24,
-                frames: (0..frames).map(|t| (0..pixels).map(|p| {
-                    let (x, y, t) = (p % 37, p / 37, t as i32);
-                    let base = [(x * 6) as i32, (y * 11) as i32, 128];
-                    match kind {
-                        // A texture whose regions brighten together, with
-                        // ±1 grain: shiftable within 2, not copyable.
-                        0 => base.map(|v| (v + 3 * t + (rng() % 3) as i32 - 1).clamp(0, 255) as u8),
-                        // Saturating drift: the clamp at 255.
-                        1 => base.map(|v| (v + 40 * t).clamp(0, 255) as u8),
-                        // Noise: nothing to shift.
-                        2 => [0, 1, 2].map(|_| rng() as u8),
-                        // Static: exact copies.
-                        _ => base.map(|v| v as u8),
-                    }
-                }).collect()).collect(),
+                width,
+                height,
+                timebase_num: 1,
+                timebase_den: 24,
+                frames: (0..frames)
+                    .map(|t| {
+                        (0..pixels)
+                            .map(|p| {
+                                let (x, y, t) = (p % 37, p / 37, t as i32);
+                                let base = [(x * 6) as i32, (y * 11) as i32, 128];
+                                match kind {
+                                    // A texture whose regions brighten together, with
+                                    // ±1 grain: shiftable within 2, not copyable.
+                                    0 => base.map(|v| {
+                                        (v + 3 * t + (rng() % 3) as i32 - 1).clamp(0, 255) as u8
+                                    }),
+                                    // Saturating drift: the clamp at 255.
+                                    1 => base.map(|v| (v + 40 * t).clamp(0, 255) as u8),
+                                    // Noise: nothing to shift.
+                                    2 => [0, 1, 2].map(|_| rng() as u8),
+                                    // Static: exact copies.
+                                    _ => base.map(|v| v as u8),
+                                }
+                            })
+                            .collect()
+                    })
+                    .collect(),
             };
             for error in [1u8, 2, 4] {
-                for policy in [KeyPolicy::CUTS, KeyPolicy { cuts: false, max_interval: Some(5) }] {
+                for policy in [
+                    KeyPolicy::CUTS,
+                    KeyPolicy {
+                        cuts: false,
+                        max_interval: Some(5),
+                    },
+                ] {
                     let encode = |shift: Option<u8>| {
-                        let mut encoder = SamplesEncoder::with_scheme(width, height, 1, 24, policy, true, &limits).unwrap();
+                        let mut encoder = SamplesEncoder::with_scheme(
+                            width, height, 1, 24, policy, true, &limits,
+                        )
+                        .unwrap();
                         encoder.samples.copy_edge = 8;
                         encoder.samples.with_sized();
                         encoder.samples.shift = shift;
@@ -4076,7 +4337,10 @@ mod tests {
                         (encoder.finish().unwrap(), keys)
                     };
                     let (bytes, keys) = encode(Some(error));
-                    assert!(matches!(coded_mode(&bytes), Some("shift8-block-samples" | "keyed-shift8-block-samples")));
+                    assert!(matches!(
+                        coded_mode(&bytes),
+                        Some("shift8-block-samples" | "keyed-shift8-block-samples")
+                    ));
                     let mut whole = Vec::new();
                     decode_samples_range(&bytes, 0, frames as u32, &limits, |_, frame| {
                         whole.push(frame.to_vec());
@@ -4084,10 +4348,21 @@ mod tests {
                     })
                     .unwrap();
                     for (t, (got, want)) in whole.iter().zip(&video.frames).enumerate() {
-                        let worst = got.iter().zip(want).flat_map(|(a, b)| (0..3).map(move |c| a[c].abs_diff(b[c]))).max().unwrap();
-                        assert!(worst <= error, "kind {kind} error {error} frame {t}: {worst}");
+                        let worst = got
+                            .iter()
+                            .zip(want)
+                            .flat_map(|(a, b)| (0..3).map(move |c| a[c].abs_diff(b[c])))
+                            .max()
+                            .unwrap();
+                        assert!(
+                            worst <= error,
+                            "kind {kind} error {error} frame {t}: {worst}"
+                        );
                         if keys.contains(&t) || kind == 3 {
-                            assert_eq!(got, want, "kind {kind} frame {t}: keys and static content stay exact");
+                            assert_eq!(
+                                got, want,
+                                "kind {kind} frame {t}: keys and static content stay exact"
+                            );
                         }
                     }
                     for start in 1..frames as u32 {
@@ -4097,13 +4372,22 @@ mod tests {
                             Ok(())
                         })
                         .unwrap();
-                        assert_eq!(got, whole[start as usize..], "kind {kind} error {error} from {start}");
+                        assert_eq!(
+                            got,
+                            whole[start as usize..],
+                            "kind {kind} error {error} from {start}"
+                        );
                     }
                     let (exact, _) = encode(None);
                     // ±1 grain changes by up to ±2 between frames: a
                     // tolerance of 2 covers it.
                     if kind == 0 && error >= 2 {
-                        assert!(bytes.len() * 3 < exact.len() * 2, "kind 0 error {error}: {} vs exact {}", bytes.len(), exact.len());
+                        assert!(
+                            bytes.len() * 3 < exact.len() * 2,
+                            "kind 0 error {error}: {} vs exact {}",
+                            bytes.len(),
+                            exact.len()
+                        );
                     }
                 }
             }
@@ -4128,29 +4412,58 @@ mod tests {
         // Copy 10: as 9 with the sized residual code (modes 11 and 12).
         for (kind, copy) in (0..7).flat_map(|k| [(k, 0), (k, 16), (k, 8), (k, 9), (k, 10)]) {
             let video = Video {
-                width, height, timebase_num: 1, timebase_den: 24,
-                frames: (0..frames).map(|t| (0..pixels).map(|p| match kind {
-                    0 => [9, 9, 9],
-                    1 => [(t * 20) as u8, p as u8, 3],
-                    2 => [((p % 37) * 7) as u8, ((p / 37) * 11) as u8, t as u8],
-                    3 => [0, 1, 2].map(|_| rng(&mut state) as u8),
-                    // Static on the left, noise on the right, and a change
-                    // inside one top-left block in odd frames: copied,
-                    // partly copied and uncopied blocks.
-                    5 if p % 37 < 20 => [(p % 37) as u8 * 9, (p / 37) as u8 * 5, if p == 40 && t % 2 == 1 { 1 } else { 0 }],
-                    5 => [0, 1, 2].map(|_| rng(&mut state) as u8),
-                    // Static, except the region at x 16..24 in the second
-                    // block row, which changes every frame: in that block
-                    // row's first row the left block is copied while the
-                    // next block's copy bits (copied, from the block row
-                    // above) are not yet decoded. A joined copy span must
-                    // stop at the choice block's edge.
-                    6 => [9, 9, if (16..24).contains(&(p % 37)) && p / 37 >= 16 { t as u8 } else { 0 }],
-                    _ => [if t < 6 { 0 } else { 255 }, (p % 5) as u8 * 50, 7],
-                }).collect()).collect(),
+                width,
+                height,
+                timebase_num: 1,
+                timebase_den: 24,
+                frames: (0..frames)
+                    .map(|t| {
+                        (0..pixels)
+                            .map(|p| match kind {
+                                0 => [9, 9, 9],
+                                1 => [(t * 20) as u8, p as u8, 3],
+                                2 => [((p % 37) * 7) as u8, ((p / 37) * 11) as u8, t as u8],
+                                3 => [0, 1, 2].map(|_| rng(&mut state) as u8),
+                                // Static on the left, noise on the right, and a change
+                                // inside one top-left block in odd frames: copied,
+                                // partly copied and uncopied blocks.
+                                5 if p % 37 < 20 => [
+                                    (p % 37) as u8 * 9,
+                                    (p / 37) as u8 * 5,
+                                    if p == 40 && t % 2 == 1 { 1 } else { 0 },
+                                ],
+                                5 => [0, 1, 2].map(|_| rng(&mut state) as u8),
+                                // Static, except the region at x 16..24 in the second
+                                // block row, which changes every frame: in that block
+                                // row's first row the left block is copied while the
+                                // next block's copy bits (copied, from the block row
+                                // above) are not yet decoded. A joined copy span must
+                                // stop at the choice block's edge.
+                                6 => [
+                                    9,
+                                    9,
+                                    if (16..24).contains(&(p % 37)) && p / 37 >= 16 {
+                                        t as u8
+                                    } else {
+                                        0
+                                    },
+                                ],
+                                _ => [if t < 6 { 0 } else { 255 }, (p % 5) as u8 * 50, 7],
+                            })
+                            .collect()
+                    })
+                    .collect(),
             };
-            for policy in [KeyPolicy::CUTS, KeyPolicy { cuts: false, max_interval: Some(4) }] {
-                let mut encoder = SamplesEncoder::with_scheme(width, height, 1, 24, policy, true, &limits).unwrap();
+            for policy in [
+                KeyPolicy::CUTS,
+                KeyPolicy {
+                    cuts: false,
+                    max_interval: Some(4),
+                },
+            ] {
+                let mut encoder =
+                    SamplesEncoder::with_scheme(width, height, 1, 24, policy, true, &limits)
+                        .unwrap();
                 encoder.samples.copy_edge = copy.min(8).max(copy & 16);
                 if copy == 9 {
                     encoder.samples.without_bias();
@@ -4172,7 +4485,10 @@ mod tests {
                 } else {
                     ["block-samples", "keyed-block-samples"]
                 };
-                assert!(coded_mode(&bytes).is_some_and(|m| names.contains(&m)), "kind {kind} copy {copy}");
+                assert!(
+                    coded_mode(&bytes).is_some_and(|m| names.contains(&m)),
+                    "kind {kind} copy {copy}"
+                );
                 sizes.insert((kind, copy, policy.cuts), bytes.len());
                 for start in 0..frames as u32 {
                     let mut got = Vec::new();
@@ -4195,7 +4511,10 @@ mod tests {
         // a few bytes more.)
         for cuts in [true, false] {
             for edge in [16, 8] {
-                assert!(sizes[&(0, edge, cuts)] < sizes[&(0, 0, cuts)], "edge {edge} cuts {cuts}: {sizes:?}");
+                assert!(
+                    sizes[&(0, edge, cuts)] < sizes[&(0, 0, cuts)],
+                    "edge {edge} cuts {cuts}: {sizes:?}"
+                );
             }
         }
     }
@@ -4205,17 +4524,39 @@ mod tests {
         let limits = Limits::default();
         for kind in 0..4 {
             let video = Video {
-                width: 4, height: 4, timebase_num: 1, timebase_den: 30,
-                frames: (0..8).map(|t| (0..16).map(|pixel| match kind {
-                    0 => [42; 3],
-                    1 => [t * 16; 3],
-                    2 => [(t as u16 * 29 + pixel as u16 * 11) as u8, pixel as u8, t],
-                    _ => [if t < 4 { 0 } else { 255 }; 3],
-                }).collect()).collect(),
+                width: 4,
+                height: 4,
+                timebase_num: 1,
+                timebase_den: 30,
+                frames: (0..8)
+                    .map(|t| {
+                        (0..16)
+                            .map(|pixel| match kind {
+                                0 => [42; 3],
+                                1 => [t * 16; 3],
+                                2 => [(t as u16 * 29 + pixel as u16 * 11) as u8, pixel as u8, t],
+                                _ => [if t < 4 { 0 } else { 255 }; 3],
+                            })
+                            .collect()
+                    })
+                    .collect(),
             };
-            for policy in [KeyPolicy::CUTS, KeyPolicy { cuts: false, max_interval: Some(2) }] {
+            for policy in [
+                KeyPolicy::CUTS,
+                KeyPolicy {
+                    cuts: false,
+                    max_interval: Some(2),
+                },
+            ] {
                 let reference = encode_samples_with(&video, policy, &limits).unwrap();
-                for bound in [0, FRAMING_BYTES, reference.len()-1, reference.len(), reference.len()+1, usize::MAX] {
+                for bound in [
+                    0,
+                    FRAMING_BYTES,
+                    reference.len() - 1,
+                    reference.len(),
+                    reference.len() + 1,
+                    usize::MAX,
+                ] {
                     let result = encode_samples_below_with(&video, policy, bound, &limits).unwrap();
                     if reference.len() < bound {
                         assert_eq!(result.bytes.as_ref(), Some(&reference));
@@ -4226,10 +4567,13 @@ mod tests {
                         assert!(result.proven_min_bytes <= reference.len());
                     }
                 }
-                let mut encoder = SamplesEncoder::new(4,4,1,30,policy,&limits).unwrap();
+                let mut encoder = SamplesEncoder::new(4, 4, 1, 30, policy, &limits).unwrap();
                 for frame in &video.frames {
                     encoder.push(frame).unwrap();
-                    assert!(FRAMING_BYTES + encoder.payload.len() + encoder.coder.out.len() <= reference.len());
+                    assert!(
+                        FRAMING_BYTES + encoder.payload.len() + encoder.coder.out.len()
+                            <= reference.len()
+                    );
                 }
             }
         }
@@ -4263,7 +4607,13 @@ mod tests {
                     })
                     .collect(),
             };
-            for policy in [KeyPolicy::CUTS, KeyPolicy { cuts: false, max_interval: Some(5) }] {
+            for policy in [
+                KeyPolicy::CUTS,
+                KeyPolicy {
+                    cuts: false,
+                    max_interval: Some(5),
+                },
+            ] {
                 let reference = encode_samples_with(&video, policy, &limits).unwrap();
                 let mut encoder =
                     SamplesEncoder::new(width, height, 1, 24, policy, &limits).unwrap();
@@ -4303,8 +4653,14 @@ mod tests {
 
     #[test]
     fn samples_bound_validates_inputs_even_when_the_bound_is_zero() {
-        let video = Video { width: 1, height: 1, timebase_num: 1, timebase_den: 30, frames: vec![vec![]] };
-        assert!(encode_samples_below(&video,0,&Limits::default()).is_err());
+        let video = Video {
+            width: 1,
+            height: 1,
+            timebase_num: 1,
+            timebase_den: 30,
+            frames: vec![vec![]],
+        };
+        assert!(encode_samples_below(&video, 0, &Limits::default()).is_err());
     }
 
     fn rng(state: &mut u64) -> u32 {
@@ -4498,7 +4854,14 @@ mod tests {
             };
             let reference = encode_programme(&scene, &limits).unwrap();
             let len = reference.len();
-            for bytes in [0, FRAMING_BYTES, len.saturating_sub(1), len, len + 1, usize::MAX] {
+            for bytes in [
+                0,
+                FRAMING_BYTES,
+                len.saturating_sub(1),
+                len,
+                len + 1,
+                usize::MAX,
+            ] {
                 for rule in [FootprintRule::Active, FootprintRule::Projected] {
                     let result = encode_programme_within(&scene, Quota { bytes, rule }, &limits);
                     match result {

@@ -1,6 +1,50 @@
 use crate::protocol::*;
 use vvf_core::{Error, Rgb};
 
+/// Straight-line R1 execution. Callers enforce the pixel cap before this runs.
+pub(crate) fn run_r1(n: usize, instructions: &[Instruction]) -> Result<Vec<Rgb>, Error> {
+    if instructions.len() > MAX_INSTRUCTIONS {
+        return Err(Error::Limit("GBR instructions"));
+    }
+    let mut out = Vec::with_capacity(n);
+    for instruction in instructions {
+        let count = match instruction {
+            Instruction::Span { count, .. }
+            | Instruction::Ramp { count, .. }
+            | Instruction::Copy { count, .. } => *count,
+        };
+        if count == 0 || count > n - out.len() {
+            return Err(Error::Limit("GBR output bound"));
+        }
+        match instruction {
+            Instruction::Span { rgb, .. } => out.resize(out.len() + count, *rgb),
+            Instruction::Ramp { first, step, .. } => {
+                for i in 0..count {
+                    let mut rgb = [0; 3];
+                    for c in 0..3 {
+                        let v = i64::from(first[c]) + i as i64 * i64::from(step[c]);
+                        rgb[c] = u8::try_from(v).map_err(|_| Error::Invalid("GBR ramp range"))?;
+                    }
+                    out.push(rgb);
+                }
+            }
+            Instruction::Copy { start, .. } => {
+                let end = start
+                    .checked_add(count)
+                    .ok_or(Error::Limit("GBR copy overflow"))?;
+                if end > out.len() {
+                    return Err(Error::Invalid("GBR forward copy"));
+                }
+                out.extend_from_within(*start..end);
+            }
+        }
+    }
+    if out.len() != n {
+        return Err(Error::Invalid("GBR incomplete R1"));
+    }
+    Ok(out)
+}
+
 pub fn execute(
     task: &Task,
     candidate: &Candidate,
@@ -21,49 +65,7 @@ pub fn execute(
             }
             Ok(pixels.clone())
         }
-        Representation::R1 { instructions } => {
-            if instructions.len() > MAX_INSTRUCTIONS {
-                return Err(Error::Limit("GBR instructions"));
-            }
-            let mut out = Vec::with_capacity(n);
-            for instruction in instructions {
-                let count = match instruction {
-                    Instruction::Span { count, .. }
-                    | Instruction::Ramp { count, .. }
-                    | Instruction::Copy { count, .. } => *count,
-                };
-                if count == 0 || count > n - out.len() {
-                    return Err(Error::Limit("GBR output bound"));
-                }
-                match instruction {
-                    Instruction::Span { rgb, .. } => out.resize(out.len() + count, *rgb),
-                    Instruction::Ramp { first, step, .. } => {
-                        for i in 0..count {
-                            let mut rgb = [0; 3];
-                            for c in 0..3 {
-                                let v = i64::from(first[c]) + i as i64 * i64::from(step[c]);
-                                rgb[c] = u8::try_from(v)
-                                    .map_err(|_| Error::Invalid("GBR ramp range"))?;
-                            }
-                            out.push(rgb);
-                        }
-                    }
-                    Instruction::Copy { start, .. } => {
-                        let end = start
-                            .checked_add(count)
-                            .ok_or(Error::Limit("GBR copy overflow"))?;
-                        if end > out.len() {
-                            return Err(Error::Invalid("GBR forward copy"));
-                        }
-                        out.extend_from_within(*start..end);
-                    }
-                }
-            }
-            if out.len() != n {
-                return Err(Error::Invalid("GBR incomplete R1"));
-            }
-            Ok(out)
-        }
+        Representation::R1 { instructions } => run_r1(n, instructions),
         Representation::R3 { corrections } => {
             let base = base.ok_or(Error::Invalid("GBR missing independent base"))?;
             if base.len() != n || corrections.len() > MAX_INSTRUCTIONS {

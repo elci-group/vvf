@@ -73,13 +73,24 @@ impl Controller {
         device_cap_fps: u32,
         max_batch: u32,
     ) -> Result<Self, Error> {
-        if frame_count == 0 || initial_fps == 0 || device_cap_fps == 0 || max_batch == 0 {
+        Self::new_range(0, frame_count, initial_fps, device_cap_fps, max_batch)
+    }
+
+    /// Schedule an exact subrange without rebasing its source ticks.
+    pub fn new_range(
+        start: u32,
+        end: u32,
+        initial_fps: u32,
+        device_cap_fps: u32,
+        max_batch: u32,
+    ) -> Result<Self, Error> {
+        if start >= end || initial_fps == 0 || device_cap_fps == 0 || max_batch == 0 {
             return Err(Error::Invalid("AFRO parameters must be positive"));
         }
         let cap_fps = device_cap_fps.min(GLOBAL_MAX_FPS);
         Ok(Self {
-            cursor: 0,
-            end: frame_count,
+            cursor: start,
+            end,
             cap_fps,
             fps: initial_fps.min(cap_fps),
             max_batch,
@@ -95,6 +106,22 @@ impl Controller {
 
     pub fn target_fps(&self) -> u32 {
         self.fps
+    }
+
+    pub fn batch_limit(&self) -> u32 {
+        self.max_batch
+    }
+
+    /// Change admission only between completed/cancelled requests.
+    pub fn set_batch_limit(&mut self, frames: u32) -> Result<(), Error> {
+        if frames == 0 || self.pending.is_some() {
+            return Err(Error::Invalid("AFRO batch limit or outstanding request"));
+        }
+        if frames < self.max_batch {
+            self.healthy = 0;
+        }
+        self.max_batch = frames;
+        Ok(())
     }
 
     /// Request contiguous ticks without crossing the exclusive boundary.
@@ -168,5 +195,78 @@ impl Controller {
         }
         self.pending = None;
         Ok(())
+    }
+}
+
+/// Memory admission shares DME's host/cgroup/PSI thresholds. Contraction is
+/// immediate; restoring retained preparation requires sustained green readings.
+#[derive(Debug)]
+pub struct MemoryPolicy {
+    policy: crate::dme::Policy,
+    green_since: Option<Duration>,
+    contracted: bool,
+}
+
+impl MemoryPolicy {
+    pub fn new(policy: crate::dme::Policy) -> Self {
+        Self {
+            policy,
+            green_since: None,
+            contracted: false,
+        }
+    }
+
+    pub fn pressure(&self, host: &crate::dme::HostSnapshot) -> crate::dme::Pressure {
+        self.policy.pressure(host)
+    }
+
+    /// Fresh allocation room, excluding the host/cgroup reserve.
+    pub fn admission_limit(&self, host: &crate::dme::HostSnapshot) -> u64 {
+        self.policy.admissible(host, 0)
+    }
+
+    /// Capacity refusal uses the same recovery cooldown as live pressure.
+    pub fn contract(&mut self) {
+        self.contracted = true;
+        self.green_since = None;
+    }
+
+    /// `needed` estimates a retained window; it is not charged a second time
+    /// against available memory while that window is already resident.
+    pub fn retain(
+        &mut self,
+        host: &crate::dme::HostSnapshot,
+        now: Duration,
+        needed: u64,
+        active: bool,
+        envelope_debt: bool,
+    ) -> bool {
+        use crate::dme::Pressure;
+        let pressure = self.pressure(host);
+        let fits = needed <= self.policy.admissible(host, 0);
+        let distress = pressure >= Pressure::Red || envelope_debt;
+        if distress || (!active && (!fits || (self.contracted && pressure != Pressure::Green))) {
+            self.contract();
+            return false;
+        }
+        if active {
+            // Amber slows batches but does not discard a viable window.
+            if pressure != Pressure::Green {
+                self.green_since = None;
+            }
+            return true;
+        }
+        if pressure != Pressure::Green {
+            // Like DME admission, a cold amber window may use existing safe
+            // headroom. Growth after a contraction still requires green.
+            self.green_since = None;
+            return true;
+        }
+        let green_since = *self.green_since.get_or_insert(now);
+        if self.contracted && now.saturating_sub(green_since) < self.policy.stable {
+            return false;
+        }
+        self.contracted = false;
+        true
     }
 }

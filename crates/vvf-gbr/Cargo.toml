@@ -10,6 +10,13 @@ license = "MIT"
 
 [dependencies]
 vvf-core = { path = "../vvf-core" }
+vvf-compiler = { path = "../vvf-compiler" }
+vvf-container = { path = "../vvf-container" }
 vvf-decoder = { path = "../vvf-decoder" }
 serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "=0.10.9"
+blake3 = { version = "=1.8.6", default-features = false, features = ["std", "pure"] }
+
+[dev-dependencies]
 serde_json = "1"

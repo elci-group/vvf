@@ -674,7 +674,12 @@ fn state_words(w: u32, h: u32, pack: bool, rows: bool) -> u32 {
     let (per_row, cols) = (w.div_ceil(16), w.div_ceil(8));
     let zeros = if pack { (w * h).div_ceil(32) } else { w * h };
     let stride = if rows { 1 } else { 3 };
-    3816 + per_row * h.div_ceil(16) + zeros + cols * h.div_ceil(8) + per_row + 2 * cols + 4 * w * stride
+    3816 + per_row * h.div_ceil(16)
+        + zeros
+        + cols * h.div_ceil(8)
+        + per_row
+        + 2 * cols
+        + 4 * w * stride
 }
 
 fn pack(rgb: [u8; 3]) -> u32 {
@@ -693,7 +698,12 @@ fn segments(bytes: &[u8]) -> Result<(u32, u32, u8, Segments), String> {
     if bytes.len() < 45 || &bytes[..4] != b"VVF0" {
         return Err("not a coded brick".into());
     }
-    let (w, h, frames, mode) = (u32_at(bytes, 8), u32_at(bytes, 12), u32_at(bytes, 24), bytes[32]);
+    let (w, h, frames, mode) = (
+        u32_at(bytes, 8),
+        u32_at(bytes, 12),
+        u32_at(bytes, 24),
+        bytes[32],
+    );
     let payload = (41usize, bytes.len() - 4);
     if mode == 11 {
         return Ok((w, h, mode, vec![(0, frames, payload.0, payload.1)]));
@@ -714,7 +724,12 @@ fn segments(bytes: &[u8]) -> Result<(u32, u32, u8, Segments), String> {
         if let Some(last) = out.last_mut() {
             last.1 = first;
         }
-        out.push((first, frames, payload.0 + offset, payload.0 + offset + length));
+        out.push((
+            first,
+            frames,
+            payload.0 + offset,
+            payload.0 + offset + length,
+        ));
         offset += length;
     }
     Ok((w, h, mode, out))
@@ -757,7 +772,23 @@ fn parse_select(spec: &str) -> Result<Vec<usize>, String> {
 }
 
 fn parse() -> Result<Options, String> {
-    let mut o = Options { path: String::new(), window: Some(0), lanes: usize::MAX, batch: 1, workgroup: 1, repeats: 3, cpu: false, log: None, gate: None, select: None, costs: None, pack: false, pad_kib: 0, models_wg: false, opt: Vec::new() };
+    let mut o = Options {
+        path: String::new(),
+        window: Some(0),
+        lanes: usize::MAX,
+        batch: 1,
+        workgroup: 1,
+        repeats: 3,
+        cpu: false,
+        log: None,
+        gate: None,
+        select: None,
+        costs: None,
+        pack: false,
+        pad_kib: 0,
+        models_wg: false,
+        opt: Vec::new(),
+    };
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
         let mut value = || args.next().ok_or(format!("{a} needs a value"));
@@ -772,13 +803,38 @@ fn parse() -> Result<Options, String> {
             "--log" => o.log = Some(value()?),
             "--gate" => o.gate = Some(value()?),
             "--select" => o.select = Some(parse_select(&value()?)?),
-            "--select-file" => o.select = Some(parse_select(&std::fs::read_to_string(value()?).map_err(|e| format!("{e}"))?.replace(['\n', ' '], ","))?),
+            "--select-file" => {
+                o.select = Some(parse_select(
+                    &std::fs::read_to_string(value()?)
+                        .map_err(|e| format!("{e}"))?
+                        .replace(['\n', ' '], ","),
+                )?)
+            }
             "--costs" => o.costs = Some(value()?),
             "--pack-zeros" => o.pack = true,
             "--models-wg" => o.models_wg = true,
             "--opt" => {
-                o.opt = value()?.split(',').filter(|x| !x.is_empty()).map(String::from).collect();
-                if let Some(bad) = o.opt.iter().find(|x| !matches!(x.as_str(), "pre" | "sel" | "norm" | "word" | "mul" | "compact" | "guard" | "rows" | "batch" | "carry" | "block")) {
+                o.opt = value()?
+                    .split(',')
+                    .filter(|x| !x.is_empty())
+                    .map(String::from)
+                    .collect();
+                if let Some(bad) = o.opt.iter().find(|x| {
+                    !matches!(
+                        x.as_str(),
+                        "pre"
+                            | "sel"
+                            | "norm"
+                            | "word"
+                            | "mul"
+                            | "compact"
+                            | "guard"
+                            | "rows"
+                            | "batch"
+                            | "carry"
+                            | "block"
+                    )
+                }) {
                     return Err(format!("--opt: unknown {bad} (pre, sel, norm, word, mul, compact, guard, rows, batch, carry, block)"));
                 }
             }
@@ -787,7 +843,11 @@ fn parse() -> Result<Options, String> {
             _ => return Err(format!("unknown argument {a}")),
         }
     }
-    if o.path.is_empty() || o.batch == 0 || (o.models_wg && o.workgroup != 1) || !matches!(o.workgroup, 1 | 2 | 4 | 8 | 16 | 32 | 64) {
+    if o.path.is_empty()
+        || o.batch == 0
+        || (o.models_wg && o.workgroup != 1)
+        || !matches!(o.workgroup, 1 | 2 | 4 | 8 | 16 | 32 | 64)
+    {
         return Err("usage: brick_gpu FILE.vvf [--window W | --all] [--lanes N] [--batch F] [--workgroup G] [--repeats R] [--cpu] [--log FILE] [--gate FILE] [--select SPEC | --select-file FILE] [--costs FILE] [--pack-zeros] [--models-wg] [--opt pre,sel,norm,word,mul,compact,guard,rows,batch,carry,block] [--state-pad KIB]".into());
     }
     Ok(o)
@@ -810,7 +870,12 @@ struct LaneInfo {
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let o = parse()?;
-    let limits = Limits { max_file_bytes: usize::MAX / 4, max_output_bytes: 4 << 30, max_work: usize::MAX / 4, ..Limits::default() };
+    let limits = Limits {
+        max_file_bytes: usize::MAX / 4,
+        max_output_bytes: 4 << 30,
+        max_work: usize::MAX / 4,
+        ..Limits::default()
+    };
     let mut file = TiledFile::open(BufReader::new(File::open(&o.path)?), &limits)?;
     let plan = file.plan();
 
@@ -832,7 +897,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let (w, h, _mode, segs) = match segments(&bytes) {
                 Ok(s) => s,
                 Err(e) => {
-                    *skipped.entry(format!("{} ({e})", coded_mode(&bytes).unwrap_or("native"))).or_default() += 1;
+                    *skipped
+                        .entry(format!("{} ({e})", coded_mode(&bytes).unwrap_or("native")))
+                        .or_default() += 1;
                     continue;
                 }
             };
@@ -849,8 +916,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 cpu_seconds += brick_seconds;
                 cpu_pixels += f64::from(w * h) * f64::from(frames);
             }
-            let hashes: Vec<u32> =
-                brick_frames.iter().map(|f| f.iter().fold(2_166_136_261u32, |h, &p| (h ^ p).wrapping_mul(16_777_619))).collect();
+            let hashes: Vec<u32> = brick_frames
+                .iter()
+                .map(|f| {
+                    f.iter()
+                        .fold(2_166_136_261u32, |h, &p| (h ^ p).wrapping_mul(16_777_619))
+                })
+                .collect();
             for &(first, end, from, to) in &segs {
                 while !stream.len().is_multiple_of(4) {
                     stream.push(0);
@@ -877,16 +949,34 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     let collected = infos.len();
     if let Some(sel) = &o.select {
-        infos = sel.iter().map(|&i| infos.get(i).cloned().ok_or(format!("--select: lane {i} of {collected}"))).collect::<Result<_, _>>()?;
+        infos = sel
+            .iter()
+            .map(|&i| {
+                infos
+                    .get(i)
+                    .cloned()
+                    .ok_or(format!("--select: lane {i} of {collected}"))
+            })
+            .collect::<Result<_, _>>()?;
     }
     // Lay out each selected lane's state, frame and hash slots.
     let mut lane_words: Vec<[u32; 8]> = Vec::new();
     let mut expected_hashes: Vec<u32> = Vec::new();
     let (mut state_total, mut frame_total, mut hash_total) = (0u32, 0u32, 0u32);
     for l in &infos {
-        lane_words.push([l.byte_off, l.byte_len, l.w, l.h, l.frames, state_total, frame_total, hash_total]);
+        lane_words.push([
+            l.byte_off,
+            l.byte_len,
+            l.w,
+            l.h,
+            l.frames,
+            state_total,
+            frame_total,
+            hash_total,
+        ]);
         expected_hashes.extend_from_slice(&l.hashes);
-        state_total += state_words(l.w, l.h, o.pack, o.opt.iter().any(|x| x == "rows")) + o.pad_kib * 256;
+        state_total +=
+            state_words(l.w, l.h, o.pack, o.opt.iter().any(|x| x == "rows")) + o.pad_kib * 256;
         frame_total += l.w * l.h;
         hash_total += l.frames;
     }
@@ -895,7 +985,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Err("no golomb8 samples bricks in the selection".into());
     }
     let max_frames = infos.iter().map(|l| l.frames).max().unwrap_or(0);
-    let lane_pixels: Vec<f64> = infos.iter().map(|l| f64::from(l.w * l.h) * f64::from(l.frames)).collect();
+    let lane_pixels: Vec<f64> = infos
+        .iter()
+        .map(|l| f64::from(l.w * l.h) * f64::from(l.frames))
+        .collect();
     let total_pixels: f64 = lane_pixels.iter().sum();
     let tile = (infos[0].w, infos[0].h);
     println!(
@@ -923,7 +1016,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
 
     // Device and buffers.
-    let instance = wgpu::Instance::new(wgpu::InstanceDescriptor { backends: wgpu::Backends::VULKAN, ..Default::default() });
+    let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
+        backends: wgpu::Backends::VULKAN,
+        ..Default::default()
+    });
     let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
         power_preference: wgpu::PowerPreference::HighPerformance,
         compatible_surface: None,
@@ -945,7 +1041,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         },
         None,
     ))?;
-    let device_bytes = u64::from(state_total) * 4 + u64::from(frame_total) * 4 + stream.len() as u64 + u64::from(hash_total) * 4;
+    let device_bytes = u64::from(state_total) * 4
+        + u64::from(frame_total) * 4
+        + stream.len() as u64
+        + u64::from(hash_total) * 4;
     eprintln!(
         "adapter: {}; device buffers {:.1} MiB (state {:.1}, frames {:.1}, coded {:.1})",
         adapter.get_info().name,
@@ -961,21 +1060,113 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .replace("PACKING", if o.pack { "true" } else { "false" })
             .replace("MODELSWG", if o.models_wg { "true" } else { "false" })
             .replace("MDLWORDS", if o.models_wg { "3816" } else { "1" })
-            .replace("OPTPRE", if o.opt.iter().any(|x| x == "pre") { "true" } else { "false" })
-            .replace("OPTSEL", if o.opt.iter().any(|x| x == "sel") { "true" } else { "false" })
-            .replace("OPTNORM", if o.opt.iter().any(|x| x == "norm") { "true" } else { "false" })
-            .replace("OPTWORD", if o.opt.iter().any(|x| x == "word") { "true" } else { "false" })
-            .replace("OPTMUL", if o.opt.iter().any(|x| x == "mul") { "true" } else { "false" })
-            .replace("OPTCMP", if o.opt.iter().any(|x| x == "compact") { "true" } else { "false" })
-            .replace("OPTGUARD", if o.opt.iter().any(|x| x == "guard") { "true" } else { "false" })
-            .replace("OPTROWS", if o.opt.iter().any(|x| x == "rows") { "true" } else { "false" })
-            .replace("ROWSTRIDE", if o.opt.iter().any(|x| x == "rows") { "1u" } else { "3u" })
-            .replace("OPTBATCH", if o.opt.iter().any(|x| x == "batch") { "true" } else { "false" })
-            .replace("OPTCARRY", if o.opt.iter().any(|x| x == "carry") { "true" } else { "false" })
-            .replace("OPTBLOCK", if o.opt.iter().any(|x| x == "block") { "true" } else { "false" });
+            .replace(
+                "OPTPRE",
+                if o.opt.iter().any(|x| x == "pre") {
+                    "true"
+                } else {
+                    "false"
+                },
+            )
+            .replace(
+                "OPTSEL",
+                if o.opt.iter().any(|x| x == "sel") {
+                    "true"
+                } else {
+                    "false"
+                },
+            )
+            .replace(
+                "OPTNORM",
+                if o.opt.iter().any(|x| x == "norm") {
+                    "true"
+                } else {
+                    "false"
+                },
+            )
+            .replace(
+                "OPTWORD",
+                if o.opt.iter().any(|x| x == "word") {
+                    "true"
+                } else {
+                    "false"
+                },
+            )
+            .replace(
+                "OPTMUL",
+                if o.opt.iter().any(|x| x == "mul") {
+                    "true"
+                } else {
+                    "false"
+                },
+            )
+            .replace(
+                "OPTCMP",
+                if o.opt.iter().any(|x| x == "compact") {
+                    "true"
+                } else {
+                    "false"
+                },
+            )
+            .replace(
+                "OPTGUARD",
+                if o.opt.iter().any(|x| x == "guard") {
+                    "true"
+                } else {
+                    "false"
+                },
+            )
+            .replace(
+                "OPTROWS",
+                if o.opt.iter().any(|x| x == "rows") {
+                    "true"
+                } else {
+                    "false"
+                },
+            )
+            .replace(
+                "ROWSTRIDE",
+                if o.opt.iter().any(|x| x == "rows") {
+                    "1u"
+                } else {
+                    "3u"
+                },
+            )
+            .replace(
+                "OPTBATCH",
+                if o.opt.iter().any(|x| x == "batch") {
+                    "true"
+                } else {
+                    "false"
+                },
+            )
+            .replace(
+                "OPTCARRY",
+                if o.opt.iter().any(|x| x == "carry") {
+                    "true"
+                } else {
+                    "false"
+                },
+            )
+            .replace(
+                "OPTBLOCK",
+                if o.opt.iter().any(|x| x == "block") {
+                    "true"
+                } else {
+                    "false"
+                },
+            );
         device.push_error_scope(wgpu::ErrorFilter::Validation);
-        let module = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("brick"), source: wgpu::ShaderSource::Wgsl(source.into()) });
-        let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor { label: Some("brick"), layout: None, module: &module, entry_point: "decode" });
+        let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("brick"),
+            source: wgpu::ShaderSource::Wgsl(source.into()),
+        });
+        let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+            label: Some("brick"),
+            layout: None,
+            module: &module,
+            entry_point: "decode",
+        });
         if let Some(e) = pollster::block_on(device.pop_error_scope()) {
             return Err(format!("shader: {e}"));
         }
@@ -984,13 +1175,27 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let pipeline = build(false)?;
     let words = |v: &[u32]| -> Vec<u8> { v.iter().flat_map(|x| x.to_le_bytes()).collect() };
     let init = |label: &str, contents: &[u8], usage: wgpu::BufferUsages| {
-        device.create_buffer_init(&wgpu::util::BufferInitDescriptor { label: Some(label), contents, usage })
+        device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some(label),
+            contents,
+            usage,
+        })
     };
-    let storage = wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC | wgpu::BufferUsages::COPY_DST;
-    let lane_buf = init("lanes", &words(&lane_words.concat()), wgpu::BufferUsages::STORAGE);
+    let storage =
+        wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC | wgpu::BufferUsages::COPY_DST;
+    let lane_buf = init(
+        "lanes",
+        &words(&lane_words.concat()),
+        wgpu::BufferUsages::STORAGE,
+    );
     let byte_buf = init("bytes", &stream, wgpu::BufferUsages::STORAGE);
     let empty = |label: &str, n: u32| {
-        device.create_buffer(&wgpu::BufferDescriptor { label: Some(label), size: u64::from(n.max(1)) * 4, usage: storage, mapped_at_creation: false })
+        device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some(label),
+            size: u64::from(n.max(1)) * 4,
+            usage: storage,
+            mapped_at_creation: false,
+        })
     };
     let st_buf = empty("state", state_total);
     let fr_buf = empty("frames", frame_total);
@@ -1003,29 +1208,61 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
         mapped_at_creation: false,
     });
-    let bind_for = |pipeline: &wgpu::ComputePipeline| device.create_bind_group(&wgpu::BindGroupDescriptor {
-        label: Some("brick"),
-        layout: &pipeline.get_bind_group_layout(0),
-        entries: &[
-            wgpu::BindGroupEntry { binding: 0, resource: params.as_entire_binding() },
-            wgpu::BindGroupEntry { binding: 1, resource: lane_buf.as_entire_binding() },
-            wgpu::BindGroupEntry { binding: 2, resource: byte_buf.as_entire_binding() },
-            wgpu::BindGroupEntry { binding: 3, resource: st_buf.as_entire_binding() },
-            wgpu::BindGroupEntry { binding: 4, resource: fr_buf.as_entire_binding() },
-            wgpu::BindGroupEntry { binding: 5, resource: reg_buf.as_entire_binding() },
-            wgpu::BindGroupEntry { binding: 6, resource: hash_buf.as_entire_binding() },
-        ],
-    });
+    let bind_for = |pipeline: &wgpu::ComputePipeline| {
+        device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("brick"),
+            layout: &pipeline.get_bind_group_layout(0),
+            entries: &[
+                wgpu::BindGroupEntry {
+                    binding: 0,
+                    resource: params.as_entire_binding(),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 1,
+                    resource: lane_buf.as_entire_binding(),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 2,
+                    resource: byte_buf.as_entire_binding(),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 3,
+                    resource: st_buf.as_entire_binding(),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 4,
+                    resource: fr_buf.as_entire_binding(),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 5,
+                    resource: reg_buf.as_entire_binding(),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 6,
+                    resource: hash_buf.as_entire_binding(),
+                },
+            ],
+        })
+    };
     let bind = bind_for(&pipeline);
     let log = std::sync::Mutex::new(match &o.log {
-        Some(path) => Some(std::fs::OpenOptions::new().create(true).append(true).open(path)?),
+        Some(path) => Some(
+            std::fs::OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(path)?,
+        ),
         None => None,
     });
     let frames_of: Vec<u32> = infos.iter().map(|l| l.frames).collect();
     let area_of: Vec<u32> = infos.iter().map(|l| l.w * l.h).collect();
     // One whole decode: dispatches of `batch` frames until every lane is done.
     // Returns per-dispatch wall times.
-    let run = |pipeline: &wgpu::ComputePipeline, bind: &wgpu::BindGroup, batch: u32, hash: bool| -> Vec<f64> {
+    let run = |pipeline: &wgpu::ComputePipeline,
+               bind: &wgpu::BindGroup,
+               batch: u32,
+               hash: bool|
+     -> Vec<f64> {
         let mut times = Vec::new();
         let mut f0 = 0;
         while f0 < max_frames {
@@ -1035,11 +1272,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     std::thread::sleep(Duration::from_millis(2));
                 }
             }
-            queue.write_buffer(&params, 0, &words(&[lanes, f0, f1, u32::from(hash), hash_total, 3, 2, 0]));
+            queue.write_buffer(
+                &params,
+                0,
+                &words(&[lanes, f0, f1, u32::from(hash), hash_total, 3, 2, 0]),
+            );
             let t = Instant::now();
-            let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: None });
+            let mut encoder =
+                device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: None });
             {
-                let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor { label: None, timestamp_writes: None });
+                let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
+                    label: None,
+                    timestamp_writes: None,
+                });
                 pass.set_pipeline(pipeline);
                 pass.set_bind_group(0, bind, &[]);
                 pass.dispatch_workgroups(lanes.div_ceil(o.workgroup), 1, 1);
@@ -1069,8 +1314,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
     let read = |buffer: &wgpu::Buffer, n: u32| -> Result<Vec<u32>, Box<dyn std::error::Error>> {
         let size = u64::from(n) * 4;
-        let staging = device.create_buffer(&wgpu::BufferDescriptor { label: None, size, usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ, mapped_at_creation: false });
-        let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: None });
+        let staging = device.create_buffer(&wgpu::BufferDescriptor {
+            label: None,
+            size,
+            usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
+            mapped_at_creation: false,
+        });
+        let mut encoder =
+            device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: None });
         encoder.copy_buffer_to_buffer(buffer, 0, &staging, 0, size);
         queue.submit(Some(encoder.finish()));
         let (sender, receiver) = mpsc::channel();
@@ -1079,7 +1330,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         });
         device.poll(wgpu::Maintain::Wait);
         receiver.recv_timeout(Duration::from_secs(120))??;
-        let v = staging.slice(..).get_mapped_range().as_chunks::<4>().0.iter().map(|b| u32::from_le_bytes(*b)).collect();
+        let v = staging
+            .slice(..)
+            .get_mapped_range()
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .map(|b| u32::from_le_bytes(*b))
+            .collect();
         staging.unmap();
         Ok(v)
     };
@@ -1091,13 +1349,21 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let hashes = read(&hash_buf, hash_total)?;
     let regs = read(&reg_buf, lanes * 4)?;
     let frames = read(&fr_buf, frame_total)?;
-    let wrong_hashes = hashes.iter().zip(&expected_hashes).filter(|(a, b)| a != b).count();
+    let wrong_hashes = hashes
+        .iter()
+        .zip(&expected_hashes)
+        .filter(|(a, b)| a != b)
+        .count();
     let errors = regs.chunks(4).filter(|r| r[3] != 0).count();
     let mut wrong_last = 0usize;
     let mut at = 0usize;
     for (i, info) in infos.iter().enumerate() {
         let n = (info.w * info.h) as usize;
-        wrong_last += frames[at..at + n].iter().zip(&infos[i].last).filter(|(a, b)| a != b).count();
+        wrong_last += frames[at..at + n]
+            .iter()
+            .zip(&infos[i].last)
+            .filter(|(a, b)| a != b)
+            .count();
         at += n;
     }
     println!(
@@ -1110,7 +1376,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 let k = (lane_words[i][7] + f) as usize;
                 hashes[k] != expected_hashes[k]
             });
-            eprintln!("lane {i} brick {} first {} frames {}: regs {:?} first wrong frame {:?}", info.brick, info.first, info.frames, &regs[i * 4..i * 4 + 4], first_bad);
+            eprintln!(
+                "lane {i} brick {} first {} frames {}: regs {:?} first wrong frame {:?}",
+                info.brick,
+                info.first,
+                info.frames,
+                &regs[i * 4..i * 4 + 4],
+                first_bad
+            );
         }
         return Err("GPU decode differs from decode_samples_range".into());
     }
@@ -1121,20 +1394,39 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let bind = bind_for(&counting);
         run(&counting, &bind, o.batch, true);
         let counted = read(&hash_buf, hash_total * 6)?;
-        let wrong = counted[..hash_total as usize].iter().zip(&expected_hashes).filter(|(a, b)| a != b).count();
+        let wrong = counted[..hash_total as usize]
+            .iter()
+            .zip(&expected_hashes)
+            .filter(|(a, b)| a != b)
+            .count();
         if wrong != 0 {
             return Err(format!("counting pass: {wrong} frame hashes differ").into());
         }
         use std::io::Write;
         let mut out = std::io::BufWriter::new(File::create(path)?);
         writeln!(out, "# L lane brick first frames byte_len cpu_seconds")?;
-        writeln!(out, "# F lane frame bits coded_px zero_px copied_px byte_pos")?;
+        writeln!(
+            out,
+            "# F lane frame bits coded_px zero_px copied_px byte_pos"
+        )?;
         for (i, l) in infos.iter().enumerate() {
             let sel = o.select.as_ref().map_or(i, |s| s[i]);
-            writeln!(out, "L {sel} {} {} {} {} {:.6}", l.brick, l.first, l.frames, l.byte_len, l.cpu_seconds)?;
+            writeln!(
+                out,
+                "L {sel} {} {} {} {} {:.6}",
+                l.brick, l.first, l.frames, l.byte_len, l.cpu_seconds
+            )?;
             for f in 0..l.frames {
                 let c = (hash_total + (lane_words[i][7] + f) * 5) as usize;
-                writeln!(out, "F {sel} {f} {} {} {} {} {}", counted[c], counted[c + 1], counted[c + 2], counted[c + 3], counted[c + 4])?;
+                writeln!(
+                    out,
+                    "F {sel} {f} {} {} {} {} {}",
+                    counted[c],
+                    counted[c + 1],
+                    counted[c + 2],
+                    counted[c + 3],
+                    counted[c + 4]
+                )?;
             }
         }
         println!("costs: {path} (counting pass exact)");

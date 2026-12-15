@@ -16,9 +16,9 @@ use vvf_decoder::tiled::TiledDecoder;
 
 fn main() {
     let mut args = std::env::args().skip(1);
-    let input = args
-        .next()
-        .unwrap_or_else(|| "/home/sal/vvf/artifacts/iphone-video-encode-20261202/iphone.vvf".into());
+    let input = args.next().unwrap_or_else(|| {
+        "/home/sal/vvf/artifacts/iphone-video-encode-20261202/iphone.vvf".into()
+    });
     let out = args
         .next()
         .unwrap_or_else(|| "/home/sal/vvf/research/vvfd/vvfd-l-baseline.json".into());
@@ -51,10 +51,7 @@ fn run(input: &Path, out: &Path) -> Result<(), String> {
     }
     let frame_ms = f64::from(num) / f64::from(den) * 1000.0;
     let frames = plan.frame_count;
-    let mut ranges = vec![
-        ("first_frame", 0u32, 1u32),
-        ("first_frame_repeat", 0, 1),
-    ];
+    let mut ranges = vec![("first_frame", 0u32, 1u32), ("first_frame_repeat", 0, 1)];
     if frames >= 16 {
         ranges.push(("startup_window", 0, 8));
         ranges.push(("next_in_same_bricks", 8, 16));
@@ -85,7 +82,10 @@ fn run(input: &Path, out: &Path) -> Result<(), String> {
         let cpu = cpu_ticks().saturating_sub(before);
         let count = end - start;
         if video.frames.len() != count as usize {
-            return Err(format!("decoded {} frames, expected {count}", video.frames.len()));
+            return Err(format!(
+                "decoded {} frames, expected {count}",
+                video.frames.len()
+            ));
         }
         let mut fingerprint = 0u64;
         for frame in &video.frames {
@@ -187,8 +187,14 @@ fn cpu_ticks() -> u64 {
         return 0;
     };
     let mut fields = rest.split_whitespace();
-    let utime: u64 = fields.nth(11).and_then(|value| value.parse().ok()).unwrap_or(0);
-    let stime: u64 = fields.next().and_then(|value| value.parse().ok()).unwrap_or(0);
+    let utime: u64 = fields
+        .nth(11)
+        .and_then(|value| value.parse().ok())
+        .unwrap_or(0);
+    let stime: u64 = fields
+        .next()
+        .and_then(|value| value.parse().ok())
+        .unwrap_or(0);
     utime.saturating_add(stime)
 }
 

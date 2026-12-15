@@ -1,0 +1,116 @@
+[
+  {
+    "window": 0,
+    "coded_bytes": 24796079,
+    "programme_bricks": 0,
+    "mode_counts": {
+      "11": 135
+    },
+    "retained_estimate": 248744879
+  },
+  {
+    "window": 1,
+    "coded_bytes": 23643431,
+    "programme_bricks": 0,
+    "mode_counts": {
+      "11": 135
+    },
+    "retained_estimate": 247592231
+  },
+  {
+    "window": 2,
+    "coded_bytes": 24071075,
+    "programme_bricks": 0,
+    "mode_counts": {
+      "11": 135
+    },
+    "retained_estimate": 248019875
+  },
+  {
+    "window": 3,
+    "coded_bytes": 26435562,
+    "programme_bricks": 0,
+    "mode_counts": {
+      "11": 135
+    },
+    "retained_estimate": 250384362
+  },
+  {
+    "window": 4,
+    "coded_bytes": 40243551,
+    "programme_bricks": 2,
+    "mode_counts": {
+      "11": 133,
+      "0": 2
+    },
+    "retained_estimate": 264192351
+  },
+  {
+    "window": 5,
+    "coded_bytes": 49360233,
+    "programme_bricks": 2,
+    "mode_counts": {
+      "11": 133,
+      "0": 2
+    },
+    "retained_estimate": 273309033
+  },
+  {
+    "window": 6,
+    "coded_bytes": 27362575,
+    "programme_bricks": 1,
+    "mode_counts": {
+      "11": 134,
+      "0": 1
+    },
+    "retained_estimate": 251311375
+  },
+  {
+    "window": 7,
+    "coded_bytes": 29949503,
+    "programme_bricks": 0,
+    "mode_counts": {
+      "11": 135
+    },
+    "retained_estimate": 253898303
+  },
+  {
+    "window": 8,
+    "coded_bytes": 25888040,
+    "programme_bricks": 1,
+    "mode_counts": {
+      "11": 134,
+      "0": 1
+    },
+    "retained_estimate": 249836840
+  },
+  {
+    "window": 9,
+    "coded_bytes": 28755244,
+    "programme_bricks": 0,
+    "mode_counts": {
+      "11": 135
+    },
+    "retained_estimate": 252704044
+  },
+  {
+    "window": 10,
+    "coded_bytes": 28756557,
+    "programme_bricks": 1,
+    "mode_counts": {
+      "11": 134,
+      "0": 1
+    },
+    "retained_estimate": 252705357
+  },
+  {
+    "window": 11,
+    "coded_bytes": 8232395,
+    "programme_bricks": 1,
+    "mode_counts": {
+      "11": 134,
+      "0": 1
+    },
+    "retained_estimate": 232181195
+  }
+]

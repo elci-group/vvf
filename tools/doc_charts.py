@@ -128,6 +128,72 @@ def playback_chart():
     return svg(width, height, "Frames decoded and frames shown over time while playing 30 s of 4K", "".join(out))
 
 
+TELEMETRY = ROOT / "docs/evidence/dmst-p1/transcode/20261211-221315-4k"
+
+
+def tsv(path):
+    lines = path.read_text().splitlines()
+    head = lines[0].split("\t")
+    return [dict(zip(head, line.split("\t"))) for line in lines[1:]]
+
+
+def level_lines(title, subtitle, levels, series, unit, ymax, step, note, ymin=0):
+    """Two series over the --shift-error levels (an ordinal x axis), named at their right ends."""
+    width, height = 640, 340
+    left, right, top, bottom = 56, 150, 66, 62
+    pw, ph = width - left - right, height - top - bottom
+    x = lambda i: left + pw * i / (len(levels) - 1)
+    y = lambda v: top + ph - ph * (v - ymin) / (ymax - ymin)
+    out = [f'<text class="t" x="16" y="26">{esc(title)}</text>', f'<text class="m" x="16" y="45">{esc(subtitle)}</text>']
+    v = ymin
+    while v <= ymax + 1e-9:
+        out.append(f'<line class="g" x1="{left}" y1="{y(v):.1f}" x2="{left + pw}" y2="{y(v):.1f}"/>')
+        out.append(f'<text class="m" x="{left - 8}" y="{y(v) + 4:.1f}" text-anchor="end">{v:g}{unit}</text>')
+        v += step
+    for i, n in enumerate(levels):
+        out.append(f'<text class="m" x="{x(i):.1f}" y="{top + ph + 18}" text-anchor="middle">N={n}</text>')
+    ends = []
+    for cls, name, values in series:
+        pts = [(x(i), y(val)) for i, val in enumerate(values) if val is not None]
+        d = " ".join(f"{'M' if i == 0 else 'L'}{px:.1f},{py:.1f}" for i, (px, py) in enumerate(pts))
+        out.append(f'<path class="{cls}s" d="{d}" fill="none" stroke-width="2" stroke-linejoin="round"/>')
+        for px, py in pts:
+            out.append(f'<circle class="{cls}" cx="{px:.1f}" cy="{py:.1f}" r="4"/>')
+        ends.append([pts[-1][1], name])
+    ends.sort()
+    for i in range(1, len(ends)):  # keep end labels 16 px apart
+        ends[i][0] = max(ends[i][0], ends[i - 1][0] + 16)
+    for py, name in ends:
+        out.append(f'<text class="l" x="{left + pw + 10}" y="{py + 4:.1f}">{esc(name)}</text>')
+    out.append(f'<text class="m" x="16" y="{height - 26}">{esc(note)}</text>')
+    out.append(f'<text class="m" x="16" y="{height - 10}">Source: {TELEMETRY.relative_to(ROOT)}/</text>')
+    return svg(width, height, title, "".join(out))
+
+
+def decode_cost_chart():
+    # decode.tsv: 128-frame 4K clip, progressive decoder, 8 workers, cool start, 3 rotated rounds
+    rows = tsv(TELEMETRY / "decode.tsv")
+    levels = sorted({int(r["level"]) for r in rows})
+    med = lambda n, key: sorted(float(r[key]) for r in rows if int(r["level"]) == n)[1]
+    return level_lines("Decoding 128 frames of 4K at each level: less CPU, not less time",
+                       "Median of 3 cool-start runs, progressive decoder, 8 workers",
+                       levels, [("c1", "CPU time", [med(n, "user_s") for n in levels]),
+                                ("c2", "wall time", [med(n, "wall_s") for n in levels])],
+                       " s", 20, 5, "Wall time rises from 2.5 s to 3.2-3.4 s as CPU time falls by 59%; the cause is not yet known.")
+
+
+def generation_chart():
+    # transcode.tsv: e0 -> eN (direct) against eN -> eN (re-encoded at its own level)
+    rows = tsv(TELEMETRY / "transcode.tsv")
+    levels = [2, 4, 8, 16, 32, 64]
+    psnr = lambda s, t: float(next(r["psnr_vs_source"] for r in rows if r["from"] == str(s) and r["to"] == str(t)))
+    return level_lines("Re-encoding a lossy file at its own level loses quality again",
+                       "128 frames of 4K; PSNR of each result against the original source",
+                       levels, [("c1", "encoded once", [psnr(0, n) for n in levels]),
+                                ("c2", "encoded twice", [psnr(n, n) for n in levels])],
+                       " dB", 55, 5, "Each encode stays within N of its input, so two generations can be up to 2N off.", ymin=20)
+
+
 def pipeline_diagram():
     width, height = 720, 300
     out = ['<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">'
@@ -188,7 +254,8 @@ def main():
     args = parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     for name, draw in (("shift-levels-size.svg", levels_chart), ("lossless-960.svg", lossless_chart),
-                       ("playback-4k30.svg", playback_chart), ("pipeline.svg", pipeline_diagram)):
+                       ("playback-4k30.svg", playback_chart), ("pipeline.svg", pipeline_diagram),
+                       ("shift-decode-cost.svg", decode_cost_chart), ("shift-generations.svg", generation_chart)):
         (OUT / name).write_text(draw(), encoding="utf-8")
         print("wrote", (OUT / name).relative_to(ROOT))
     if args.frames:

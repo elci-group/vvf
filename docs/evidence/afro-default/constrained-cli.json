@@ -1,0 +1,93 @@
+{
+  "generated_utc": "2026-12-14T18:20:56.198165+00:00",
+  "platform": "Linux-6.18.7-76061807-generic-x86_64-with-glibc2.39",
+  "cpu_count": 12,
+  "git_head": "840e67e9fbdf2fe206bd842fd3be419a2be60dd5",
+  "source_sha256_at_run": {
+    "crates/vvf-decoder/src/prepared.rs": "155a4b0ffbfced6c3b5e5411139171c8d46f4282fd165900a0ce0c288a184d45",
+    "crates/vvf-execution/src/afro.rs": "cb3721b922c14d2240dd5436e0597ced3e5efcf9914879fb657523cd9f4ac8f2",
+    "crates/vvf-execution/src/dme.rs": "1ac8bfeedaf00aef687d0a87b52580e3951ad71493a9c595d92b2a1da9c65669",
+    "crates/vvf-decoder/examples/prepared_probe.rs": "bb7ed8d36e33dddce19a423730b9642cd256bc7421dbea18399f72d83a6d243b",
+    "crates/vvf-decoder/src/tiled.rs": "359138b936ff53658d1e4cb35c81d37a138887edfc2d5a51f81fc58204493bcc",
+    "crates/vvf-decoder/src/lib.rs": "b40924d847f0dfdfd2f621635a8a8d890784619a521c6383f7d125ec0e0ce35e",
+    "crates/vvf-container/src/tiled.rs": "a79f691a111570bd729ed8889327ce6d5658dbbb161df18d61a2e7a0241ef20e",
+    "crates/vvf-container/src/coded.rs": "1e4131b607fad101efe41189591a9d6c4b692af5e09bc5847878534df58a7227",
+    "apps/vvf-cli/src/prepared_afro.rs": "b79f6755175273f34d397a1c2e28fd5c4a0434e2cfbefe6833e9a8065f4b1332",
+    "apps/vvf-cli/src/tiled.rs": "ab77b86d6e98bfe96fbf64601f78967a376887a697a5aebad11e1125a768e117",
+    "apps/vvf-cli/src/main.rs": "b29378c065cec0a10107cd5715cc4073bff5639055adea0cd7f0ca00f23ad95e"
+  },
+  "working_diff_sha256": "7aa34af110641bdc129aa00f39692b667cbc53252bef9a927d4ca80519019161",
+  "executable_sha256": "506ae1e24c36aaf329ab76c3e649ec0062f1d70ef7702ff6a13a1ffdfd0a3149",
+  "harness_sha256": "652961503e1fd97c29d7747d48b791a96e589d8847b7ccb6a0fa8b7b7a7e743e",
+  "settings": {
+    "inputs": [
+      "target/ahd/4k-e256.vvf"
+    ],
+    "probe": "target/release/examples/prepared_probe",
+    "cli": "target/release/vvf",
+    "modes": [
+      "adaptive",
+      "progressive"
+    ],
+    "cli_envelope": "64MiB",
+    "cadence_fps": 480,
+    "rounds": 1,
+    "batch": 3,
+    "workers": 4,
+    "limit_bytes": 4294967296,
+    "end": 6,
+    "timeout": 300,
+    "output": "docs/evidence/afro-default/constrained-cli.json"
+  },
+  "scope": "Default AFRO versus explicit progressive or unpaced repeated fixed batches (optional prefix); includes AFRO pacing sleeps.",
+  "inputs": [
+    {
+      "path": "target/ahd/4k-e256.vvf",
+      "sha256": "9016409d6062c706aaa86ca4979b11bf24e52af571f6f01afa9476ca71d487d5",
+      "bytes": 48441734
+    }
+  ],
+  "runs": [
+    {
+      "input": "target/ahd/4k-e256.vvf",
+      "round": 0,
+      "mode": "adaptive",
+      "wall_s": 5.69,
+      "user_s": 4.12,
+      "system_s": 0.07,
+      "max_rss_kib": 30672,
+      "elapsed_s": 5.69754012300109,
+      "rgbv_sha256": "c274d58a8d09af0e8b698e0179c0d42f8bb2dda595da803949e6b4fca8a5af6f",
+      "output_bytes": 149299224,
+      "rgbv_header": {
+        "width": 3840,
+        "height": 2160,
+        "num": 1,
+        "den": 24,
+        "frames": 6
+      },
+      "diagnostics": "afro_frames=6 requests=6 initial_fps=24 final_fps=1 increases=0 decreases=1 preparation=adaptive prepared_sessions=0 releases=0 capacity_fallbacks=0 serial_frames=6\ndme target=67108864 target_min=67108864 target_max=67108864 ledger_peak=1048576 outstanding_end=0 uncertainty_peak=26492928 baseline_rss=3870720 rss_peak=31412224 leases=1 optional_admitted=0 optional_denied=0 mandatory=1 mandatory_over=0 debt_end=0 debt_peak=0 debt_episodes=0 debt_longest_ms=0 pressure=green pressure_changes=g1/a0/r0/c0 calibration=1.50 calibration_samples=0 peak_output=1048576"
+    },
+    {
+      "input": "target/ahd/4k-e256.vvf",
+      "round": 0,
+      "mode": "progressive",
+      "wall_s": 0.72,
+      "user_s": 1.41,
+      "system_s": 0.2,
+      "max_rss_kib": 289200,
+      "elapsed_s": 0.7241086170033668,
+      "rgbv_sha256": "c274d58a8d09af0e8b698e0179c0d42f8bb2dda595da803949e6b4fca8a5af6f",
+      "output_bytes": 149299224,
+      "rgbv_header": {
+        "width": 3840,
+        "height": 2160,
+        "num": 1,
+        "den": 24,
+        "frames": 6
+      },
+      "diagnostics": ""
+    }
+  ],
+  "all_outputs_equal_per_input": true
+}

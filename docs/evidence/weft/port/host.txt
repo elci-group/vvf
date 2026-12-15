@@ -1,0 +1,7 @@
+date_utc=2026-12-10T16:15:45Z binary=/home/sal/vvf/target/weft-port/release/vvf 3018f2c2db7802ee
+4b04bcc106509b945bdb2c4651de2371f16efcb3
+ M crates/vvf-decoder/src/lib.rs
+ M crates/vvf-decoder/src/tiled.rs
+?? crates/vvf-decoder/src/carry.rs
+?? crates/vvf-decoder/src/profile.rs
+ 16:15:45 up  3:10,  1 user,  load average: 4.98, 4.08, 3.77

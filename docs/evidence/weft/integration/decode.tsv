@@ -1,0 +1,40 @@
+file	mode	decoder	run	start_C	load	others	wall_s	user_s	maxrss_kib	result
+4k-today	W8	before	1	62	4.31	none	30.90	212.20	1938984	sha=921f3bf2750765c8
+4k-today	W8	after	1	64	2.69	prepared_probe,	25.18	167.13	1836140	sha=921f3bf2750765c8
+4k-today	W8	per-pixel	1	60	2.08	none	33.86	237.32	1787728	sha=921f3bf2750765c8
+4k-today	W8	after	2	58	2.51	chrome,	23.68	151.05	1830332	sha=921f3bf2750765c8
+4k-today	W8	per-pixel	2	58	2.17	chrome,	26.80	182.25	1786968	sha=921f3bf2750765c8
+4k-today	W8	before	2	56	2.84	none	23.25	152.64	1934760	sha=921f3bf2750765c8
+4k-today	W8	per-pixel	3	68	11.32	lma27-7c7c1849e,chrome,	52.80	262.63	1789448	sha=921f3bf2750765c8
+4k-today	W8	before	3	59	3.30	none	30.36	198.12	1939540	sha=921f3bf2750765c8
+4k-today	W8	after	3	70	10.54	none	44.91	287.66	1812288	sha=921f3bf2750765c8
+4k-today	P8	before	1	71	6.31	chrome,	40.06	275.13	2383684	pacer frames=128/128 first=4.651 total=39.957 startup_for_24=34.665 late_24_at_1s=124 startup_for_30=35.724 late_30_at_1s=124 worst_30frame_fps=2.4 mean_fps=3.6
+4k-today	P8	after	1	59	3.54	none	21.64	162.56	2402692	pacer frames=128/128 first=2.925 total=21.543 startup_for_24=16.251 late_24_at_1s=104 startup_for_30=17.310 late_30_at_1s=107 worst_30frame_fps=4.4 mean_fps=6.8
+4k-today	P8	per-pixel	1	58	2.02	none	25.07	191.63	2021396	pacer frames=128/128 first=2.984 total=25.010 startup_for_24=19.718 late_24_at_1s=112 startup_for_30=20.777 late_30_at_1s=114 worst_30frame_fps=3.5 mean_fps=5.8
+4k-today	P8	after	2	59	1.73	none	18.69	143.39	2359452	pacer frames=128/128 first=2.945 total=18.594 startup_for_24=13.302 late_24_at_1s=103 startup_for_30=14.360 late_30_at_1s=106 worst_30frame_fps=5.2 mean_fps=8.1
+4k-today	P8	per-pixel	2	58	1.53	none	25.35	194.63	1992724	pacer frames=128/128 first=2.806 total=25.302 startup_for_24=20.010 late_24_at_1s=112 startup_for_30=21.068 late_30_at_1s=113 worst_30frame_fps=3.5 mean_fps=5.6
+4k-today	P8	before	2	59	1.90	none	26.51	201.55	2396432	pacer frames=128/128 first=2.925 total=26.428 startup_for_24=21.140 late_24_at_1s=114 startup_for_30=22.195 late_30_at_1s=116 worst_30frame_fps=3.4 mean_fps=5.4
+4k-today	P8	per-pixel	3	58	2.24	none	26.23	200.08	2000752	pacer frames=128/128 first=3.028 total=26.185 startup_for_24=20.894 late_24_at_1s=112 startup_for_30=21.952 late_30_at_1s=115 worst_30frame_fps=3.2 mean_fps=5.5
+4k-today	P8	before	3	59	2.12	none	26.28	199.42	2317652	pacer frames=128/128 first=2.939 total=26.195 startup_for_24=20.903 late_24_at_1s=115 startup_for_30=21.962 late_30_at_1s=115 worst_30frame_fps=3.2 mean_fps=5.5
+4k-today	P8	after	3	81	2.59	vvf,	26.29	195.12	2447136	pacer frames=128/128 first=2.940 total=26.208 startup_for_24=20.916 late_24_at_1s=104 startup_for_30=21.974 late_30_at_1s=108 worst_30frame_fps=3.2 mean_fps=5.5
+4k-today	W1	before	1	80	3.51	vvf,	92.61	87.14	1608148	sha=921f3bf2750765c8
+4k-today	W1	after	1	64	2.85	none	99.38	93.47	1597128	sha=921f3bf2750765c8
+4k-today	W1	per-pixel	1	59	4.10	none	94.41	89.51	1588604	sha=921f3bf2750765c8
+4k-today	W1	after	2	59	2.95	chrome,	93.79	85.21	1597640	sha=921f3bf2750765c8
+4k-today	W1	per-pixel	2	62	3.99	none	91.49	86.09	1588064	sha=921f3bf2750765c8
+4k-today	W1	before	2	56	1.47	none	85.37	81.19	1607828	sha=921f3bf2750765c8
+4k-today	W1	per-pixel	3	60	2.50	chrome,	105.83	100.42	1588048	sha=921f3bf2750765c8
+4k-today	W1	before	3	59	3.40	none	79.58	75.60	1606824	sha=921f3bf2750765c8
+4k-today	W1	after	3	54	2.80	none	80.58	77.02	1597536	sha=921f3bf2750765c8
+4k30-today	W8	before	1	59	2.76	none	153.29	1014.05	1950824	sha=60e02026d96e893e
+4k30-today	W8	after	1	61	2.24	none	145.53	963.73	1849912	sha=60e02026d96e893e
+4k30-today	W8	per-pixel	1	58	4.60	none	175.78	1198.68	1791116	sha=60e02026d96e893e
+4k30-today	W8	after	2	64	3.99	none	262.28	1245.45	1848920	sha=60e02026d96e893e
+4k30-today	W8	per-pixel	2	61	6.86	chrome,	180.68	1231.49	1797324	sha=60e02026d96e893e
+4k30-today	W8	before	2	66	2.75	none	252.54	1614.47	1950204	sha=60e02026d96e893e
+4k30-today	P8	before	1	59	3.21	none	544.83	1703.45	3358648	pacer frames=720/720 first=3.130 total=476.109 startup_for_24=446.171 late_24_at_1s=709 startup_for_30=452.154 late_30_at_1s=711 worst_30frame_fps=0.1 mean_fps=1.5
+4k30-today	P8	after	1	61	3.82	none	128.99	990.06	3552788	pacer frames=720/720 first=2.961 total=128.937 startup_for_24=99.012 late_24_at_1s=697 startup_for_30=104.987 late_30_at_1s=700 worst_30frame_fps=2.9 mean_fps=5.7
+4k30-today	P8	per-pixel	1	60	2.16	none	166.04	1282.22	2978404	pacer frames=720/720 first=2.892 total=165.995 startup_for_24=136.036 late_24_at_1s=703 startup_for_30=142.028 late_30_at_1s=706 worst_30frame_fps=2.5 mean_fps=4.4
+4k30-today	P8	after	2	59	2.49	none	131.97	1014.01	3539160	pacer frames=720/720 first=3.009 total=131.897 startup_for_24=101.959 late_24_at_1s=695 startup_for_30=107.942 late_30_at_1s=698 worst_30frame_fps=3.0 mean_fps=5.6
+4k30-today	P8	per-pixel	2	62	3.16	none	166.70	1279.14	2978888	pacer frames=720/720 first=2.868 total=166.668 startup_for_24=136.715 late_24_at_1s=704 startup_for_30=142.702 late_30_at_1s=707 worst_30frame_fps=2.1 mean_fps=4.4
+4k30-today	P8	before	2	63	3.60	none	180.23	1343.93	3373664	pacer frames=720/720 first=2.911 total=180.184 startup_for_24=150.243 late_24_at_1s=707 startup_for_30=156.222 late_30_at_1s=708 worst_30frame_fps=2.1 mean_fps=4.1

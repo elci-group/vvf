@@ -1,0 +1,24 @@
+{
+  "base": "http://127.0.0.1:8769/",
+  "comparison_states": 54,
+  "horizontal_overflow": {
+    "1440": false,
+    "768": false,
+    "390": false,
+    "320": false
+  },
+  "javascript_errors": [],
+  "failed_http_responses": [],
+  "wipe": true,
+  "marker_toggle": true,
+  "fragment_reload": true,
+  "gallery": true,
+  "keyboard_slider": true,
+  "canonical_identity_labels": true,
+  "screenshots": [
+    "desktop.png",
+    "mobile.png",
+    "cliff.png",
+    "wipe.png"
+  ]
+}

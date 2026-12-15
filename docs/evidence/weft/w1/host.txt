@@ -1,0 +1,17 @@
+date_utc=2026-12-10T15:02:53Z
+weft_tree=fe6a86a3b1bfe7fd
+source=/home/sal/vvf
+head=4b04bcc106509b945bdb2c4651de2371f16efcb3
+dirty_files=8
+snapshot_utc=2026-12-10T01:33:00Z
+tree_sha256=c29828dea2208bb75d40f92a3af2b312a09b056255557ce504aad36f65705c07
+rustc 1.99.0 (b940084d7 2026-09-28)
+profile=release (opt-level 3, debug=1, no LTO, default target-cpu)
+cpu= Intel(R) Core(TM) 5 120U pinned_to=2
+Linux 6.18.7-76061807-generic
+ 15:02:53 up  1:57,  1 user,  load average: 0.82, 1.37, 2.43
+input 4k-block 51190131 67b6d42bc59ccdcb(first16MiB)
+input 4k-today 57021128 c4a317478e0e3b75(first16MiB)
+input iphone-block 121693201 4e13984e0ed792df(first16MiB)
+input 4k30-block 355519371 5e078caef0d7f2d9(first16MiB)
+input 4k30-today 382178233 778fbc56d1f0b7f6(first16MiB)

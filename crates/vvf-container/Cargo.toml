@@ -11,6 +11,16 @@ default = []
 microprofile = []
 # Base-layer byte cost probe (`coded::layered`, VVF-LD-001 LD-2), research only.
 layered = []
+# Retained exact segment continuations (VVF-ACR-001 research only).
+acr-research = []
+
+[[example]]
+name = "acr_resume_probe"
+required-features = ["acr-research"]
+
+[[example]]
+name = "acr_delivery_probe"
+required-features = ["acr-research"]
 
 [dependencies]
 vvf-core = { workspace = true }

@@ -1,0 +1,8 @@
+{
+  "command": "cargo test --locked --workspace",
+  "exit_code": 0,
+  "test_groups": 112,
+  "passed": 830,
+  "failed": 0,
+  "ignored": 1
+}

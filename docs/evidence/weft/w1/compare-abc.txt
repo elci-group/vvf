@@ -1,0 +1,48 @@
+file 4k-block.vvf: 8 field-only programme bricks (0 with scene transforms skipped), 1 interleaved runs, medians summed
+  parse (shared by all paths)      1.5795 s
+  A  VVF decoder                   0.5777 s
+  B  WEFT-REF                      0.8473 s   A/B 0.68x
+  C  WEFT-CPU, fused compile       0.1774 s   A/C 3.26x  (compile 0.1021 s = 57.5% of C, execute 0.0695 s); 383547 actions
+  C' WEFT-CPU, pass pipeline       0.5627 s   A/C' 1.03x (compile 0.5044 s = 89.6% of C', execute 0.0538 s)
+  rwus: lifted 1665290 (gates 1665290), optimised 308179, actions 308179
+    pass canonicalise     rwus after    1665290  0.0060 s
+    pass split-piecewise  rwus after    1665290  0.0346 s
+    pass merge-spans      rwus after    1665290  0.1122 s
+    pass merge-rows       rwus after     487348  0.1396 s
+    pass merge-rects      rwus after     308179  0.0669 s
+  C' pixel writes 17041129 (50.8% of pixel-ticks), C' dispatches 2629736
+  dispatch: A per-pixel gate evaluations 33554432, B active-RWU dispatches 33554432, C 4039471 (incl. 504 frame carries)
+  memory: largest scene 19930332 B, largest fused plan 10462526 B, largest pipeline plan 10460283 B, peak live ramp state 58032 B
+  equality: every brick exact (A = B = C)
+file 4k-today.vvf: 179 field-only programme bricks (0 with scene transforms skipped), 1 interleaved runs, medians summed
+  parse (shared by all paths)     20.9754 s
+  A  VVF decoder                  12.8122 s
+  B  WEFT-REF                     19.5447 s   A/B 0.66x
+  C  WEFT-CPU, fused compile       3.7717 s   A/C 3.40x  (compile 2.3503 s = 62.3% of C, execute 1.2606 s); 8855907 actions
+  C' WEFT-CPU, pass pipeline      14.3472 s   A/C' 0.89x (compile 13.3037 s = 92.7% of C', execute 0.9215 s)
+  rwus: lifted 42850416 (gates 42850416), optimised 7238388, actions 7238388
+    pass canonicalise     rwus after   42850416  0.1681 s
+    pass split-piecewise  rwus after   42850416  0.5690 s
+    pass merge-spans      rwus after   42850416  3.2929 s
+    pass merge-rows       rwus after   11134069  4.0022 s
+    pass merge-rects      rwus after    7238388  1.6470 s
+  C' pixel writes 201064994 (28.2% of pixel-ticks), C' dispatches 37579160
+  dispatch: A per-pixel gate evaluations 713031680, B active-RWU dispatches 713031680, C 57027984 (incl. 11277 frame carries)
+  memory: largest scene 25971621 B, largest fused plan 11511916 B, largest pipeline plan 11502601 B, peak live ramp state 451536 B
+  equality: every brick exact (A = B = C)
+file iphone-block.vvf: 27 field-only programme bricks (0 with scene transforms skipped), 1 interleaved runs, medians summed
+  parse (shared by all paths)      8.9785 s
+  A  VVF decoder                   1.4398 s
+  B  WEFT-REF                      1.6185 s   A/B 0.89x
+  C  WEFT-CPU, fused compile       0.2908 s   A/C 4.95x  (compile 0.1738 s = 59.8% of C, execute 0.1134 s); 189461 actions
+  C' WEFT-CPU, pass pipeline       0.6521 s   A/C' 2.21x (compile 0.5458 s = 83.7% of C', execute 0.1020 s)
+  rwus: lifted 1623279 (gates 1623279), optimised 175130, actions 175130
+    pass canonicalise     rwus after    1623279  0.0032 s
+    pass split-piecewise  rwus after    1623279  0.0180 s
+    pass merge-spans      rwus after    1623279  0.1117 s
+    pass merge-rows       rwus after     194811  0.1600 s
+    pass merge-rects      rwus after     175130  0.0328 s
+  C' pixel writes 94768514 (99.6% of pixel-ticks), C' dispatches 5381872
+  dispatch: A per-pixel gate evaluations 95158272, B active-RWU dispatches 95158272, C 5991823 (incl. 1701 frame carries)
+  memory: largest scene 17878524 B, largest fused plan 12576196 B, largest pipeline plan 12576178 B, peak live ramp state 11112 B
+  equality: every brick exact (A = B = C)

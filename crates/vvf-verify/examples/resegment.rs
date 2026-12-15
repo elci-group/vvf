@@ -126,7 +126,14 @@ fn clip(gate: &Gate, lo: u32, hi: u32, stats: &Stats) -> Result<Option<Gate>, Er
                 .collect::<Result<Vec<_>, _>>()?;
             stats.refits.fetch_add(1, Ordering::Relaxed);
             let reference = values[0];
-            (if values.len() == 1 { GateKind::Constant } else { refit(&values) }, reference)
+            (
+                if values.len() == 1 {
+                    GateKind::Constant
+                } else {
+                    refit(&values)
+                },
+                reference,
+            )
         }
     };
     Ok(Some(Gate {
@@ -181,13 +188,22 @@ fn convert(
                     if let Some(prime) = &last {
                         let refs: Vec<&[Rgb]> = frames.iter().map(Vec::as_slice).collect();
                         primed += encode_primed_payload(
-                            prime, &refs, w, h, index.timebase_num, index.timebase_den, &limits,
+                            prime,
+                            &refs,
+                            w,
+                            h,
+                            index.timebase_num,
+                            index.timebase_den,
+                            &limits,
                         )?
                         .len() as u64;
                     }
                 }
                 last = frames.last().cloned();
-                out.push(encode_samples(&video(w, h, index, std::mem::take(&mut frames)), &limits)?);
+                out.push(encode_samples(
+                    &video(w, h, index, std::mem::take(&mut frames)),
+                    &limits,
+                )?);
                 cut += 1;
             }
             Ok(())
@@ -213,7 +229,10 @@ fn convert(
         let mut out = Vec::new();
         for &(lo, hi) in cuts {
             let decoded = decoder.decode_sequence(lo, hi)?;
-            out.push(encode_samples(&video(w, h, index, decoded.frames), &limits)?);
+            out.push(encode_samples(
+                &video(w, h, index, decoded.frames),
+                &limits,
+            )?);
         }
         add(&stats.secs_other, t);
         if let Some(rows) = attr {
@@ -228,7 +247,9 @@ fn convert(
     }
     stats.programme_bricks.fetch_add(1, Ordering::Relaxed);
     let field = &scene.field;
-    stats.gates_in.fetch_add(field.pixels.iter().map(Vec::len).sum(), Ordering::Relaxed);
+    stats
+        .gates_in
+        .fetch_add(field.pixels.iter().map(Vec::len).sum(), Ordering::Relaxed);
     let decoder = if reselect {
         Some(Decoder::new_scene(scene.clone(), limits)?)
     } else {
@@ -449,8 +470,8 @@ fn main() {
     )
     .expect("new plan");
     let out = BufWriter::new(File::create(output).expect("create"));
-    let mut writer =
-        TiledWriter::new(out, new, index.timebase_num, index.timebase_den, &limits).expect("writer");
+    let mut writer = TiledWriter::new(out, new, index.timebase_num, index.timebase_den, &limits)
+        .expect("writer");
     let stats = Stats::default();
     let tiles = old.tile_count();
     let mut read_s = 0.0;
@@ -472,8 +493,16 @@ fn main() {
         read_s += t.elapsed().as_secs_f64();
         let converted = parallel(n, tiles, |tile| {
             let brick = window as usize * tiles + tile;
-            convert(&bytes[tile], &index, brick, &cuts, reselect, &stats, attribute.as_ref().map(|_| &rows))
-                .expect("convert")
+            convert(
+                &bytes[tile],
+                &index,
+                brick,
+                &cuts,
+                reselect,
+                &stats,
+                attribute.as_ref().map(|_| &rows),
+            )
+            .expect("convert")
         });
         for cut in 0..cuts.len() {
             for bricks in &converted {

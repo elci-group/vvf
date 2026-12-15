@@ -21,7 +21,9 @@ use vvf_decoder::Decoder;
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
-    let path = args.get(1).expect("usage: ld2_probe FILE.vvf [STRIDE] [FACTORS]");
+    let path = args
+        .get(1)
+        .expect("usage: ld2_probe FILE.vvf [STRIDE] [FACTORS]");
     let stride: usize = args.get(2).map_or(1, |s| s.parse().expect("stride"));
     let factors: Vec<usize> = args.get(3).map_or(vec![2, 4], |f| {
         f.split(',').map(|n| n.parse().expect("factor")).collect()
@@ -100,6 +102,9 @@ fn main() {
             .unwrap();
         }
         out.flush().unwrap();
-        eprintln!("brick {brick} done at {:.1} s", started.elapsed().as_secs_f64());
+        eprintln!(
+            "brick {brick} done at {:.1} s",
+            started.elapsed().as_secs_f64()
+        );
     }
 }

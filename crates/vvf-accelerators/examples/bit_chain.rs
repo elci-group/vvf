@@ -128,7 +128,13 @@ fn reference(stream: &[u8], bits: u32, mem: bool) -> [u32; 4] {
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let (mut prob, mut decide, mut lanes, mut bits, mut repeats) = (String::from("reg"), String::from("branch"), 1u32, 1_000_000u32, 3u32);
+    let (mut prob, mut decide, mut lanes, mut bits, mut repeats) = (
+        String::from("reg"),
+        String::from("branch"),
+        1u32,
+        1_000_000u32,
+        3u32,
+    );
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
         let mut value = || args.next().ok_or(format!("{a} needs a value"));
@@ -162,9 +168,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             (seed >> 32) as u8
         })
         .collect();
-    let expected: Vec<[u32; 4]> = (0..lanes as usize).map(|l| reference(&stream[l * stride..(l + 1) * stride], bits, mem)).collect();
+    let expected: Vec<[u32; 4]> = (0..lanes as usize)
+        .map(|l| reference(&stream[l * stride..(l + 1) * stride], bits, mem))
+        .collect();
 
-    let instance = wgpu::Instance::new(wgpu::InstanceDescriptor { backends: wgpu::Backends::VULKAN, ..Default::default() });
+    let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
+        backends: wgpu::Backends::VULKAN,
+        ..Default::default()
+    });
     let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
         power_preference: wgpu::PowerPreference::HighPerformance,
         compatible_surface: None,
@@ -184,19 +195,43 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         },
         None,
     ))?;
-    let source = SHADER.replace("PROBMEM", if mem { "true" } else { "false" }).replace("DECIDESEL", if sel { "true" } else { "false" });
+    let source = SHADER
+        .replace("PROBMEM", if mem { "true" } else { "false" })
+        .replace("DECIDESEL", if sel { "true" } else { "false" });
     device.push_error_scope(wgpu::ErrorFilter::Validation);
-    let module = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: None, source: wgpu::ShaderSource::Wgsl(source.into()) });
-    let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor { label: None, layout: None, module: &module, entry_point: "chain" });
+    let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+        label: None,
+        source: wgpu::ShaderSource::Wgsl(source.into()),
+    });
+    let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+        label: None,
+        layout: None,
+        module: &module,
+        entry_point: "chain",
+    });
     if let Some(e) = pollster::block_on(device.pop_error_scope()) {
         return Err(format!("shader: {e}").into());
     }
-    let usage = wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC | wgpu::BufferUsages::COPY_DST;
+    let usage =
+        wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC | wgpu::BufferUsages::COPY_DST;
     let words = |v: &[u32]| -> Vec<u8> { v.iter().flat_map(|x| x.to_le_bytes()).collect() };
-    let byte_buf = device.create_buffer_init(&wgpu::util::BufferInitDescriptor { label: None, contents: &stream, usage });
+    let byte_buf = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+        label: None,
+        contents: &stream,
+        usage,
+    });
     let init_probs = vec![16384u32; 64 * lanes as usize];
-    let prob_buf = device.create_buffer_init(&wgpu::util::BufferInitDescriptor { label: None, contents: &words(&init_probs), usage });
-    let out_buf = device.create_buffer(&wgpu::BufferDescriptor { label: None, size: u64::from(lanes) * 16, usage, mapped_at_creation: false });
+    let prob_buf = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+        label: None,
+        contents: &words(&init_probs),
+        usage,
+    });
+    let out_buf = device.create_buffer(&wgpu::BufferDescriptor {
+        label: None,
+        size: u64::from(lanes) * 16,
+        usage,
+        mapped_at_creation: false,
+    });
     let params = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
         label: None,
         contents: &words(&[lanes, bits, stride as u32, 0]),
@@ -206,19 +241,35 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         label: None,
         layout: &pipeline.get_bind_group_layout(0),
         entries: &[
-            wgpu::BindGroupEntry { binding: 0, resource: params.as_entire_binding() },
-            wgpu::BindGroupEntry { binding: 1, resource: byte_buf.as_entire_binding() },
-            wgpu::BindGroupEntry { binding: 2, resource: prob_buf.as_entire_binding() },
-            wgpu::BindGroupEntry { binding: 3, resource: out_buf.as_entire_binding() },
+            wgpu::BindGroupEntry {
+                binding: 0,
+                resource: params.as_entire_binding(),
+            },
+            wgpu::BindGroupEntry {
+                binding: 1,
+                resource: byte_buf.as_entire_binding(),
+            },
+            wgpu::BindGroupEntry {
+                binding: 2,
+                resource: prob_buf.as_entire_binding(),
+            },
+            wgpu::BindGroupEntry {
+                binding: 3,
+                resource: out_buf.as_entire_binding(),
+            },
         ],
     });
     let mut walls = Vec::new();
     for r in 0..=repeats {
         queue.write_buffer(&prob_buf, 0, &words(&init_probs));
         let t = Instant::now();
-        let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: None });
+        let mut encoder =
+            device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: None });
         {
-            let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor { label: None, timestamp_writes: None });
+            let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
+                label: None,
+                timestamp_writes: None,
+            });
             pass.set_pipeline(&pipeline);
             pass.set_bind_group(0, &bind, &[]);
             pass.dispatch_workgroups(lanes, 1, 1);
@@ -235,7 +286,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
         mapped_at_creation: false,
     });
-    let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: None });
+    let mut encoder =
+        device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: None });
     encoder.copy_buffer_to_buffer(&out_buf, 0, &staging, 0, u64::from(lanes) * 16);
     queue.submit(Some(encoder.finish()));
     let (sender, receiver) = mpsc::channel();
@@ -244,8 +296,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     });
     device.poll(wgpu::Maintain::Wait);
     receiver.recv_timeout(Duration::from_secs(60))??;
-    let got: Vec<u32> = staging.slice(..).get_mapped_range().as_chunks::<4>().0.iter().map(|b| u32::from_le_bytes(*b)).collect();
-    let wrong = (0..lanes as usize).filter(|&l| got[l * 4..l * 4 + 4] != expected[l]).count();
+    let got: Vec<u32> = staging
+        .slice(..)
+        .get_mapped_range()
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .map(|b| u32::from_le_bytes(*b))
+        .collect();
+    let wrong = (0..lanes as usize)
+        .filter(|&l| got[l * 4..l * 4 + 4] != expected[l])
+        .count();
     walls.sort_by(f64::total_cmp);
     let wall = walls[walls.len() / 2];
     println!(

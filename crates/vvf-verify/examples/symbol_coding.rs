@@ -55,7 +55,13 @@ struct BinEnc {
 }
 impl BinEnc {
     fn new() -> Self {
-        Self { low: 0, range: u32::MAX, cache: 0, pending: 1, out: Vec::new() }
+        Self {
+            low: 0,
+            range: u32::MAX,
+            cache: 0,
+            pending: 1,
+            out: Vec::new(),
+        }
     }
     #[inline]
     fn bit(&mut self, p: &mut u16, bit: bool) {
@@ -105,7 +111,12 @@ struct BinDec<'a> {
 }
 impl<'a> BinDec<'a> {
     fn new(input: &'a [u8]) -> Self {
-        let mut d = Self { code: 0, range: u32::MAX, input, at: 1 };
+        let mut d = Self {
+            code: 0,
+            range: u32::MAX,
+            input,
+            at: 1,
+        };
         for _ in 0..4 {
             d.code = (d.code << 8) | u32::from(d.next());
         }
@@ -169,7 +180,10 @@ impl Freq {
         for i in 0..16 {
             f[i] = 1 + (w[i] / sum * 1024.0) as u32;
         }
-        Self { f, total: f.iter().sum() }
+        Self {
+            f,
+            total: f.iter().sum(),
+        }
     }
     #[inline]
     fn update(&mut self, s: usize) {
@@ -273,7 +287,12 @@ fn tables(ctxs: &[u8], syms: &[u8]) -> Tables {
         }
         cum[c][256] = acc as u16;
     }
-    Tables { freq, cum, slot, table_bits }
+    Tables {
+        freq,
+        cum,
+        slot,
+        table_bits,
+    }
 }
 fn rans_enc(t: &Tables, ctxs: &[u8], syms: &[u8]) -> Vec<u8> {
     let mut out = Vec::new();
@@ -362,7 +381,12 @@ fn main() {
         })
         .collect();
     let step = (samples.len() / max_bricks.max(1)).max(1);
-    let chosen: Vec<usize> = samples.iter().copied().step_by(step).take(max_bricks).collect();
+    let chosen: Vec<usize> = samples
+        .iter()
+        .copied()
+        .step_by(step)
+        .take(max_bricks)
+        .collect();
     // Presets: leaf weights per context, for nibble seeding.
     let presets = colour_priors(2);
     let leaf = |c: usize| -> Vec<f64> {
@@ -396,7 +420,13 @@ fn main() {
             lo_seed.push(Freq::from_weights(&l));
         }
     }
-    let names = ["V0 binary", "V1 zflag", "V2 nibble", "V3 rans", "V4 zf+rans"];
+    let names = [
+        "V0 binary",
+        "V1 zflag",
+        "V2 nibble",
+        "V3 rans",
+        "V4 zf+rans",
+    ];
     let steps_name = ["24/px", "1+24·nz", "6/px", "3/px", "1+3·nz"];
     let mut rows = [Row::default(); 5];
     let (mut pixels, mut nonzero, mut stored, mut symbols_total) = (0u64, 0u64, 0u64, 0u64);
@@ -490,7 +520,11 @@ fn main() {
                 let z = d.bit(&mut fp[ctxs[3 * p] as usize * 2 + prev]);
                 prev = usize::from(z);
                 for i in 3 * p..3 * p + 3 {
-                    out[i] = if z { 0 } else { tree_dec(&mut d, &mut probs, ctxs[i] as usize) };
+                    out[i] = if z {
+                        0
+                    } else {
+                        tree_dec(&mut d, &mut probs, ctxs[i] as usize)
+                    };
                 }
             }
         });
@@ -499,7 +533,9 @@ fn main() {
         rows[1].secs += secs;
         // V2
         let (mut hi, mut lo) = (hi_seed.clone(), lo_seed.clone());
-        let mut e = MsEnc { inner: BinEnc::new() };
+        let mut e = MsEnc {
+            inner: BinEnc::new(),
+        };
         for i in 0..n {
             let (c, s) = (ctxs[i] as usize, syms[i] as usize);
             e.put(&mut hi[c], s >> 4);
@@ -508,7 +544,9 @@ fn main() {
         let v2 = e.inner.finish();
         let (secs, _) = best(rounds, || {
             let (mut hi, mut lo) = (hi_seed.clone(), lo_seed.clone());
-            let mut d = MsDec { inner: BinDec::new(&v2) };
+            let mut d = MsDec {
+                inner: BinDec::new(&v2),
+            };
             for i in 0..n {
                 let c = ctxs[i] as usize;
                 let h = d.get(&mut hi[c]);
@@ -561,7 +599,12 @@ fn main() {
         check(&out, "V4");
         rows[4].bytes += (v4f.len() + v4s.len()) as u64 + t4.table_bits.div_ceil(8);
         rows[4].secs += secs;
-        eprintln!("brick {brick}: {} px, v0 {} B, stored {} B", px, v0.len(), bytes.len());
+        eprintln!(
+            "brick {brick}: {} px, v0 {} B, stored {} B",
+            px,
+            v0.len(),
+            bytes.len()
+        );
     }
     println!(
         "file={path} bricks={} pixels={pixels} symbols={symbols_total} nonzero_pixels={:.2}% stored_bytes={stored}",
@@ -570,7 +613,10 @@ fn main() {
     );
     let full = 1e9 * full_secs / pixels as f64;
     let v0 = 1e9 * rows[0].secs / pixels as f64;
-    println!("real decoder: {full:.2} ns/px; V0 colour stream {v0:.2} ns/px = {:.1}% of it", 100.0 * v0 / full);
+    println!(
+        "real decoder: {full:.2} ns/px; V0 colour stream {v0:.2} ns/px = {:.1}% of it",
+        100.0 * v0 / full
+    );
     println!("variant\tsteps\tbytes\tsize_vs_v0\tbits_per_px\tcolour_ns_per_px\tcolour_speedup\tprojected_brick_ns_per_px\tprojected_brick_speedup");
     for (i, r) in rows.iter().enumerate() {
         let ns = 1e9 * r.secs / pixels as f64;

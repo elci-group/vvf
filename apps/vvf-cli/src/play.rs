@@ -68,16 +68,18 @@ const USER_HZ: f64 = 100.0;
 
 /// `--start`/`--end` TIME: seconds (`12.5`), `MM:SS(.frac)`,
 /// `HH:MM:SS(.frac)`, or a frame index (`300f`).
-pub(crate) const USAGE: &str = "vvf play input.vvf [--workers 1..64 (tiled)] [--window-frames N (tiled)] [--max-output-bytes N] [--start TIME] [--end TIME] [--no-progressive (tiled)] [--buffer-bytes N | --no-buffer] [--memory-envelope 64MiB..64GiB|dynamic [--host-reserve SIZE]] [--full-resolution] [--fullscreen] [--overlay] [--player PATH (default ffplay)]";
+pub(crate) const USAGE: &str = "vvf play input.vvf [--workers 1..64 (tiled)] [--window-frames N (tiled)] [--max-output-bytes N] [--start TIME] [--end TIME] [--no-progressive (tiled)] [--no-afro] [--buffer-bytes N | --no-buffer] [--memory-envelope 64MiB..64GiB|dynamic [--host-reserve SIZE]] [--decode-n 0..64] [--full-resolution] [--fullscreen] [--overlay] [--player PATH (default ffplay)]";
 
 pub(crate) fn run(path: &str, args: &[String], limits: &Limits) -> Result<(), Error> {
     validate_options(
         args,
         &[
             ("--workers", true),
+            ("--decode-n", true),
             ("--window-frames", true),
             ("--max-output-bytes", true),
             ("--no-progressive", false),
+            ("--no-afro", false),
             ("--start", true),
             ("--end", true),
             ("--buffer-bytes", true),
@@ -90,27 +92,35 @@ pub(crate) fn run(path: &str, args: &[String], limits: &Limits) -> Result<(), Er
             ("--host-reserve", true),
         ],
     )?;
+    let control = super::decode_n_option(args)?;
     let no_buffer = args.iter().any(|a| a == "--no-buffer");
     // VVF-DME-001: one envelope policy for the decoder (forwarded) and the
     // buffer (its frames lease from an envelope in this process).
     let envelope = tiled::envelope_settings(args)?.map(|settings| settings.policy);
     if envelope.is_some() && no_buffer {
-        return Err(Error::Invalid("--memory-envelope sizes the buffer; it excludes --no-buffer"));
+        return Err(Error::Invalid(
+            "--memory-envelope sizes the buffer; it excludes --no-buffer",
+        ));
     }
     let buffer_bytes = positive_limit(args, "--buffer-bytes", "--buffer-bytes must be positive")?;
     if no_buffer && buffer_bytes.is_some() {
-        return Err(Error::Invalid("--buffer-bytes and --no-buffer exclude each other"));
+        return Err(Error::Invalid(
+            "--buffer-bytes and --no-buffer exclude each other",
+        ));
     }
     let overlay = args.iter().any(|a| a == "--overlay");
     if no_buffer && overlay {
-        return Err(Error::Invalid("--overlay reads the buffer; it excludes --no-buffer"));
+        return Err(Error::Invalid(
+            "--overlay reads the buffer; it excludes --no-buffer",
+        ));
     }
     let fullscreen = args.iter().any(|a| a == "--fullscreen");
     let mut view = View {
         player: option(args, "--player").unwrap_or("ffplay").to_owned(),
-        title: Path::new(path)
-            .file_name()
-            .map_or_else(|| path.to_owned(), |name| name.to_string_lossy().into_owned()),
+        title: Path::new(path).file_name().map_or_else(
+            || path.to_owned(),
+            |name| name.to_string_lossy().into_owned(),
+        ),
         fullscreen,
         // Full screen may be larger than the window box: keep every pixel.
         full_resolution: fullscreen || args.iter().any(|a| a == "--full-resolution"),
@@ -118,7 +128,8 @@ pub(crate) fn run(path: &str, args: &[String], limits: &Limits) -> Result<(), Er
             buffer_bytes.unwrap_or_else(|| match envelope {
                 // The envelope bounds the buffer below its ceiling.
                 Some(policy) => usize::try_from(policy.ceiling).unwrap_or(usize::MAX),
-                None => available_system_memory().map_or(FALLBACK_BUFFER_BYTES, |free| free / BUFFER_SHARE),
+                None => available_system_memory()
+                    .map_or(FALLBACK_BUFFER_BYTES, |free| free / BUFFER_SHARE),
             })
         }),
         envelope,
@@ -137,9 +148,20 @@ pub(crate) fn run(path: &str, args: &[String], limits: &Limits) -> Result<(), Er
         option(args, "--end").map(parse_moment).transpose()?,
     );
     let tiled = tiled::is_tiled_file(path)?;
-    let shape = tiled.then(|| tiled::frame_shape(path, limits)).transpose()?;
+    let shape = tiled
+        .then(|| tiled::frame_shape(path, limits))
+        .transpose()?;
     let mut decode = Command::new(&exe);
     decode.arg("decode").arg(path).arg("-o").arg("-");
+    if args
+        .iter()
+        .any(|a| a == "--no-afro" || a == "--no-progressive")
+    {
+        decode.arg("--no-afro");
+    }
+    if let Some(control) = control {
+        decode.arg("--decode-n").arg(control.get().to_string());
+    }
     if moments != (None, None) {
         // A tiled file's index holds its timebase; another file is asked
         // for one frame, whose RGBV header carries it.
@@ -160,7 +182,9 @@ pub(crate) fn run(path: &str, args: &[String], limits: &Limits) -> Result<(), Er
         if let Some(shape) = &shape {
             if start.is_some_and(|s| s >= shape.frames) || end.is_some_and(|e| e > shape.frames) {
                 eprintln!("the clip has {} frames", shape.frames);
-                return Err(Error::Invalid("--start or --end is past the end of the clip"));
+                return Err(Error::Invalid(
+                    "--start or --end is past the end of the clip",
+                ));
             }
         }
         if let Some(start) = start {
@@ -209,11 +233,14 @@ pub(crate) fn run(path: &str, args: &[String], limits: &Limits) -> Result<(), Er
         // would cut apart, so it is passed only when asked for. 4K: 3.8 s for
         // 128 frames against 9.0 s windowed (golomb file), 5.6 against 11.3
         // (copy-8 file), and less memory.
-        decode.env("VVF_PROGRESSIVE", "1").arg("--max-output-bytes").arg(
-            max_output
-                .unwrap_or(PROGRESSIVE_OUTPUT_BYTES.max(limits.max_output_bytes))
-                .to_string(),
-        );
+        decode
+            .env("VVF_PROGRESSIVE", "1")
+            .arg("--max-output-bytes")
+            .arg(
+                max_output
+                    .unwrap_or(PROGRESSIVE_OUTPUT_BYTES.max(limits.max_output_bytes))
+                    .to_string(),
+            );
         if let Some(frames) = requested_window {
             decode.arg("--window-frames").arg(frames.to_string());
         }
@@ -226,7 +253,9 @@ pub(crate) fn run(path: &str, args: &[String], limits: &Limits) -> Result<(), Er
     }
     if envelope.is_some() {
         if args.iter().any(|a| a == "--no-progressive") {
-            return Err(Error::Invalid("--memory-envelope decodes progressively; it excludes --no-progressive"));
+            return Err(Error::Invalid(
+                "--memory-envelope decodes progressively; it excludes --no-progressive",
+            ));
         }
         for name in ["--memory-envelope", "--host-reserve"] {
             if let Some(value) = option(args, name) {
@@ -242,7 +271,10 @@ pub(crate) fn run(path: &str, args: &[String], limits: &Limits) -> Result<(), Er
 fn stream(mut decode: Command, mut view: View) -> Result<(), Error> {
     let mut decoder = decode.stdout(Stdio::piped()).spawn().map_err(io_error)?;
     view.decoder = Some(decoder.id());
-    let frames = decoder.stdout.take().ok_or(Error::Io("decoder stdout".into()))?;
+    let frames = decoder
+        .stdout
+        .take()
+        .ok_or(Error::Io("decoder stdout".into()))?;
     let shown = show(frames, &view);
     if !matches!(shown, Ok(Shown::All)) {
         // The player closed early or never started: stop decoding.
@@ -341,7 +373,11 @@ fn show(mut source: impl Read + Send + 'static, view: &View) -> Result<Shown, Er
         geometry.height,
         geometry.frames,
         geometry.fps,
-        if factor > 1 { format!(", buffered at {width}x{height}") } else { String::new() }
+        if factor > 1 {
+            format!(", buffered at {width}x{height}")
+        } else {
+            String::new()
+        }
     );
     let mut command = Command::new(&view.player);
     command.args([
@@ -366,7 +402,9 @@ fn show(mut source: impl Read + Send + 'static, view: &View) -> Result<Shown, Er
         &format!("{}/{}", geometry.rate.0, geometry.rate.1),
     ]);
     let overlay = view.overlay.then(|| {
-        TempOutput(std::env::temp_dir().join(format!("vvf-play-{}.overlay.txt", std::process::id())))
+        TempOutput(
+            std::env::temp_dir().join(format!("vvf-play-{}.overlay.txt", std::process::id())),
+        )
     });
     if let Some(file) = &overlay {
         write_overlay(&file.0, "buffering")?;
@@ -393,14 +431,20 @@ fn show(mut source: impl Read + Send + 'static, view: &View) -> Result<Shown, Er
         .map_err(|e| Error::Io(format!("{}: {e}", view.player)))?;
     let mut sink = child.stdin.take().ok_or(Error::Io("player stdin".into()))?;
     let fed = match view.buffer {
-        None => std::io::copy(&mut source, &mut sink).map(|_| ()).map_err(Fed::Io),
+        None => std::io::copy(&mut source, &mut sink)
+            .map(|_| ())
+            .map_err(Fed::Io),
         Some(capacity) => {
             let overlay = overlay.as_ref().map(|file| Overlay {
                 path: file.0.clone(),
-                processes: [("decoder", view.decoder), ("play", Some(std::process::id())), ("ffplay", Some(child.id()))]
-                    .into_iter()
-                    .filter_map(|(name, pid)| pid.map(|pid| (name, pid)))
-                    .collect(),
+                processes: [
+                    ("decoder", view.decoder),
+                    ("play", Some(std::process::id())),
+                    ("ffplay", Some(child.id())),
+                ]
+                .into_iter()
+                .filter_map(|(name, pid)| pid.map(|pid| (name, pid)))
+                .collect(),
             });
             let envelope = view.envelope.map(|policy| {
                 use vvf_execution::dme::{Class, Envelope, Governor};
@@ -419,7 +463,8 @@ fn show(mut source: impl Read + Send + 'static, view: &View) -> Result<Shown, Er
                 };
                 let governor = Governor::start(envelope.clone(), policy, None);
                 // The raw frames between the pipe and the downscaler.
-                let raw = (geometry.width * geometry.height * 3 * (RAW_FRAMES_IN_FLIGHT + 2)) as u64;
+                let raw =
+                    (geometry.width * geometry.height * 3 * (RAW_FRAMES_IN_FLIGHT + 2)) as u64;
                 let lease = envelope.lease(Class::Frames, raw);
                 (envelope, governor, lease)
             });
@@ -571,7 +616,10 @@ fn buffered(
                             // The target can move without a frame leaving:
                             // look again shortly.
                             Some(None) => {
-                                buffer = ready.wait_timeout(buffer, Duration::from_millis(100)).unwrap().0;
+                                buffer = ready
+                                    .wait_timeout(buffer, Duration::from_millis(100))
+                                    .unwrap()
+                                    .0;
                                 continue;
                             }
                         }
@@ -597,7 +645,16 @@ fn buffered(
         let stop = Arc::clone(&stop);
         std::thread::spawn(move || monitor(&shared, &overlay, geometry, capacity, started, &stop))
     });
-    let fed = feed(&shared, sink, geometry, frame_bytes, capacity, window, started, envelope.as_ref());
+    let fed = feed(
+        &shared,
+        sink,
+        geometry,
+        frame_bytes,
+        capacity,
+        window,
+        started,
+        envelope.as_ref(),
+    );
     let (lock, ready) = &*shared;
     lock.lock().unwrap().closed = true;
     ready.notify_all();
@@ -653,7 +710,14 @@ fn feed(
                         || envelope.is_some_and(|e| e.room() < frame_bytes as u64);
                     if buffer.ended
                         || full
-                        || can_play(geometry.frames, buffer.decoded, fed, geometry.fps, window, rate)
+                        || can_play(
+                            geometry.frames,
+                            buffer.decoded,
+                            fed,
+                            geometry.fps,
+                            window,
+                            rate,
+                        )
                     {
                         playing = true;
                         buffer.playing = true;
@@ -663,7 +727,11 @@ fn feed(
                         status.note(&format!(
                             "playing from frame {fed}: {} buffered, decoding at {rate:.1} fps{}",
                             buffer.frames.len(),
-                            if full && !buffer.ended { " (buffer full)" } else { "" }
+                            if full && !buffer.ended {
+                                " (buffer full)"
+                            } else {
+                                ""
+                            }
                         ));
                     } else {
                         status.progress(&format!(
@@ -690,7 +758,10 @@ fn feed(
                         return Ok(played);
                     }
                 }
-                buffer = ready.wait_timeout(buffer, Duration::from_millis(250)).unwrap().0;
+                buffer = ready
+                    .wait_timeout(buffer, Duration::from_millis(250))
+                    .unwrap()
+                    .0;
             }
         };
         sink.write_all(&picture).map_err(Fed::Io)?;
@@ -711,14 +782,22 @@ enum Moment {
 /// Parses `--start`/`--end`: `Nf` is a frame index; otherwise seconds,
 /// `MM:SS` or `HH:MM:SS`, each with an optional fraction.
 fn parse_moment(text: &str) -> Result<Moment, Error> {
-    const BAD: Error = Error::Invalid("--start/--end: seconds, MM:SS, HH:MM:SS (each with .fraction) or Nf");
+    const BAD: Error =
+        Error::Invalid("--start/--end: seconds, MM:SS, HH:MM:SS (each with .fraction) or Nf");
     let digits = |part: &str| !part.is_empty() && part.bytes().all(|b| b.is_ascii_digit());
     if let Some(frame) = text.strip_suffix('f') {
-        return if digits(frame) { frame.parse().map(Moment::Frame).map_err(|_| BAD) } else { Err(BAD) };
+        return if digits(frame) {
+            frame.parse().map(Moment::Frame).map_err(|_| BAD)
+        } else {
+            Err(BAD)
+        };
     }
     let (whole, fraction) = text.split_once('.').unwrap_or((text, ""));
     let parts: Vec<&str> = whole.split(':').collect();
-    if parts.len() > 3 || !parts.iter().all(|p| digits(p)) || !fraction.bytes().all(|b| b.is_ascii_digit()) {
+    if parts.len() > 3
+        || !parts.iter().all(|p| digits(p))
+        || !fraction.bytes().all(|b| b.is_ascii_digit())
+    {
         return Err(BAD);
     }
     let mut seconds: u128 = 0;
@@ -728,11 +807,20 @@ fn parse_moment(text: &str) -> Result<Moment, Error> {
         if i > 0 && value >= 60 {
             return Err(BAD);
         }
-        seconds = seconds.checked_mul(60).and_then(|s| s.checked_add(value)).ok_or(BAD)?;
+        seconds = seconds
+            .checked_mul(60)
+            .and_then(|s| s.checked_add(value))
+            .ok_or(BAD)?;
     }
     // Microseconds: the first six digits of the fraction.
-    let micros: u128 = format!("{:0<6}", &fraction[..fraction.len().min(6)]).parse().map_err(|_| BAD)?;
-    seconds.checked_mul(1_000_000).and_then(|s| s.checked_add(micros)).map(Moment::Micros).ok_or(BAD)
+    let micros: u128 = format!("{:0<6}", &fraction[..fraction.len().min(6)])
+        .parse()
+        .map_err(|_| BAD)?;
+    seconds
+        .checked_mul(1_000_000)
+        .and_then(|s| s.checked_add(micros))
+        .map(Moment::Micros)
+        .ok_or(BAD)
 }
 
 /// The frame shown at `moment` for a timebase of `num/den` seconds per
@@ -856,7 +944,9 @@ fn write_overlay(path: &Path, text: &str) -> Result<(), Error> {
 
 /// A path inside a quoted filtergraph option.
 fn filter_escape(path: &str) -> String {
-    path.replace('\\', "\\\\").replace('\'', "'\\''").replace(':', "\\:")
+    path.replace('\\', "\\\\")
+        .replace('\'', "'\\''")
+        .replace(':', "\\:")
 }
 
 /// One sample of the processes' and system's resources.
@@ -885,7 +975,10 @@ struct Probe {
 impl Probe {
     fn new(processes: &[(&'static str, u32)]) -> Self {
         let mut probe = Probe {
-            processes: processes.iter().map(|&(name, pid)| (name, pid, None)).collect(),
+            processes: processes
+                .iter()
+                .map(|&(name, pid)| (name, pid, None))
+                .collect(),
             system: None,
             at: Instant::now(),
             cores: std::thread::available_parallelism().map_or(1, |n| n.get()),
@@ -916,11 +1009,16 @@ impl Probe {
                 ProcessSample { name, cores, rss }
             })
             .collect();
-        let system = fs::read_to_string("/proc/stat").ok().as_deref().and_then(system_ticks);
-        let system_cores = system.zip(self.system).and_then(|((busy, total), (busy0, total0))| {
-            let elapsed = total.checked_sub(total0).filter(|t| *t > 0)?;
-            Some(busy.saturating_sub(busy0) as f64 / elapsed as f64 * self.cores as f64)
-        });
+        let system = fs::read_to_string("/proc/stat")
+            .ok()
+            .as_deref()
+            .and_then(system_ticks);
+        let system_cores = system
+            .zip(self.system)
+            .and_then(|((busy, total), (busy0, total0))| {
+                let elapsed = total.checked_sub(total0).filter(|t| *t > 0)?;
+                Some(busy.saturating_sub(busy0) as f64 / elapsed as f64 * self.cores as f64)
+            });
         self.system = system;
         let package_celsius = self
             .package
@@ -928,14 +1026,21 @@ impl Probe {
             .and_then(|path| fs::read_to_string(path).ok())
             .and_then(|text| text.trim().parse::<f64>().ok())
             .map(|millidegrees| millidegrees / 1000.0);
-        Resources { processes, system_cores, package_celsius }
+        Resources {
+            processes,
+            system_cores,
+            package_celsius,
+        }
     }
 }
 
 /// A process's user plus system CPU ticks from its `/proc/PID/stat` (fields
 /// 14 and 15, counted after the parenthesised command name).
 fn process_ticks(stat: &str) -> Option<u64> {
-    let fields: Vec<&str> = stat.get(stat.rfind(')')? + 1..)?.split_whitespace().collect();
+    let fields: Vec<&str> = stat
+        .get(stat.rfind(')')? + 1..)?
+        .split_whitespace()
+        .collect();
     // Field 3 (state) is the first after the name.
     Some(fields.get(11)?.parse::<u64>().ok()? + fields.get(12)?.parse::<u64>().ok()?)
 }
@@ -969,10 +1074,13 @@ fn system_ticks(stat: &str) -> Option<(u64, u64)> {
 
 /// The thermal zone of the CPU package, when the kernel exposes one.
 fn package_sensor() -> Option<PathBuf> {
-    fs::read_dir("/sys/class/thermal").ok()?.flatten().find_map(|zone| {
-        let kind = fs::read_to_string(zone.path().join("type")).ok()?;
-        (kind.trim() == "x86_pkg_temp").then(|| zone.path().join("temp"))
-    })
+    fs::read_dir("/sys/class/thermal")
+        .ok()?
+        .flatten()
+        .find_map(|zone| {
+            let kind = fs::read_to_string(zone.path().join("type")).ok()?;
+            (kind.trim() == "x86_pkg_temp").then(|| zone.path().join("temp"))
+        })
 }
 
 /// Frames per second the decoder delivers: the lower of the rate since
@@ -986,7 +1094,10 @@ fn decode_rate(arrivals: &[(Instant, u32)], decoded: u32, started: Instant, now:
         return 0.0;
     }
     let overall = decoded as f64 / elapsed.max(RATE_FLOOR.as_secs_f64());
-    let Some(since) = now.checked_sub(RECENT).filter(|since| *since > started + RECENT) else {
+    let Some(since) = now
+        .checked_sub(RECENT)
+        .filter(|since| *since > started + RECENT)
+    else {
         return overall;
     };
     // Frames decoded by the start of the recent span.
@@ -1047,7 +1158,10 @@ fn downscale(frame: &[u8], width: usize, height: usize, factor: usize) -> Vec<u8
                 *sum += u16::from(value);
             }
         }
-        for (pixel, block) in out_row.chunks_exact_mut(3).zip(columns.chunks_exact(factor * 3)) {
+        for (pixel, block) in out_row
+            .chunks_exact_mut(3)
+            .zip(columns.chunks_exact(factor * 3))
+        {
             let mut sums = [0u32; 3];
             for column in block.chunks_exact(3) {
                 sums[0] += u32::from(column[0]);
@@ -1071,7 +1185,10 @@ struct Status {
 
 impl Status {
     fn progress(&mut self, line: &str) {
-        if self.shown.is_some_and(|at| at.elapsed() < Duration::from_millis(500)) {
+        if self
+            .shown
+            .is_some_and(|at| at.elapsed() < Duration::from_millis(500))
+        {
             return;
         }
         self.shown = Some(Instant::now());
@@ -1163,8 +1280,14 @@ mod tests {
     fn downscaling_averages_each_block_and_rounds() {
         // 4x2 RGB, factor 2: two output pixels.
         let frame: Vec<u8> = [
-            [0, 10, 255], [2, 10, 255], [100, 0, 0], [101, 0, 0],
-            [0, 10, 255], [3, 11, 254], [100, 0, 1], [100, 1, 1],
+            [0, 10, 255],
+            [2, 10, 255],
+            [100, 0, 0],
+            [101, 0, 0],
+            [0, 10, 255],
+            [3, 11, 254],
+            [100, 0, 1],
+            [100, 1, 1],
         ]
         .concat();
         assert_eq!(downscale(&frame, 4, 2, 2), vec![1, 10, 255, 100, 0, 1]);
@@ -1208,7 +1331,10 @@ mod tests {
             copy.copy_from_slice(std::hint::black_box(&frame));
             std::hint::black_box(&copy);
         }
-        eprintln!("downscale {per:?} a 4K frame; memcpy {:?}", started.elapsed() / 20);
+        eprintln!(
+            "downscale {per:?} a 4K frame; memcpy {:?}",
+            started.elapsed() / 20
+        );
     }
 
     #[test]
@@ -1283,9 +1409,16 @@ mod tests {
         for n in [width as u32, height as u32, 1, 50, frames] {
             bytes.extend_from_slice(&n.to_le_bytes());
         }
-        let pixels: Vec<u8> = (0..frame * frames as usize).map(|i| (i % 251) as u8).collect();
+        let pixels: Vec<u8> = (0..frame * frames as usize)
+            .map(|i| (i % 251) as u8)
+            .collect();
         bytes.extend_from_slice(&pixels);
-        let mut source = Decoder { bytes, at: 0, frame, started: None };
+        let mut source = Decoder {
+            bytes,
+            at: 0,
+            frame,
+            started: None,
+        };
         let geometry = read_header(&mut source).unwrap();
         let mut player = Player(Vec::new(), 0);
         let played = match buffered(source, &mut player, geometry, 1, 1 << 20, 4, None, None) {
@@ -1313,7 +1446,9 @@ mod tests {
         for n in [width as u32, height as u32, 1, 50, frames] {
             bytes.extend_from_slice(&n.to_le_bytes());
         }
-        let pixels: Vec<u8> = (0..frame * frames as usize).map(|i| (i % 253) as u8).collect();
+        let pixels: Vec<u8> = (0..frame * frames as usize)
+            .map(|i| (i % 253) as u8)
+            .collect();
         bytes.extend_from_slice(&pixels);
         let mut source = std::io::Cursor::new(bytes);
         let geometry = read_header(&mut source).unwrap();
@@ -1332,7 +1467,16 @@ mod tests {
             }
         }
         let mut player = Player(Vec::new());
-        let played = match buffered(source, &mut player, geometry, 1, 1 << 20, 4, None, Some(envelope.clone())) {
+        let played = match buffered(
+            source,
+            &mut player,
+            geometry,
+            1,
+            1 << 20,
+            4,
+            None,
+            Some(envelope.clone()),
+        ) {
             Ok(played) => played,
             Err(Fed::Io(e)) => panic!("{e}"),
         };
@@ -1342,8 +1486,14 @@ mod tests {
         assert_eq!(report.outstanding, 0, "{report}");
         // At most the 3 frames the envelope admits, plus one taken into an
         // empty buffer.
-        assert!(report.peak_of(Class::Output) <= 4 * frame as u64, "{report}");
-        assert!(report.optional_denied > 0, "the envelope held the buffer: {report}");
+        assert!(
+            report.peak_of(Class::Output) <= 4 * frame as u64,
+            "{report}"
+        );
+        assert!(
+            report.optional_denied > 0,
+            "the envelope held the buffer: {report}"
+        );
     }
 
     #[test]
@@ -1351,7 +1501,10 @@ mod tests {
         assert_eq!(parse_moment("300f").unwrap(), Moment::Frame(300));
         assert_eq!(parse_moment("12.5").unwrap(), Moment::Micros(12_500_000));
         assert_eq!(parse_moment("1:02.25").unwrap(), Moment::Micros(62_250_000));
-        assert_eq!(parse_moment("1:00:00").unwrap(), Moment::Micros(3_600_000_000));
+        assert_eq!(
+            parse_moment("1:00:00").unwrap(),
+            Moment::Micros(3_600_000_000)
+        );
         assert_eq!(parse_moment("0.1234567").unwrap(), Moment::Micros(123_456));
         for bad in ["", "f", "1:60", "1:2:3:4", "-1", "1.2.3", "a", "12s", ":5"] {
             assert!(parse_moment(bad).is_err(), "{bad}");

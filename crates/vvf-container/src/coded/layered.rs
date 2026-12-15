@@ -132,7 +132,13 @@ fn sub(a: [i32; 3], b: [i32; 3]) -> [i32; 3] {
 /// `r` (`None`: zero, the spatial predictor), as [`predict_at`] computes
 /// it for R = 0 and R = previous frame.
 #[inline]
-fn predict_ref(current: &[Rgb], r: Option<&[[i32; 3]]>, width: usize, x: usize, y: usize) -> Prediction {
+fn predict_ref(
+    current: &[Rgb],
+    r: Option<&[[i32; 3]]>,
+    width: usize,
+    x: usize,
+    y: usize,
+) -> Prediction {
     let index = y * width + x;
     let rr = |i: usize| r.map_or([0; 3], |r| r[i]);
     let d = |i: usize| sub(rct(current[i]), rr(i));
@@ -207,7 +213,12 @@ impl Enhancement {
 
     /// Codes one frame given its upscaled base `up` (and `given` when
     /// encoding); returns the reconstruction.
-    fn code(&mut self, coder: &mut impl Coder, up: &[Rgb], given: Option<&[Rgb]>) -> Result<&[Rgb], Error> {
+    fn code(
+        &mut self,
+        coder: &mut impl Coder,
+        up: &[Rgb],
+        given: Option<&[Rgb]>,
+    ) -> Result<&[Rgb], Error> {
         let (width, pixels) = (self.width, self.pixels);
         let height = pixels / width;
         let has_previous = !self.previous.is_empty();
@@ -242,7 +253,10 @@ impl Enhancement {
                         let mut s = 0u32;
                         for yy in y..(y + BLOCK_EDGE).min(height) {
                             for xx in x..(x + BLOCK_EDGE).min(width) {
-                                s += abs_residual(predict_ref(f, plane, width, xx, yy), f[yy * width + xx]);
+                                s += abs_residual(
+                                    predict_ref(f, plane, width, xx, yy),
+                                    f[yy * width + xx],
+                                );
                             }
                         }
                         if s < best.0 {
@@ -252,7 +266,11 @@ impl Enhancement {
                     best.1
                 });
                 let b = (y / BLOCK_EDGE) * per_row + bx;
-                let left = if bx > 0 { self.last[b - 1] } else { self.last[b] };
+                let left = if bx > 0 {
+                    self.last[b - 1]
+                } else {
+                    self.last[b]
+                };
                 let ctx = (usize::from(self.last[b]) * 4 + usize::from(left)) * 3;
                 let hi = coder.bit(&mut self.choice[ctx], want >= 2)?;
                 let lo = coder.bit(&mut self.choice[ctx + 1 + usize::from(hi)], want & 1 == 1)?;
@@ -266,19 +284,19 @@ impl Enhancement {
             }
             if let Some(on) = &self.metering {
                 let f = self.factor;
-                on.set(
-                    x % f == f - 1
-                        && y % f == f - 1
-                        && x < width / f * f
-                        && y < height / f * f,
-                );
+                on.set(x % f == f - 1 && y % f == f - 1 && x < width / f * f && y < height / f * f);
             }
             let k = usize::from(self.row[bx]);
             let plane = (k > 0).then(|| self.planes[k].as_slice());
             let chosen = (k, predict_ref(&self.current, plane, width, x, y));
             let value = given.map_or([0; 3], |f| f[index]);
-            let up_zero = if index >= width { self.zeros[index - width] } else { 1 };
-            let ctx = ((((chosen.1).1[0] & 15) * PREDICTORS + k) * 2 + left_zero) * 2 + usize::from(up_zero);
+            let up_zero = if index >= width {
+                self.zeros[index - width]
+            } else {
+                1
+            };
+            let ctx = ((((chosen.1).1[0] & 15) * PREDICTORS + k) * 2 + left_zero) * 2
+                + usize::from(up_zero);
             let ctx = ctx * 2 + usize::from(self.zeros[index]);
             let zero = given.is_some() && self.colours.all_zero(chosen, value);
             let zero = coder.bit(&mut self.zero[ctx], zero)?;
@@ -309,7 +327,11 @@ fn samples_encode(frames: &[Vec<Rgb>], width: usize) -> Result<Vec<u8>, Error> {
 }
 
 /// Decodes and checks a samples payload; returns the frames and the time.
-fn samples_decode(bytes: &[u8], frames: &[Vec<Rgb>], width: usize) -> Result<(Vec<Vec<Rgb>>, f64), Error> {
+fn samples_decode(
+    bytes: &[u8],
+    frames: &[Vec<Rgb>],
+    width: usize,
+) -> Result<(Vec<Vec<Rgb>>, f64), Error> {
     let t = Instant::now();
     let mut samples = Samples::new(width, frames[0].len());
     samples.block = true;

@@ -667,14 +667,36 @@ fn play_hands_the_player_the_exact_frames_and_their_geometry() -> Result<()> {
     use std::os::unix::fs::PermissionsExt;
     let dir = scratch()?;
     let source = path(&dir, "moving.rgbv");
-    assert!(vvf(&["generate", "moving", "-o", &source], None)?.status.success());
+    assert!(vvf(&["generate", "moving", "-o", &source], None)?
+        .status
+        .success());
     let tiled = path(&dir, "moving.tiled.vvf");
     let plain = path(&dir, "moving.vvf");
-    assert!(vvf(&["encode", &source, "-o", &tiled, "--tiled", "--tile-edge", "8", "--window-frames", "7"], None)?.status.success());
-    assert!(vvf(&["encode", &source, "-o", &plain], None)?.status.success());
+    assert!(vvf(
+        &[
+            "encode",
+            &source,
+            "-o",
+            &tiled,
+            "--tiled",
+            "--tile-edge",
+            "8",
+            "--window-frames",
+            "7"
+        ],
+        None
+    )?
+    .status
+    .success());
+    assert!(vvf(&["encode", &source, "-o", &plain], None)?
+        .status
+        .success());
     let frames = std::fs::read(&source)?[24..].to_vec();
     let player = dir.join("player.sh");
-    std::fs::write(&player, "#!/bin/sh\necho \"$@\" > \"$0.args\"\ncat > \"$0.bytes\"\n")?;
+    std::fs::write(
+        &player,
+        "#!/bin/sh\necho \"$@\" > \"$0.args\"\ncat > \"$0.bytes\"\n",
+    )?;
     std::fs::set_permissions(&player, std::fs::Permissions::from_mode(0o755))?;
     let player = player.to_string_lossy().into_owned();
     for (input, extra) in [
@@ -690,21 +712,49 @@ fn play_hands_the_player_the_exact_frames_and_their_geometry() -> Result<()> {
         let mut args = vec!["play", input.as_str(), "--player", &player];
         args.extend(extra);
         let output = vvf(&args, None)?;
-        assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
         assert_eq!(std::fs::read(format!("{player}.bytes"))?, frames);
         let given = std::fs::read_to_string(format!("{player}.args"))?;
-        assert!(given.contains("-video_size 16x12") && given.contains("-framerate 24/1"), "{given}");
+        assert!(
+            given.contains("-video_size 16x12") && given.contains("-framerate 24/1"),
+            "{given}"
+        );
     }
-    let refused = vvf(&["play", &plain, "--player", &player, "--no-progressive"], None)?;
+    let refused = vvf(
+        &["play", &plain, "--player", &player, "--no-progressive"],
+        None,
+    )?;
     assert!(!refused.status.success());
-    let refused = vvf(&["play", &plain, "--player", &player, "--workers", "2"], None)?;
+    let refused = vvf(
+        &["play", &plain, "--player", &player, "--workers", "2"],
+        None,
+    )?;
     assert!(!refused.status.success());
-    let refused = vvf(&["play", &tiled, "--player", &player, "--no-buffer", "--buffer-bytes", "100"], None)?;
+    let refused = vvf(
+        &[
+            "play",
+            &tiled,
+            "--player",
+            &player,
+            "--no-buffer",
+            "--buffer-bytes",
+            "100",
+        ],
+        None,
+    )?;
     assert!(!refused.status.success());
     // The overlay reaches the player as a drawtext filter on a text file
     // that is gone once playback ends.
     let output = vvf(&["play", &tiled, "--player", &player, "--overlay"], None)?;
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
     assert_eq!(std::fs::read(format!("{player}.bytes"))?, frames);
     let given = std::fs::read_to_string(format!("{player}.args"))?;
     let textfile = given
@@ -714,7 +764,17 @@ fn play_hands_the_player_the_exact_frames_and_their_geometry() -> Result<()> {
         .ok_or("no drawtext textfile")?;
     assert!(given.contains("-vf drawtext="), "{given}");
     assert!(!Path::new(textfile).exists(), "{textfile} left behind");
-    let refused = vvf(&["play", &tiled, "--player", &player, "--overlay", "--no-buffer"], None)?;
+    let refused = vvf(
+        &[
+            "play",
+            &tiled,
+            "--player",
+            &player,
+            "--overlay",
+            "--no-buffer",
+        ],
+        None,
+    )?;
     assert!(!refused.status.success());
     std::fs::remove_dir_all(dir)?;
     Ok(())
@@ -746,6 +806,12 @@ fn afro_keeps_exact_rgbv_and_reports_to_stderr() -> Result<()> {
     assert!(encoded.status.success(), "{:?}", encoded.stderr);
     let normal = vvf(&["decode", &input, "-o", &decoded], None)?;
     assert!(normal.status.success());
+    assert!(String::from_utf8_lossy(&normal.stderr).contains("preparation=adaptive"));
+    let bulk = path(&dir, "bulk.rgbv");
+    let unpaced = vvf(&["decode", &input, "-o", &bulk, "--no-afro"], None)?;
+    assert!(unpaced.status.success());
+    assert!(!String::from_utf8_lossy(&unpaced.stderr).contains("afro_frames="));
+    assert_eq!(std::fs::read(&bulk)?, std::fs::read(&decoded)?);
     let afro = vvf(
         &[
             "decode",
@@ -769,6 +835,109 @@ fn afro_keeps_exact_rgbv_and_reports_to_stderr() -> Result<()> {
     assert_eq!(afro.stdout, std::fs::read(decoded)?);
     assert_eq!(afro.stdout, std::fs::read(source)?);
     assert!(String::from_utf8_lossy(&afro.stderr).contains("afro_frames=32"));
+    for workers in ["1", "3"] {
+        let prepared = vvf(
+            &[
+                "decode",
+                &input,
+                "-o",
+                "-",
+                "--afro-device-fps",
+                "120",
+                "--afro-prepared",
+                "--workers",
+                workers,
+                "--window-frames",
+                "2",
+            ],
+            None,
+        )?;
+        assert!(
+            prepared.status.success(),
+            "{}",
+            String::from_utf8_lossy(&prepared.stderr)
+        );
+        assert_eq!(prepared.stdout, afro.stdout);
+        assert!(String::from_utf8_lossy(&prepared.stderr).contains("preparation=adaptive"));
+    }
+    let prepared_file = path(&dir, "prepared.rgbv");
+    let saved = vvf(
+        &[
+            "decode",
+            &input,
+            "-o",
+            &prepared_file,
+            "--afro-device-fps",
+            "120",
+            "--afro-prepared",
+        ],
+        None,
+    )?;
+    assert!(
+        saved.status.success(),
+        "{}",
+        String::from_utf8_lossy(&saved.stderr)
+    );
+    assert_eq!(std::fs::read(&prepared_file)?, afro.stdout);
+    let failed_output = path(&dir, "failed.rgbv");
+    let failed = vvf(
+        &[
+            "decode",
+            &input,
+            "-o",
+            &failed_output,
+            "--afro-device-fps",
+            "120",
+            "--afro-prepared",
+            "--max-output-bytes",
+            "1",
+        ],
+        None,
+    )?;
+    assert!(!failed.status.success());
+    assert!(!Path::new(&failed_output).exists());
+    // Range requests, the compatibility alias and DME now use default AFRO.
+    for options in [vec!["--afro-prepared"], vec!["--memory-envelope", "256MiB"]] {
+        let mut args = vec!["decode", &input, "-o", "-"];
+        args.extend(options);
+        let output = vvf(&args, None)?;
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert_eq!(output.stdout, afro.stdout);
+    }
+    let slice = vvf(
+        &["decode", &input, "-o", "-", "--start", "1", "--end", "6"],
+        None,
+    )?;
+    let slice_bulk = vvf(
+        &[
+            "decode",
+            &input,
+            "-o",
+            "-",
+            "--start",
+            "1",
+            "--end",
+            "6",
+            "--no-afro",
+        ],
+        None,
+    )?;
+    assert!(slice.status.success() && slice_bulk.status.success());
+    assert_eq!(slice.stdout, slice_bulk.stdout);
+    for flags in [
+        vec!["--no-afro", "--afro-prepared"],
+        vec!["--no-afro", "--afro-device-fps", "120"],
+    ] {
+        let mut args = vec!["decode", &input, "-o", "-"];
+        args.extend(flags);
+        let refused = vvf(&args, None)?;
+        assert!(!refused.status.success());
+        assert!(refused.stdout.is_empty());
+    }
     let refused = vvf(
         &["decode", &input, "-o", "-", "--afro-device-fps", "0"],
         None,
@@ -786,7 +955,9 @@ fn afro_keeps_exact_rgbv_and_reports_to_stderr() -> Result<()> {
 fn untiled_decodes_stream_the_same_rgbv_to_stdout() -> Result<()> {
     let dir = scratch()?;
     let source = path(&dir, "moving.rgbv");
-    assert!(vvf(&["generate", "moving", "-o", &source], None)?.status.success());
+    assert!(vvf(&["generate", "moving", "-o", &source], None)?
+        .status
+        .success());
     let cases: [(&str, &[&str], &[&str]); 7] = [
         ("default", &[], &[]),
         ("lossless", &["--profile", "lossless"], &[]),
@@ -801,20 +972,35 @@ fn untiled_decodes_stream_the_same_rgbv_to_stdout() -> Result<()> {
         let mut args = vec!["encode", &source, "-o", &encoded];
         args.extend(encode);
         let output = vvf(&args, None)?;
-        assert!(output.status.success(), "{name}: {}", String::from_utf8_lossy(&output.stderr));
+        assert!(
+            output.status.success(),
+            "{name}: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
         let file = path(&dir, &format!("{name}.rgbv"));
         let mut to_file = vec!["decode", &encoded, "-o", &file];
         to_file.extend(decode);
         let output = vvf(&to_file, None)?;
-        assert!(output.status.success(), "{name}: {}", String::from_utf8_lossy(&output.stderr));
+        assert!(
+            output.status.success(),
+            "{name}: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
         let mut to_stdout = vec!["decode", encoded.as_str(), "-o", "-"];
         to_stdout.extend(decode);
         let streamed = vvf(&to_stdout, None)?;
-        assert!(streamed.status.success(), "{name}: {}", String::from_utf8_lossy(&streamed.stderr));
+        assert!(
+            streamed.status.success(),
+            "{name}: {}",
+            String::from_utf8_lossy(&streamed.stderr)
+        );
         assert_eq!(streamed.stdout, std::fs::read(&file)?, "{name}");
     }
     // The whole clip decodes back to the source.
-    assert_eq!(std::fs::read(path(&dir, "default.rgbv"))?, std::fs::read(&source)?);
+    assert_eq!(
+        std::fs::read(path(&dir, "default.rgbv"))?,
+        std::fs::read(&source)?
+    );
     std::fs::remove_dir_all(dir)?;
     Ok(())
 }
@@ -828,26 +1014,64 @@ fn ranges_decode_and_play_exactly_the_requested_frames() -> Result<()> {
     use std::os::unix::fs::PermissionsExt;
     let dir = scratch()?;
     let source = path(&dir, "moving.rgbv");
-    assert!(vvf(&["generate", "moving", "-o", &source], None)?.status.success());
+    assert!(vvf(&["generate", "moving", "-o", &source], None)?
+        .status
+        .success());
     let bytes = std::fs::read(&source)?;
-    let frame = (u32::from_le_bytes(bytes[4..8].try_into()?) * u32::from_le_bytes(bytes[8..12].try_into()?) * 3) as usize;
+    let frame = (u32::from_le_bytes(bytes[4..8].try_into()?)
+        * u32::from_le_bytes(bytes[8..12].try_into()?)
+        * 3) as usize;
     // Frames 3..9 of the 24 fps source.
     let wanted = &bytes[24 + 3 * frame..24 + 9 * frame];
     let tiled = path(&dir, "moving.tiled.vvf");
     let plain = path(&dir, "moving.vvf");
-    assert!(vvf(&["encode", &source, "-o", &tiled, "--tiled", "--tile-edge", "8", "--window-frames", "7"], None)?.status.success());
-    assert!(vvf(&["encode", &source, "-o", &plain], None)?.status.success());
+    assert!(vvf(
+        &[
+            "encode",
+            &source,
+            "-o",
+            &tiled,
+            "--tiled",
+            "--tile-edge",
+            "8",
+            "--window-frames",
+            "7"
+        ],
+        None
+    )?
+    .status
+    .success());
+    assert!(vvf(&["encode", &source, "-o", &plain], None)?
+        .status
+        .success());
     for extra in [&[][..], &["--window-frames", "2"][..]] {
         for progressive in ["0", "1"] {
-            let mut args = vec!["decode", tiled.as_str(), "-o", "-", "--start", "3", "--end", "9"];
+            let mut args = vec![
+                "decode",
+                tiled.as_str(),
+                "-o",
+                "-",
+                "--start",
+                "3",
+                "--end",
+                "9",
+            ];
             args.extend(extra);
             let output = Command::new(env!("CARGO_BIN_EXE_vvf"))
                 .env("VVF_PROGRESSIVE", progressive)
                 .args(&args)
                 .output()?;
-            assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+            assert!(
+                output.status.success(),
+                "{}",
+                String::from_utf8_lossy(&output.stderr)
+            );
             assert_eq!(u32::from_le_bytes(output.stdout[20..24].try_into()?), 6);
-            assert_eq!(&output.stdout[24..], wanted, "{args:?} progressive={progressive}");
+            assert_eq!(
+                &output.stdout[24..],
+                wanted,
+                "{args:?} progressive={progressive}"
+            );
         }
     }
     let player = dir.join("player.sh");
@@ -856,13 +1080,33 @@ fn ranges_decode_and_play_exactly_the_requested_frames() -> Result<()> {
     let player = player.to_string_lossy().into_owned();
     for input in [&tiled, &plain] {
         for (start, end) in [("0.125", "9f"), ("3f", "0.375"), ("0:00.125", "0:00.375")] {
-            let output = vvf(&["play", input, "--player", &player, "--start", start, "--end", end], None)?;
-            assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
-            assert_eq!(std::fs::read(format!("{player}.bytes"))?, wanted, "{input} {start}..{end}");
+            let output = vvf(
+                &[
+                    "play", input, "--player", &player, "--start", start, "--end", end,
+                ],
+                None,
+            )?;
+            assert!(
+                output.status.success(),
+                "{}",
+                String::from_utf8_lossy(&output.stderr)
+            );
+            assert_eq!(
+                std::fs::read(format!("{player}.bytes"))?,
+                wanted,
+                "{input} {start}..{end}"
+            );
         }
     }
     for bad in [["--start", "9f"], ["--start", "1:75"]] {
-        let mut args = vec!["play", tiled.as_str(), "--player", player.as_str(), "--end", "3f"];
+        let mut args = vec![
+            "play",
+            tiled.as_str(),
+            "--player",
+            player.as_str(),
+            "--end",
+            "3f",
+        ];
         args.extend(bad);
         assert!(!vvf(&args, None)?.status.success(), "{args:?}");
     }

@@ -108,6 +108,7 @@ These are format changes. Each needs its own bound before any build.
 - **Admission rule:** a backend is admitted only with a measured end-to-end gain on a quiet host, in interleaved pairs, and no memory regression.
 - **Reopen rule:** reopen the implementation-language half when one data-parallel stage is ≥ 30% of end-to-end decode. This is the IGPU rule.
 - **NX-R:** the reference profile is today's decoder.
+- **Reconstruction IR:** taken up separately as [VVF-WEFT-001](VVF-WEFT-001.md), complete on 2026-12-14. Its frame carry, written directly in Rust, is the default path for every programme brick. The IR (WEFT-I, WEFT-REF) is kept as the specification and differential oracle; it is not admitted as an execution layer, because direct Rust beat it by 1.19–1.80× (gate G14). The samples bricks this record profiles are outside its reach.
 
 ## 9. Proposed next steps (each needs the user's go-ahead)
 

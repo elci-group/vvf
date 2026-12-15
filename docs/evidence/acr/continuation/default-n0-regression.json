@@ -1,0 +1,7 @@
+{
+  "command": "cargo build --release --locked -p vvf-cli --bin vvf (default features)",
+  "default_features": true,
+  "all_three_source_hashes_match": true,
+  "encoder_changed": false,
+  "authoritative_bytes_changed": false
+}

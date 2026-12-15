@@ -1,0 +1,40 @@
+{
+  "schema": "vvf.acr.prefix/v1",
+  "binary_sha256": "a029800a0de599a3af066879a333b5fcf8d577810a8116ba620755f40718bb3f",
+  "commit": "157bebdca57e9c53288b34794452576b4c2ed77f",
+  "build": "cargo build --release --locked -p vvf-decoder --example acr_probe",
+  "feature_set": "default, CPU only",
+  "scope": "selected bricks, not full playback; read+integrity+entropy+display copies included; truth and scoring excluded",
+  "runs": [
+    {
+      "label": "4k",
+      "argv": [
+        "/home/sal/vvf/target/release/examples/acr_probe",
+        "target/nx/4k-np.vvf",
+        "8",
+        "3"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "iphone",
+      "argv": [
+        "/home/sal/vvf/target/release/examples/acr_probe",
+        "target/nx/iphone-np.vvf",
+        "8",
+        "3"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "4k30",
+      "argv": [
+        "/home/sal/vvf/target/release/examples/acr_probe",
+        "target/nx/4k30-np.vvf",
+        "8",
+        "3"
+      ],
+      "returncode": 0
+    }
+  ]
+}
