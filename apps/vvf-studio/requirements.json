@@ -574,7 +574,7 @@
       "title": "Unlimited undo and redo",
       "phase": "P0",
       "status": "partial",
-      "evidence": "Disk-backed state history with quota and replay tested; 10000-command gate pending"
+      "evidence": "10,000 trims + 10,000 undo + 10,000 redo restored exact graph; GUI, quotas, larger projects not qualified"
     },
     {
       "id": "F083",
@@ -658,7 +658,7 @@
       "title": "Native VVF/VVFA project exports",
       "phase": "P0/P2",
       "status": "partial",
-      "evidence": "RGBV oracle tested; real native VVF CLI path implemented but unqualified; VVFA pending"
+      "evidence": "Initial Studio CI built real VVF, verified and decoded an edited 5-frame fixture exactly; no 4K qualification or VVFA"
     },
     {
       "id": "F095",

@@ -160,6 +160,19 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(self.p.state()["revision"],1)
         self.render(self.frames)
 
+    def test_history_10000_edits(self):
+        self.add()
+        initial = self.p.state()["graph"]
+        for i in range(10000):
+            self.p.command({"op":"trim","clip":0,"in":i%2,"out":8},i+1,f"stress-{i}")
+        final = self.p.state()["graph"]
+        for i in range(10000):
+            self.p.command({"op":"undo"},10001+i,f"undo-{i}")
+        self.assertEqual(self.p.state()["graph"],initial)
+        for i in range(10000):
+            self.p.command({"op":"redo"},20001+i,f"redo-{i}")
+        self.assertEqual(self.p.state()["graph"],final)
+
     def test_explicit_missing_codec(self):
         with self.assertRaisesRegex(StudioError,"unavailable"):
             Codec(str(self.base/"missing"))
