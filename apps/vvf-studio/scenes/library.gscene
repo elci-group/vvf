@@ -1,0 +1,53 @@
+// VVF Studio / Astra 03 / library / desktop, 1440 x 900
+@ontology vvf_studio_library {
+  @cell window { position: (0, 0, 0); extent: (1440, 900, 0); fill: #0B0F15
+    @cell masthead { position: (0, 0, 0); extent: (1440, 60, 0); fill: #10161F }
+    @cell mast_rule { position: (0, 59, 0); extent: (1440, 1, 0); fill: #2B3544 }
+    @cell wordmark { position: (22, 8, 0); extent: (56, 43, 0); fill: #54E2C0; text: "VVF"; text-size: 24 }
+    @cell product { position: (79, 8, 0); extent: (90, 43, 0); fill: #EFF4FA; text: "Studio"; text-size: 21 }
+    @cell project_separator { position: (173, 16, 0); extent: (1, 28, 0); fill: #2B3544 }
+    @cell project_name { position: (194, 9, 0); extent: (252, 42, 0); fill: #BAC9D9; text: "Local project"; text-size: 15 }
+    @button nav_library { position: (463, 9, 0); extent: (124, 41, 0); fill: #193C3D; text: "Library"; text-size: 15 }
+    @cell active_section { position: (463, 55, 0); extent: (124, 4, 0); fill: #54E2C0 }
+    @button nav_edit { position: (593, 9, 0); extent: (124, 41, 0); fill: #10161F; text: "Edit"; text-size: 15 }
+    @button nav_deliver { position: (723, 9, 0); extent: (124, 41, 0); fill: #10161F; text: "Deliver"; text-size: 15 }
+    @button nav_operations { position: (853, 9, 0); extent: (124, 41, 0); fill: #10161F; text: "Operations"; text-size: 15 }
+    @cell edition_tag { position: (1134, 10, 0); extent: (153, 40, 0); fill: #9FAEC1; text: "LOCAL WORKSPACE"; text-size: 12 }
+    @cell revision_separator { position: (1284, 18, 0); extent: (1, 24, 0); fill: #2B3544 }
+    @cell revision { position: (1302, 9, 0); extent: (124, 42, 0); fill: #EFF4FA; text: "No revision"; text-size: 14 }
+    @cell workspace_title { position: (28, 83, 0); extent: (675, 42, 0); fill: #EFF4FA; text: "Media library"; text-size: 28 }
+    @cell workspace_intro { position: (29, 129, 0); extent: (950, 26, 0); fill: #BAC9D9; text: "Bring local footage into the project, then choose the source to add to your sequence."; text-size: 15 }
+    @button import_local { position: (1196, 93, 0); extent: (216, 46, 0); fill: #54E2C0; text: "Import local media"; text-size: 15 }
+    @cell library_pane { position: (24, 177, 0); extent: (881, 660, 0); fill: #131922 }
+    @cell library_head { position: (24, 177, 0); extent: (881, 58, 0); fill: #171F2A }
+    @cell sources_title { position: (44, 188, 0); extent: (260, 36, 0); fill: #EFF4FA; text: "Project sources"; text-size: 18 }
+    @cell source_selection_hint { position: (529, 188, 0); extent: (360, 36, 0); fill: #9FAEC1; text: "Select a source to inspect its properties."; text-size: 14 }
+    @cell asset_list { position: (40, 250, 0); extent: (849, 495, 0); fill: #0E141D }
+    @cell source_buttons_line { position: (40, 760, 0); extent: (849, 1, 0); fill: #2B3544 }
+    @button asset_previous { position: (44, 778, 0); extent: (159, 40, 0); fill: #233143; text: "Previous source"; text-size: 14 }
+    @button asset_next { position: (211, 778, 0); extent: (150, 40, 0); fill: #233143; text: "Next source"; text-size: 14 }
+    @cell library_duration_hint { position: (518, 777, 0); extent: (138, 40, 0); fill: #9FAEC1; text: "SEQUENCE"; text-size: 12 }
+    @cell duration { position: (646, 777, 0); extent: (241, 40, 0); fill: #EFF4FA; text: "0 frames"; text-size: 15 }
+    @cell details_pane { position: (920, 177, 0); extent: (496, 660, 0); fill: #131922 }
+    @cell detail_head { position: (920, 177, 0); extent: (496, 58, 0); fill: #171F2A }
+    @cell source_title { position: (944, 188, 0); extent: (416, 36, 0); fill: #EFF4FA; text: "Source inspector"; text-size: 18 }
+    @cell source_kicker { position: (944, 256, 0); extent: (436, 24, 0); fill: #54E2C0; text: "SELECTED MEDIA"; text-size: 12 }
+    @cell asset_name { position: (944, 284, 0); extent: (445, 44, 0); fill: #EFF4FA; text: "Nothing selected"; text-size: 21 }
+    @cell asset_info { position: (944, 331, 0); extent: (445, 36, 0); fill: #BAC9D9; text: "Select a file from the library."; text-size: 15 }
+    @cell asset_audio_info { position: (944, 373, 0); extent: (445, 28, 0); fill: #54E2C0; text: "No source audio selected"; text-size: 14 }
+    @cell format_rule { position: (944, 410, 0); extent: (446, 1, 0); fill: #2B3544 }
+    @cell normalise_title { position: (944, 428, 0); extent: (445, 39, 0); fill: #EFF4FA; text: "Import policy"; text-size: 17 }
+    @cell vvf_source { position: (944, 478, 0); extent: (445, 26, 0); fill: #EFF4FA; text: "Native VVF"; text-size: 15 }
+    @cell vvf_detail { position: (944, 506, 0); extent: (445, 28, 0); fill: #BAC9D9; text: "Keep the compressed source for range decoding."; text-size: 14 }
+    @cell ordinary_source { position: (944, 557, 0); extent: (445, 26, 0); fill: #EFF4FA; text: "Other video formats"; text-size: 15 }
+    @cell ordinary_detail { position: (944, 584, 0); extent: (445, 27, 0); fill: #BAC9D9; text: "Convert supported footage to RGB8 for editing."; text-size: 14 }
+    @cell audio_policy { position: (944, 615, 0); extent: (445, 37, 0); fill: #BAC9D9; text: "Keep audio as stereo PCM unless you choose to discard it."; text-size: 14 }
+    @cell append_rule { position: (944, 681, 0); extent: (446, 1, 0); fill: #2B3544 }
+    @cell append_impact { position: (944, 702, 0); extent: (445, 37, 0); fill: #BAC9D9; text: "Append adds the complete source to the base track."; text-size: 14 }
+    @button append { position: (944, 760, 0); extent: (448, 52, 0); fill: #54E2C0; text: "Append to sequence"; text-size: 16 }
+    @cell statusbar { position: (0, 860, 0); extent: (1440, 40, 0); fill: #10161F }
+    @cell status_rule { position: (0, 860, 0); extent: (1440, 1, 0); fill: #2B3544 }
+    @cell status_label { position: (22, 863, 0); extent: (80, 34, 0); fill: #54E2C0; text: "STATUS"; text-size: 12 }
+    @cell notice { position: (106, 863, 0); extent: (1308, 34, 0); fill: #BAC9D9; text: "Waiting for a project"; text-size: 14 }
+  }
+}

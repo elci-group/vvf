@@ -13,6 +13,9 @@ jobs:
           components: rustfmt, clippy
       - run: python tools/sync_docs.py
       - run: cargo fmt --all --check
+      # Populate a clean runner's Cargo cache, including lockfile-pinned Git dependencies.
+      - name: Fetch locked dependencies
+        run: cargo fetch --locked
       - run: cargo clippy --workspace --all-targets --locked --offline -- -D warnings
       - run: cargo test --workspace --locked --offline
       - run: cargo test --workspace --release --locked --offline

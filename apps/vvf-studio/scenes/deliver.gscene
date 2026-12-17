@@ -1,0 +1,57 @@
+// VVF Studio / Astra 03 / deliver / desktop, 1440 x 900
+@ontology vvf_studio_deliver {
+  @cell window { position: (0, 0, 0); extent: (1440, 900, 0); fill: #0B0F15
+    @cell masthead { position: (0, 0, 0); extent: (1440, 60, 0); fill: #10161F }
+    @cell mast_rule { position: (0, 59, 0); extent: (1440, 1, 0); fill: #2B3544 }
+    @cell wordmark { position: (22, 8, 0); extent: (56, 43, 0); fill: #54E2C0; text: "VVF"; text-size: 24 }
+    @cell product { position: (79, 8, 0); extent: (90, 43, 0); fill: #EFF4FA; text: "Studio"; text-size: 21 }
+    @cell project_separator { position: (173, 16, 0); extent: (1, 28, 0); fill: #2B3544 }
+    @cell project_name { position: (194, 9, 0); extent: (252, 42, 0); fill: #BAC9D9; text: "Local project"; text-size: 15 }
+    @button nav_library { position: (463, 9, 0); extent: (124, 41, 0); fill: #10161F; text: "Library"; text-size: 15 }
+    @button nav_edit { position: (593, 9, 0); extent: (124, 41, 0); fill: #10161F; text: "Edit"; text-size: 15 }
+    @button nav_deliver { position: (723, 9, 0); extent: (124, 41, 0); fill: #193C3D; text: "Deliver"; text-size: 15 }
+    @cell active_section { position: (723, 55, 0); extent: (124, 4, 0); fill: #54E2C0 }
+    @button nav_operations { position: (853, 9, 0); extent: (124, 41, 0); fill: #10161F; text: "Operations"; text-size: 15 }
+    @cell edition_tag { position: (1134, 10, 0); extent: (153, 40, 0); fill: #9FAEC1; text: "LOCAL WORKSPACE"; text-size: 12 }
+    @cell revision_separator { position: (1284, 18, 0); extent: (1, 24, 0); fill: #2B3544 }
+    @cell revision { position: (1302, 9, 0); extent: (124, 42, 0); fill: #EFF4FA; text: "No revision"; text-size: 14 }
+    @cell workspace_title { position: (28, 83, 0); extent: (675, 42, 0); fill: #EFF4FA; text: "Deliver your sequence"; text-size: 28 }
+    @cell workspace_intro { position: (29, 129, 0); extent: (950, 26, 0); fill: #BAC9D9; text: "Review the active sequence and choose a local delivery format."; text-size: 15 }
+    @cell proof_pane { position: (24, 177, 0); extent: (780, 660, 0); fill: #131922 }
+    @cell proof_head { position: (24, 177, 0); extent: (780, 58, 0); fill: #171F2A }
+    @cell proof_title { position: (46, 188, 0); extent: (390, 36, 0); fill: #EFF4FA; text: "Sequence preview"; text-size: 18 }
+    @cell playhead { position: (580, 188, 0); extent: (201, 36, 0); fill: #54E2C0; text: "00:00:00:00"; text-size: 16 }
+    @cell monitor_surface { position: (46, 249, 0); extent: (736, 414, 0); fill: #05080D }
+    @cell proof_hint { position: (46, 666, 0); extent: (735, 27, 0); fill: #9FAEC1; text: "Picture preview only. Downloaded output is checked independently."; text-size: 14 }
+    @cell proof_div { position: (46, 696, 0); extent: (736, 1, 0); fill: #2B3544 }
+    @cell receipt_label { position: (46, 700, 0); extent: (736, 23, 0); fill: #54E2C0; text: "OUTPUT RECEIPT"; text-size: 12 }
+    @cell export_receipt { position: (46, 727, 0); extent: (736, 100, 0); fill: #BAC9D9; text: "No completed output for this project."; text-size: 14 }
+    @cell output_pane { position: (820, 177, 0); extent: (596, 660, 0); fill: #131922 }
+    @cell output_header { position: (820, 177, 0); extent: (596, 58, 0); fill: #171F2A }
+    @cell output_title { position: (844, 188, 0); extent: (531, 36, 0); fill: #EFF4FA; text: "Local output"; text-size: 18 }
+    @cell range_label { position: (844, 248, 0); extent: (190, 30, 0); fill: #9FAEC1; text: "Full sequence"; text-size: 15 }
+    @cell duration { position: (1039, 248, 0); extent: (348, 30, 0); fill: #EFF4FA; text: "0 frames"; text-size: 16 }
+    @cell filename_title { position: (844, 290, 0); extent: (547, 22, 0); fill: #EFF4FA; text: "Local output name"; text-size: 14 }
+    @input export_path { position: (844, 319, 0); extent: (548, 42, 0); fill: #080E15; text: ""; text-size: 15 }
+    @cell destination_hint { position: (844, 367, 0); extent: (548, 23, 0); fill: #9FAEC1; text: "The export format determines the extension."; text-size: 13 }
+    @cell delivery_div { position: (844, 401, 0); extent: (548, 1, 0); fill: #2B3544 }
+    @cell share_title { position: (844, 413, 0); extent: (327, 25, 0); fill: #EFF4FA; text: "Share video"; text-size: 16 }
+    @cell share_detail { position: (844, 439, 0); extent: (335, 40, 0); fill: #BAC9D9; text: "MP4 with AAC stereo. Compressed picture and sound."; text-size: 13 }
+    @button export_mp4 { position: (1190, 422, 0); extent: (202, 43, 0); fill: #54E2C0; text: "Export MP4"; text-size: 15 }
+    @cell share_separator { position: (844, 491, 0); extent: (548, 1, 0); fill: #2B3544 }
+    @cell master_title { position: (844, 503, 0); extent: (327, 25, 0); fill: #EFF4FA; text: "Archival master"; text-size: 16 }
+    @cell master_detail { position: (844, 529, 0); extent: (335, 40, 0); fill: #BAC9D9; text: "Verified exact VVF picture and stereo PCM WAV."; text-size: 13 }
+    @button export_master { position: (1190, 512, 0); extent: (202, 43, 0); fill: #193C3D; text: "Export master"; text-size: 15 }
+    @cell master_separator { position: (844, 581, 0); extent: (548, 1, 0); fill: #2B3544 }
+    @cell picture_title { position: (844, 593, 0); extent: (327, 25, 0); fill: #EFF4FA; text: "Picture only"; text-size: 16 }
+    @cell picture_detail { position: (844, 619, 0); extent: (335, 40, 0); fill: #BAC9D9; text: "Verified VVF N0 picture. This file has no audio."; text-size: 13 }
+    @button render { position: (1190, 602, 0); extent: (202, 43, 0); fill: #233143; text: "Export silent VVF"; text-size: 15 }
+    @cell delivery_job_separator { position: (844, 677, 0); extent: (548, 1, 0); fill: #2B3544 }
+    @cell job_label { position: (844, 695, 0); extent: (547, 25, 0); fill: #54E2C0; text: "EXPORT STATUS"; text-size: 12 }
+    @cell export_status { position: (844, 730, 0); extent: (548, 65, 0); fill: #EFF4FA; text: "No export requested."; text-size: 15 }
+    @cell statusbar { position: (0, 860, 0); extent: (1440, 40, 0); fill: #10161F }
+    @cell status_rule { position: (0, 860, 0); extent: (1440, 1, 0); fill: #2B3544 }
+    @cell status_label { position: (22, 863, 0); extent: (80, 34, 0); fill: #54E2C0; text: "STATUS"; text-size: 12 }
+    @cell notice { position: (106, 863, 0); extent: (1308, 34, 0); fill: #BAC9D9; text: "Waiting for a project"; text-size: 14 }
+  }
+}

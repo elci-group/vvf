@@ -99,6 +99,37 @@ fn open_decoder(path: &str, limits: &Limits, workers: usize) -> Result<FileDecod
     Ok(TiledDecoder::new(TiledFile::open(reader, limits)?, *limits)?.with_workers(workers))
 }
 
+/// Inspect validated tiled framing and index without reading brick payloads.
+pub(crate) fn metadata(path: &str, limits: &Limits) -> Result<(), Error> {
+    if !is_tiled_file(path)? {
+        return Err(Error::Invalid(
+            "metadata supports indexed tiled VVF sources",
+        ));
+    }
+    let decoder = open_decoder(path, limits, 1)?;
+    let plan = decoder.plan();
+    let (num, den) = decoder.source().timebase();
+    println!(
+        "width={} height={} frames={} timebase={num}/{den}",
+        plan.width, plan.height, plan.frame_count
+    );
+    Ok(())
+}
+
+/// Returns the native v12 writer grid, without reading any brick payload.
+pub(crate) fn tile_layout(path: &str, limits: &Limits) -> Result<(), Error> {
+    let index = vvf_container::tiled::open_tiled(
+        &mut BufReader::new(fs::File::open(path).map_err(io_error)?),
+        limits,
+    )?;
+    let plan = index.plan;
+    println!(
+        "tile={}x{} window_frames={} frames={}",
+        plan.tile_width, plan.tile_height, plan.window_frames, plan.frame_count
+    );
+    Ok(())
+}
+
 /// Deletes a partially written output unless the encode completes, so a
 /// failure never leaves a file that could pass for a finished encode.
 struct PendingOutput<'a> {

@@ -1,0 +1,48 @@
+// VVF Studio / Astra 01 / operations / desktop, 1440 x 900
+@ontology vvf_studio_operations {
+  @cell window { position: (0, 0, 0); extent: (1440, 900, 0); fill: #0B0F15
+    @cell masthead { position: (0, 0, 0); extent: (1440, 60, 0); fill: #10161F }
+    @cell mast_rule { position: (0, 59, 0); extent: (1440, 1, 0); fill: #2B3544 }
+    @cell wordmark { position: (22, 8, 0); extent: (56, 43, 0); fill: #54E2C0; text: "VVF"; text-size: 24 }
+    @cell product { position: (79, 8, 0); extent: (90, 43, 0); fill: #EFF4FA; text: "Studio"; text-size: 21 }
+    @cell project_separator { position: (173, 16, 0); extent: (1, 28, 0); fill: #2B3544 }
+    @cell project_name { position: (194, 9, 0); extent: (252, 42, 0); fill: #BAC9D9; text: "Local project"; text-size: 15 }
+    @button nav_library { position: (463, 9, 0); extent: (124, 41, 0); fill: #10161F; text: "Library"; text-size: 15 }
+    @button nav_edit { position: (593, 9, 0); extent: (124, 41, 0); fill: #10161F; text: "Edit"; text-size: 15 }
+    @button nav_deliver { position: (723, 9, 0); extent: (124, 41, 0); fill: #10161F; text: "Deliver"; text-size: 15 }
+    @button nav_operations { position: (853, 9, 0); extent: (124, 41, 0); fill: #193C3D; text: "Operations"; text-size: 15 }
+    @cell active_section { position: (853, 55, 0); extent: (124, 4, 0); fill: #54E2C0 }
+    @cell edition_tag { position: (1134, 10, 0); extent: (153, 40, 0); fill: #9FAEC1; text: "LOCAL WORKSPACE"; text-size: 12 }
+    @cell revision_separator { position: (1284, 18, 0); extent: (1, 24, 0); fill: #2B3544 }
+    @cell revision { position: (1302, 9, 0); extent: (124, 42, 0); fill: #EFF4FA; text: "No revision"; text-size: 14 }
+    @cell workspace_title { position: (28, 83, 0); extent: (675, 42, 0); fill: #EFF4FA; text: "Project operations"; text-size: 28 }
+    @cell workspace_intro { position: (29, 129, 0); extent: (950, 26, 0); fill: #BAC9D9; text: "Inspect the current project state and recover an edit without changing the original media."; text-size: 15 }
+    @button ops_refresh { position: (1201, 93, 0); extent: (211, 46, 0); fill: #54E2C0; text: "Refresh status"; text-size: 15 }
+    @cell audit_pane { position: (24, 177, 0); extent: (869, 660, 0); fill: #131922 }
+    @cell audit_head { position: (24, 177, 0); extent: (869, 58, 0); fill: #171F2A }
+    @cell audit_title { position: (46, 188, 0); extent: (740, 36, 0); fill: #EFF4FA; text: "Project evidence"; text-size: 18 }
+    @cell audit_status { position: (46, 250, 0); extent: (824, 54, 0); fill: #54E2C0; text: "No audit available."; text-size: 17 }
+    @cell evidence_well { position: (46, 319, 0); extent: (824, 492, 0); fill: #0E141D }
+    @cell audit_details { position: (65, 336, 0); extent: (786, 458, 0); fill: #BAC9D9; text: "Refresh to inspect this project."; text-size: 15 }
+    @cell recovery_pane { position: (908, 177, 0); extent: (508, 660, 0); fill: #131922 }
+    @cell recovery_head { position: (908, 177, 0); extent: (508, 58, 0); fill: #171F2A }
+    @cell recovery_title { position: (932, 188, 0); extent: (455, 36, 0); fill: #EFF4FA; text: "Edit recovery"; text-size: 18 }
+    @cell history_scope { position: (932, 252, 0); extent: (461, 32, 0); fill: #EFF4FA; text: "Undo or restore the most recent edit."; text-size: 16 }
+    @cell history_help { position: (932, 289, 0); extent: (461, 31, 0); fill: #BAC9D9; text: "Making a new edit after undo clears the redo branch."; text-size: 14 }
+    @button undo { position: (932, 343, 0); extent: (224, 44, 0); fill: #233143; text: "Undo edit"; text-size: 14 }
+    @button redo { position: (1167, 343, 0); extent: (225, 44, 0); fill: #233143; text: "Redo edit"; text-size: 14 }
+    @cell recovery_context_rule { position: (932, 417, 0); extent: (460, 1, 0); fill: #2B3544 }
+    @cell context_title { position: (932, 436, 0); extent: (459, 33, 0); fill: #EFF4FA; text: "Sequence context"; text-size: 17 }
+    @cell duration { position: (932, 481, 0); extent: (458, 31, 0); fill: #54E2C0; text: "0 frames"; text-size: 16 }
+    @cell clip_info { position: (932, 520, 0); extent: (458, 43, 0); fill: #BAC9D9; text: "No clip selected"; text-size: 14 }
+    @cell track_info { position: (932, 566, 0); extent: (458, 43, 0); fill: #BAC9D9; text: "No layer selected"; text-size: 14 }
+    @cell recovery_warning_rule { position: (932, 652, 0); extent: (460, 1, 0); fill: #2B3544 }
+    @cell recovery_warning_title { position: (932, 671, 0); extent: (449, 33, 0); fill: #FFC881; text: "What undo cannot restore"; text-size: 16 }
+    @cell recovery_warning { position: (932, 721, 0); extent: (459, 32, 0); fill: #BAC9D9; text: "Undo changes the edit graph only. It cannot recover"; text-size: 14 }
+    @cell recovery_warning_end { position: (932, 750, 0); extent: (459, 32, 0); fill: #BAC9D9; text: "missing source files or retract an exported master."; text-size: 14 }
+    @cell statusbar { position: (0, 860, 0); extent: (1440, 40, 0); fill: #10161F }
+    @cell status_rule { position: (0, 860, 0); extent: (1440, 1, 0); fill: #2B3544 }
+    @cell status_label { position: (22, 863, 0); extent: (80, 34, 0); fill: #54E2C0; text: "STATUS"; text-size: 12 }
+    @cell notice { position: (106, 863, 0); extent: (1308, 34, 0); fill: #BAC9D9; text: "Waiting for a project"; text-size: 14 }
+  }
+}

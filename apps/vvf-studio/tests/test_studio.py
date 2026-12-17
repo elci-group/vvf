@@ -201,7 +201,17 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(receipt["frames"],5)
         decoded_asset = codec.import_vvf(self.p,output)
         expected = b"RGBV"+struct.pack("<IIIII",3,2,1,24,5)+b"".join(self.frames[2:7])
-        self.assertEqual(self.p.asset_path(decoded_asset).read_bytes(),expected)
+        self.assertEqual(self.p.asset_path(decoded_asset).suffix, ".vvf")
+        self.assertEqual(self.p.asset_path(decoded_asset).read_bytes(), output.read_bytes())
+        self.assertEqual(self.p.native_samples(self.p.asset_path(decoded_asset), self.p.asset(decoded_asset), 1, 4),
+                         tuple(self.frames[3:6]))
+        self.op("place", asset=decoded_asset, track=1, at=0, **{"in":0,"out":5})
+        from studio_playback import TimelinePlayback
+        snap = TimelinePlayback(self.p)
+        self.assertEqual([f for _, frames in snap.batches(batch=2) for f in frames], self.frames[2:7])
+        restored = self.base / "restored.rgbv"
+        self.p.render_rgbv(restored)
+        self.assertEqual(restored.read_bytes(), expected)
 
 
 if __name__ == "__main__":

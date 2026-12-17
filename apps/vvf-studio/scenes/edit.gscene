@@ -1,0 +1,88 @@
+// VVF Studio / Astra 03 / source-record edit / desktop, 1440 x 900
+@ontology vvf_studio_edit {
+  @cell window { position: (0, 0, 0); extent: (1440, 900, 0); fill: #0B0F15
+    @cell masthead { position: (0, 0, 0); extent: (1440, 60, 0); fill: #10161F }
+    @cell mast_rule { position: (0, 59, 0); extent: (1440, 1, 0); fill: #2B3544 }
+    @cell wordmark { position: (22, 8, 0); extent: (56, 43, 0); fill: #54E2C0; text: "VVF"; text-size: 24 }
+    @cell product { position: (79, 8, 0); extent: (90, 43, 0); fill: #EFF4FA; text: "Studio"; text-size: 21 }
+    @cell project_separator { position: (173, 16, 0); extent: (1, 28, 0); fill: #2B3544 }
+    @cell project_name { position: (194, 9, 0); extent: (252, 42, 0); fill: #BAC9D9; text: "Local project"; text-size: 15 }
+    @button nav_library { position: (463, 9, 0); extent: (124, 41, 0); fill: #10161F; text: "Library"; text-size: 15 }
+    @button nav_edit { position: (593, 9, 0); extent: (124, 41, 0); fill: #193C3D; text: "Edit"; text-size: 15 }
+    @cell active_section { position: (593, 55, 0); extent: (124, 4, 0); fill: #54E2C0 }
+    @button nav_deliver { position: (723, 9, 0); extent: (124, 41, 0); fill: #10161F; text: "Deliver"; text-size: 15 }
+    @button nav_operations { position: (853, 9, 0); extent: (124, 41, 0); fill: #10161F; text: "Operations"; text-size: 15 }
+    @cell edition_tag { position: (1134, 10, 0); extent: (153, 40, 0); fill: #9FAEC1; text: "LOCAL WORKSPACE"; text-size: 12 }
+    @cell revision_separator { position: (1284, 18, 0); extent: (1, 24, 0); fill: #2B3544 }
+    @cell revision { position: (1302, 9, 0); extent: (124, 42, 0); fill: #EFF4FA; text: "No revision"; text-size: 14 }
+    @cell source_pane { position: (12, 72, 0); extent: (267, 510, 0); fill: #131922 }
+    @cell source_title { position: (27, 82, 0); extent: (232, 32, 0); fill: #EFF4FA; text: "Media"; text-size: 17 }
+    @cell asset_list { position: (24, 127, 0); extent: (243, 219, 0); fill: #0E141D }
+    @button asset_previous { position: (24, 354, 0); extent: (118, 34, 0); fill: #233143; text: "Previous"; text-size: 14 }
+    @button asset_next { position: (149, 354, 0); extent: (118, 34, 0); fill: #233143; text: "Next"; text-size: 14 }
+    @cell asset_name { position: (26, 399, 0); extent: (239, 32, 0); fill: #EFF4FA; text: "No source selected"; text-size: 15 }
+    @cell asset_info { position: (26, 433, 0); extent: (239, 62, 0); fill: #9FAEC1; text: "Open Library to import media."; text-size: 13 }
+    @button append { position: (24, 521, 0); extent: (243, 42, 0); fill: #193C3D; text: "Append to sequence"; text-size: 14 }
+    @cell monitor_pane { position: (290, 72, 0); extent: (796, 510, 0); fill: #131922 }
+    @cell source_monitor_title { position: (301, 82, 0); extent: (205, 29, 0); fill: #EFF4FA; text: "Source"; text-size: 17 }
+    @cell source_playhead { position: (506, 82, 0); extent: (175, 29, 0); fill: #BAC9D9; text: "00:00:00:00"; text-size: 15; text-anchor: end }
+    @cell source_monitor_surface { position: (301, 122, 0); extent: (380, 214, 0); fill: #05080D }
+    @button source_previous { position: (301, 347, 0); extent: (91, 35, 0); fill: #233143; text: "Frame -"; text-size: 13 }
+    @button source_next { position: (400, 347, 0); extent: (91, 35, 0); fill: #233143; text: "Frame +"; text-size: 13 }
+    @input source_seek_value { position: (499, 347, 0); extent: (109, 35, 0); fill: #080E15; text: "Frame"; text-size: 14 }
+    @button source_seek { position: (616, 347, 0); extent: (65, 35, 0); fill: #233143; text: "Go"; text-size: 13 }
+    @button source_mark_in { position: (301, 396, 0); extent: (114, 36, 0); fill: #233143; text: "Mark In"; text-size: 14 }
+    @button source_mark_out { position: (423, 396, 0); extent: (114, 36, 0); fill: #233143; text: "Mark Out"; text-size: 14 }
+    @button source_clear_marks { position: (545, 396, 0); extent: (136, 36, 0); fill: #233143; text: "Clear marks"; text-size: 14 }
+    @cell source_range { position: (301, 440, 0); extent: (380, 26, 0); fill: #BAC9D9; text: "No source range"; text-size: 14 }
+    @cell source_out_hint { position: (301, 467, 0); extent: (380, 18, 0); fill: #9FAEC1; text: "Mark Out includes the displayed frame."; text-size: 12 }
+    @cell monitor_rule { position: (688, 82, 0); extent: (1, 402, 0); fill: #2B3544 }
+    @cell monitor_title { position: (695, 82, 0); extent: (126, 29, 0); fill: #EFF4FA; text: "Program"; text-size: 17 }
+    @cell monitor_mode { position: (827, 82, 0); extent: (78, 29, 0); fill: #9FAEC1; text: "MONITOR"; text-size: 11 }
+    @cell playhead { position: (904, 82, 0); extent: (171, 29, 0); fill: #54E2C0; text: "00:00:00:00"; text-size: 15; text-anchor: end }
+    @cell monitor_surface { position: (695, 122, 0); extent: (380, 214, 0); fill: #05080D }
+    @button previous { position: (695, 347, 0); extent: (72, 35, 0); fill: #233143; text: "Frame -"; text-size: 13 }
+    @button play_toggle { position: (773, 347, 0); extent: (71, 35, 0); fill: #54E2C0; text: "Play frames"; text-size: 11 }
+    @button next { position: (850, 347, 0); extent: (72, 35, 0); fill: #233143; text: "Frame +"; text-size: 13 }
+    @input seek_value { position: (928, 347, 0); extent: (95, 35, 0); fill: #080E15; text: "Frame"; text-size: 14 }
+    @button seek { position: (1029, 347, 0); extent: (46, 35, 0); fill: #233143; text: "Go"; text-size: 13 }
+    @button preview_timeline { position: (695, 396, 0); extent: (170, 36, 0); fill: #193C3D; text: "Build playback proxy"; text-size: 13 }
+    @cell preview_status { position: (876, 395, 0); extent: (199, 37, 0); fill: #BAC9D9; text: "No proxy for this revision"; text-size: 12 }
+    @cell preview_audio { position: (695, 440, 0); extent: (380, 24, 0); fill: #54E2C0; text: "Audio follows V1. Upper video tracks are picture only."; text-size: 12 }
+    @cell destination_detail { position: (695, 467, 0); extent: (380, 18, 0); fill: #9FAEC1; text: "Source range starts at the V1 playhead."; text-size: 12 }
+    @cell edit_cut_rule { position: (301, 492, 0); extent: (774, 1, 0); fill: #2B3544 }
+    @button insert_range { position: (301, 504, 0); extent: (380, 41, 0); fill: #54E2C0; text: "Insert on V1"; text-size: 15 }
+    @button overwrite_range { position: (695, 504, 0); extent: (380, 41, 0); fill: #193C3D; text: "Overwrite on V1"; text-size: 15 }
+    @cell insert_effect { position: (301, 551, 0); extent: (380, 23, 0); fill: #BAC9D9; text: "Makes room and shifts later video on all tracks."; text-size: 12 }
+    @cell overwrite_effect { position: (695, 551, 0); extent: (380, 23, 0); fill: #BAC9D9; text: "Replaces V1 in range. Upper tracks stay in place."; text-size: 12 }
+    @cell inspector { position: (1097, 72, 0); extent: (331, 510, 0); fill: #131922 }
+    @cell clip_title { position: (1113, 82, 0); extent: (298, 34, 0); fill: #EFF4FA; text: "Base clip"; text-size: 17 }
+    @cell clip_info { position: (1113, 120, 0); extent: (298, 42, 0); fill: #BAC9D9; text: "No base clip selected"; text-size: 14 }
+    @button clip_previous { position: (1113, 169, 0); extent: (145, 34, 0); fill: #233143; text: "Previous clip"; text-size: 14 }
+    @button clip_next { position: (1266, 169, 0); extent: (145, 34, 0); fill: #233143; text: "Next clip"; text-size: 14 }
+    @button trim_begin { position: (1113, 211, 0); extent: (145, 34, 0); fill: #233143; text: "Set start here"; text-size: 14 }
+    @button trim_end { position: (1266, 211, 0); extent: (145, 34, 0); fill: #233143; text: "Keep through here"; text-size: 13 }
+    @button split { position: (1113, 253, 0); extent: (145, 34, 0); fill: #193C3D; text: "Split at frame"; text-size: 14 }
+    @button delete { position: (1266, 253, 0); extent: (145, 34, 0); fill: #66343E; text: "Remove clip"; text-size: 14 }
+    @cell group_rule { position: (1113, 303, 0); extent: (298, 1, 0); fill: #2B3544 }
+    @cell layer_title { position: (1113, 316, 0); extent: (287, 30, 0); fill: #EFF4FA; text: "Video layers"; text-size: 17 }
+    @cell track_info { position: (1113, 350, 0); extent: (298, 44, 0); fill: #BAC9D9; text: "No positioned layer"; text-size: 14 }
+    @button track_next { position: (1113, 405, 0); extent: (145, 34, 0); fill: #233143; text: "Next track"; text-size: 14 }
+    @button layer_next { position: (1266, 405, 0); extent: (145, 34, 0); fill: #233143; text: "Next layer"; text-size: 14 }
+    @button place_layer { position: (1113, 447, 0); extent: (145, 34, 0); fill: #193C3D; text: "Place at frame"; text-size: 14 }
+    @button move_layer { position: (1266, 447, 0); extent: (145, 34, 0); fill: #233143; text: "Move here"; text-size: 14 }
+    @button split_layer { position: (1113, 489, 0); extent: (145, 34, 0); fill: #233143; text: "Split layer"; text-size: 14 }
+    @button delete_layer { position: (1266, 489, 0); extent: (145, 34, 0); fill: #66343E; text: "Remove layer"; text-size: 14 }
+    @cell layer_scope { position: (1113, 533, 0); extent: (298, 35, 0); fill: #9FAEC1; text: "Upper layers replace picture only."; text-size: 13 }
+    @cell timeline_pane { position: (12, 593, 0); extent: (1416, 254, 0); fill: #131922 }
+    @cell timeline_title { position: (28, 601, 0); extent: (141, 36, 0); fill: #EFF4FA; text: "Timeline"; text-size: 17 }
+    @cell duration { position: (168, 601, 0); extent: (331, 36, 0); fill: #54E2C0; text: "0 frames"; text-size: 14 }
+    @button undo { position: (1210, 601, 0); extent: (96, 35, 0); fill: #233143; text: "Undo"; text-size: 14 }
+    @button redo { position: (1314, 601, 0); extent: (96, 35, 0); fill: #233143; text: "Redo"; text-size: 14 }
+    @cell timeline_surface { position: (24, 644, 0); extent: (1392, 191, 0); fill: #0A1018 }
+    @cell statusbar { position: (0, 860, 0); extent: (1440, 40, 0); fill: #10161F }
+    @cell status_rule { position: (0, 860, 0); extent: (1440, 1, 0); fill: #2B3544 }
+    @cell status_label { position: (22, 863, 0); extent: (80, 34, 0); fill: #54E2C0; text: "STATUS"; text-size: 12 }
+    @cell notice { position: (106, 863, 0); extent: (1308, 34, 0); fill: #BAC9D9; text: "Waiting for a project"; text-size: 14 }
+  }
+}

@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="studio-session" content="STUDIO_SESSION_TOKEN"><title>VVF Studio</title>
+<link rel="stylesheet" href="/presenter.css"><script src="/presenter.js" defer></script></head>
+<body><main id="viewport" aria-label="VVF Studio"><section id="scene" aria-label="Workspace"></section></main>
+<div id="alert" role="status" aria-live="polite" class="sr-only"></div>
+<input type="file" id="file" accept=".vvf,.rgbv,.mp4,.m4v,.mov,.mkv,.webm" hidden>
+<dialog id="import_dialog"><form method="dialog">
+  <p class="eyebrow">LIBRARY / LOCAL MEDIA</p>
+  <h1>Import footage</h1><p id="import_name"></p>
+  <p>VVF stays compressed. Supported conventional video is converted to SDR RGB8 at the chosen frame rate. Aligned source audio is kept as 48 kHz stereo. Original files are not changed.</p>
+  <label>Conventional footage rate <input id="import_fps" value="24" inputmode="decimal"></label>
+  <label class="check"><input type="checkbox" id="discard_audio"> Discard audio explicitly (keep picture only)</label>
+  <div class="modal-actions"><button value="cancel">Cancel</button><button value="import" class="primary">Import</button></div>
+</form></dialog></body></html>

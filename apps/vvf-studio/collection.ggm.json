@@ -1,0 +1,93 @@
+{
+  "schema": "goya.studio.ggm/1",
+  "width": 1440,
+  "height": 900,
+  "start": "library",
+  "scenes": {
+    "library": "scenes/library.gscene",
+    "edit": "scenes/edit.gscene",
+    "deliver": "scenes/deliver.gscene",
+    "operations": "scenes/operations.gscene"
+  },
+  "required": {
+    "library": [
+      "asset_list",
+      "import_local",
+      "asset_audio_info"
+    ],
+    "edit": [
+      "monitor_surface",
+      "timeline_surface",
+      "seek",
+      "play_toggle",
+      "split",
+      "undo",
+      "redo",
+      "source_monitor_surface",
+      "source_range",
+      "source_playhead",
+      "source_seek_value",
+      "insert_range",
+      "overwrite_range",
+      "preview_timeline",
+      "preview_status",
+      "preview_audio",
+      "monitor_mode"
+    ],
+    "deliver": [
+      "export_path",
+      "render",
+      "export_status",
+      "export_receipt",
+      "export_mp4",
+      "export_master"
+    ],
+    "operations": [
+      "ops_refresh",
+      "audit_status",
+      "audit_details"
+    ]
+  },
+  "actions": [
+    "nav_library",
+    "nav_edit",
+    "nav_deliver",
+    "nav_operations",
+    "import_local",
+    "asset_previous",
+    "asset_next",
+    "append",
+    "clip_previous",
+    "clip_next",
+    "previous",
+    "next",
+    "seek",
+    "play_toggle",
+    "split",
+    "trim_begin",
+    "trim_end",
+    "delete",
+    "undo",
+    "redo",
+    "track_next",
+    "layer_next",
+    "place_layer",
+    "move_layer",
+    "split_layer",
+    "delete_layer",
+    "render",
+    "ops_refresh",
+    "download_export",
+    "source_previous",
+    "source_next",
+    "source_seek",
+    "source_mark_in",
+    "source_mark_out",
+    "source_clear_marks",
+    "insert_range",
+    "overwrite_range",
+    "preview_timeline",
+    "export_mp4",
+    "export_master"
+  ]
+}

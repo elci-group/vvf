@@ -35,6 +35,8 @@ mod audio;
 // Explicit paths also resolve when tools/td003-heap compiles this as a module.
 #[path = "hdls_source.rs"]
 mod hdls_source;
+#[path = "mnle.rs"]
+mod mnle;
 #[path = "play.rs"]
 mod play;
 #[path = "shadow.rs"]
@@ -1846,6 +1848,8 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
         println!("Spatial depth: vvf spatial-pack COLOR.vvf DEPTH.u16 OUTPUT.vvfs | spatial-info COLOR.vvf INPUT.vvfs | spatial-extract COLOR.vvf INPUT.vvfs OUTPUT.u16");
         println!("Playback: {}", play::USAGE);
         println!("Transcode: {}", transcode::USAGE);
+        println!("Indexed tiled source: vvf metadata input.vvf");
+        println!("Experimental unverified splice candidate: vvf splice-tiles output.vvf input.vvf START END [input.vvf START END ...]");
         println!("Experimental work scalar: vvf decode input.vvf -o output.rgbv --decode-n 0..64 (0 exact; suffix-hold-v1; no pixel-error bound)");
         println!("Adaptive tiled decode: vvf decode input.vvf -o output.rgbv [--afro-device-fps N | --no-afro] [--afro-prepared] [--window-frames N] [--workers N] [--max-output-bytes N]");
         println!("File-backed v10 decoding: vvf decode input.vvf -o output.rgbv --hdls-cache-bytes N [--max-output-bytes N] [--max-work N]");
@@ -1862,6 +1866,16 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
     }
     let tail = &args[2..];
     match args[0].as_str() {
+        "splice-tiles" => mnle::splice(&args[1..], &limits, false)?,
+        "splice-estimate" => mnle::splice(&args[1..], &limits, true)?,
+        "tile-layout" => {
+            validate_options(tail, &[])?;
+            tiled::tile_layout(&args[1], &limits)?;
+        }
+        "metadata" => {
+            validate_options(tail, &[])?;
+            tiled::metadata(&args[1], &limits)?;
+        }
         "encode-cidm" => {
             validate_options(
                 tail,

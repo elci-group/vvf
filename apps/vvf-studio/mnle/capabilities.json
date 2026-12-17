@@ -1,0 +1,1291 @@
+{
+  "schema_version": 1,
+  "directive": "VVFS-MNLE-001",
+  "source": {
+    "library_file_id": "libfile_fde3_f-40cbea7f630c819187b8db27c6cf094e_022687ff6cbc81919b3757f7de0dc032",
+    "version": "0",
+    "projection": "Exact table ID, capability and mandatory engineering deliverable; dependencies and phase annotations are implementation guidance, not replacements for the source directive."
+  },
+  "admission_note": "No production or comparative capability claim follows from registry inclusion or partial evidence. Shared workstream admission gates apply only as specified in the directive; each applicable gate requires evidence.",
+  "gates": {
+    "AG01": "Correctness established",
+    "AG02": "Fidelity classification declared",
+    "AG03": "Independent verification completed",
+    "AG04": "Compression constraints satisfied",
+    "AG05": "Reconstruction performance protected",
+    "AG06": "Memory limits respected",
+    "AG07": "Deterministic behaviour established where required",
+    "AG08": "Security validation completed",
+    "AG09": "Native runtime integration completed",
+    "AG10": "Professional interface workflow implemented",
+    "AG11": "Failure and fallback paths tested",
+    "AG12": "Documentation and reproducible benchmarks published"
+  },
+  "groups": [
+    {
+      "id": "A",
+      "title": "Mathematical video editing",
+      "workstream": "VVFS-MATH",
+      "directive_priority": "P0 — Foundational architecture",
+      "suggested_initial_phase": 1,
+      "engineering_dependencies": [
+        "mpir",
+        "meo",
+        "independent-verifier"
+      ],
+      "required_admission_gates": [
+        "AG01",
+        "AG02",
+        "AG03",
+        "AG04",
+        "AG05",
+        "AG06",
+        "AG07",
+        "AG08",
+        "AG09",
+        "AG10",
+        "AG11",
+        "AG12"
+      ]
+    },
+    {
+      "id": "B",
+      "title": "Reconstruction-free editing",
+      "workstream": "VVFS-RFE",
+      "directive_priority": "P0 — Primary commercial differentiator",
+      "suggested_initial_phase": 2,
+      "engineering_dependencies": [
+        "mpir",
+        "meo",
+        "dependency-closure",
+        "canonical-fallback",
+        "reconstruction-ledger"
+      ],
+      "required_admission_gates": [
+        "AG01",
+        "AG02",
+        "AG03",
+        "AG04",
+        "AG05",
+        "AG06",
+        "AG07",
+        "AG08",
+        "AG09",
+        "AG10",
+        "AG11",
+        "AG12"
+      ]
+    },
+    {
+      "id": "C",
+      "title": "Temporal intelligence",
+      "workstream": "VVFS-TIME",
+      "directive_priority": "P1 — Advanced creative differentiation",
+      "suggested_initial_phase": 5,
+      "engineering_dependencies": [
+        "mpir",
+        "exact-range-decode",
+        "timeline-clock"
+      ],
+      "required_admission_gates": [
+        "AG01",
+        "AG02",
+        "AG03",
+        "AG04",
+        "AG05",
+        "AG06",
+        "AG07",
+        "AG08",
+        "AG09",
+        "AG10",
+        "AG11",
+        "AG12"
+      ]
+    },
+    {
+      "id": "D",
+      "title": "Compression-aware editing",
+      "workstream": "VVFS-COMP",
+      "directive_priority": "P0 — Primary commercial differentiator",
+      "suggested_initial_phase": 3,
+      "engineering_dependencies": [
+        "mpir",
+        "reconstruction-ledger",
+        "canonical-encode-control"
+      ],
+      "required_admission_gates": [
+        "AG01",
+        "AG02",
+        "AG03",
+        "AG04",
+        "AG05",
+        "AG06",
+        "AG07",
+        "AG08",
+        "AG09",
+        "AG10",
+        "AG11",
+        "AG12"
+      ]
+    },
+    {
+      "id": "E",
+      "title": "Computationally intelligent playback",
+      "workstream": "VVFS-PERF",
+      "directive_priority": "P0 — Production-critical",
+      "suggested_initial_phase": 3,
+      "engineering_dependencies": [
+        "indexed-range-decode",
+        "deadline-ledger",
+        "native-goya-runtime"
+      ],
+      "required_admission_gates": [
+        "AG01",
+        "AG02",
+        "AG03",
+        "AG04",
+        "AG05",
+        "AG06",
+        "AG07",
+        "AG08",
+        "AG09",
+        "AG10",
+        "AG11",
+        "AG12"
+      ]
+    },
+    {
+      "id": "F",
+      "title": "Advanced colour and dynamic range",
+      "workstream": "VVFS-COLOUR",
+      "directive_priority": "P1/P2 — Research and advanced mastering",
+      "suggested_initial_phase": 5,
+      "engineering_dependencies": [
+        "mpir",
+        "colour-signalling",
+        "fidelity-lab"
+      ],
+      "required_admission_gates": [
+        "AG01",
+        "AG02",
+        "AG03",
+        "AG04",
+        "AG05",
+        "AG06",
+        "AG07",
+        "AG08",
+        "AG09",
+        "AG10",
+        "AG11",
+        "AG12"
+      ]
+    },
+    {
+      "id": "G",
+      "title": "Mathematical spatial and stereoscopic editing",
+      "workstream": "VVFS-SPACE",
+      "directive_priority": "P2 — Strategic research",
+      "suggested_initial_phase": 7,
+      "engineering_dependencies": [
+        "mpir",
+        "depth-confidence",
+        "multiview-verification"
+      ],
+      "required_admission_gates": [
+        "AG01",
+        "AG02",
+        "AG03",
+        "AG04",
+        "AG05",
+        "AG06",
+        "AG07",
+        "AG08",
+        "AG09",
+        "AG10",
+        "AG11",
+        "AG12"
+      ]
+    },
+    {
+      "id": "H",
+      "title": "Verifiable and forensic editing",
+      "workstream": "VVFS-VERIFY",
+      "directive_priority": "P0 — Enterprise trust architecture",
+      "suggested_initial_phase": 1,
+      "engineering_dependencies": [
+        "canonical-oracle",
+        "fidelity-classification",
+        "provenance-schema"
+      ],
+      "required_admission_gates": [
+        "AG01",
+        "AG02",
+        "AG03",
+        "AG04",
+        "AG05",
+        "AG06",
+        "AG07",
+        "AG08",
+        "AG09",
+        "AG10",
+        "AG11",
+        "AG12"
+      ]
+    },
+    {
+      "id": "I",
+      "title": "Programme-native visual effects and AI",
+      "workstream": "VVFS-FX",
+      "directive_priority": "P1/P2 — Creative ecosystem",
+      "suggested_initial_phase": 5,
+      "engineering_dependencies": [
+        "mpir",
+        "safe-effects",
+        "independent-verifier"
+      ],
+      "required_admission_gates": [
+        "AG01",
+        "AG02",
+        "AG03",
+        "AG04",
+        "AG05",
+        "AG06",
+        "AG07",
+        "AG08",
+        "AG09",
+        "AG10",
+        "AG11",
+        "AG12"
+      ]
+    },
+    {
+      "id": "J",
+      "title": "Production, collaboration and distribution",
+      "workstream": "VVFS-PUBLISH",
+      "directive_priority": "P1 — Commercial ecosystem",
+      "suggested_initial_phase": 6,
+      "engineering_dependencies": [
+        "stable-project-schema",
+        "provenance-schema",
+        "security-review",
+        "workflow-qualification"
+      ],
+      "required_admission_gates": [
+        "AG01",
+        "AG02",
+        "AG03",
+        "AG04",
+        "AG05",
+        "AG06",
+        "AG07",
+        "AG08",
+        "AG09",
+        "AG10",
+        "AG11",
+        "AG12"
+      ]
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "A01",
+      "group": "A",
+      "source_table_position": 1,
+      "capability": "Direct curve editing",
+      "mandatory_engineering_deliverable": "Editable temporal functions with coefficient, domain and continuity validation.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "A02",
+      "group": "A",
+      "source_table_position": 2,
+      "capability": "Temporal coefficient editing",
+      "mandatory_engineering_deliverable": "Typed coefficient mutation API with deterministic rounding and overflow protection.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "A03",
+      "group": "A",
+      "source_table_position": 3,
+      "capability": "Function replacement",
+      "mandatory_engineering_deliverable": "Function substitution engine with dependency and equivalence checking.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "A04",
+      "group": "A",
+      "source_table_position": 4,
+      "capability": "Mathematical scene sculpting",
+      "mandatory_engineering_deliverable": "Spatially constrained multi-function editing with interactive previews.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "A05",
+      "group": "A",
+      "source_table_position": 5,
+      "capability": "Pixel trajectory inspector",
+      "mandatory_engineering_deliverable": "Per-pixel temporal history visualisation with channel-level inspection.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "A06",
+      "group": "A",
+      "source_table_position": 6,
+      "capability": "Curve continuity repair",
+      "mandatory_engineering_deliverable": "Detection and correction of unintended function-boundary discontinuities.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "A07",
+      "group": "A",
+      "source_table_position": 7,
+      "capability": "Selective temporal smoothing",
+      "mandatory_engineering_deliverable": "Region-constrained smoothing with configurable fidelity tolerances.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "A08",
+      "group": "A",
+      "source_table_position": 8,
+      "capability": "Function-domain compositing",
+      "mandatory_engineering_deliverable": "Algebraic combination of compatible reconstruction functions.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "A09",
+      "group": "A",
+      "source_table_position": 9,
+      "capability": "Procedural footage generation",
+      "mandatory_engineering_deliverable": "Sandboxed deterministic programme authoring and execution.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "A10",
+      "group": "A",
+      "source_table_position": 10,
+      "capability": "Temporal derivative editing",
+      "mandatory_engineering_deliverable": "First- and second-order temporal transformation controls.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "B01",
+      "group": "B",
+      "source_table_position": 11,
+      "capability": "Zero-reconstruction colour adjustment",
+      "mandatory_engineering_deliverable": "Exact affine colour transformation compiler.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "B02",
+      "group": "B",
+      "source_table_position": 12,
+      "capability": "Programme-domain exposure editing",
+      "mandatory_engineering_deliverable": "Exposure transformation with transfer-function awareness.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "B03",
+      "group": "B",
+      "source_table_position": 13,
+      "capability": "Encoded-domain cropping",
+      "mandatory_engineering_deliverable": "Spatial programme pruning and dependency remapping.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "B04",
+      "group": "B",
+      "source_table_position": 14,
+      "capability": "Encoded-domain masking",
+      "mandatory_engineering_deliverable": "Region-mask representation and bounded reconstruction support.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "B05",
+      "group": "B",
+      "source_table_position": 15,
+      "capability": "Mathematical timeline trimming",
+      "mandatory_engineering_deliverable": "Temporal interval extraction and boundary reconstruction.",
+      "status": "experimental_partial",
+      "evidence_scope": "P1: exact fixed-grid trim with streamed boundary repairs and byte guard. If no windows align, conventional export is used. No general gate-time transformation.",
+      "admitted": false
+    },
+    {
+      "id": "B06",
+      "group": "B",
+      "source_table_position": 16,
+      "capability": "Function-domain reversal",
+      "mandatory_engineering_deliverable": "Temporal inversion with predictor dependency validation.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "B07",
+      "group": "B",
+      "source_table_position": 17,
+      "capability": "Mathematical concatenation",
+      "mandatory_engineering_deliverable": "Compatible programme joining and dictionary reconciliation.",
+      "status": "experimental_partial",
+      "evidence_scope": "P1: copies complete native windows and rebuilds mixed edit windows on one grid. No mixed-grid joining or dictionary reconciliation.",
+      "admitted": false
+    },
+    {
+      "id": "B08",
+      "group": "B",
+      "source_table_position": 18,
+      "capability": "Channel isolation",
+      "mandatory_engineering_deliverable": "Channel-selective reconstruction and dependency extraction.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "B09",
+      "group": "B",
+      "source_table_position": 19,
+      "capability": "Programme-native opacity",
+      "mandatory_engineering_deliverable": "Alpha-aware mathematical transformation engine.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "B10",
+      "group": "B",
+      "source_table_position": 20,
+      "capability": "Zero-raster intermediate workflow",
+      "mandatory_engineering_deliverable": "End-to-end operation fusion and intermediate elimination.",
+      "status": "experimental_partial",
+      "evidence_scope": "P1 explicit-ceiling hybrid creates no RGBV intermediate files and streams exact boundary samples. Comparison mode retains conventional RGBV materialisation. General fusion is unimplemented.",
+      "admitted": false
+    },
+    {
+      "id": "C01",
+      "group": "C",
+      "source_table_position": 21,
+      "capability": "Continuous temporal scrubbing",
+      "mandatory_engineering_deliverable": "Fractional-time evaluation API.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "C02",
+      "group": "C",
+      "source_table_position": 22,
+      "capability": "Mathematical slow motion",
+      "mandatory_engineering_deliverable": "Temporal function rescaling engine.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "C03",
+      "group": "C",
+      "source_table_position": 23,
+      "capability": "Function-native frame-rate conversion",
+      "mandatory_engineering_deliverable": "Configurable temporal sampling scheduler.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "C04",
+      "group": "C",
+      "source_table_position": 24,
+      "capability": "Per-region temporal resolution",
+      "mandatory_engineering_deliverable": "Regional sampling density and reconstruction policies.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "C05",
+      "group": "C",
+      "source_table_position": 25,
+      "capability": "Temporal magnification",
+      "mandatory_engineering_deliverable": "Localised temporal expansion and inspection tools.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "C06",
+      "group": "C",
+      "source_table_position": 26,
+      "capability": "Motion acceleration editing",
+      "mandatory_engineering_deliverable": "Time-warp functions for supported motion representations.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "C07",
+      "group": "C",
+      "source_table_position": 27,
+      "capability": "Temporal frequency isolation",
+      "mandatory_engineering_deliverable": "Programme-level temporal frequency analysis.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "C08",
+      "group": "C",
+      "source_table_position": 28,
+      "capability": "Adaptive temporal reconstruction",
+      "mandatory_engineering_deliverable": "Change-aware reconstruction scheduling.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "C09",
+      "group": "C",
+      "source_table_position": 29,
+      "capability": "Mathematical freeze frames",
+      "mandatory_engineering_deliverable": "Regional temporal coordinate locking.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "C10",
+      "group": "C",
+      "source_table_position": 30,
+      "capability": "Mixed-time compositing",
+      "mandatory_engineering_deliverable": "Independent temporal mappings for spatial regions and layers.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "D01",
+      "group": "D",
+      "source_table_position": 31,
+      "capability": "Live compression heatmap",
+      "mandatory_engineering_deliverable": "Spatial and temporal programme-size attribution.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "D02",
+      "group": "D",
+      "source_table_position": 32,
+      "capability": "Predictive export sizing",
+      "mandatory_engineering_deliverable": "Incremental output-size estimation engine.",
+      "status": "experimental_partial",
+      "evidence_scope": "P1 gives exact v12 size from sealed native-window lengths before assembly. A repaired window still has to be encoded first; no predicted size for arbitrary edits.",
+      "admitted": false
+    },
+    {
+      "id": "D03",
+      "group": "D",
+      "source_table_position": 33,
+      "capability": "Compression-aware grading",
+      "mandatory_engineering_deliverable": "Constrained optimisation of visually acceptable grades.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "D04",
+      "group": "D",
+      "source_table_position": 34,
+      "capability": "Storage-budget timeline",
+      "mandatory_engineering_deliverable": "Project-level byte-budget management.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "D05",
+      "group": "D",
+      "source_table_position": 35,
+      "capability": "Compression-aware transitions",
+      "mandatory_engineering_deliverable": "Transition compilation with complexity estimation.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "D06",
+      "group": "D",
+      "source_table_position": 36,
+      "capability": "Redundancy-aware compositing",
+      "mandatory_engineering_deliverable": "Cross-layer mathematical redundancy detection.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "D07",
+      "group": "D",
+      "source_table_position": 37,
+      "capability": "Function dictionary optimisation",
+      "mandatory_engineering_deliverable": "Project-wide dictionary consolidation.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "D08",
+      "group": "D",
+      "source_table_position": 38,
+      "capability": "Compression regression inspector",
+      "mandatory_engineering_deliverable": "Edit-specific encoded-size attribution.",
+      "status": "experimental_partial",
+      "evidence_scope": "P1 checks same-edit verified conventional bytes or an explicit ceiling before publication. Receipt gives copy/repair counts and candidate/fallback size, not fine-grained causal attribution.",
+      "admitted": false
+    },
+    {
+      "id": "D09",
+      "group": "D",
+      "source_table_position": 39,
+      "capability": "Minimum-cost visual equivalence",
+      "mandatory_engineering_deliverable": "Exact reconstruction-preserving programme search.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "D10",
+      "group": "D",
+      "source_table_position": 40,
+      "capability": "Programme complexity brush",
+      "mandatory_engineering_deliverable": "User-directed regional representation optimisation.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "E01",
+      "group": "E",
+      "source_table_position": 41,
+      "capability": "Reconstruction-cost heatmap",
+      "mandatory_engineering_deliverable": "Per-region cycle, bandwidth and latency attribution.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "E02",
+      "group": "E",
+      "source_table_position": 42,
+      "capability": "Hardware-aware timeline optimisation",
+      "mandatory_engineering_deliverable": "Device-specific programme scheduling.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "E03",
+      "group": "E",
+      "source_table_position": 43,
+      "capability": "Region-priority playback",
+      "mandatory_engineering_deliverable": "Viewport-aware reconstruction prioritisation.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "E04",
+      "group": "E",
+      "source_table_position": 44,
+      "capability": "Programme-native proxies",
+      "mandatory_engineering_deliverable": "Bounded reduced-resolution and reduced-obligation preview modes.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "E05",
+      "group": "E",
+      "source_table_position": 45,
+      "capability": "Decode-budget timeline",
+      "mandatory_engineering_deliverable": "Frame-deadline prediction and bottleneck reporting.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "E06",
+      "group": "E",
+      "source_table_position": 46,
+      "capability": "Mathematical render caching",
+      "mandatory_engineering_deliverable": "Function, brick and dependency-aware cache architecture.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "E07",
+      "group": "E",
+      "source_table_position": 47,
+      "capability": "Incremental programme preview",
+      "mandatory_engineering_deliverable": "Edit-localised cache invalidation and reconstruction.",
+      "status": "partial_baseline",
+      "evidence_scope": "Existing native indexed range preview is a foundation, not incremental programme preview with cache/invalidation qualification.",
+      "admitted": false
+    },
+    {
+      "id": "E08",
+      "group": "E",
+      "source_table_position": 48,
+      "capability": "Distributed timeline reconstruction",
+      "mandatory_engineering_deliverable": "Optional LANA integration with independent local verification.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "E09",
+      "group": "E",
+      "source_table_position": 49,
+      "capability": "Thermal-aware editing",
+      "mandatory_engineering_deliverable": "Device telemetry and resource-budget adaptation.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "E10",
+      "group": "E",
+      "source_table_position": 50,
+      "capability": "Target-device playback certification",
+      "mandatory_engineering_deliverable": "Repeatable playback qualification framework.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "F01",
+      "group": "F",
+      "source_table_position": 51,
+      "capability": "Temporal colour-space sculpting",
+      "mandatory_engineering_deliverable": "Time-varying colour transformation graph.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "F02",
+      "group": "F",
+      "source_table_position": 52,
+      "capability": "Colour-dominance remapping",
+      "mandatory_engineering_deliverable": "Reversible colour-distribution-aware representation.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "F03",
+      "group": "F",
+      "source_table_position": 53,
+      "capability": "Median dynamism editing",
+      "mandatory_engineering_deliverable": "Regional and temporal distribution analysis.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "F04",
+      "group": "F",
+      "source_table_position": 54,
+      "capability": "Colour aggression mapping",
+      "mandatory_engineering_deliverable": "Visualisation of temporal colour transition costs.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "F05",
+      "group": "F",
+      "source_table_position": 55,
+      "capability": "Function-native colour stabilisation",
+      "mandatory_engineering_deliverable": "Mathematical temporal colour correction.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "F06",
+      "group": "F",
+      "source_table_position": 56,
+      "capability": "FDR mastering workspace",
+      "mandatory_engineering_deliverable": "Experimental frequency-based dynamic range authoring environment.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "F07",
+      "group": "F",
+      "source_table_position": 57,
+      "capability": "Alternating exposure authoring",
+      "mandatory_engineering_deliverable": "Controlled temporal exposure programme generation.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "F08",
+      "group": "F",
+      "source_table_position": 58,
+      "capability": "Regional exposure functions",
+      "mandatory_engineering_deliverable": "Region-specific exposure trajectories.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "F09",
+      "group": "F",
+      "source_table_position": 59,
+      "capability": "Dynamic colour-ledger optimisation",
+      "mandatory_engineering_deliverable": "Eskimo-compatible colour representation research.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "F10",
+      "group": "F",
+      "source_table_position": 60,
+      "capability": "Display-adaptive programme mastering",
+      "mandatory_engineering_deliverable": "Target-display reconstruction and presentation profiles.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "G01",
+      "group": "G",
+      "source_table_position": 61,
+      "capability": "Programme-native stereoscopic conversion",
+      "mandatory_engineering_deliverable": "Shared binocular reconstruction architecture.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "G02",
+      "group": "G",
+      "source_table_position": 62,
+      "capability": "Temporal depth functions",
+      "mandatory_engineering_deliverable": "Time-varying depth representation.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "G03",
+      "group": "G",
+      "source_table_position": 63,
+      "capability": "Mathematical parallax editing",
+      "mandatory_engineering_deliverable": "Depth-aware spatial transformation engine.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "G04",
+      "group": "G",
+      "source_table_position": 64,
+      "capability": "Shared binocular dictionaries",
+      "mandatory_engineering_deliverable": "Cross-view function deduplication.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "G05",
+      "group": "G",
+      "source_table_position": 65,
+      "capability": "Adjustable interocular mastering",
+      "mandatory_engineering_deliverable": "Non-destructive stereoscopic separation controls.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "G06",
+      "group": "G",
+      "source_table_position": 66,
+      "capability": "Spatial programme layering",
+      "mandatory_engineering_deliverable": "Depth-separated programme graph.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "G07",
+      "group": "G",
+      "source_table_position": 67,
+      "capability": "Programme-native viewpoint synthesis",
+      "mandatory_engineering_deliverable": "Geometry-assisted reconstruction pipeline.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "G08",
+      "group": "G",
+      "source_table_position": 68,
+      "capability": "Temporal depth stabilisation",
+      "mandatory_engineering_deliverable": "Temporal consistency optimisation.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "G09",
+      "group": "G",
+      "source_table_position": 69,
+      "capability": "Multi-view reconstruction optimisation",
+      "mandatory_engineering_deliverable": "Shared reconstruction obligation planner.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "G10",
+      "group": "G",
+      "source_table_position": 70,
+      "capability": "Spatial video complexity inspector",
+      "mandatory_engineering_deliverable": "Incremental storage and computational cost attribution.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "H01",
+      "group": "H",
+      "source_table_position": 71,
+      "capability": "Pixel-exact editing certification",
+      "mandatory_engineering_deliverable": "Independent reference comparison engine.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "H02",
+      "group": "H",
+      "source_table_position": 72,
+      "capability": "Untouched-region certification",
+      "mandatory_engineering_deliverable": "Protected-region verification.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "H03",
+      "group": "H",
+      "source_table_position": 73,
+      "capability": "Mathematical edit provenance",
+      "mandatory_engineering_deliverable": "Signed transformation history.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "H04",
+      "group": "H",
+      "source_table_position": 74,
+      "capability": "Programme-level change tracking",
+      "mandatory_engineering_deliverable": "Structured programme diff engine.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "H05",
+      "group": "H",
+      "source_table_position": 75,
+      "capability": "Lossless round-trip verification",
+      "mandatory_engineering_deliverable": "Reversible transformation test framework.",
+      "status": "partial_baseline",
+      "evidence_scope": "Native exact RGB8 round-trip is locally tested for limited fixtures; general release-wide qualification, other sample domains and archive guarantees are not established.",
+      "admitted": false
+    },
+    {
+      "id": "H06",
+      "group": "H",
+      "source_table_position": 76,
+      "capability": "Certified archival export",
+      "mandatory_engineering_deliverable": "Exportable verification manifest.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "H07",
+      "group": "H",
+      "source_table_position": 77,
+      "capability": "Forensic timeline comparison",
+      "mandatory_engineering_deliverable": "Spatial, temporal and programme-level comparison.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "H08",
+      "group": "H",
+      "source_table_position": 78,
+      "capability": "Generational integrity monitoring",
+      "mandatory_engineering_deliverable": "Repeated editing and encoding integrity tests.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "H09",
+      "group": "H",
+      "source_table_position": 79,
+      "capability": "Reversible mathematical redaction",
+      "mandatory_engineering_deliverable": "Secure separation of original and authorised output.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "H10",
+      "group": "H",
+      "source_table_position": 80,
+      "capability": "Verified AI modification boundaries",
+      "mandatory_engineering_deliverable": "Protected-region constraints for generative editing.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "I01",
+      "group": "I",
+      "source_table_position": 81,
+      "capability": "Embedded procedural effects",
+      "mandatory_engineering_deliverable": "Versioned deterministic effect instruction format.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "I02",
+      "group": "I",
+      "source_table_position": 82,
+      "capability": "Mathematical particle programmes",
+      "mandatory_engineering_deliverable": "Bounded procedural particle representation.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "I03",
+      "group": "I",
+      "source_table_position": 83,
+      "capability": "Programme-native animated gradients",
+      "mandatory_engineering_deliverable": "Analytical gradient and modulation compiler.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "I04",
+      "group": "I",
+      "source_table_position": 84,
+      "capability": "Function-based transition library",
+      "mandatory_engineering_deliverable": "Reusable mathematical transition packages.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "I05",
+      "group": "I",
+      "source_table_position": 85,
+      "capability": "AI-assisted function discovery",
+      "mandatory_engineering_deliverable": "GBR-E integration and independent admission.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "I06",
+      "group": "I",
+      "source_table_position": 86,
+      "capability": "Natural-language programme editing",
+      "mandatory_engineering_deliverable": "Validated structured editing command generation.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "I07",
+      "group": "I",
+      "source_table_position": 87,
+      "capability": "Verified generative reconstruction",
+      "mandatory_engineering_deliverable": "Sandboxed GBR execution and reference verification.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "I08",
+      "group": "I",
+      "source_table_position": 88,
+      "capability": "Programme-native motion graphics",
+      "mandatory_engineering_deliverable": "Goya-compatible mathematical graphics compilation.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "I09",
+      "group": "I",
+      "source_table_position": 89,
+      "capability": "Shared effect dictionaries",
+      "mandatory_engineering_deliverable": "Cross-project effect representation reuse.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "I10",
+      "group": "I",
+      "source_table_position": 90,
+      "capability": "Computational effect budgeting",
+      "mandatory_engineering_deliverable": "Effect-level storage and execution cost planning.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "J01",
+      "group": "J",
+      "source_table_position": 91,
+      "capability": "Self-contained editable masters",
+      "mandatory_engineering_deliverable": "Versioned media and project packaging specification.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "J02",
+      "group": "J",
+      "source_table_position": 92,
+      "capability": "Programme-delta collaboration",
+      "mandatory_engineering_deliverable": "Dependency-aware delta synchronisation.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "J03",
+      "group": "J",
+      "source_table_position": 93,
+      "capability": "Programme-level version control",
+      "mandatory_engineering_deliverable": "Branching, merging and conflict detection.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "J04",
+      "group": "J",
+      "source_table_position": 94,
+      "capability": "Live mathematical broadcast editing",
+      "mandatory_engineering_deliverable": "Bounded-latency programme transformation pipeline.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "J05",
+      "group": "J",
+      "source_table_position": 95,
+      "capability": "Reconstruction-on-demand delivery",
+      "mandatory_engineering_deliverable": "Spatial and temporal programme range transport.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "J06",
+      "group": "J",
+      "source_table_position": 96,
+      "capability": "Multi-format mathematical mastering",
+      "mandatory_engineering_deliverable": "Shared master with conventional export backends.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "J07",
+      "group": "J",
+      "source_table_position": 97,
+      "capability": "Personalised playback programmes",
+      "mandatory_engineering_deliverable": "Authorised bounded playback parameters.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "J08",
+      "group": "J",
+      "source_table_position": 98,
+      "capability": "Codec-native interactive video",
+      "mandatory_engineering_deliverable": "Deterministic interactive reconstruction state.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "J09",
+      "group": "J",
+      "source_table_position": 99,
+      "capability": "Permanent non-destructive production",
+      "mandatory_engineering_deliverable": "Persistent transformation history and source retention.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    },
+    {
+      "id": "J10",
+      "group": "J",
+      "source_table_position": 100,
+      "capability": "Executable video publishing",
+      "mandatory_engineering_deliverable": "Sandboxed portable reconstruction programme packaging.",
+      "status": "proposed",
+      "evidence_scope": null,
+      "admitted": false
+    }
+  ]
+}

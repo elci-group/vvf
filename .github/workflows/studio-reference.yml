@@ -18,8 +18,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+      - name: Make conventional-media tests mandatory
+        run: |
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          command -v ffmpeg
+          command -v ffprobe
+      - run: python3 apps/vvf-studio/mnle/validate.py
       - run: python3 -m unittest discover -s apps/vvf-studio/tests -v
       - run: cargo build -p vvf-cli --release --locked
+      - run: cargo test -p vvf-cli --test studio_ranges --release --locked
       - name: Test real VVF CLI integration (must not be skipped)
         run: |
           test -x target/release/vvf
