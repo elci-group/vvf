@@ -122,6 +122,12 @@ Useful options:
 
 All of the playback options and how they behave are in the [reference](docs/cli-reference.md#playing).
 
+## Optional spatial depth
+
+[VVF Spatial (experimental)](SPATIAL.md) adds an exact, hash-bound
+depth sidecar and a WebGL2 virtual-window demo. Ordinary VVF files
+and playback stay unchanged.
+
 ## Documentation map
 
 | If you want… | Read |

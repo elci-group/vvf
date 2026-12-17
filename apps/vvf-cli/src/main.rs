@@ -41,6 +41,8 @@ mod play;
 mod shadow;
 #[path = "spill.rs"]
 mod spill;
+#[path = "spatial.rs"]
+mod spatial;
 #[path = "tiled.rs"]
 mod tiled;
 use vvf_verify::{
@@ -1606,6 +1608,7 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
         println!(
             "Source HDLS candidate: vvf encode input.rgbv -o output.vvf --hdls-source [--no-hdls-scopes] [--no-hdls]"
         );
+        println!("Spatial depth: vvf spatial-pack COLOR.vvf DEPTH.u16 OUTPUT.vvfs | spatial-info COLOR.vvf INPUT.vvfs | spatial-extract COLOR.vvf INPUT.vvfs OUTPUT.u16");
         println!("Playback: {}", play::USAGE);
         println!("Experimental work scalar: vvf decode input.vvf -o output.rgbv --decode-n 0..64 (0 exact; suffix-hold-v1; no pixel-error bound)");
         println!("Adaptive tiled decode: vvf decode input.vvf -o output.rgbv [--afro-device-fps N | --no-afro] [--afro-prepared] [--window-frames N] [--workers N] [--max-output-bytes N]");
@@ -1617,6 +1620,9 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
     }
     if args.len() < 2 {
         return Err(Error::Invalid("missing input/source"));
+    }
+    if matches!(args[0].as_str(), "spatial-pack" | "spatial-info" | "spatial-extract") {
+        return spatial::run(&args, &limits);
     }
     let tail = &args[2..];
     match args[0].as_str() {

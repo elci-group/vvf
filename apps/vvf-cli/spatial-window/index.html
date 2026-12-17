@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><title>VVF Spatial-P · Viewpoint Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1114;--panel:#101a1e;--line:#26373b;--ink:#e9f1ec;--muted:#a9b9b2;--mint:#c7f487;--teal:#9fdacc;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--body:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -20%,#1c322a,transparent 59%),var(--bg);color:var(--ink);font:14px/1.5 var(--body)}
+main{max-width:1420px;margin:auto;padding:22px 34px 42px}button,input{font:inherit}button{cursor:pointer;color:inherit;background:#172525;border:1px solid #36504b;border-radius:7px;padding:7px 12px;font-weight:640}button:hover:not(:disabled){border-color:#afd68b;background:#203229}button:focus-visible,input:focus-visible,#surface:focus-visible,summary:focus-visible{outline:2px solid var(--mint);outline-offset:3px}button:disabled{opacity:.45;cursor:not-allowed}button[aria-pressed=true]{background:#c7f487;color:#142019;border-color:#c7f487}
+header{display:flex;align-items:center;justify-content:space-between;gap:15px;border-bottom:1px solid var(--line);padding-bottom:15px;font-family:var(--mono);font-size:11px;letter-spacing:.1em}.brand{display:flex;align-items:center;gap:12px;color:#e2ede5}.glyph{width:27px;height:27px;border:1px solid #759965;display:grid;place-items:center;background:#1b2c23;color:var(--mint);font-size:17px;line-height:1;border-radius:5px}header .lab{color:#a5bab0}.live{display:flex;align-items:center;gap:8px;color:#b7c6be}.live b{width:7px;height:7px;border-radius:100%;background:var(--mint)}
+.hero{display:flex;align-items:flex-end;justify-content:space-between;margin:27px 0 20px;gap:25px}h1{font-size:clamp(33px,5.2vw,65px);line-height:1;letter-spacing:-.075em;margin:7px 0 11px;font-weight:680}.kicker,.readout,.suffix{font:11px/1.4 var(--mono);letter-spacing:.1em;color:var(--mint)}.hero p{color:var(--muted);margin:0;max-width:635px}.hero .meta{text-align:right;color:var(--muted);min-width:185px;font:11px/1.7 var(--mono);letter-spacing:.07em}.hero .meta strong{color:var(--ink);font-weight:500}
+.stage{border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 16px 50px #04090a8c;background:#111d20}.labels,.samplecap{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#283b3e}.labels>div,.samplecap>div{background:#111c20;display:flex;justify-content:space-between;gap:7px;align-items:center;padding:11px 16px;min-width:0}.labels b{font:11px/1.3 var(--mono);color:#9cb1a9;letter-spacing:.09em}.labels>div:nth-child(2) b{color:var(--mint)}.labels strong{white-space:nowrap}.samplecap>div{font-size:12px;color:#acbfb5;padding:9px 16px}.samplecap .suffix{color:#adc4b5;text-align:right;font-size:10px}#surface{width:100%;height:clamp(245px,33vw,430px);display:block;touch-action:pan-y;background:#121c22}.canvaswrap{position:relative}.canvaswrap:after{content:"";position:absolute;pointer-events:none;left:50%;top:0;bottom:0;width:2px;transform:translateX(-1px);background:#283b3e}.error{position:absolute;inset:0;display:grid;place-items:center;background:#18232b;padding:24px;text-align:center;z-index:1}[hidden]{display:none!important}
+.controls{display:grid;grid-template-columns:1.22fr 1fr 1fr;gap:12px;margin-top:12px}.panel{padding:14px 16px;border:1px solid var(--line);border-radius:9px;background:#121c1f}.sectiontitle{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px;font-weight:670}.sectiontitle small{color:var(--teal);font:10px var(--mono);letter-spacing:.07em}.cmd{display:flex;flex-wrap:wrap;gap:6px}.cmd button{font-size:12px}.help{font-size:12px;color:var(--muted);margin:8px 0 0}.slider{display:grid;grid-template-columns:20px 1fr 60px;align-items:center;gap:7px;font:11px var(--mono);margin:2px 0 5px;text-align:left}.slider output{text-align:right;color:#cddccf}.slider input{width:100%;accent-color:var(--mint)}.stat{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid #26373b;font-size:12px}.stat:last-of-type{border-bottom:0}.stat span:nth-child(2){font:11px var(--mono);text-align:right;color:var(--teal)}details{font-size:12px;color:#a9b9b2;margin:15px 1px;max-width:930px}summary{cursor:pointer;color:#ccdcd1}details p{margin:7px 0}.proof{color:#a9b9b2;padding-top:12px;border-top:1px solid var(--line);font-size:12px;margin:17px 0 0}.proof strong{color:#d3e5d7}
+@media(max-width:850px){main{padding:16px 16px 28px}.hero .meta{display:none}.controls{grid-template-columns:1fr 1fr}.controls .panel:first-child{grid-column:1/-1}#surface{height:clamp(215px,43vw,365px)}}
+@media(max-width:480px){header .lab{display:none}.labels>div,.samplecap>div{padding:7px 8px}.labels strong{font-size:12px}.labels b,.samplecap .suffix{font-size:9px}.samplecap>div{font-size:10px}.controls{grid-template-columns:1fr}.controls .panel:first-child{grid-column:auto}.hero{margin-top:20px}#surface{height:clamp(130px,38vw,180px)}}
+</style>
+</head>
+<body><main>
+<header><div class="brand"><span class="glyph" aria-hidden="true">◫</span><strong>VVF / SPATIAL-P</strong><span class="lab">VIEWPOINT LAB</span></div><span class="live"><b aria-hidden="true"></b>LOCAL DEMO</span></header>
+<section class="hero"><div><div class="kicker">FIELD TEST 01 / NIGHT SESSION</div><h1>A window, not a frame.</h1><p>Move your viewpoint. Both windows show the same authored 3D training pitch. Only the right window follows your position.</p></div><div class="meta">CASE 01<br><strong>OFF-AXIS PERSPECTIVE</strong><br>WEBGL 2 · ONE VIEWER</div></section>
+<section class="stage" aria-label="Fixed and responsive viewpoint comparison">
+  <div class="labels"><div><strong>Fixed view</strong><b>01 / REFERENCE</b></div><div><strong>Responsive view</strong><b>02 / MOVES WITH YOU</b></div></div>
+  <div class="canvaswrap"><canvas id="surface" tabindex="0" aria-label="Compare a fixed and a responsive view of a training pitch. Arrow keys move the responsive viewer. Plus and minus move nearer and farther. Home centers the view."></canvas><div class="error" id="error" hidden>WebGL 2 could not start. The demonstration needs hardware acceleration or a software WebGL 2 renderer.</div></div>
+  <div class="samplecap"><div>Fixed at the centre<span class="suffix">SAME WORLD GEOMETRY</span></div><div>View calculated from the viewer’s position<span class="suffix" id="pose-chip">LIVE OFFSET</span></div></div>
+</section>
+<div class="controls">
+ <section class="panel"><div class="sectiontitle">Viewer controls <small id="mode-readout">POINTER</small></div><div class="cmd"><button id="pointer" type="button" aria-pressed="true">Pointer</button><button id="manual" type="button" aria-pressed="false">Manual</button><button id="centre" type="button">Centre view</button><button id="camera" type="button" aria-pressed="false">Local camera</button></div><p id="camera-msg" class="help" role="status">Pointer in the responsive view, or focus the scene and use arrow keys. Move in or out with + / −.</p></section>
+ <section class="panel" aria-label="Viewer position"><div class="sectiontitle">Viewer position <small>SCENE METRES</small></div>
+  <label class="slider" for="vx">X <input id="vx" type="range" aria-label="Horizontal offset" min="-0.72" max="0.72" value="0.31" step="0.01"><output id="ox">+0.31 m</output></label>
+  <label class="slider" for="vy">Y <input id="vy" type="range" aria-label="Vertical offset" min="-0.36" max="0.36" value="0" step="0.01"><output id="oy">0.00 m</output></label>
+  <label class="slider" for="vz">Z <input id="vz" type="range" aria-label="Near and far offset" min="-0.60" max="0.52" value="0" step="0.01"><output id="oz">0.00 m</output></label>
+ </section>
+ <section class="panel"><div class="sectiontitle">Projection diagnostics <small>LOCAL ONLY</small></div>
+  <div class="stat"><span>Near vs. far parallax</span><span id="depth-stat">—</span></div>
+  <div class="stat"><span>Frame interval (browser)</span><span id="frame-stat">Measuring…</span></div>
+  <div class="stat"><span>Board / atlas uploads</span><span id="upload-stat">Local board / 0</span></div>
+ </section>
+</div>
+<p class="proof"><strong>What this proves:</strong> changing the viewer position changes the projection of persistent 3D geometry without rebuilding it. The scene is authored; this does not recover hidden parts of ordinary video.</p>
+<details><summary>How the window and optional camera work</summary><p>The projection passes rays from a single viewer through a fixed virtual display plane. Nearby objects shift more in viewing angle than distant objects, and the spacing between depth layers changes. Objects in front of the plane can travel in the opposite direction to objects behind it. At zero offset both images use the same projection.</p><p>The optional camera uses the browser’s local face detector. It turns on only after the button and browser permission. Frames stay in the tab, and detection stops when you switch controls or leave. It uses one face relative to its initial position; use Pointer or Manual if unavailable. Reduced Motion disables automatic movement and keeps manual position adjustments available.</p><p>Browser frame interval includes refresh scheduling and is not a VVF decode or GPU benchmark. The optional atlas is loaded once; playback selects a tile by UV coordinates. With the native launcher the validated Spatial sidecar supplies one authored depth plane per board frame. The rest of the pitch is generated geometry, not recovered from camera footage.</p></details>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), canvas=$("surface"), gl=canvas.getContext("webgl2",{alpha:false,antialias:false,preserveDrawingBuffer:true,powerPreference:"low-power"});
+if(gl)gl.disable(gl.DITHER);
+if(!gl){$("error").hidden=false;$("frame-stat").textContent="Unavailable";for(const el of document.querySelectorAll("button,input"))el.disabled=true;}else{
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v)), lim=[[-.72,.72],[-.36,.36],[-.60,.52]];
+const reduce=matchMedia("(prefers-reduced-motion: reduce)");
+const view={x:reduce.matches?0:.31,y:0,z:0};
+let boardDepths=null;
+let mode=reduce.matches?"manual":"pointer", atlas={cols:1,rows:1,frames:1,fps:12},externalUploads=0,totalUploads=0,geometryUploads=0,drawing=0,atlasFrame=0,timing=[],referenceDepth=4.75,faceLock=null,stream=null,cameraVideo=null,cameraRun=0,visible=!document.hidden,lastRaf=0,renderPending=true;
+const eye=[0,2.32,-3.6], ctr=[0,1.89], halfY=1.29, near=.13,far=205;
+const program=(vs,fs)=>{
+ function sh(kind,source){const s=gl.createShader(kind);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
+ const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p;
+};
+const starVS=`#version 300 es
+layout(location=0)in vec2 p;out vec2 uv;
+void main(){uv=p;gl_Position=vec4(p,0.,1.);}`;
+const skyFS=`#version 300 es
+precision highp float;out vec4 outC;in vec2 uv;uniform vec3 e;uniform vec2 halfS;uniform vec2 centerS;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),u.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),u.x),u.y);}
+void main(){vec3 ray=normalize(vec3(centerS+uv*halfS-e.xy,-e.z));float up=clamp(ray.y,0.,1.);vec3 col=mix(vec3(.28,.37,.43),vec3(.034,.084,.15),pow(smoothstep(0.,.43,up),.62));
+float n=noise(vec2(ray.x*8.,ray.y*22.))+noise(vec2(ray.x*21.,ray.y*49.))*.34;
+float c=smoothstep(.61,1.13,n)*smoothstep(-.045,.11,ray.y)*(1.-smoothstep(.14,.36,ray.y));
+col+=vec3(.16,.10,.07)*c;float moon=length(ray-normalize(vec3(-.20,.185,1.)));col+=vec3(.75,.76,.64)*(1.-smoothstep(.009,.011,moon))+vec3(.07,.085,.085)*exp(-moon*36.);
+vec2 stars=vec2(ray.x,ray.y)*230.;vec2 it=floor(stars);float f=hash(it);col+=max(0.,(f-.993)*105.)*(1.-smoothstep(.02,.48,length(fract(stars)-vec2(.5))))*vec3(.42,.50,.60)*smoothstep(.14,.34,up);
+outC=vec4(col,1.);}`;
+const worldVS=`#version 300 es
+layout(location=0)in vec3 pos;layout(location=1)in vec3 rgb;layout(location=2)in float kind;layout(location=3)in vec2 t;
+uniform vec3 e;uniform vec2 centerS,halfS;uniform vec2 nf;uniform float boardShift;out vec3 w;out vec3 color;out vec2 coord;flat out int mat;
+void main(){vec3 p=pos;if(kind>1.5&&kind<2.5||kind>3.5&&kind<4.5)p.z+=boardShift;float z=p.z-e.z,D=-e.z;vec2 onScreen=(e.xy-centerS)*z+(p.xy-e.xy)*D;float f=nf.y,n=nf.x;gl_Position=vec4(onScreen/halfS,((f+n)*z-2.*f*n)/(f-n),z);w=p;color=rgb;coord=t;mat=int(kind+.5);}`;
+const worldFS=`#version 300 es
+precision highp float;in vec3 w;in vec3 color;in vec2 coord;flat in int mat;out vec4 outC;
+uniform vec3 e;uniform sampler2D board;uniform vec2 sheet;uniform vec2 tile;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float aa(float d,float width){return 1.-smoothstep(width,width+max(.017,fwidth(d)),d);}
+float boxEdge(vec2 p,vec2 b){vec2 d=abs(p)-b;return length(max(d,0.))+min(max(d.x,d.y),0.);}
+void main(){vec3 c=color;if(mat==1){vec2 q=w.xz;float grass=1.-smoothstep(9.7,10.55,abs(q.x));grass*=1.-smoothstep(33.,34.4,q.y);grass*=smoothstep(-.9,.0,q.y);
+float stripes=step(.5,fract((q.y+q.x*.027)/5.3));float speck=hash(floor(q*vec2(142.,155.)));
+float rough=(speck-.5)*(1.-smoothstep(.0,.16,length(vec2(dFdx(q.x),dFdy(q.y)))));float patches=sin(q.x*1.6)*cos(q.y*1.16)*.009+sin(q.x*4.-q.y*3.)*.006;
+vec3 turf=mix(vec3(.078,.21,.136),vec3(.102,.258,.159),stripes)+rough*.055+patches;
+float edge=aa(abs(boxEdge(q-vec2(0.,16.8),vec2(8.25,14.8))),.042);
+float mid=aa(abs(q.y-16.8),.045)*(1.-step(8.28,abs(q.x)));
+float circle=aa(abs(length(q-vec2(0.,16.8))-2.32),.041);
+float farBox=aa(abs(boxEdge(q-vec2(0.,30.2),vec2(3.9,1.4))),.04)*(1.-step(31.65,q.y));
+float nearBox=aa(abs(boxEdge(q-vec2(0.,3.4),vec2(3.9,1.4))),.04)*step(1.96,q.y);
+float spots=max(aa(length(q-vec2(0.,16.8)),.086),aa(length(q-vec2(0.,27.9)),.066));
+float marks=max(max(max(edge,mid),max(circle,spots)),max(nearBox,farBox));
+float beams=.79+.23*exp(-pow((q.y-9.)/8.,2.))+.18*exp(-pow((q.y-27.)/8.,2.));turf=mix(turf,vec3(.743,.794,.702),marks*.77)*beams;
+float walkway=.028*sin(q.y*11.)*smoothstep(9.8,11.1,abs(q.x));c=mix(vec3(.105,.144,.151)+walkway,turf,grass);
+}
+if(mat==2){vec2 inset=(.004+(1.-.008)*coord);c=texture(board,(tile+inset)/sheet).rgb*vec3(.89,.94,1.);}
+if(mat==3){float r=length(coord-.5)*2.;float glow=pow(max(0.,1.-r),3.)*.3;outC=vec4(color,glow);return;}
+float fog=1.-exp(-max(0.,distance(w,e)-5.)*.010);c=mix(c,vec3(.224,.293,.329),fog*.82);outC=vec4(c,1.);}
+`;
+const sky=program(starVS,skyFS),world=program(worldVS,worldFS);
+const slots=(p,keys)=>Object.fromEntries(keys.map(k=>[k,gl.getUniformLocation(p,k)]));
+const sU=slots(sky,["e","halfS","centerS"]),wU=slots(world,["e","halfS","centerS","nf","board","sheet","tile","boardShift"]);
+const flat=gl.createVertexArray();gl.bindVertexArray(flat);const b0=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b0);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+const pts=[],halo=[];
+const v=(target,p,c,m,u)=>target.push(...p,...c,m,...u);
+function tri(a,b,c,t,m=0,A=[0,0],B=[1,0],C=[1,1]){const dest=m===3?halo:pts;v(dest,a,t,m,A);v(dest,b,t,m,B);v(dest,c,t,m,C);}
+function quad(a,b,c,d,t,m=0){tri(a,b,c,t,m);tri(a,c,d,t,m,[0,0],[1,1],[0,1]);}
+const shade=(c,n)=>c.map(x=>x*n);
+function box(x,y,z,w,h,d,c,m=0){
+ const X=x+w,Y=y+h,Z=z+d;
+ quad([x,y,z],[X,y,z],[X,Y,z],[x,Y,z],c,m);
+ quad([X,y,Z],[x,y,Z],[x,Y,Z],[X,Y,Z],shade(c,.69),m);
+ quad([x,y,Z],[x,y,z],[x,Y,z],[x,Y,Z],shade(c,.79),m);
+ quad([X,y,z],[X,y,Z],[X,Y,Z],[X,Y,z],shade(c,.73),m);
+ quad([x,Y,z],[X,Y,z],[X,Y,Z],[x,Y,Z],shade(c,1.16),m);
+ quad([x,y,Z],[X,y,Z],[X,y,z],[x,y,z],shade(c,.53),m);
+}
+function rod(a,b,r,c,s=6,r2=r){
+ let q=b.map((x,i)=>x-a[i]),len=Math.hypot(...q);q=q.map(x=>x/len);
+ let k=Math.abs(q[1])>.91?[1,0,0]:[0,1,0];
+ let vec=[q[1]*k[2]-q[2]*k[1],q[2]*k[0]-q[0]*k[2],q[0]*k[1]-q[1]*k[0]];
+ let l=Math.hypot(...vec);vec=vec.map(x=>x/l);
+ let u=[q[1]*vec[2]-q[2]*vec[1],q[2]*vec[0]-q[0]*vec[2],q[0]*vec[1]-q[1]*vec[0]];
+ const point=(p,i,R)=>p.map((x,j)=>x+R*(Math.cos(i*2*Math.PI/s)*vec[j]+Math.sin(i*2*Math.PI/s)*u[j]));
+ for(let i=0;i<s;i++) quad(point(a,i,r),point(a,i+1,r),point(b,i+1,r2),point(b,i,r2),shade(c,.69+.28*Math.sin((i+.5)*Math.PI*2/s)+.18));
+}
+const ivory=[.76,.82,.79],metal=[.21,.31,.30],orange=[.91,.40,.16],lime=[.66,.79,.28];
+quad([-165,0,-5],[165,0,-5],[165,0,196],[-165,0,196],[.12,.15,.16],1);
+let rng=112;const random=()=>{rng=(Math.imul(1664525,rng)+1013904223)|0;return(rng>>>0)/4294967296;};
+for(let i=-16;i<=16;i++){
+ let x=i*4.6,z=55+random()*24,w=3+random()*4,h=.9+random()*3.9;
+ const c=[.092+random()*.02,.147+random()*.03,.171+random()*.026];
+ box(x,-.1,z,w,h,3.6,c);
+ if(i%3!==0){for(let k=0;k<Math.floor(w/.66);k++)if(random()>.45)box(x+.34+k*.6,h*.56,z-.03,.19,.24,.042,[.46,.40,.25]);}
+}
+for(let i=0;i<88;i++){
+ const side=random()<.5?-1:1,z=14+random()*58,x=side*(12.6+random()*32),h=1.4+random()*4.9,r=.60+random()*.86;
+ const c=[.056+random()*.035,.103+random()*.055,.116+random()*.022];
+ rod([x,0,z],[x,h*.82,z],.044,[.085,.109,.115],5);
+ for(let p=0;p<3;p++)rod([x,h*(.27+.163*p),z],[x,h*(.71+.15*p),z],r*(1-p*.19),shade(c,1+p*.15),7,.04);
+}
+for(const side of [-1,1]){
+ const x=side*10.5;
+ for(let z=2;z<=40;z+=3.3){rod([x,0,z],[x,1.78,z],.042,metal,6);}
+ for(const y of [.30,1.17,1.69])rod([x,y,1],[x,y,39],.021,metal,5);
+ for(let z=3;z<37;z+=.45)rod([x,.30,z],[x,1.69,z+.36],.008,[.20,.28,.29],3);
+ for(const z of [10,30]){
+  const XX=x+side*.6,Y=7.9+(z>20?.7:0);
+  box(XX-.38,0,z-.4,.76,.45,.80,[.25,.32,.29]);
+  rod([XX,0,z],[XX,Y,z],.13,[.25,.33,.36],8,.073);
+  box(XX-.7,Y-.22,z-.05,1.40,.44,.18,[.28,.36,.39]);
+  for(let i=0;i<4;i++)for(let j=0;j<2;j++)box(XX-.59+i*.31,Y-.17+j*.185,z-.09,.25,.135,.12,[.94,.87,.67]);
+  quad([XX-1.8,Y-1.8,z-.15],[XX+1.8,Y-1.8,z-.15],[XX+1.8,Y+1.8,z-.15],[XX-1.8,Y+1.8,z-.15],[1.,.83,.56],3);
+ }
+}
+const goalZ=31.62,goalW=2.65,goalH=2.10;
+for(const x of [-goalW,goalW]){
+ rod([x,0,goalZ],[x,goalH,goalZ],.054,ivory,9);
+ rod([x,0,goalZ],[x,0,goalZ+1.21],.035,ivory,8);
+ rod([x,goalH,goalZ],[x,1.16,goalZ+1.21],.029,ivory,8);
+ for(let y=.13;y<2.04;y+=.16)rod([x,y,goalZ],[x,y*.56,goalZ+1.21],.008,[.49,.59,.55],3);
+}
+rod([-goalW,goalH,goalZ],[goalW,goalH,goalZ],.054,ivory,9);
+rod([-goalW,1.16,goalZ+1.21],[goalW,1.16,goalZ+1.21],.027,ivory,8);
+for(let x=-goalW;x<goalW;x+=.14) {rod([x,0,goalZ+1.21],[x,1.16,goalZ+1.21],.007,[.49,.59,.55],3);rod([x,goalH,goalZ],[x,1.16,goalZ+1.21],.008,[.51,.61,.58],3);}
+for(let y=.1;y<=1.15;y+=.14) rod([-goalW,y,goalZ+1.21],[goalW,y,goalZ+1.21],.007,[.50,.59,.55],3);
+function cone(x,z,c=orange){
+ box(x-.24,.007,z-.24,.48,.045,.48,shade(c,.76));
+ rod([x,.04,z],[x,.42,z],.20,c,8,.065);
+ rod([x,.42,z],[x,.49,z],.065,shade(c,.82),8,.018);
+ rod([x,.25,z],[x,.31,z],.123,ivory,8,.103);
+}
+for(const v of [[-1.05,3.9],[-2.1,7],[-2.45,10.4],[-1.15,13.4],[-.47,16.7],[-1.35,20.2],[2.35,9.2],[4.55,13.4]])cone(...v);
+function mannequin(x,z,c){
+ rod([x-.22,.04,z],[x+.24,.04,z],.035,metal,6);
+ rod([x,.05,z],[x,.88,z],.068,shade(c,.72),6);
+ rod([x,.68,z],[x,1.44,z],.26,c,8,.27);
+ rod([x,1.43,z],[x,1.73,z],.153,shade(c,1.14),8,.09);
+}
+for(const [x,z] of [[.75,20.6],[1.44,19.2],[2.2,20.4]])mannequin(x,z,[.83,.61,.20]);
+const boardX=3.5,boardZ=22.0,boardY=2.25,bw=3.9,bh=2.19375;
+box(boardX-.14,boardY-.11,boardZ+.008,bw+.28,bh+.23,.17,[.086,.151,.168],4);
+box(boardX+.20,0,boardZ+.07,.17,boardY,.18,[.17,.24,.25],4);
+box(boardX+bw-.41,0,boardZ+.07,.17,boardY,.18,[.17,.24,.25],4);
+quad([boardX,boardY+bh,boardZ],[boardX+bw,boardY+bh,boardZ],[boardX+bw,boardY,boardZ],[boardX,boardY,boardZ],[1,1,1],2);
+for(const x of [-3.78,3.73]) {
+ const z=.92,sign=x>0?1:-1;
+ rod([x,0,z],[x,1.66,z],.055,[.26,.35,.35],8);
+ for(const y of [.84,1.54])rod([x,y,z],[x+sign*6.4,y,z],.056,[.31,.40,.39],8);
+ box(x-.15,1.57,z-.14,.30,.18,.29,shade(lime,.85));
+}
+// A small near-side coaching gate appears in front of the display plane.
+for(const x of [-.82,1.02]){
+ const z=-1.35,s=x<0?-1:1;
+ rod([x,.0,z],[x,1.76,z],.056,[.21,.31,.29],8);
+ for(const y of [1.19,1.69])rod([x,y,z],[x+s*1.24,y,z],.042,[.26,.36,.33],8);
+ box(x-.116,1.73,z-.12,.232,.095,.24,[.60,.70,.38]);
+}
+function mesh(data){
+ const vao=gl.createVertexArray();gl.bindVertexArray(vao);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);geometryUploads++;
+ for(const [a,n,o] of [[0,3,0],[1,3,12],[2,1,24],[3,2,28]]){gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,n,gl.FLOAT,false,36,o);}
+ return {vao,count:data.length/9};
+}
+const geo=mesh(pts),bright=mesh(halo);pts.length=0;halo.length=0;
+const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+const poster=document.createElement("canvas");poster.width=512;poster.height=288;
+const ctx=poster.getContext("2d");ctx.fillStyle="#123326";ctx.fillRect(0,0,512,288);ctx.fillStyle="#81ba62";ctx.fillRect(12,12,488,3);ctx.fillRect(12,275,488,3);ctx.font="bold 108px system-ui";ctx.fillStyle="#d8f5ae";ctx.fillText("VVF",36,139);ctx.font="bold 31px ui-monospace,monospace";ctx.fillText("SPATIAL-P",40,186);ctx.font="24px ui-monospace,monospace";ctx.fillStyle="#afc7b5";ctx.fillText("FIELD SESSION / 01",40,241);
+function texUpload(source){gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);totalUploads++;}
+texUpload(poster);
+async function loadAtlas(url,{cols=4,rows=4,frames=16,fps=12}={}){
+ if(!Number.isInteger(cols)||!Number.isInteger(rows)||cols<1||rows<1||cols>16||rows>16||!Number.isInteger(frames)||frames<1||frames>cols*rows||!Number.isFinite(fps)||fps<1||fps>60) throw TypeError("Invalid atlas layout");
+ const local=new URL(url,location.href);
+ if(local.origin!==location.origin||!/^https?:$/.test(location.protocol))throw Error("Serve the atlas from this demo’s local HTTP origin.");
+ const i=new Image();i.decoding="async";i.src=local.href;await i.decode();
+ if(i.width%cols||i.height%rows||i.width>4096||i.height>4096)throw Error("Atlas is larger than 4096 px or not divisible into tiles.");
+ texUpload(i);externalUploads++;atlas={cols,rows,frames,fps};renderPending=true;return true;
+}
+if(/^https?:$/.test(location.protocol)) {
+ loadAtlas("./assets/vvf-board.png").then(async()=>{
+  const r=await fetch("./assets/vvf-board-depth.json");
+  if(!r.ok)return;
+  const d=await r.json();
+  if(d.unit!=="mm"||!Array.isArray(d.frames)||d.frames.length!==atlas.frames||
+      d.frames.some(x=>!Number.isInteger(x)||x<12000||x>32000))throw Error("Invalid authored board depth");
+  boardDepths=d.frames;renderPending=true;
+ }).catch(()=>{});
+}
+function fit(){const w=canvas.clientWidth,h=canvas.clientHeight,r=Math.min(devicePixelRatio||1,1.65);const W=2*Math.floor(w*r/2),H=Math.round(h*r);if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H;renderPending=true;}return [W,H];}
+new ResizeObserver(()=>{renderPending=true;}).observe(canvas);
+function viewEye(p){return [p.x,eye[1]+p.y,eye[2]+p.z];}
+function uniforms(u,e,x,y){gl.uniform3fv(u.e,e);gl.uniform2f(u.halfS,x,y);gl.uniform2fv(u.centerS,ctr);}
+function paint(x,w,h,e){
+ const xx=halfY*w/h;
+ gl.viewport(x,0,w,h);gl.scissor(x,0,w,h);
+ gl.clear(gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);
+ gl.useProgram(sky);uniforms(sU,e,xx,halfY);gl.bindVertexArray(flat);gl.drawArrays(gl.TRIANGLES,0,3);
+ gl.enable(gl.DEPTH_TEST);gl.useProgram(world);uniforms(wU,e,xx,halfY);gl.uniform2f(wU.nf,near,far);gl.uniform1i(wU.board,0);gl.uniform2f(wU.sheet,atlas.cols,atlas.rows);
+ gl.uniform2f(wU.tile,atlasFrame%atlas.cols,Math.floor(atlasFrame/atlas.cols));gl.uniform1f(wU.boardShift,boardDepths?boardDepths[atlasFrame]/1000-22:0);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);
+ gl.bindVertexArray(geo.vao);gl.drawArrays(gl.TRIANGLES,0,geo.count);
+ gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.bindVertexArray(bright.vao);gl.drawArrays(gl.TRIANGLES,0,bright.count);gl.disable(gl.BLEND);gl.depthMask(true);
+}
+// Render both views at the same framebuffer origin. This keeps random-access
+// derivatives and multisample geometry independent of view position on the page.
+const frame=gl.createFramebuffer(),resolved=gl.createFramebuffer();
+const fc=gl.createRenderbuffer(),fd=gl.createRenderbuffer(),rc=gl.createRenderbuffer();
+const samples=Math.min(4,gl.getParameter(gl.MAX_SAMPLES));
+let bufferW=0,bufferH=0;
+function allocate(w,h){
+ if(w===bufferW&&h===bufferH)return;
+ bufferW=w;bufferH=h;
+ const attach=(f,target,buf,format,multi)=>{
+  gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.bindRenderbuffer(gl.RENDERBUFFER,buf);
+  if(multi&&samples>0)gl.renderbufferStorageMultisample(gl.RENDERBUFFER,samples,format,w,h);
+  else gl.renderbufferStorage(gl.RENDERBUFFER,format,w,h);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER,target,gl.RENDERBUFFER,buf);
+ };
+ attach(frame,gl.COLOR_ATTACHMENT0,fc,gl.RGBA8,true);
+ attach(frame,gl.DEPTH_ATTACHMENT,fd,gl.DEPTH_COMPONENT24,true);
+ if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error("Spatial view framebuffer is incomplete");
+ attach(resolved,gl.COLOR_ATTACHMENT0,rc,gl.RGBA8,false);
+ if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error("Spatial resolve framebuffer is incomplete");
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+}
+function renderView(w,h,e){
+ gl.bindFramebuffer(gl.FRAMEBUFFER,frame);gl.disable(gl.SCISSOR_TEST);
+ paint(0,w,h,e);
+ gl.bindFramebuffer(gl.READ_FRAMEBUFFER,frame);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,resolved);
+ gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);
+}
+function putView(x,w,h) {
+ gl.bindFramebuffer(gl.READ_FRAMEBUFFER,resolved);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);
+ gl.blitFramebuffer(0,0,w,h,x,0,x+w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);
+}
+function zeroPose(){return Math.abs(view.x)+Math.abs(view.y)+Math.abs(view.z)<.000001;}
+function projectSample(p,e=view){
+ const ev=viewEye(e),dz=p[2]-ev[2],D=-ev[2],h=Math.max(1,canvas.height),w=Math.floor(canvas.width/2),xx=halfY*w/h;
+ const X=ev[0]+(p[0]-ev[0])*D/dz,Y=ev[1]+(p[1]-ev[1])*D/dz;
+ return {x:(.5+(X-ctr[0])/(2*xx))*w,y:(.5-(Y-ctr[1])/(2*halfY))*h,rayX:Math.atan2(p[0]-ev[0],dz),rayY:Math.atan2(p[1]-ev[1],dz)};
+}
+function refreshHUD(){
+ let p=[-.82,1.73,-1.35],q=[0,1.9,31.62],zero={x:0,y:0,z:0};
+ function angle(s){const a=projectSample(s),b=projectSample(s,zero);return Math.hypot(a.rayX-b.rayX,a.rayY-b.rayY)*180/Math.PI;}
+ $("depth-stat").textContent=angle(p).toFixed(2)+"° / "+angle(q).toFixed(2)+"°";
+ const n=timing.length;
+ if(n>1)$("frame-stat").textContent=(timing.reduce((a,b)=>a+b,0)/n).toFixed(1)+" ms / rAF";
+ $("upload-stat").textContent=boardDepths?"VVF + depth / "+externalUploads:(externalUploads?"VVF atlas":"Local board")+" / "+externalUploads;
+}
+let lastStats=0;
+function loop(now){
+ const [W,H]=fit();
+ if(visible&&lastRaf&&now-lastRaf<250){timing.push(now-lastRaf);if(timing.length>90)timing.shift();}
+ lastRaf=now;
+ const tile=reduce.matches?0:Math.floor(now*atlas.fps/1000)%atlas.frames;
+ if(tile!==atlasFrame){atlasFrame=tile;renderPending=true;}
+ if(visible&&renderPending&&W>1&&H>1){
+  const w=Math.floor(W/2);allocate(w,H);
+  renderView(w,H,eye);putView(0,w,H);
+  if(!zeroPose())renderView(w,H,viewEye(view));
+  putView(w,w,H);gl.bindFramebuffer(gl.FRAMEBUFFER,null);renderPending=false;drawing++;
+ }
+ if(now-lastStats>240){refreshHUD();lastStats=now;}
+ requestAnimationFrame(loop);
+}
+const keys=["x","y","z"],show=(n)=>((n>0?"+":"")+n.toFixed(2)+" m");
+function setPose(p){
+ let updated=false;
+ for(const [i,k] of keys.entries())if(typeof p[k]==="number"&&Number.isFinite(p[k])){
+  const n=clamp(p[k],...lim[i]);if(n!==view[k])updated=true;view[k]=n;$("v"+k).value=n;$("o"+k).value=show(n);
+ }
+ if(updated)renderPending=true;
+ $("pose-chip").textContent=(Math.abs(view.x)+Math.abs(view.y)+Math.abs(view.z))<.000001?"MATCHES FIXED":"LIVE OFFSET";
+ return {...view};
+}
+function stopCamera(){
+ cameraRun++;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+ if(cameraVideo){cameraVideo.pause();cameraVideo.srcObject=null;cameraVideo=null;}faceLock=null;
+}
+function setMode(m,message){
+ if(m!=="camera")stopCamera();
+ mode=m;
+ for(const k of ["pointer","manual","camera"])$(k).setAttribute("aria-pressed",k===m);
+ $("mode-readout").textContent=m.toUpperCase();
+ if(message)$("camera-msg").textContent=message;
+}
+const cameraCap=()=>!reduce.matches&&window.isSecureContext&&!!navigator.mediaDevices?.getUserMedia&&typeof window.FaceDetector==="function";
+function capabilities(){
+ $("camera").disabled=!cameraCap();$("pointer").disabled=reduce.matches;
+ if(reduce.matches){atlasFrame=0;renderPending=true;setMode("manual","Reduced Motion is on. Adjust with sliders or the keyboard.");}
+ else if(!cameraCap())$("camera").title="Unavailable in this browser. Pointer and manual position are supported.";
+}
+$("manual").onclick=()=>setMode("manual","Move the sliders, or use arrows and + / − with the scene focused.");
+$("pointer").onclick=()=>setMode("pointer","Pointer in the responsive view, or use arrow keys with the scene focused.");
+$("centre").onclick=()=>{setMode("manual","Centered. Both views now use the same projection.");setPose({x:0,y:0,z:0});};
+for(const k of keys)$("v"+k).oninput=e=>{setMode("manual","Manual offset is active.");setPose({[k]:Number(e.target.value)});};
+canvas.addEventListener("pointermove",e=>{
+ if(mode!=="pointer"||reduce.matches||e.pointerType==="touch")return;
+ const b=canvas.getBoundingClientRect(),u=(e.clientX-b.left)/b.width,v=(e.clientY-b.top)/b.height;
+ if(u>=.5)setPose({x:(u-.75)*2.88,y:(.5-v)*.72});
+});
+canvas.addEventListener("keydown",e=>{
+ let d=e.shiftKey?.10:.035, next={};
+ const map={ArrowLeft:["x",-d],ArrowRight:["x",d],ArrowUp:["y",d],ArrowDown:["y",-d],"+":["z",d],"=":["z",d],"-":["z",-d]};
+ if(e.key==="Home")next={x:0,y:0,z:0};else if(map[e.key]){const [k,q]=map[e.key];next={[k]:view[k]+q};}else return;
+ e.preventDefault();setMode("manual","Keyboard offset is active.");setPose(next);
+});
+$("camera").onclick=async()=>{
+ if(mode==="camera"){setMode("manual","Camera stopped.");return;}
+ if(!cameraCap())return;
+ setMode("camera","Waiting for camera permission…");
+ const run=++cameraRun;
+ try{
+  const local=await navigator.mediaDevices.getUserMedia({video:{width:320,height:240,facingMode:"user"},audio:false});
+  if(run!==cameraRun){local.getTracks().forEach(t=>t.stop());return;}
+  stream=local;cameraVideo=document.createElement("video");cameraVideo.srcObject=local;cameraVideo.muted=true;cameraVideo.playsInline=true;await cameraVideo.play();
+  if(run!==cameraRun)return;
+  const detector=new FaceDetector({fastMode:true,maxDetectedFaces:2});
+  const walk=async()=>{
+   if(run!==cameraRun||document.hidden)return;
+   try{
+    const found=await detector.detect(cameraVideo);if(run!==cameraRun)return;
+    if(found.length===1){
+     const b=found[0].boundingBox,w=cameraVideo.videoWidth,h=cameraVideo.videoHeight,a=[(b.x+b.width/2)/w,(b.y+b.height/2)/h,b.width/w];
+     if(!faceLock){faceLock=a;setPose({x:0,y:0,z:0});}
+     const next={x:(faceLock[0]-a[0])*3.4,y:(faceLock[1]-a[1])*2.4,z:(a[2]-faceLock[2])*2.9};
+     for(const k of keys)next[k]=view[k]*.64+next[k]*.36;
+     setPose(next);if($("camera-msg").textContent!=="Local camera active · one face · no upload.")$("camera-msg").textContent="Local camera active · one face · no upload.";
+    }else $("camera-msg").textContent="Show just one face. Holding the last viewpoint.";
+    setTimeout(walk,100);
+   }catch{setMode("manual","Local face tracking was unavailable. Camera stopped.");}
+  };
+  walk();
+ }catch{if(run===cameraRun)setMode("manual","Camera could not start. Use Pointer or Manual.");}
+};
+document.addEventListener("visibilitychange",()=>{visible=!document.hidden;lastRaf=0;if(!visible&&mode==="camera")setMode("manual","Camera stopped when the tab was hidden.");});
+window.addEventListener("pagehide",stopCamera);
+reduce.addEventListener("change",capabilities);
+window.spatialP={setPose,reset:()=>setPose({x:0,y:0,z:0}),loadAtlas,projectSample,getMetrics:()=>({pose:{...view},mode,geometryUploads,textureUploads:totalUploads,externalAtlasUploads:externalUploads,boardDepthMm:boardDepths?boardDepths[atlasFrame]:null,atlasFrame,drawnComparisons:drawing,frameIntervalMs:timing.length?timing.reduce((a,b)=>a+b,0)/timing.length:null,renderHeight:canvas.height,renderWidth:canvas.width,singleViewer:true,reducedMotion:reduce.matches,referenceDepth})};
+capabilities();setPose({...view});requestAnimationFrame(loop);
+}
+</script>
+</body></html>
