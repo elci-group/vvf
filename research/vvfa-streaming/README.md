@@ -4,6 +4,8 @@ Status: R0 and R1 measured on the AUD-002 corpus slice. R2 measured as a predict
 
 The normative VVFA version-1 decoder is unchanged. `vvf_container::audio::projection` is a separate inspector. It does not encode, it does not rewrite archival bytes, and nothing in `decode`, `decode_block`, or the audio lane calls it.
 
+VVF never produces lossy audio. The VVFA-D sender and receiver (`audio::delivery`) and the `vvfa_delivery`, `vvfa_corpus` and `vvfa_structure` examples build only with `--features lossy-audio-research`; no shipped build enables it. Re-running AUD-004 measurements needs that feature, for example `cargo test -p vvf-container --features lossy-audio-research --test audio_delivery`.
+
 Losslessness stays a property of the stored stream. Every approximate row below is labeled `approximate`. Inspection rows are labeled `inspection`.
 
 ## What was measured

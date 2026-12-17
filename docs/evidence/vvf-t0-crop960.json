@@ -1,0 +1,128 @@
+{
+  "schema": "vvf.t0/v1",
+  "directive": "VVF-T-001",
+  "source": {
+    "path": "/home/sal/vvf/experiments/4k-x9gDMk7hcCU/source/youtube-4k-av1.mp4",
+    "sha256_rgb24": "d1124226af6a3d221e46fafa64a36ea0550bfbe0398ae2cffc37d69a0843e8b4",
+    "start_s": 10.0,
+    "frames": 32,
+    "fps": 24,
+    "width": 960,
+    "height": 540,
+    "raw_rgb24_bytes": 49766400
+  },
+  "tools": {
+    "vvf": "/tmp/vvf-t0-bin/vvf",
+    "vvf_sha256": "d05d5c67613c10f3ecb85c9c99af383c5d6a0605d4d55c0febe0228dc348fe5e",
+    "ffmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+    "git_head": "d095f31"
+  },
+  "machine": {
+    "cpus": 12,
+    "load_average": [
+      1.17919921875,
+      0.9755859375,
+      1.04296875
+    ],
+    "system": "Linux-6.18.7-76061807-generic-x86_64-with-glibc2.39"
+  },
+  "notes": [
+    "Single runs. Wall time includes process start.",
+    "The pipe keeps no raw file. Simultaneous RSS is the max of decoder VmRSS + encoder VmRSS.",
+    "High-water marks are each process's own VmHWM and do not occur at the same instant.",
+    "PSNR is RGB24 against the source frames, paired by index. Pooled is 10\u00b7log10(255\u00b2/mean MSE).",
+    "Archive encode time is not a transcode cost."
+  ],
+  "results": [
+    {
+      "path": "archive",
+      "codec": "vvf",
+      "setting": "lossless encode",
+      "bytes": 1089401,
+      "wall_s": 10.003,
+      "peak_rss_kib": 333336,
+      "exact": true,
+      "rgb_psnr_pooled_db": "inf",
+      "note": "creates the master; not part of the transcode clock"
+    },
+    {
+      "path": "decode-file",
+      "codec": "vvf",
+      "setting": "decode to RGBV file",
+      "bytes": 49766424,
+      "wall_s": 0.793,
+      "peak_rss_kib": 194572,
+      "exact": true,
+      "rgb_psnr_pooled_db": "inf",
+      "note": "file decode, separate from the pipe"
+    },
+    {
+      "path": "source-to-av1",
+      "codec": "libaom-lossless",
+      "setting": "lossless=1 cpu-used 6 gbrp",
+      "bytes": 2136466,
+      "wall_s": 8.032,
+      "peak_rss_kib": 270936,
+      "exact": true,
+      "rgb_psnr_pooled_db": "inf",
+      "rgb_psnr_frame_mean_db": "inf",
+      "rgb_psnr_min_db": "inf",
+      "sha256": "4eb309ad2d1a7fd29c78b39fc0346f63d6d16fc0a93005e6d69e8dc643ac2815",
+      "command": "/usr/bin/ffmpeg -v error -f rawvideo -pix_fmt rgb24 -s 960x540 -r 24 -i /dev/shm/vvf-t0-38924/source.rgb -vf format=gbrp -c:v libaom-av1 -cpu-used 6 -colorspace rgb -aom-params lossless=1 /dev/shm/vvf-t0-38924/libaom-lossless-direct.mkv",
+      "note": "conventional encode of the RGB24 source"
+    },
+    {
+      "path": "vvf-pipe-to-av1",
+      "codec": "libaom-lossless",
+      "setting": "lossless=1 cpu-used 6 gbrp",
+      "bytes": 2136466,
+      "wall_s": 7.996,
+      "peak_rss_kib": 367276,
+      "decode_hwm_kib": 195120,
+      "encode_hwm_kib": 272528,
+      "simultaneous_rss_kib": 367276,
+      "overlap_samples": 10,
+      "exact": true,
+      "rgb_psnr_pooled_db": "inf",
+      "rgb_psnr_frame_mean_db": "inf",
+      "rgb_psnr_min_db": "inf",
+      "sha256": "555dd4b4cfb475ff732c62452d324deac0d8a4e10f50add11dfd28b88883f5a8",
+      "same_bytes_as_source_encode": false,
+      "note": "vvf decode -o - , 24-byte RGBV header dropped, kernel pipe into ffmpeg"
+    },
+    {
+      "path": "source-to-av1",
+      "codec": "svt-av1",
+      "setting": "preset 8 crf 35 yuv420p",
+      "bytes": 37582,
+      "wall_s": 0.545,
+      "peak_rss_kib": 625616,
+      "exact": false,
+      "rgb_psnr_pooled_db": 43.4316634309258,
+      "rgb_psnr_frame_mean_db": 43.535312499999996,
+      "rgb_psnr_min_db": 41.49,
+      "sha256": "d8c0f960ee07d551343ecbbb28bec33f5401b52a2aa7ec31b8ab5adf2c4d5903",
+      "command": "/usr/bin/ffmpeg -v error -f rawvideo -pix_fmt rgb24 -s 960x540 -r 24 -i /dev/shm/vvf-t0-38924/source.rgb -vf format=yuv420p -c:v libsvtav1 -preset 8 -crf 35 /dev/shm/vvf-t0-38924/svt-av1-direct.mkv",
+      "note": "conventional encode of the RGB24 source"
+    },
+    {
+      "path": "vvf-pipe-to-av1",
+      "codec": "svt-av1",
+      "setting": "preset 8 crf 35 yuv420p",
+      "bytes": 37582,
+      "wall_s": 0.664,
+      "peak_rss_kib": 744812,
+      "decode_hwm_kib": 195056,
+      "encode_hwm_kib": 625696,
+      "simultaneous_rss_kib": 744812,
+      "overlap_samples": 14,
+      "exact": false,
+      "rgb_psnr_pooled_db": 43.4316634309258,
+      "rgb_psnr_frame_mean_db": 43.535312499999996,
+      "rgb_psnr_min_db": 41.49,
+      "sha256": "e24c8ddb34de3afd1f008395d9b680e82820344dcffd2cb72fbc62d0a1770c6a",
+      "same_bytes_as_source_encode": false,
+      "note": "vvf decode -o - , 24-byte RGBV header dropped, kernel pipe into ffmpeg"
+    }
+  ]
+}

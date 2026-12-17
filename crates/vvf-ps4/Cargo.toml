@@ -1,0 +1,27 @@
+[package]
+name = "vvf-ps4"
+version = "0.0.0"
+edition = "2021"
+rust-version = "1.75"
+license = "MIT"
+publish = false
+description = "PS4-shaped VVF decoder. The canonical decoder does not depend on this crate."
+
+# Own workspace so the production decoder never links this crate.
+[workspace]
+
+[dependencies]
+vvf-core = { path = "../vvf-core" }
+vvf-container = { path = "../vvf-container" }
+vvf-decoder = { path = "../vvf-decoder", default-features = false }
+
+[dev-dependencies]
+vvf-core = { path = "../vvf-core" }
+vvf-container = { path = "../vvf-container" }
+vvf-decoder = { path = "../vvf-decoder", default-features = false }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = "warn"

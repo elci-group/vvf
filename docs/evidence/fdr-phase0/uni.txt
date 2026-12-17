@@ -1,0 +1,36 @@
+uni: bound snapshot written to /home/sal/vvf/.uni/snapshot-v1.json
+  ✓ 22 dependencies indexed
+  ✓ Usage patterns extracted for 22 crates
+  ✓ Safety scores computed
+
+✓ Report written to /home/sal/vvf/.uni/amber-native-60189.json
+Project report — /home/sal/vvf
+Generated 2026-12-15T05:11:37.406168927+00:00
+
+🟡 Overall: Good — a few things worth a look (72/100)
+   Note: some checks are missing or incomplete, so this could change once they run.
+
+What we found, by area:
+  ⚠️ Dependency health — a few notes (5 items)
+  ✅ Code rewrite candidates — looks good
+  ✅ Architecture & data flow — looks good (1 item)
+  ❗ edwardian — needs attention (5 items)
+  ❗ Code review findings — needs attention (10 items)
+  ❗ Code structure & duplication — needs attention (5 items)
+  ❗ Security compliance (ISO 27001) — needs attention (3 items)
+  ✅ License compliance — looks good
+  ⚠️ AI response consistency — a few notes (5 items)
+  ❗ Monitoring & observability — needs attention (5 items)
+  ✅ Vendor & dependency ethics — looks good
+  ✅ wilder — looks good (5 items)
+
+Considerations:
+  Review difficulty (Scrawny) — advisory; does not affect project health.
+  review load 49/100, cohesion 79%, 3 concern types across 4 files
+    • Behavioural: 57 lines across 5 changes
+    • Configuration: 7 lines across 2 changes
+    • Documentation: 4 lines across 2 changes
+
+🟠 Heads up: 0 analysis tool(s) had trouble running, so this snapshot may be incomplete.
+
+Run with --technical for the detailed breakdown, or --json for machine-readable output.

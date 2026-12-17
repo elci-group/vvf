@@ -10,6 +10,7 @@ Each section opens with a short plain-language summary. The detail beneath it is
 - [Reading sources and checking the result](#reading-sources-and-checking-the-result)
 - [Decoding](#decoding)
 - [Playing](#playing)
+- [Transcoding to AV1](#transcoding-to-av1)
 - [Memory budget](#memory-budget)
 - [Tiled encoding (version 12)](#tiled-encoding-version-12)
 - [Entropy-coded files (version 13) and research modes](#entropy-coded-files-version-13-and-research-modes)
@@ -93,6 +94,18 @@ The default remains exact.
 **Adaptive scheduling and memory.** Native tiled `decode` and tiled `play` now use [AFRO](afro.md) by default. It retains one window's preparation while memory permits, shrinks batches under amber pressure, and releases that preparation at a completed batch under red/critical pressure or envelope debt. Decoder allocation caps also follow live headroom; a large expert allocation setting does not bypass admission. It resumes exact source ticks with one-frame, one-brick decoding; persistence returns only after ten seconds of healthy headroom at a stored-window boundary. `--afro-device-fps N` optionally limits dispatch; `--afro-prepared` is a compatibility alias. `decode --no-afro` disables scheduling for unpaced exports; `play --no-afro` restores the previous progressive path, and `play --no-progressive` disables both. `VVF_PROGRESSIVE` and its ahead/lookahead tuning apply to the explicit `--no-afro` progressive path. DME envelopes now work with default AFRO. See [the contract and tests](afro.md#dynamic-memory-step-down).
 
 Historical repeated-preparation AFRO decoded the 128-frame 4K clip in 113 s against 10.4 s without it, and the phone clip in 197 s against 8.5 s. Persistent preparation removed most repeated work; memory step-down deliberately trades some of that speed for a smaller working set. Use `--no-afro` for measurements intended to isolate raw decoder throughput.
+
+## Transcoding to AV1
+
+> **In short:** `vvf transcode` reads a VVF file and writes ordinary AV1. Televisions, browsers and phones play that file. They do not decode VVF.
+
+`vvf transcode input.vvf -o output.mkv` decodes with this same binary (`vvf decode input.vvf -o -`) and feeds each RGB frame to `ffmpeg` on stdin. Nothing is written as a raw video file. The output name chooses the container (Matroska for `.mkv`). An existing output is refused, and a failed encode removes the file this command created.
+
+The default is the delivery setting measured in [VVF-T-001](directives/VVF-T-001.md): `libsvtav1`, preset 8, crf 35, `yuv420p`. `--preset` is −2..13 and `--crf` is 0..63 on the ffmpeg in that measurement (SVT-AV1 1.7.0). `--lossless` uses `libaom-av1` with `lossless=1`, `-cpu-used 6` and `gbrp`, and it rejects `--preset` and `--crf`. `--ffmpeg PATH` selects the encoder binary. `--start` and `--end` are frame indexes, forwarded with the other `decode` options.
+
+SVT-AV1 1.7.0 refuses a width or height below 64. The stored VVF decisions are not passed to the encoder. Playback of the AV1 file needs no VVF decoder.
+
+A CLI test on a 64×64×8 synthetic checks that the default command writes AV1, that a second run leaves the file in place, and that `--lossless` decodes back to the same RGB as `vvf decode`.
 
 ## Memory budget
 
@@ -186,6 +199,12 @@ A budget that cannot hold the encode fails with a resource limit and writes noth
     - Phone clip: −1.4% and 1.75× faster.
   - **Compatibility:** decoders in this tree read the new modes; other version 13 decoders do not. They are for measurement until a format version is agreed ([directive](directives/VVF-MSC-001.md), [evidence](evidence/msc-phase0.md)).
 - **Copy blocks (research, VVF-IWC-001 P1, not part of version 13):** `vvf encode --tiled --copy-blocks` (implies `--block-samples`) adds, per 16×16 block of each predicted frame, a coded bit for "this block equals the previous frame's". A copied block codes and computes nothing else: no choice, no prediction, no zero flags, no bias learning. Modes 5 (`copy-block-samples`) and 6 (`keyed-copy-block-samples`). `--copy-edge 8` uses 8×8 copy regions instead: up to four copy bits per 16×16 choice block, then the choice unless all four are copied. These are modes 7 (`copy8-block-samples`) and 8 (`keyed-copy8-block-samples`). Results are in the [directive](directives/VVF-IWC-001.md).
+- **Refined samples (research, VVF-FDR-001 §7, not part of version 13):** `vvf encode --refined-samples energy|blend|both` codes samples candidates (modes 1 and 2) with the noisy-content refinements of the FDR research coder:
+  - **Energy contexts:** each colour residual's probability tree is chosen by how large the neighbours' coded residuals were (left, up, up-left, up-right; red and blue also count the pixel's own green residual twice), by each of the 8 activity buckets, instead of by activity alone. Modes 15 (`energy-samples`) and 16 (`keyed-energy-samples`).
+  - **Blend:** a third predictor, alongside spatial and temporal in the per-pixel selection. Per channel it blends five sub-predictions (the spatial median, `a + (d − c)/2`, `(a + b)/2`, the previous frame's sample, and the temporal prediction), each weighted by the inverse square of its recent errors at the neighbours. Modes 17 (`blend-samples`) and 18 (`keyed-blend-samples`).
+  - **Both:** modes 19 (`energy-blend-samples`) and 20 (`keyed-energy-blend-samples`).
+
+  Not with the block-samples flags. The standalone `vvf-decoder` crate and decode N reject these modes. Results are in [the evidence](evidence/fdr-v13.md).
 - **Shift regions (research, lossy, VVF-DMST-001 P1, not part of version 13):** `vvf encode --tiled --copy-edge 8 --golomb --shift-error N` (N from 1 to 64) lets an 8×8 region be copied from the previous frame when every sample is within N of it, or copied with one change per colour channel (a *shift*) when that brings every sample within N. Other pixels, key frames and the exact spill stay as before, and every encoder decision compares the source with the reconstruction, so the error never exceeds N and cannot drift. Modes 13 (`shift8-block-samples`) and 14 (`keyed-shift8-block-samples`).
   - **Levels**, from the user's review of the 30 s 4K clip (2026-12-11): 0 perfect; 2–8 near UHD; 16 economic; 32–64 reserved for skip and freeze avoidance. Above 64 is refused: stale content stays on screen as ghost trails.
   - **Results** (30 s 4K, lossless 337.6 MB): N=2 −22% (52.6 dB), N=4 −42% (48.4 dB), N=8 −57% (44.4 dB), N=16 −70% (40.1 dB), N=32 −82% (34.7 dB), N=64 −91% (28.8 dB). Phone clip: −6% to −39%. Details and stills: [directive](directives/VVF-DMST-001.md).

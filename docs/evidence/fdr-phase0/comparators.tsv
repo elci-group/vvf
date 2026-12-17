@@ -1,0 +1,28 @@
+fixture	depth	codec	bytes	bpp	encode_s	exact
+# base-10 sha256 67e85f3d325aefa4
+base	10	ffv1	3063951	5.8440	0.18	yes
+base	10	libaom	2472380	4.7157	8.14	NO
+base	10	x265	2558664	4.8803	1.63	yes
+base	10	x264	3330081	6.3516	0.32	yes
+# base-12 sha256 f64e4e2042fdb86f
+base	12	ffv1	3952102	7.5380	0.21	yes
+base	12	libaom	2678963	5.1097	7.35	NO
+base	12	x265	3812464	7.2717	1.76	yes
+# noise-10 sha256 306b6b592256ce83
+noise	10	ffv1	6170738	11.7697	0.28	yes
+noise	10	libaom	6157373	11.7443	11.62	yes
+noise	10	x265	6087880	11.6117	1.82	yes
+noise	10	x264	6180575	11.7885	0.44	yes
+# noise-12 sha256 160b87154af5f07b
+noise	12	ffv1	9211825	17.5702	0.36	yes
+noise	12	libaom	9764336	18.6240	12.25	yes
+noise	12	x265	9645379	18.3971	1.89	yes
+# incoherent-10 sha256 71e2a49b59e9b66f
+incoherent	10	ffv1	3101511	5.9157	0.18	yes
+incoherent	10	libaom	3015017	5.7507	8.36	NO
+incoherent	10	x265	4819821	9.1931	1.66	yes
+incoherent	10	x264	4014615	7.6573	0.34	yes
+# incoherent-12 sha256 433fec95fb8d212b
+incoherent	12	ffv1	4001824	7.6329	0.21	yes
+incoherent	12	libaom	4166284	7.9466	8.07	NO
+incoherent	12	x265	7871726	15.0141	1.78	yes

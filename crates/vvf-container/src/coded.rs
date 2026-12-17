@@ -70,6 +70,52 @@ const MODE_GOLOMB8_KEYED: u8 = 12;
 /// stay exact. Not part of the version 13 format.
 const MODE_SHIFT8: u8 = 13;
 const MODE_SHIFT8_KEYED: u8 = 14;
+/// Research modes (VVF-FDR-001 §7, `set_refined_samples`): samples mode
+/// (1 and 2: per-pixel predictor selection, priors, bias correction) with
+/// the FDR research coder's refinements. Energy (15, 16): each colour tree
+/// is chosen by the coded residual magnitudes of the left, up, up-left and
+/// up-right neighbours (red and blue add twice the pixel's own green) with
+/// a coarse activity, instead of activity alone. Blend (17, 18): a third
+/// predictor, the inverse-squared-error blend of five sub-predictions, in
+/// the selection. Both (19, 20). Not part of the version 13 format.
+const MODE_ENERGY: u8 = 15;
+const MODE_ENERGY_KEYED: u8 = 16;
+const MODE_BLEND: u8 = 17;
+const MODE_BLEND_KEYED: u8 = 18;
+const MODE_ENERGY_BLEND: u8 = 19;
+const MODE_ENERGY_BLEND_KEYED: u8 = 20;
+/// The highest mode byte.
+const MODE_LAST: u8 = MODE_ENERGY_BLEND_KEYED;
+
+/// The refinements (energy contexts, blend) of a research refined-samples
+/// mode, or `None` for any other mode.
+fn refined_of(mode: u8) -> Option<(bool, bool)> {
+    match mode {
+        MODE_ENERGY | MODE_ENERGY_KEYED => Some((true, false)),
+        MODE_BLEND | MODE_BLEND_KEYED => Some((false, true)),
+        MODE_ENERGY_BLEND | MODE_ENERGY_BLEND_KEYED => Some((true, true)),
+        _ => None,
+    }
+}
+
+/// Whether a mode is one of the research block modes (3 to 14).
+fn block_mode(mode: u8) -> bool {
+    (MODE_BLOCK..=MODE_SHIFT8_KEYED).contains(&mode)
+}
+
+static REFINED: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
+
+/// Research switch (VVF-FDR-001 §7): while either is on, every samples
+/// encoder in the process that codes modes 1 and 2 codes the refined
+/// samples modes (15 to 20) instead. Decoding reads any mode from the
+/// mode byte.
+#[doc(hidden)]
+pub fn set_refined_samples(energy: bool, blend: bool) {
+    REFINED.store(
+        u8::from(energy) | u8::from(blend) << 1,
+        std::sync::atomic::Ordering::Relaxed,
+    );
+}
 /// Block edge of the research block-samples modes.
 const BLOCK_EDGE: usize = 16;
 
@@ -166,6 +212,9 @@ fn single_segment(mode: u8) -> bool {
         || mode == MODE_LEAN8
         || mode == MODE_GOLOMB8
         || mode == MODE_SHIFT8
+        || mode == MODE_ENERGY
+        || mode == MODE_BLEND
+        || mode == MODE_ENERGY_BLEND
 }
 
 /// Whether a `coded_mode` name is a samples mode (version 13 or research),
@@ -187,6 +236,12 @@ pub fn is_samples_mode(name: &str) -> bool {
             | "shift8-block-samples"
             | "keyed-shift8-block-samples"
             | "keyed-golomb8-block-samples"
+            | "energy-samples"
+            | "keyed-energy-samples"
+            | "blend-samples"
+            | "keyed-blend-samples"
+            | "energy-blend-samples"
+            | "keyed-energy-blend-samples"
     )
 }
 /// Mode 2 index entry: first frame u32, segment length u64, segment CRC32.
@@ -548,6 +603,7 @@ impl BitTree {
 
 /// Unsigned integers: bit length through a bit tree, then the bits below
 /// the leading one, each with its own adaptive probability.
+#[derive(Clone)]
 struct Unsigned {
     lengths: BitTree,
     mantissa: Vec<u16>,
@@ -861,6 +917,42 @@ struct Colours {
     bias: Vec<[i32; 3]>,
     collect: bool,
     trace: bool,
+    /// Trees per set and channel: [`FINE_BUCKETS`], or [`ENERGY_TREES`]
+    /// with energy contexts (modes 15, 16, 19 and 20).
+    per_channel: usize,
+    /// The last coded value's residual magnitudes (energy contexts).
+    last: [u8; 3],
+}
+
+/// Energy contexts (VVF-FDR-001 §7): the bit length of the neighbours'
+/// residual magnitude sum, capped, by the coarse activity bucket. (Half
+/// the coarse bucket, 40 trees, measured worse: near-static content lost
+/// up to 4%.)
+const ENERGY_LEVELS: usize = 10;
+const ENERGY_ACTIVITY: usize = 8;
+const ENERGY_TREES: usize = ENERGY_LEVELS * ENERGY_ACTIVITY;
+/// Bit offset of the neighbours' residual magnitude sum in a colour
+/// context (below it: the fine bucket and the bias context).
+const ENERGY_SHIFT: u32 = 16;
+
+/// The magnitude of a residual modulo 256 (its distance from 0).
+#[inline(always)]
+fn folded(residual: u32) -> u32 {
+    residual.min(256 - residual)
+}
+
+/// The prior ratio (Q16, as [`geometric_tree`]) of energy level `e` for
+/// channel `ch`: a two-sided geometric distribution whose mean magnitude
+/// is the level's midpoint over the number of neighbour terms.
+fn energy_prior(e: usize, ch: usize) -> u16 {
+    let terms = if ch == 0 { 4.0 } else { 6.0 };
+    let mu: f64 = if e == 0 {
+        0.1
+    } else {
+        0.75 * f64::from(1u32 << e) / terms
+    };
+    let q = ((1.0 + mu * mu).sqrt() - 1.0) / mu;
+    (q * 65536.0).round().clamp(256.0, 65000.0) as u16
 }
 
 /// Count at which bias accumulators halve, and the largest error one
@@ -952,7 +1044,42 @@ impl Colours {
             },
             collect: RESIDUALS.with(|r| r.borrow().is_some()),
             trace: TRACE.with(|t| t.borrow().is_some()),
+            per_channel: FINE_BUCKETS,
+            last: [0; 3],
         }
+    }
+
+    /// Samples-mode colours (bias as [`Colours::for_samples`]) for the
+    /// refined samples modes: with `sets` 3, a blend set whose trees start
+    /// from the temporal set's priors; with `energy`, energy-context trees
+    /// whose priors follow [`energy_prior`]. Priors are computed here, so
+    /// the measurement overrides do not apply.
+    fn refined(sets: usize, energy: bool) -> Self {
+        let mut colours = Self::for_samples(sets);
+        // Histograms and traces index activity contexts.
+        colours.collect = false;
+        colours.trace = false;
+        if energy {
+            colours.per_channel = ENERGY_TREES;
+            colours.trees = BitTree::new(8, sets * 3 * ENERGY_TREES);
+            for set in 0..sets {
+                for ch in 0..3 {
+                    for e in 0..ENERGY_LEVELS {
+                        let tree = geometric_tree(energy_prior(e, ch));
+                        for a in 0..ENERGY_ACTIVITY {
+                            let context = (set * 3 + ch) * ENERGY_TREES + e * ENERGY_ACTIVITY + a;
+                            colours.trees.probabilities[context << 8..(context + 1) << 8]
+                                .copy_from_slice(&tree);
+                        }
+                    }
+                }
+            }
+        } else if sets > 2 {
+            let span = (3 * FINE_BUCKETS) << 8;
+            let (head, tail) = colours.trees.probabilities.split_at_mut(2 * span);
+            tail[..span].copy_from_slice(&head[span..2 * span]);
+        }
+        colours
     }
 
     /// Colours without bias correction whose residuals use the sized code
@@ -1010,6 +1137,9 @@ impl Colours {
     /// The code length (1/256 bit) `value` would take under the current
     /// probabilities, without adapting them.
     fn cost(&self, (set, (predicted, contexts)): (usize, Prediction), value: Rgb) -> u32 {
+        if self.per_channel == ENERGY_TREES {
+            return self.cost_energy((set, (predicted, contexts)), value);
+        }
         let v = rct(value);
         let mut total = 0u32;
         for ch in 0..3 {
@@ -1055,6 +1185,94 @@ impl Colours {
         [r as u8, g as u8, b as u8]
     }
 
+    /// [`Colours::context`] with energy contexts (modes 15, 16, 19 and
+    /// 20): the tree of the energy level of the neighbours' residual
+    /// magnitude sum (bits [`ENERGY_SHIFT`] and up) by the coarse activity
+    /// bucket. Bias contexts as without energy.
+    #[inline(always)]
+    fn context_energy(
+        &self,
+        set: usize,
+        ch: usize,
+        context: usize,
+        predicted: i32,
+    ) -> (usize, i32) {
+        let fine = context & 15;
+        let sum = (context >> ENERGY_SHIFT) as u32;
+        let e = (32 - sum.leading_zeros() as usize).min(ENERGY_LEVELS - 1);
+        let tree =
+            (set * 3 + ch) * ENERGY_TREES + e * ENERGY_ACTIVITY + usize::from(COARSE_BUCKET[fine]);
+        if self.bias.is_empty() {
+            return (tree, predicted);
+        }
+        let low = context & ((1 << ENERGY_SHIFT) - 1);
+        let state = self.bias[(set * 3 + ch) * BIAS_CONTEXTS + (low >> 4)];
+        (tree, predicted + state[0])
+    }
+
+    /// [`Colours::cost`] with energy contexts: red and blue add twice the
+    /// green residual's magnitude to their energy sum.
+    fn cost_energy(&self, (set, (predicted, contexts)): (usize, Prediction), value: Rgb) -> u32 {
+        let v = rct(value);
+        let mut total = 0u32;
+        let mut cross = 0usize;
+        for ch in 0..3 {
+            let (tree, predicted) =
+                self.context_energy(set, ch, contexts[ch] + cross, predicted[ch]);
+            let residual = (v[ch] - predicted).rem_euclid(256) as usize;
+            if ch == 0 {
+                cross = (2 * folded(residual as u32) as usize) << ENERGY_SHIFT;
+            }
+            let base = tree << 8;
+            let mut node = 1usize;
+            for shift in (0..8).rev() {
+                let bit = (residual >> shift) & 1;
+                let p = self.trees.probabilities[base + node];
+                let p = if bit == 1 { PROBABILITY_ONE - p } else { p };
+                total += u32::from(BIT_COST[usize::from(p >> 3)]);
+                node = (node << 1) | bit;
+            }
+        }
+        total
+    }
+
+    /// [`Colours::code_inner`] with energy contexts (the trees only; no
+    /// histograms or traces), recording each channel's residual magnitude
+    /// in `last`.
+    fn code_energy<C: Coder, const COSTED: bool>(
+        &mut self,
+        coder: &mut C,
+        (set, (predicted, contexts)): (usize, Prediction),
+        value: Rgb,
+        cost: &mut u32,
+    ) -> Result<Rgb, Error> {
+        let v = rct(value);
+        let mut corrected = [0i32; 3];
+        let mut out = [0i32; 3];
+        let mut cross = 0usize;
+        for ch in 0..3 {
+            let context = contexts[ch] + cross;
+            let (tree, prediction) = self.context_energy(set, ch, context, predicted[ch]);
+            corrected[ch] = prediction;
+            let residual = (v[ch] - prediction).rem_euclid(256) as u32;
+            let coded = if COSTED {
+                self.trees.code_costed(coder, tree, residual, cost)?
+            } else {
+                self.trees.code(coder, tree, residual)?
+            };
+            self.learn(set, ch, context & ((1 << ENERGY_SHIFT) - 1), coded);
+            out[ch] = coded as i32;
+            self.last[ch] = folded(coded) as u8;
+            if ch == 0 {
+                cross = (2 * folded(coded) as usize) << ENERGY_SHIFT;
+            }
+        }
+        let g = (corrected[0] + out[0]).rem_euclid(256);
+        let r = (g + corrected[1] + out[1]).rem_euclid(256);
+        let b = (g + corrected[2] + out[2]).rem_euclid(256);
+        Ok([r as u8, g as u8, b as u8])
+    }
+
     /// Codes `value` given a context set and a prediction.
     fn code<C: Coder>(
         &mut self,
@@ -1084,6 +1302,9 @@ impl Colours {
         value: Rgb,
         cost: &mut u32,
     ) -> Result<Rgb, Error> {
+        if self.per_channel == ENERGY_TREES {
+            return self.code_energy::<C, COSTED>(coder, (set, (predicted, contexts)), value, cost);
+        }
         let v = rct(value);
         let mut corrected = [0i32; 3];
         let mut out = [0i32; 3];
@@ -2078,6 +2299,41 @@ struct Samples {
     /// sized code): `Some(tolerance)`, the encoder's largest channel error
     /// (the decoder's is unused); `None` in every exact mode.
     shift: Option<u8>,
+    /// Research refined samples (modes 15 to 20): energy contexts and the
+    /// blend predictor.
+    energy: bool,
+    blend: bool,
+    /// Energy contexts: two rows (by row parity) of coded residual
+    /// magnitudes per channel.
+    energy_rows: Vec<[u8; 3]>,
+    /// Blend: two rows of each sub-prediction's absolute error per channel
+    /// (in eighths), and per pixel the blend predictor's recent code
+    /// lengths, decayed as `errors`.
+    blend_rows: Vec<[[u16; BLEND_SUBS]; 3]>,
+    blend_errors: Vec<u32>,
+}
+
+/// The blend predictor's sub-predictions: spatial median, `a + (d − c)/2`,
+/// `(a + b)/2`, the previous frame's sample, and the temporal prediction.
+const BLEND_SUBS: usize = 5;
+/// The blend's context set (after `SPATIAL` and `TEMPORAL`).
+const BLEND: usize = 2;
+
+/// The blend prediction of one channel: each sub-prediction (in eighths)
+/// weighted by the inverse square of its absolute errors at the causal
+/// neighbours, rounded, in the channel's range. Integer and exact.
+#[inline(always)]
+fn blend_channel(subs: &[i32; BLEND_SUBS], errors: [u32; BLEND_SUBS], ch: usize) -> i32 {
+    let (mut num, mut den) = (0i64, 0i64);
+    for k in 0..BLEND_SUBS {
+        let e = u64::from(errors[k]);
+        let w = ((1u64 << 40) / (e * e + 64)) as i64;
+        num += w * i64::from(subs[k]);
+        den += w;
+    }
+    let eighths = (2 * num + den).div_euclid(2 * den) as i32;
+    let low = if ch == 0 { 0 } else { -255 };
+    ((eighths + 4) >> 3).clamp(low, 255)
 }
 
 /// The block-samples models (VVF-MSC-001 P1): the block choice's
@@ -2358,7 +2614,20 @@ impl Samples {
             bias: true,
             sized: false,
             shift: None,
+            energy: false,
+            blend: false,
+            energy_rows: Vec::new(),
+            blend_rows: Vec::new(),
+            blend_errors: Vec::new(),
         }
+    }
+
+    /// Turns the refined samples coding on (modes 15 to 20), before the
+    /// first frame. Samples mode (1 and 2) only.
+    fn refine(&mut self, energy: bool, blend: bool) {
+        self.energy = energy;
+        self.blend = blend;
+        self.colours = self.fresh_colours();
     }
 
     /// Turns bias correction off (modes 9 and 10), before the first frame.
@@ -2376,7 +2645,9 @@ impl Samples {
     }
 
     fn fresh_colours(&self) -> Colours {
-        if self.sized {
+        if self.energy || self.blend {
+            Colours::refined(if self.blend { 3 } else { 2 }, self.energy)
+        } else if self.sized {
             Colours::sized(2)
         } else if self.bias {
             Colours::for_samples(2)
@@ -2389,6 +2660,7 @@ impl Samples {
         self.colours = self.fresh_colours();
         self.previous.clear();
         self.errors.clear();
+        self.blend_errors.clear();
         self.relearning = 0;
         self.blocks.zero.clear();
     }
@@ -2401,6 +2673,22 @@ impl Samples {
         if select {
             self.errors.resize(self.pixels, [0; 2]);
         }
+        if !select && self.energy {
+            self.energy_rows.resize(2 * self.width, [0; 3]);
+            for index in 0..self.pixels {
+                let value = given.map_or([0; 3], |f| f[index]);
+                let mut prediction =
+                    predict_sample(&self.current, &self.previous, self.width, index);
+                let sums = self.energy_sums(index);
+                for (context, sum) in prediction.1.iter_mut().zip(sums) {
+                    *context |= sum;
+                }
+                self.current[index] = self.colours.code(coder, (SPATIAL, prediction), value)?;
+                self.record_energy(index);
+            }
+            std::mem::swap(&mut self.previous, &mut self.current);
+            return Ok(&self.previous);
+        }
         if !select {
             for index in 0..self.pixels {
                 let value = given.map_or([0; 3], |f| f[index]);
@@ -2412,6 +2700,9 @@ impl Samples {
         }
         if self.block {
             return self.code_blocks(coder, given);
+        }
+        if self.energy || self.blend {
+            return self.code_refined(coder, given);
         }
         for index in 0..self.pixels {
             let value = given.map_or([0; 3], |f| f[index]);
@@ -2440,6 +2731,186 @@ impl Samples {
                 es - (es >> SELECTION_SHIFT) + ds,
                 et - (et >> SELECTION_SHIFT) + dt,
             ];
+            self.current[index] = coded;
+        }
+        std::mem::swap(&mut self.previous, &mut self.current);
+        Ok(&self.previous)
+    }
+
+    /// The neighbours' (left, up, up-left, up-right) summed residual
+    /// magnitudes per channel, shifted into a colour context.
+    #[inline(always)]
+    fn energy_sums(&self, index: usize) -> [usize; 3] {
+        let (x, y) = (index % self.width, index / self.width);
+        let row = (y & 1) * self.width;
+        let up = ((y + 1) & 1) * self.width;
+        let mut sums = [0usize; 3];
+        let mut add = |m: [u8; 3]| {
+            for (sum, m) in sums.iter_mut().zip(m) {
+                *sum += usize::from(m);
+            }
+        };
+        if x > 0 {
+            add(self.energy_rows[row + x - 1]);
+        }
+        if y > 0 {
+            add(self.energy_rows[up + x]);
+            if x > 0 {
+                add(self.energy_rows[up + x - 1]);
+            }
+            if x + 1 < self.width {
+                add(self.energy_rows[up + x + 1]);
+            }
+        }
+        sums.map(|s| s << ENERGY_SHIFT)
+    }
+
+    /// Records the last coded pixel's residual magnitudes at `index`.
+    #[inline(always)]
+    fn record_energy(&mut self, index: usize) {
+        let (x, y) = (index % self.width, index / self.width);
+        self.energy_rows[(y & 1) * self.width + x] = self.colours.last;
+    }
+
+    /// The blend's sub-predictions per channel (in eighths) and its
+    /// prediction, at `index` of a predicted frame, from the temporal
+    /// prediction `temporal`.
+    #[inline(always)]
+    fn blend_at(&self, index: usize, temporal: [i32; 3]) -> ([[i32; BLEND_SUBS]; 3], [i32; 3]) {
+        let (x, y) = (index % self.width, index / self.width);
+        let at = |n: usize| rct(self.current[n]);
+        let l = (x > 0).then(|| at(index - 1));
+        let u = (y > 0).then(|| at(index - self.width));
+        let ul = (x > 0 && y > 0).then(|| at(index - self.width - 1));
+        let ur = (y > 0 && x + 1 < self.width).then(|| at(index - self.width + 1));
+        let a = l.or(u).unwrap_or([0; 3]);
+        let b = u.unwrap_or(a);
+        let c = ul.unwrap_or(b);
+        let d = ur.unwrap_or(b);
+        let p = rct(self.previous[index]);
+        let row = (y & 1) * self.width;
+        let up = ((y + 1) & 1) * self.width;
+        let mut neighbours = [None; 4];
+        if x > 0 {
+            neighbours[0] = Some(row + x - 1);
+        }
+        if y > 0 {
+            neighbours[1] = Some(up + x);
+            if x > 0 {
+                neighbours[2] = Some(up + x - 1);
+            }
+            if x + 1 < self.width {
+                neighbours[3] = Some(up + x + 1);
+            }
+        }
+        let mut subs = [[0i32; BLEND_SUBS]; 3];
+        let mut out = [0i32; 3];
+        for ch in 0..3 {
+            subs[ch] = [
+                8 * med(a[ch], b[ch], c[ch]),
+                8 * a[ch] + 4 * (d[ch] - c[ch]),
+                4 * (a[ch] + b[ch]),
+                8 * p[ch],
+                8 * temporal[ch],
+            ];
+            let mut errors = [0u32; BLEND_SUBS];
+            for n in neighbours.iter().flatten() {
+                let e = &self.blend_rows[*n][ch];
+                for k in 0..BLEND_SUBS {
+                    errors[k] += u32::from(e[k]);
+                }
+            }
+            out[ch] = blend_channel(&subs[ch], errors, ch);
+        }
+        (subs, out)
+    }
+
+    /// A predicted frame in the refined samples modes: as samples mode,
+    /// with energy contexts and the blend predictor (a third selection
+    /// candidate) as configured.
+    fn code_refined(
+        &mut self,
+        coder: &mut impl Coder,
+        given: Option<&[Rgb]>,
+    ) -> Result<&[Rgb], Error> {
+        if self.energy {
+            self.energy_rows.resize(2 * self.width, [0; 3]);
+        }
+        if self.blend {
+            self.blend_rows.resize(2 * self.width, [[0; BLEND_SUBS]; 3]);
+            self.blend_errors.resize(self.pixels, 0);
+        }
+        for index in 0..self.pixels {
+            let value = given.map_or([0; 3], |f| f[index]);
+            let (mut spatial, mut temporal) =
+                predict_both(&self.current, &self.previous, self.width, index);
+            let (subs, mut blended) = if self.blend {
+                let (subs, p) = self.blend_at(index, temporal.0);
+                (subs, (p, temporal.1))
+            } else {
+                ([[0; BLEND_SUBS]; 3], temporal)
+            };
+            if self.energy {
+                let sums = self.energy_sums(index);
+                for (ch, sum) in sums.into_iter().enumerate() {
+                    spatial.1[ch] |= sum;
+                    temporal.1[ch] |= sum;
+                    blended.1[ch] |= sum;
+                }
+            }
+            let [es, et] = self.errors[index];
+            let eb = if self.blend {
+                self.blend_errors[index]
+            } else {
+                u32::MAX
+            };
+            let (mut ds, mut dt, mut db) = (0u32, 0u32, 0u32);
+            let coded = if eb < es.min(et) {
+                let coded = self
+                    .colours
+                    .code_costed(coder, (BLEND, blended), value, &mut db)?;
+                ds = self.colours.cost((SPATIAL, spatial), coded);
+                dt = self.colours.cost((TEMPORAL, temporal), coded);
+                coded
+            } else if et <= es {
+                let coded =
+                    self.colours
+                        .code_costed(coder, (TEMPORAL, temporal), value, &mut dt)?;
+                ds = self.colours.cost((SPATIAL, spatial), coded);
+                if self.blend {
+                    db = self.colours.cost((BLEND, blended), coded);
+                }
+                coded
+            } else {
+                let coded = self
+                    .colours
+                    .code_costed(coder, (SPATIAL, spatial), value, &mut ds)?;
+                dt = self.colours.cost((TEMPORAL, temporal), coded);
+                if self.blend {
+                    db = self.colours.cost((BLEND, blended), coded);
+                }
+                coded
+            };
+            self.errors[index] = [
+                es - (es >> SELECTION_SHIFT) + ds,
+                et - (et >> SELECTION_SHIFT) + dt,
+            ];
+            if self.energy {
+                self.record_energy(index);
+            }
+            if self.blend {
+                self.blend_errors[index] = eb - (eb >> SELECTION_SHIFT) + db;
+                let v = rct(coded);
+                let (x, y) = (index % self.width, index / self.width);
+                let slot = &mut self.blend_rows[(y & 1) * self.width + x];
+                for ch in 0..3 {
+                    for k in 0..BLEND_SUBS {
+                        slot[ch][k] = (8 * v[ch] - subs[ch][k])
+                            .unsigned_abs()
+                            .min(u32::from(u16::MAX)) as u16;
+                    }
+                }
+            }
             self.current[index] = coded;
         }
         std::mem::swap(&mut self.previous, &mut self.current);
@@ -2740,22 +3211,45 @@ impl Samples {
             || {
                 let height = self.pixels / self.width;
                 let step = (height / 64).max(1);
-                let mut fresh = (CostCoder::default(), Colours::for_samples(2));
+                // Energy contexts (modes 15, 16, 19, 20) need energy models,
+                // and sampled rows have no row above: each model's energy
+                // is four times its own last residual along the row.
+                let energy = self.energy;
+                let fresh_models = || {
+                    if energy {
+                        self.fresh_colours()
+                    } else {
+                        Colours::for_samples(2)
+                    }
+                };
+                let with_energy =
+                    |(set, (p, mut c)): (usize, Prediction), m: &Colours, x: usize| {
+                        if energy && x > 0 {
+                            for (context, &last) in c.iter_mut().zip(&m.last) {
+                                *context |= (4 * usize::from(last)) << ENERGY_SHIFT;
+                            }
+                        }
+                        (set, (p, c))
+                    };
+                let mut fresh = (CostCoder::default(), fresh_models());
                 let mut trained = (CostCoder::default(), self.colours.clone());
                 let mut predicted = (CostCoder::default(), self.colours.clone());
                 // The frame after a key predicts temporally everywhere until the
                 // selection errors are relearned.
                 let mut unselected = (CostCoder::default(), self.colours.clone());
                 // Predicted frames after a key also relearn their models.
-                let mut relearned = (CostCoder::default(), Colours::for_samples(2));
+                let mut relearned = (CostCoder::default(), fresh_models());
                 let mut sampled = 0u64;
                 for y in (0..height).step_by(step) {
                     sampled += self.width as u64;
                     for index in y * self.width..(y + 1) * self.width {
                         let value = frame[index];
+                        let x = index - y * self.width;
                         let intra = predict_sample(frame, &[], self.width, index);
-                        fresh.1.code(&mut fresh.0, (SPATIAL, intra), value)?;
-                        trained.1.code(&mut trained.0, (SPATIAL, intra), value)?;
+                        let p = with_energy((SPATIAL, intra), &fresh.1, x);
+                        fresh.1.code(&mut fresh.0, p, value)?;
+                        let p = with_energy((SPATIAL, intra), &trained.1, x);
+                        trained.1.code(&mut trained.0, p, value)?;
                         // The predictor this pixel would select (`code`).
                         let [es, et] = self.errors.get(index).copied().unwrap_or([0; 2]);
                         let temporal = predict_sample(frame, &self.previous, self.width, index);
@@ -2766,12 +3260,13 @@ impl Samples {
                         } else {
                             (SPATIAL, intra)
                         };
-                        predicted.1.code(&mut predicted.0, inter, value)?;
-                        relearned.1.code(&mut relearned.0, inter, value)?;
+                        let p = with_energy(inter, &predicted.1, x);
+                        predicted.1.code(&mut predicted.0, p, value)?;
+                        let p = with_energy(inter, &relearned.1, x);
+                        relearned.1.code(&mut relearned.0, p, value)?;
                         if self.select {
-                            unselected
-                                .1
-                                .code(&mut unselected.0, (TEMPORAL, temporal), value)?;
+                            let p = with_energy((TEMPORAL, temporal), &unselected.1, x);
+                            unselected.1.code(&mut unselected.0, p, value)?;
                         }
                     }
                 }
@@ -3234,6 +3729,10 @@ impl SamplesEncoder {
         {
             encoder.samples.without_bias();
         }
+        let refined = REFINED.load(std::sync::atomic::Ordering::Relaxed);
+        if !block && refined != 0 {
+            encoder.samples.refine(refined & 1 != 0, refined & 2 != 0);
+        }
         Ok(encoder)
     }
 
@@ -3368,6 +3867,12 @@ impl SamplesEncoder {
             (MODE_COPY, MODE_COPY_KEYED)
         } else if self.samples.block {
             (MODE_BLOCK, MODE_BLOCK_KEYED)
+        } else if self.samples.energy && self.samples.blend {
+            (MODE_ENERGY_BLEND, MODE_ENERGY_BLEND_KEYED)
+        } else if self.samples.energy {
+            (MODE_ENERGY, MODE_ENERGY_KEYED)
+        } else if self.samples.blend {
+            (MODE_BLEND, MODE_BLEND_KEYED)
         } else {
             (MODE_SAMPLES, MODE_KEYED)
         };
@@ -3657,6 +4162,12 @@ pub fn coded_mode(bytes: &[u8]) -> Option<&'static str> {
         Some(&MODE_GOLOMB8_KEYED) => Some("keyed-golomb8-block-samples"),
         Some(&MODE_SHIFT8) => Some("shift8-block-samples"),
         Some(&MODE_SHIFT8_KEYED) => Some("keyed-shift8-block-samples"),
+        Some(&MODE_ENERGY) => Some("energy-samples"),
+        Some(&MODE_ENERGY_KEYED) => Some("keyed-energy-samples"),
+        Some(&MODE_BLEND) => Some("blend-samples"),
+        Some(&MODE_BLEND_KEYED) => Some("keyed-blend-samples"),
+        Some(&MODE_ENERGY_BLEND) => Some("energy-blend-samples"),
+        Some(&MODE_ENERGY_BLEND_KEYED) => Some("keyed-energy-blend-samples"),
         _ => None,
     }
 }
@@ -3695,7 +4206,7 @@ fn framing<'a>(bytes: &'a [u8], limits: &Limits) -> Result<(Header, u8, &'a [u8]
     }
     header.check(limits)?;
     let mode = bytes[HEADER_BYTES];
-    if mode > MODE_SHIFT8_KEYED {
+    if mode > MODE_LAST {
         return Err(Error::Invalid("coded mode"));
     }
     let length = u64_at(bytes, HEADER_BYTES + 1);
@@ -3857,20 +4368,23 @@ fn decode_range(
         decoded_bytes: 0,
     };
     let mut samples = Samples::new(header.width as usize, header.pixels());
-    samples.block = mode >= MODE_BLOCK;
+    samples.block = block_mode(mode);
     samples.copy_edge = match mode {
         MODE_COPY | MODE_COPY_KEYED => BLOCK_EDGE,
         MODE_COPY8 | MODE_COPY8_KEYED | MODE_LEAN8 | MODE_LEAN8_KEYED | MODE_GOLOMB8
         | MODE_GOLOMB8_KEYED | MODE_SHIFT8 | MODE_SHIFT8_KEYED => 8,
         _ => 0,
     };
-    if mode >= MODE_SHIFT8 {
+    if samples.block && mode >= MODE_SHIFT8 {
         samples.shift = Some(0);
     }
-    if mode >= MODE_GOLOMB8 {
+    if samples.block && mode >= MODE_GOLOMB8 {
         samples.with_sized();
-    } else if mode >= MODE_LEAN8 {
+    } else if samples.block && mode >= MODE_LEAN8 {
         samples.without_bias();
+    }
+    if let Some((energy, blend)) = refined_of(mode) {
+        samples.refine(energy, blend);
     }
     for segment in &segments[first..] {
         if segment.first >= end {
@@ -4116,6 +4630,8 @@ fn coded_scene(
     ))
 }
 
+#[cfg(feature = "fdr-experimental")]
+pub mod fdr;
 #[cfg(feature = "layered")]
 pub mod layered;
 #[cfg(feature = "microprofile")]
@@ -4515,6 +5031,121 @@ mod tests {
                     sizes[&(0, edge, cuts)] < sizes[&(0, 0, cuts)],
                     "edge {edge} cuts {cuts}: {sizes:?}"
                 );
+            }
+        }
+    }
+
+    #[test]
+    fn refined_samples_round_trip_and_seek_exactly() {
+        let limits = Limits::default();
+        let mut state = 0x2545_f491_u32;
+        let mut rng = move || {
+            state ^= state << 13;
+            state ^= state >> 17;
+            state ^= state << 5;
+            state
+        };
+        let (width, height, frames) = (23u32, 13u32, 10usize);
+        let pixels = (width * height) as usize;
+        for kind in 0..5 {
+            let video = Video {
+                width,
+                height,
+                timebase_num: 1,
+                timebase_den: 24,
+                frames: (0..frames)
+                    .map(|t| {
+                        (0..pixels)
+                            .map(|p| {
+                                let (x, y) = (p % 23, p / 23);
+                                let n = rng();
+                                match kind {
+                                    0 => [9, 9, 9],
+                                    // Gradient plus small noise.
+                                    1 => [
+                                        (x * 9 + t * 3) as u8 ^ (n & 3) as u8,
+                                        (y * 13) as u8 ^ (n >> 8 & 3) as u8,
+                                        (x + y) as u8,
+                                    ],
+                                    2 => [0, 1, 2].map(|i| (n >> (8 * i)) as u8),
+                                    // Extremes: wraps modulo 256 in every channel.
+                                    3 => [
+                                        if (x + t) % 2 == 0 { 255 } else { 0 },
+                                        if y % 3 == 0 { 0 } else { 255 },
+                                        (n & 1) as u8 * 255,
+                                    ],
+                                    // A cut at frame 5.
+                                    _ => [
+                                        if t < 5 { 10 } else { 240 },
+                                        (x * 11) as u8,
+                                        (y * 7) as u8,
+                                    ],
+                                }
+                            })
+                            .collect()
+                    })
+                    .collect(),
+            };
+            for (energy, blend, names) in [
+                (true, false, ["energy-samples", "keyed-energy-samples"]),
+                (false, true, ["blend-samples", "keyed-blend-samples"]),
+                (
+                    true,
+                    true,
+                    ["energy-blend-samples", "keyed-energy-blend-samples"],
+                ),
+            ] {
+                for policy in [
+                    KeyPolicy::CUTS,
+                    KeyPolicy {
+                        cuts: false,
+                        max_interval: Some(3),
+                    },
+                ] {
+                    let mut encoder =
+                        SamplesEncoder::with_scheme(width, height, 1, 24, policy, false, &limits)
+                            .unwrap();
+                    encoder.samples.refine(energy, blend);
+                    for frame in &video.frames {
+                        encoder.push(frame).unwrap();
+                    }
+                    let bytes = encoder.finish().unwrap();
+                    assert!(
+                        coded_mode(&bytes).is_some_and(|m| names.contains(&m)),
+                        "kind {kind} energy {energy} blend {blend}"
+                    );
+                    for start in [0, 4, frames as u32 - 1] {
+                        let mut got = Vec::new();
+                        decode_samples_range(
+                            &bytes,
+                            start,
+                            frames as u32,
+                            &limits,
+                            |tick, frame| {
+                                got.push((tick, frame.to_vec()));
+                                Ok(())
+                            },
+                        )
+                        .unwrap();
+                        let want: Vec<(u32, Vec<Rgb>)> = (start..frames as u32)
+                            .map(|t| (t, video.frames[t as usize].clone()))
+                            .collect();
+                        assert_eq!(got, want, "kind {kind} {energy} {blend} {policy:?} {start}");
+                    }
+                    let (scene, _) = parse(&bytes, &limits).unwrap();
+                    assert_eq!(scene.field.frame_count, frames as u32);
+                    assert!(matches!(
+                        decode_n::decode_samples_range_with_n(
+                            &bytes,
+                            0,
+                            1,
+                            &limits,
+                            &decode_n::DecodeN::default(),
+                            |_, _| Ok(())
+                        ),
+                        Err(Error::Unsupported(_))
+                    ));
+                }
             }
         }
     }

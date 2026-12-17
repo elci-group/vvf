@@ -1,0 +1,103 @@
+{
+  "schema": "vvf.t4/v1",
+  "directive": "VVF-T-001",
+  "date": "2026-12-15",
+  "git_head": "d095f31",
+  "harness": "tools/vvf_t4.py",
+  "source_sha256_rgb24": "d1124226af6a3d221e46fafa64a36ea0550bfbe0398ae2cffc37d69a0843e8b4",
+  "geometry": {"width": 960, "height": 540, "fps": 24, "frames": 32},
+  "library": {
+    "path": "/lib/x86_64-linux-gnu/libSvtAv1Enc.so.1",
+    "package": "libsvtav1enc1d1 1.7.0+dfsg-2build1",
+    "version_banner": "SVT-AV1 Encoder Lib v1.7.0",
+    "parameter_block_has_roi_map_file": false,
+    "parameter_block_has_use_q_file": true,
+    "parameter_block_has_enable_force_key_frames": true,
+    "parameter_block_has_not_a_real_option": false
+  },
+  "quality_target": {
+    "preset": 8,
+    "crf": 35,
+    "pix_fmt": "yuv420p",
+    "t0_bytes": 37582,
+    "t0_rgb_psnr_pooled_db": 43.4316634309258,
+    "t0_rgb_psnr_frame_mean_db": 43.535312499999996,
+    "t0_rgb_psnr_min_db": 41.49,
+    "t0_sha256": "d8c0f960ee07d551343ecbbb28bec33f5401b52a2aa7ec31b8ab5adf2c4d5903"
+  },
+  "hints_available": {
+    "evidence": "docs/evidence/vvf-t3-crop960x64.md",
+    "key_intervals": 0,
+    "piecewise_gates": 0,
+    "motion_caches": 0,
+    "legology": "absent"
+  },
+  "rows": [
+    {
+      "label": "unguided",
+      "bytes": 37582,
+      "wall_s": 0.8,
+      "peak_rss_kib": 624180,
+      "rgb_psnr_pooled_db": 43.4316634309258,
+      "rgb_psnr_frame_mean_db": 43.535312499999996,
+      "rgb_psnr_min_db": 41.49,
+      "sha256": "af95e900c3e861aa4afdd42c76f2466fe8cbd1e9184608fb7ee9d1ae0f421a04"
+    },
+    {
+      "label": "roi-map-file",
+      "param": "roi-map-file=<one-line hint file>",
+      "in_parameter_block": false,
+      "bytes": 37582,
+      "wall_s": 0.69,
+      "peak_rss_kib": 624688,
+      "rgb_psnr_pooled_db": 43.4316634309258,
+      "rgb_psnr_frame_mean_db": 43.535312499999996,
+      "rgb_psnr_min_db": 41.49,
+      "same_length_as_unguided": true,
+      "same_sha256_as_unguided": false,
+      "sha256": "3797e84d6a9f5a5728f45ef1f6d06ad07c668924f7bbb0bcd9452b94ceaf8fcb"
+    },
+    {
+      "label": "not-a-real-option",
+      "param": "not-a-real-option=1",
+      "in_parameter_block": false,
+      "bytes": 37582,
+      "wall_s": 0.82,
+      "peak_rss_kib": 622944,
+      "rgb_psnr_pooled_db": 43.4316634309258,
+      "rgb_psnr_frame_mean_db": 43.535312499999996,
+      "rgb_psnr_min_db": 41.49,
+      "same_length_as_unguided": true,
+      "same_sha256_as_unguided": false,
+      "sha256": "2e42ca4584ebf2fb83952f815ee0e980b3b317b4e1cc1c0217c8c28ab844a0f2"
+    },
+    {
+      "label": "enable-force-key-frames",
+      "param": "enable-force-key-frames=1",
+      "in_parameter_block": true,
+      "bytes": 37582,
+      "wall_s": 0.86,
+      "peak_rss_kib": 623248,
+      "rgb_psnr_pooled_db": 43.4316634309258,
+      "rgb_psnr_frame_mean_db": 43.535312499999996,
+      "rgb_psnr_min_db": 41.49,
+      "same_length_as_unguided": true,
+      "same_sha256_as_unguided": false,
+      "sha256": "2a112c2bba55b4655d634311c0c775a409d977762908b82181ac6c31432d1044"
+    },
+    {
+      "label": "use-q-file",
+      "param": "use-q-file=1",
+      "in_parameter_block": true,
+      "bytes": 564586,
+      "wall_s": 1.04,
+      "peak_rss_kib": 636732,
+      "rgb_psnr_pooled_db": 45.75662304821674,
+      "rgb_psnr_frame_mean_db": 45.7659375,
+      "rgb_psnr_min_db": 45.04,
+      "same_length_as_unguided": false,
+      "same_sha256_as_unguided": false,
+      "sha256": "3700ce7d392c4b1f887edd578c836e41d20f6f86835ed11dfdd3dc34387a6e82"
+    }
+  ]
+}

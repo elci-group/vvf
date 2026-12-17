@@ -79,6 +79,11 @@ pub fn decode_samples_range_with_n(
     if mode == MODE_PROGRAMME {
         return Err(Error::Unsupported("decode N needs samples"));
     }
+    if mode > MODE_SHIFT8_KEYED {
+        return Err(Error::Unsupported(
+            "decode N needs a version 13 or block samples mode",
+        ));
+    }
     if start >= end || end > header.frame_count {
         return Err(Error::Invalid("frame range"));
     }

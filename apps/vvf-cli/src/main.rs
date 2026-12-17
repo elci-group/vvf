@@ -45,6 +45,8 @@ mod spill;
 mod spatial;
 #[path = "tiled.rs"]
 mod tiled;
+#[path = "transcode.rs"]
+mod transcode;
 use vvf_verify::{
     quality, source_encode, source_read, synthetic, window_frames, QualityAccumulator, SourceStream,
 };
@@ -798,7 +800,13 @@ fn decode_coded_samples(
     let mut emit = |_, frame: &[vvf_core::Rgb]| {
         raw.clear();
         raw.extend(frame.iter().flatten());
-        writer.write_all(&raw).map_err(io_error)
+        writer.write_all(&raw).map_err(io_error)?;
+        // Stdout is the transcoder pipe. Flushing each frame lets a full
+        // pipe stop the decoder before it reconstructs the next one.
+        if path == "-" {
+            writer.flush().map_err(io_error)?;
+        }
+        Ok(())
     };
     let stats = match control {
         Some(control) => vvf_container::coded::decode_n::decode_samples_range_with_n(
@@ -823,6 +831,46 @@ fn decode_coded_samples(
             println!("{report}");
         }
     }
+    Ok(())
+}
+
+/// Stream a standard scene to stdout one frame at a time.
+///
+/// `decode_sequence` keeps every frame, then writes them. A pipe consumer
+/// can block this writer after a single frame, which it cannot do once the
+/// whole interval is already resident.
+fn stream_stdout(decoder: &Decoder, start: u32, end: u32) -> Result<(), Error> {
+    let (width, height, num, den) = {
+        let programme = decoder.programme();
+        (
+            programme.width,
+            programme.height,
+            programme.timebase_num,
+            programme.timebase_den,
+        )
+    };
+    let pixels = (width as usize)
+        .checked_mul(height as usize)
+        .ok_or(Error::Limit("decode output size"))?;
+    let mut raw = Vec::new();
+    raw.try_reserve_exact(
+        pixels
+            .checked_mul(3)
+            .ok_or(Error::Limit("decode output size"))?,
+    )
+    .map_err(|_| Error::Limit("decode output size"))?;
+    let mut writer = std::io::BufWriter::new(decode_output("-")?);
+    writer.write_all(b"RGBV").map_err(io_error)?;
+    for n in [width, height, num, den, end - start] {
+        writer.write_all(&n.to_le_bytes()).map_err(io_error)?;
+    }
+    decoder.stream_sequence(start, end, |_tick, frame| {
+        raw.clear();
+        raw.extend(frame.iter().flatten());
+        writer.write_all(&raw).map_err(io_error)?;
+        writer.flush().map_err(io_error)?;
+        Ok(())
+    })?;
     Ok(())
 }
 
@@ -942,6 +990,215 @@ fn report(p: &Programme, size: usize) {
         }
     }
     println!("dimensions={}x{} frames={} gates={} constant={} linear={} piecewise={} raw={} gate_bytes={} logical_coefficient_payload_bytes={} container_bytes={}",p.width,p.height,p.frame_count,gates,modes[0],modes[1],modes[2],modes[3],gates*12,coefficient_bytes,size);
+}
+
+/// Counts T3 can export from a field programme. A constant row run is a
+/// maximal left-to-right span whose pixels are entirely `Constant` and share
+/// one `(start, end)` sequence. A raw row run is the same span test for
+/// pixels that contain a `Raw` gate. Sample values are not compared. Runs do
+/// not cross rows. `constant_row_runs_ge16` uses the decoder block-header
+/// minimum (`blocks.rs` `MIN_RUN`); shorter runs are still counted.
+/// `constant_adjacent_same` is a pair of stored constant gates of one colour.
+/// `constant_adjacent_step` is a pair whose colour changes. Neither pair is merged.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+struct StructureCensus {
+    constant_row_runs: u64,
+    constant_row_pixels: u64,
+    constant_row_runs_ge16: u64,
+    constant_longest_run: u64,
+    constant_gates: u64,
+    constant_pixel_ticks: u64,
+    constant_full_gates: u64,
+    constant_adjacent_same: u64,
+    constant_adjacent_step: u64,
+    raw_row_runs: u64,
+    raw_row_pixels: u64,
+    raw_longest_run: u64,
+    raw_gates: u64,
+    raw_pixel_ticks: u64,
+    raw_full_gates: u64,
+    piecewise_gates: u64,
+    motion_caches: usize,
+}
+
+fn structure_requested(tail: &[String]) -> bool {
+    tail.iter().any(|flag| flag == "--structure")
+}
+
+fn refuse_structure(tail: &[String]) -> Result<(), Error> {
+    if structure_requested(tail) {
+        Err(Error::Invalid("--structure applies to a field programme"))
+    } else {
+        Ok(())
+    }
+}
+
+fn kind_class(kind: &GateKind) -> u8 {
+    match kind {
+        GateKind::Constant => 0,
+        GateKind::Linear { .. } => 1,
+        GateKind::PiecewiseLinear { .. } => 2,
+        GateKind::Raw { .. } => 3,
+    }
+}
+
+fn same_schedule(seed: &[vvf_core::Gate], gates: &[vvf_core::Gate]) -> bool {
+    seed.len() == gates.len()
+        && seed.iter().zip(gates).all(|(seed_gate, gate)| {
+            seed_gate.start == gate.start
+                && seed_gate.end == gate.end
+                && kind_class(&seed_gate.kind) == kind_class(&gate.kind)
+        })
+}
+
+fn all_constant(gates: &[vvf_core::Gate]) -> bool {
+    !gates.is_empty()
+        && gates
+            .iter()
+            .all(|gate| matches!(gate.kind, GateKind::Constant))
+}
+
+fn any_raw(gates: &[vvf_core::Gate]) -> bool {
+    gates
+        .iter()
+        .any(|gate| matches!(gate.kind, GateKind::Raw { .. }))
+}
+
+fn structure_census(scene: &Scene) -> Result<StructureCensus, Error> {
+    let width = usize::try_from(scene.field.width).map_err(|_| Error::Limit("width"))?;
+    let height = usize::try_from(scene.field.height).map_err(|_| Error::Limit("height"))?;
+    let pixels = width.checked_mul(height).ok_or(Error::Limit("pixels"))?;
+    if width == 0 || scene.field.pixels.len() != pixels {
+        return Err(Error::Invalid("pixel programme count"));
+    }
+    let frames = scene.field.frame_count;
+    let mut census = StructureCensus {
+        motion_caches: scene.motion.len(),
+        ..StructureCensus::default()
+    };
+    for row in scene.field.pixels.chunks_exact(width) {
+        for schedule in row {
+            for (index, gate) in schedule.iter().enumerate() {
+                let ticks = u64::from(gate.end.saturating_sub(gate.start));
+                let full = gate.start == 0 && gate.end.saturating_sub(gate.start) == frames;
+                match &gate.kind {
+                    GateKind::Constant => {
+                        census.constant_gates += 1;
+                        census.constant_pixel_ticks += ticks;
+                        if full {
+                            census.constant_full_gates += 1;
+                        }
+                        if let Some(previous) = index.checked_sub(1).map(|prior| &schedule[prior]) {
+                            if matches!(previous.kind, GateKind::Constant) {
+                                if previous.reference == gate.reference {
+                                    census.constant_adjacent_same += 1;
+                                } else {
+                                    census.constant_adjacent_step += 1;
+                                }
+                            }
+                        }
+                    }
+                    GateKind::Raw { .. } => {
+                        census.raw_gates += 1;
+                        census.raw_pixel_ticks += ticks;
+                        if full {
+                            census.raw_full_gates += 1;
+                        }
+                    }
+                    GateKind::PiecewiseLinear { .. } => census.piecewise_gates += 1,
+                    GateKind::Linear { .. } => {}
+                }
+            }
+        }
+        let mut x = 0;
+        while x < width {
+            if !all_constant(&row[x]) {
+                x += 1;
+                continue;
+            }
+            let start = x;
+            x += 1;
+            while x < width && all_constant(&row[x]) && same_schedule(&row[start], &row[x]) {
+                x += 1;
+            }
+            let len = u64::try_from(x - start).map_err(|_| Error::Limit("run"))?;
+            census.constant_row_runs += 1;
+            census.constant_row_pixels += len;
+            if len >= 16 {
+                census.constant_row_runs_ge16 += 1;
+            }
+            census.constant_longest_run = census.constant_longest_run.max(len);
+        }
+        let mut x = 0;
+        while x < width {
+            if !any_raw(&row[x]) {
+                x += 1;
+                continue;
+            }
+            let start = x;
+            x += 1;
+            while x < width && any_raw(&row[x]) && same_schedule(&row[start], &row[x]) {
+                x += 1;
+            }
+            let len = u64::try_from(x - start).map_err(|_| Error::Limit("run"))?;
+            census.raw_row_runs += 1;
+            census.raw_row_pixels += len;
+            census.raw_longest_run = census.raw_longest_run.max(len);
+        }
+    }
+    Ok(census)
+}
+
+/// Key intervals are the container's key index, one interval per stored key.
+/// Programme mode has no index. This does not search the picture for cuts.
+fn key_interval_export(
+    keys: Option<&[u32]>,
+    frame_count: u32,
+) -> Result<(&'static str, u64), Error> {
+    let Some(keys) = keys else {
+        return Ok(("absent", 0));
+    };
+    if keys.windows(2).any(|pair| pair[0] >= pair[1]) || keys.iter().any(|key| *key >= frame_count)
+    {
+        return Err(Error::Invalid("key index"));
+    }
+    Ok((
+        "present",
+        u64::try_from(keys.len()).map_err(|_| Error::Limit("keys"))?,
+    ))
+}
+
+fn report_structure(scene: &Scene, bytes: &[u8], limits: &Limits) -> Result<(), Error> {
+    let census = structure_census(scene)?;
+    let keys = key_frames(bytes, limits)?;
+    let (index, intervals) = key_interval_export(keys.as_deref(), scene.field.frame_count)?;
+    println!(
+        "structure constant_row_runs={} constant_row_pixels={} constant_row_runs_ge16={} constant_longest_run={} constant_gates={} constant_pixel_ticks={} constant_full_gates={} constant_adjacent_same={} constant_adjacent_step={}",
+        census.constant_row_runs,
+        census.constant_row_pixels,
+        census.constant_row_runs_ge16,
+        census.constant_longest_run,
+        census.constant_gates,
+        census.constant_pixel_ticks,
+        census.constant_full_gates,
+        census.constant_adjacent_same,
+        census.constant_adjacent_step
+    );
+    println!(
+        "structure raw_row_runs={} raw_row_pixels={} raw_longest_run={} raw_gates={} raw_pixel_ticks={} raw_full_gates={}",
+        census.raw_row_runs,
+        census.raw_row_pixels,
+        census.raw_longest_run,
+        census.raw_gates,
+        census.raw_pixel_ticks,
+        census.raw_full_gates
+    );
+    println!("structure key_index={index} key_intervals={intervals}");
+    println!(
+        "structure piecewise_gates={} motion_caches={} legology=absent",
+        census.piecewise_gates, census.motion_caches
+    );
+    Ok(())
 }
 /// The largest `--shift-error` (VVF-DMST-001 human review, 2026-12-11):
 /// 0 perfect, 2-8 near UHD, 16 economic, 32-64 reserved for skip and
@@ -1610,12 +1867,13 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
         );
         println!("Spatial depth: vvf spatial-pack COLOR.vvf DEPTH.u16 OUTPUT.vvfs | spatial-info COLOR.vvf INPUT.vvfs | spatial-extract COLOR.vvf INPUT.vvfs OUTPUT.u16");
         println!("Playback: {}", play::USAGE);
+        println!("Transcode: {}", transcode::USAGE);
         println!("Experimental work scalar: vvf decode input.vvf -o output.rgbv --decode-n 0..64 (0 exact; suffix-hold-v1; no pixel-error bound)");
         println!("Adaptive tiled decode: vvf decode input.vvf -o output.rgbv [--afro-device-fps N | --no-afro] [--afro-prepared] [--window-frames N] [--workers N] [--max-output-bytes N]");
         println!("File-backed v10 decoding: vvf decode input.vvf -o output.rgbv --hdls-cache-bytes N [--max-output-bytes N] [--max-work N]");
         println!("Optional exact field acceleration: vvf decode input.vvf -o output.rgbv --backend scalar|packed|gpu|auto (build with acceleration or gpu feature)");
         println!("CIDM experiment: vvf encode-cidm input.rgbv --geometry seed.vvf -o output.vvf [--max-error 0..255] [--max-work N] [--max-output-bytes N]");
-        println!("VVF 0.0.1 experimental Sprint002 + SS-1 + modulation + DCSS/nulls\nvvf generate static|gradient|flash|cut|noise|repeat|moving|overlap|two-objects|illumination|exceptions|correlated|exposure|colour-gain|columns|baseshift -o input.rgbv\nvvf encode input.rgbv|- -o output.vvf [--max-error 0..255] [--max-work N] [--max-output-bytes N] [--profile balanced|lossless|storage|playback (playback: --tiled, lossless)] [--animation] [--no-shared-functions] [--no-motion] [--no-subspacing] [--no-regions] [--no-curve-fitting] [--no-gain-curves] [--zones] [--no-property-video] [--no-temporal-breaks] [--no-hdls] [--no-hdls-scopes] [--no-entropy-coding] [--no-dcss] [--no-null-classing] [--max-break-diff-depth 0..2] [--memory-budget N[KiB|MiB|GiB] (512MiB..8GiB, default 1GiB) | --memory-budget dynamic | --memory-profile consumer|balanced|performance|workstation] [--key-interval N] [--zone-tree] [--tiled [--tile-edge N] [--window-frames N] [--span-frames N] [--spill-dir DIR] [--spill-quota BYTES] [--spill-memory BYTES] [--no-span-overlap] [--no-tail-order] [--tail-lookahead] [--no-late-help] [--no-plan-reuse] [--no-spill] [--workers 1..64] [--no-candidate-exclusion] [--winner-ranking | --no-winner-ranking] [--rank-log PATH] [--footprint-quota active|proven|projected] [--snapshot PATH [--snapshot-interleave]] [--piecewise] [--block-samples] [--copy-blocks] [--copy-edge 8|16] [--cut-rule estimate|none|calibrated] [--lean] [--golomb] [--shift-error 1..64 (lossy; with --copy-edge 8 --golomb)] [--no-programme]]\nvvf decode input.vvf -o reconstructed.rgbv|- [--cache-zones] [--window-frames N (tiled)] [--workers 1..64 (tiled)] [--start N] [--end N] [--memory-envelope 64MiB..64GiB|dynamic [--host-reserve SIZE] [--dme-log PATH] (tiled, progressive)]\nvvf inspect input.vvf|input.rgbv|- [--gates] [--functions] [--motion] [--max-work N] [--max-output-bytes N]\nvvf verify input.vvf [--conformance] [--source input.rgbv|- [--max-error 0..255]] [--max-work N] [--max-output-bytes N] [--window-frames N (tiled)] [--workers 1..64 (tiled)]\nvvf benchmark input.rgbv [--profile balanced|lossless|storage] [--animation] [--cache-zones] [--max-error 0..255] [--max-work N] [--max-output-bytes N] [--no-shared-functions] [--no-motion] [--no-subspacing] [--no-regions] [--no-curve-fitting] [--no-gain-curves] [--zones] [--no-property-video] [--no-temporal-breaks] [--no-hdls] [--no-hdls-scopes] [--no-entropy-coding] [--no-dcss] [--no-null-classing] [--max-break-diff-depth 0..2] [--piecewise]\nConventional lossless comparison: python3 tools/benchmark.py --vvf PATH --output DIR");
+        println!("VVF 0.0.1 experimental Sprint002 + SS-1 + modulation + DCSS/nulls\nvvf generate static|gradient|flash|cut|noise|repeat|moving|overlap|two-objects|illumination|exceptions|correlated|exposure|colour-gain|columns|baseshift -o input.rgbv\nvvf encode input.rgbv|- -o output.vvf [--max-error 0..255] [--max-work N] [--max-output-bytes N] [--profile balanced|lossless|storage|playback (playback: --tiled, lossless)] [--animation] [--no-shared-functions] [--no-motion] [--no-subspacing] [--no-regions] [--no-curve-fitting] [--no-gain-curves] [--zones] [--no-property-video] [--no-temporal-breaks] [--no-hdls] [--no-hdls-scopes] [--no-entropy-coding] [--no-dcss] [--no-null-classing] [--max-break-diff-depth 0..2] [--memory-budget N[KiB|MiB|GiB] (512MiB..8GiB, default 1GiB) | --memory-budget dynamic | --memory-profile consumer|balanced|performance|workstation] [--key-interval N] [--zone-tree] [--tiled [--tile-edge N] [--window-frames N] [--span-frames N] [--spill-dir DIR] [--spill-quota BYTES] [--spill-memory BYTES] [--no-span-overlap] [--no-tail-order] [--tail-lookahead] [--no-late-help] [--no-plan-reuse] [--no-spill] [--workers 1..64] [--no-candidate-exclusion] [--winner-ranking | --no-winner-ranking] [--rank-log PATH] [--footprint-quota active|proven|projected] [--snapshot PATH [--snapshot-interleave]] [--piecewise] [--block-samples] [--copy-blocks] [--copy-edge 8|16] [--cut-rule estimate|none|calibrated] [--lean] [--golomb] [--shift-error 1..64 (lossy; with --copy-edge 8 --golomb)] [--refined-samples energy|blend|both] [--no-programme]]\nvvf decode input.vvf -o reconstructed.rgbv|- [--cache-zones] [--window-frames N (tiled)] [--workers 1..64 (tiled)] [--start N] [--end N] [--memory-envelope 64MiB..64GiB|dynamic [--host-reserve SIZE] [--dme-log PATH] (tiled, progressive)]\nvvf inspect input.vvf|input.rgbv|- [--gates] [--functions] [--motion] [--max-work N] [--max-output-bytes N]\nvvf verify input.vvf [--conformance] [--source input.rgbv|- [--max-error 0..255]] [--max-work N] [--max-output-bytes N] [--window-frames N (tiled)] [--workers 1..64 (tiled)]\nvvf benchmark input.rgbv [--profile balanced|lossless|storage] [--animation] [--cache-zones] [--max-error 0..255] [--max-work N] [--max-output-bytes N] [--no-shared-functions] [--no-motion] [--no-subspacing] [--no-regions] [--no-curve-fitting] [--no-gain-curves] [--zones] [--no-property-video] [--no-temporal-breaks] [--no-hdls] [--no-hdls-scopes] [--no-entropy-coding] [--no-dcss] [--no-null-classing] [--max-break-diff-depth 0..2] [--piecewise]\nConventional lossless comparison: python3 tools/benchmark.py --vvf PATH --output DIR");
         return Ok(());
     }
     if args.len() < 2 {
@@ -1749,6 +2007,7 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
                     ("--lean", false),
                     ("--golomb", false),
                     ("--shift-error", true),
+                    ("--refined-samples", true),
                     ("--no-programme", false),
                     ("--span-frames", true),
                     ("--workers", true),
@@ -1822,6 +2081,27 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
                     }
                 };
                 vvf_container::coded::set_cut_rule(rule);
+            }
+            // Research (VVF-FDR-001 §7): samples candidates (modes 1 and 2)
+            // with energy contexts, the blend predictor, or both (modes 15
+            // to 20). Not with the block-samples modes.
+            if let Some(i) = tail.iter().position(|a| a == "--refined-samples") {
+                let (energy, blend) = match tail.get(i + 1).map(String::as_str) {
+                    Some("energy") => (true, false),
+                    Some("blend") => (false, true),
+                    Some("both") => (true, true),
+                    _ => {
+                        return Err(Error::Invalid(
+                            "--refined-samples must be energy, blend or both",
+                        ))
+                    }
+                };
+                if copy_edge > 0 || tail.iter().any(|a| a == "--block-samples") {
+                    return Err(Error::Invalid(
+                        "--refined-samples is not available with block samples",
+                    ));
+                }
+                vvf_container::coded::set_refined_samples(energy, blend);
             }
             // Research (VVF-IWC-001): block samples plus copy regions,
             // 16×16 (--copy-blocks; modes 5 and 6) or --copy-edge 8 (modes 7
@@ -2179,6 +2459,13 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
                 Playback::open(&bytes, tail.iter().any(|a| a == "--cache-zones"), limits)?;
             phase_time("parse", phase_started);
             let (start, end) = resolve_range(requested, decoder.frame_count())?;
+            if output(tail)? == "-" {
+                if let Playback::Standard(native) = &decoder {
+                    stream_stdout(native, start, end)?;
+                    decoder.report_cache("sequence", true);
+                    return Ok(());
+                }
+            }
             #[cfg(feature = "acceleration")]
             if let Some(name) = option(tail, "--backend") {
                 use vvf_accelerators::Backend;
@@ -2315,11 +2602,13 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
             decoder.report_cache("sequence", output(tail)? == "-");
         }
         "play" => return play::run(&args[1], tail, &limits),
+        "transcode" => return transcode::run(&args[1], tail),
         "inspect" | "verify" => {
             validate_options(
                 tail,
                 &[
                     ("--gates", false),
+                    ("--structure", false),
                     ("--functions", false),
                     ("--motion", false),
                     ("--conformance", false),
@@ -2333,6 +2622,7 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
             )?;
             let limits = compile_limits(tail, &limits)?;
             if is_source(&args[1])? {
+                refuse_structure(tail)?;
                 if tail.iter().any(|a| a == "--window-frames") {
                     return Err(Error::Invalid("--window-frames applies to tiled files"));
                 }
@@ -2352,6 +2642,7 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
             let decode_window = tiled::decode_window(&args[1], tail)?;
             let decode_workers = tiled::decode_workers(&args[1], tail)?;
             if tiled::is_tiled_file(&args[1])? {
+                refuse_structure(tail)?;
                 return tiled::inspect_or_verify(
                     &args[1],
                     args[0] == "verify",
@@ -2391,9 +2682,11 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
                     return Err(Error::Invalid("reconstruction exceeds --max-error"));
                 }
                 println!("valid: reconstruction within max_error={max_error} of the source");
+                refuse_structure(tail)?;
                 return Ok(());
             }
             if bytes.get(4..6) == Some(&ZONED_VERSION.to_le_bytes()) {
+                refuse_structure(tail)?;
                 let tree = parse_zone_tree(&bytes, &limits)?;
                 report_zone_tree(&tree, bytes.len())?;
                 if args[0] == "verify" {
@@ -2405,6 +2698,7 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
                 return Ok(());
             }
             if bytes.get(4..6) == Some(&11u16.to_le_bytes()) {
+                refuse_structure(tail)?;
                 let scene = parse_cidm(&bytes, &limits)?;
                 report_cidm(&scene, bytes.len())?;
                 if args[0] == "verify" {
@@ -2418,6 +2712,7 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
                 return Ok(());
             }
             if is_scoped(&bytes) {
+                refuse_structure(tail)?;
                 let scoped = parse_scoped(&bytes, &limits)?;
                 report_scoped(&scoped, bytes.len())?;
                 if args[0] == "verify" {
@@ -2431,6 +2726,7 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
                 return Ok(());
             }
             if bytes.get(4..6) == Some(&10u16.to_le_bytes()) {
+                refuse_structure(tail)?;
                 let field = parse_hybrid(&bytes, &limits)?;
                 report_hybrid(&field, bytes.len())?;
                 if args[0] == "verify" {
@@ -2445,6 +2741,7 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
                 return Ok(());
             }
             if bytes.get(4..6) == Some(&9u16.to_le_bytes()) {
+                refuse_structure(tail)?;
                 let video = parse_property_video(&bytes, &limits)?;
                 if args[0] == "verify" {
                     let count = video.frame_count;
@@ -2458,6 +2755,7 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
                 return Ok(());
             }
             if bytes.get(4..6) == Some(&8u16.to_le_bytes()) {
+                refuse_structure(tail)?;
                 let scene = parse_temporal_scene(&bytes, &limits)?;
                 if args[0] == "verify" {
                     let count = scene.base.field.frame_count;
@@ -2476,8 +2774,14 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
                 decode_in_windows(count, |start, end| decoder.decode_sequence(start, end))?;
                 println!("valid experimental reference; all frames reconstructed");
                 report_scene(decoder.scene(), &bytes, None, &limits)?;
+                if structure_requested(tail) {
+                    report_structure(decoder.scene(), &bytes, &limits)?;
+                }
             } else {
                 report_scene(&p, &bytes, None, &limits)?;
+                if structure_requested(tail) {
+                    report_structure(&p, &bytes, &limits)?;
+                }
             }
         }
         "benchmark" => {
@@ -2604,5 +2908,187 @@ mod memory_budget_tests {
         let dynamic = memory_budget_setting(&dynamic).unwrap();
         assert_eq!(dynamic, MemoryBudgetSetting::Dynamic);
         assert_eq!(dynamic.planning_bytes(), MIN_MEMORY_BUDGET);
+    }
+}
+
+#[cfg(test)]
+mod structure_census_tests {
+    use super::*;
+    use vvf_core::{Gate, MotionCache};
+
+    fn constant(start: u32, end: u32) -> Gate {
+        Gate {
+            start,
+            end,
+            reference: [1, 2, 3],
+            kind: GateKind::Constant,
+        }
+    }
+
+    fn raw(start: u32, end: u32) -> Gate {
+        let samples = vec![[9, 9, 9]; (end - start) as usize];
+        Gate {
+            start,
+            end,
+            reference: [0, 0, 0],
+            kind: GateKind::Raw { samples },
+        }
+    }
+
+    fn linear(start: u32, end: u32) -> Gate {
+        Gate {
+            start,
+            end,
+            reference: [0, 0, 0],
+            kind: GateKind::Linear { end: [4, 5, 6] },
+        }
+    }
+
+    fn piecewise(start: u32, end: u32) -> Gate {
+        Gate {
+            start,
+            end,
+            reference: [0, 0, 0],
+            kind: GateKind::PiecewiseLinear {
+                knots: vec![(start, [7, 7, 7])],
+            },
+        }
+    }
+
+    fn field(width: u32, height: u32, frames: u32, pixels: Vec<Vec<Gate>>) -> Scene {
+        Scene {
+            field: Programme {
+                width,
+                height,
+                timebase_num: 1,
+                timebase_den: 24,
+                frame_count: frames,
+                pixels,
+            },
+            modulation: None,
+            gain: None,
+            regional_gain: None,
+            motion: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn row_runs_follow_shared_schedules_and_stop_at_the_row_end() {
+        let scene = field(
+            4,
+            1,
+            4,
+            vec![
+                vec![constant(0, 4)],
+                vec![constant(0, 4)],
+                vec![raw(0, 4)],
+                vec![constant(0, 2), constant(2, 4)],
+            ],
+        );
+        let census = structure_census(&scene).unwrap();
+        assert_eq!(census.constant_row_runs, 2);
+        assert_eq!(census.constant_row_pixels, 3);
+        assert_eq!(census.constant_row_runs_ge16, 0);
+        assert_eq!(census.constant_longest_run, 2);
+        assert_eq!(census.constant_gates, 4);
+        assert_eq!(census.constant_pixel_ticks, 12);
+        assert_eq!(census.constant_full_gates, 2);
+        assert_eq!(census.constant_adjacent_same, 1);
+        assert_eq!(census.constant_adjacent_step, 0);
+        assert_eq!(census.raw_row_runs, 1);
+        assert_eq!(census.raw_row_pixels, 1);
+        assert_eq!(census.raw_gates, 1);
+        assert_eq!(census.raw_pixel_ticks, 4);
+        assert_eq!(census.raw_full_gates, 1);
+        assert_eq!(census.piecewise_gates, 0);
+        assert_eq!(census.motion_caches, 0);
+
+        let stacked = field(
+            2,
+            2,
+            4,
+            vec![
+                vec![raw(0, 4)],
+                vec![raw(0, 4)],
+                vec![raw(0, 4)],
+                vec![raw(0, 4)],
+            ],
+        );
+        let stacked = structure_census(&stacked).unwrap();
+        assert_eq!(stacked.raw_row_runs, 2);
+        assert_eq!(stacked.raw_row_pixels, 4);
+        assert_eq!(stacked.raw_longest_run, 2);
+        assert_eq!(stacked.constant_row_runs, 0);
+
+        let split = field(
+            2,
+            1,
+            4,
+            vec![vec![raw(0, 4)], vec![constant(0, 2), raw(2, 4)]],
+        );
+        let split = structure_census(&split).unwrap();
+        assert_eq!(split.raw_row_runs, 2);
+        assert_eq!(split.raw_row_pixels, 2);
+        assert_eq!(split.constant_row_runs, 0);
+        assert_eq!(split.constant_gates, 1);
+
+        let mut step = field(1, 1, 4, vec![vec![constant(0, 2), constant(2, 4)]]);
+        step.field.pixels[0][1].reference = [8, 8, 8];
+        let step = structure_census(&step).unwrap();
+        assert_eq!(step.constant_adjacent_same, 0);
+        assert_eq!(step.constant_adjacent_step, 1);
+        assert_eq!(step.constant_gates, 2);
+    }
+
+    #[test]
+    fn a_header_length_run_is_counted_and_other_kinds_stay_out_of_the_runs() {
+        let wide = field(16, 1, 2, vec![vec![constant(0, 2)]; 16]);
+        let wide = structure_census(&wide).unwrap();
+        assert_eq!(wide.constant_row_runs, 1);
+        assert_eq!(wide.constant_row_runs_ge16, 1);
+        assert_eq!(wide.constant_row_pixels, 16);
+
+        let other = field(
+            3,
+            1,
+            2,
+            vec![
+                vec![linear(0, 2)],
+                vec![piecewise(0, 2)],
+                vec![constant(0, 2)],
+            ],
+        );
+        let other = structure_census(&other).unwrap();
+        assert_eq!(other.constant_row_runs, 1);
+        assert_eq!(other.constant_row_pixels, 1);
+        assert_eq!(other.raw_row_runs, 0);
+        assert_eq!(other.piecewise_gates, 1);
+        assert_eq!(other.constant_gates, 1);
+
+        let mut with_motion = field(1, 1, 2, vec![vec![constant(0, 2)]]);
+        with_motion.motion.push(MotionCache {
+            cache_id: 0,
+            width: 1,
+            height: 1,
+            pixels: vec![[0, 0, 0]],
+            mask: vec![true],
+            start_tick: 0,
+            end_tick: 1,
+            positions: vec![(0, 0)],
+            priority: 0,
+        });
+        assert_eq!(structure_census(&with_motion).unwrap().motion_caches, 1);
+    }
+
+    #[test]
+    fn key_intervals_are_the_stored_index_only() {
+        assert_eq!(key_interval_export(None, 64).unwrap(), ("absent", 0));
+        assert_eq!(key_interval_export(Some(&[]), 64).unwrap(), ("present", 0));
+        assert_eq!(
+            key_interval_export(Some(&[0, 32]), 64).unwrap(),
+            ("present", 2)
+        );
+        assert!(key_interval_export(Some(&[32, 0]), 64).is_err());
+        assert!(key_interval_export(Some(&[64]), 64).is_err());
     }
 }

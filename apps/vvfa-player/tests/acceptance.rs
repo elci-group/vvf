@@ -115,6 +115,40 @@ fn block_cache_and_seeking_reconstruct_exact_samples() {
     assert_eq!(track.detected, 32768.);
 }
 #[test]
+fn auto_scale_uses_whole_track_peak() {
+    // 24-bit stereo: one second at -54 dBFS, then a loud passage. A prefix
+    // guess would pick the 16-bit divisor and play the opening 256x too loud.
+    let t = Temp::new();
+    let path = t.0.join("quiet-intro.vvfa");
+    let mut samples: Vec<i32> = (0..48000 * 2).map(|i| (i % 32) * 512 - 8192).collect();
+    samples.extend((0..4096 * 2).map(|i| (i % 64) * 200_000 - 6_400_000));
+    let audio = Audio {
+        rate: 48000,
+        channels: 2,
+        format: Format::I32,
+        samples,
+    };
+    std::fs::write(
+        &path,
+        audio::encode(&audio, Options::default(), audio::Limits::default()).unwrap(),
+    )
+    .unwrap();
+    let track = Track::open(&path).unwrap();
+    assert_eq!(track.detected, 8_388_608.);
+    let (bytes, altered) = engine::stereo(
+        &audio.samples[..64],
+        track.header,
+        Scale::Auto.effective_divisor(track.detected, track.peak),
+        1.,
+    );
+    assert!(!altered);
+    // f32 output is exact for 24-bit integers.
+    for (i, chunk) in bytes.chunks_exact(4).enumerate() {
+        let v = f32::from_le_bytes(chunk.try_into().unwrap());
+        assert_eq!(v * 8_388_608., audio.samples[i] as f32);
+    }
+}
+#[test]
 fn corrupt_payload_and_malformed_files_are_rejected() {
     let t = Temp::new();
     let (path, _) = t.audio();
@@ -279,7 +313,7 @@ fn explicit_scale_never_quieter_than_track_range() {
         8_388_608.
     );
     assert_eq!(Scale::Bits16.effective_divisor(32768., 8_388_608), 32768.);
-    // Auto never clamps: its prefix heuristic plus the clipping limiter apply.
+    // Auto never clamps: it already uses the whole-track peak.
     assert_eq!(Scale::Auto.effective_divisor(32768., 8_388_608), 32768.);
 }
 #[test]

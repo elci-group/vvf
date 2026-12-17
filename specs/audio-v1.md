@@ -1,5 +1,13 @@
 # Experimental VVF audio-only stream, version 1
 
+VVF never produces lossy audio. Every VVFA stream decodes to the exact source
+samples, and VVF players present those samples without reducing clarity: no
+bit-depth truncation, no gain changes mid-track, and resampling only where an
+output device has a fixed clock. The approximate VVFA-D research stream
+(`VVFD` magic, AUD-004, frozen) is not part of VVF. It is compiled only with
+the `vvf-container` feature `lossy-audio-research`, which no shipped build
+enables, and a VVFA decoder refuses its bytes.
+
 This is an independent `VVFA` format; it does not alter video container versions.
 All fields are unsigned little-endian unless specified. There is no alignment
 padding. Unknown versions, formats, layout values and unknown feature bits are

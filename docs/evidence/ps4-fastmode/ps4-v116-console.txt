@@ -1,0 +1,30 @@
+main
+memory: flexible free 426 MiB, direct 4608 MiB, malloc 384 MiB (probe stops at 4608)
+rust heap: 4078 MiB of direct memory
+core 6: game cpu mode 0x0; process affinity rc 0xffffffff, main thread rc 0x80020001; new thread mask 0x3f, pinned to core 6 rc 0x80020001: not usable
+core 6: set game cpu mode 5 rc 0x80020001, now 0x0; process rc 0xffffffff, main rc 0x80020001; new thread mask 0x3f, pin rc 0x80020001: not usable
+core 6: set game cpu mode 1 rc 0x80020001, now 0x0; process rc 0xffffffff, main rc 0x80020001; new thread mask 0x3f, pin rc 0x80020001: not usable
+cpu: mode 2, 4294967295 cores reported; main thread on core 1, affinity 0x3f; new threads on core 0, affinity 0x3f
+decode threads: 6 workers
+menu ready
+files
+audio track: playing with video
+video 1920x1080 2784 frames; decode progressive on 6 worker(s), 2 window(s) ahead; buffer 514 frames (3049 MiB)
+audio: peak 2147483648 -> scale 2147483600, scanned in 5533 ms
+audio track: 48000 Hz, 2 ch, 116 s
+decoded 240: 6.95 fps decode, 240 buffered, 0 shown, 0 rebuffers, 0 skipped, display 0.0 ms/frame, heap 1665 MiB
+cpu: 1.00 cores busy = decode+other 0.91, main 0.02, audio 0.06; main on core 4
+decoded 480: 7.18 fps decode, 480 buffered, 0 shown, 0 rebuffers, 0 skipped, display 0.0 ms/frame, heap 3085 MiB
+cpu: 1.00 cores busy = decode+other 0.98, main 0.02, audio 0.00; main on core 5
+play from frame 0 after 71.6 s: 514 buffered, decode 7.18 fps
+benchmark
+RVF 1920x1080, 96 frames, 11-bit tables, 0.8 MB/frame
+RVF output check: 96 frames, FNV 9f79de40139a9f9b
+RVF packed, 1 core: 5.72 fps, 175 ms/frame per core, 135 cycles/px at 1.6 GHz
+RVF packed, 6 cores: 30.37 fps, 198 ms/frame per core, 152 cycles/px at 1.6 GHz
+RVF split, 1 core: 5.69 fps, 176 ms/frame per core, 136 cycles/px at 1.6 GHz
+RVF split, 6 cores: 32.66 fps, 184 ms/frame per core, 142 cycles/px at 1.6 GHz
+audio track: playing with video
+video 1920x1080 2784 frames; decode progressive on 6 worker(s), 2 window(s) ahead; buffer 514 frames (3049 MiB)
+audio: peak 2147483648 -> scale 2147483600, scanned in 6597 ms
+audio track: 48000 Hz, 2 ch, 116 s

@@ -1,0 +1,38 @@
+# Paella project manifest (paella-manifest/1). Identity values are this
+# project's own; they are not sample IDs and not official Sony IDs.
+schema = "paella-manifest/1"
+
+[app]
+name = "VVF Player"
+package_name = "VVF-PLAYER"
+title_id = "VVFA00002"
+content_id = "IV0000-VVFA00002_00-VVFPLAYER0000002"
+version = "01.06"
+category = "gd"
+author = "VVF contributors"
+license = "MIT"
+icon = "icon0.png"
+
+[source]
+kind = "gscene"
+entry = "app.gscene"
+
+[runtime]
+pollo = "0.1.0"
+profile = "pollo-static/1"
+
+[target.ps4]
+abi = "x86_64-pc-freebsd12-elf"
+firmware = "unknown"
+loader = "unknown"
+paid = "0x3800000000000011"
+
+[assets.font]
+path = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+sha256 = "ae7b7855e115a5966d8b1b3f80f254ccc117ec86f9965e202ee2940453837280"
+license = "Bitstream Vera Fonts license (DejaVu changes public domain)"
+
+[budgets]
+max_package_bytes = 67108864
+max_bundle_bytes = 33554432
+hard = true

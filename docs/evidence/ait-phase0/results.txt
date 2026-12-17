@@ -1,0 +1,27 @@
+AIT Phase 0, 2026-12-16, Intel Core 5 120U (RPL-U, PCI a7ac), kernel 6.18.7, i915
+GuC 70.36.0, HuC tgl_huc 7.9.3, libva 1.20, iHD 24.1.0, ffmpeg 6.1.1, GStreamer va/vaapi plugins.
+Host busy throughout (another session's `vvf encode`, load 14-18): timings are indicative only.
+
+== VA-API profiles (vaQueryConfigProfiles via ctypes; entrypoint 1 = VLD decode, 8 = encode)
+H264High [1,8]  HEVCMain [1,8]  HEVCMain10 [1,8]  VP9Profile0 [1,8]
+AV1Profile0 [1]    (no AV1Profile1 = 4:4:4; no monochrome path, see below)
+
+== exact.sh (libaom lossless=1, 256x256x8, testsrc2+temporal noise; HW = -hwaccel vaapi, output kept on GPU then hwdownload)
+gray    (Main, mono):   "Your platform doesn't support hardware accelerated AV1 decoding." -> no frames
+yuv420p (Main):         "Failed to end picture decode issue: 23 (internal decoding error)"; ffmpeg segfaulted once
+yuv444p (High):         not supported -> no frames
+
+== controls (1280x720x30, testsrc2)
+h264.mp4  (libx264)                VA-API decode OK, 41,472,000 bytes NV12
+svt720.ivf (SVT-AV1 1.7 main, crf 35) VA status 23, 0 bytes
+aom720.ivf (libaom crf 30)            VA status 23, 0 bytes
+lossy.ivf (libaom 256x256 crf 30)     VA status 23, 0 bytes
+GStreamer: filesrc ! ivfparse ! av1parse ! vaav1dec ! fakesink on svt720.ivf -> "no valid frames found"
+av1_qsv: device creation failed (-17)
+=> AV1 fixed-function decode is advertised but unusable on this stack; lossless (qindex 0) HW exactness cannot be checked here.
+
+== readback proxy (HEVC, same media engine and surfaces; static 3840x2160 testsrc2, 120 frames, x265 ultrafast)
+frames stay on GPU (-f null):        wall 0.55 / 0.66 / 0.68 s   cpu 0.36-0.46 s
+hwdownload to NV12 -> /dev/null:     wall 4.53 / 4.35 / 3.93 s   cpu 4.14-4.93 s
+=> readback of one 4K NV12 frame (12.4 MB) ~ 27-33 ms wall, ~31-37 ms CPU (ffmpeg's vaGetImage path; not optimised)
+CPU memcpy of one 4K RGB frame (24.9 MB, python bytearray slice): median 2.11 ms, best 1.85 ms

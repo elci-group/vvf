@@ -1,0 +1,3 @@
+iphone-v13 encode 159.39 1166.09 730828 verify 149.82 720.75 333460 valid: reconstruction within max_error=0 of the source
+iphone-refined encode 246.17 1840.92 719436 verify 256.71 1193.38 277052 valid: reconstruction within max_error=0 of the source
+4k30-v13 encode 2172.98 16335.54 910904 verify 1537.07 6462.20 568816 valid: reconstruction within max_error=0 of the source

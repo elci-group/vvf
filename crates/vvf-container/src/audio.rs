@@ -487,7 +487,10 @@ fn block(samples: &[i32], channels: usize, o: Options, mid: bool, float: bool) -
 }
 pub mod adaptive;
 pub mod clock;
-/// Experimental VVFA-D delivery bitstream. Not part of the normative lossless path.
+/// Experimental VVFA-D delivery bitstream (approximate, AUD-004, frozen).
+/// VVF never produces lossy audio, so this is compiled only with the
+/// research feature `lossy-audio-research`, which no shipped build enables.
+#[cfg(feature = "lossy-audio-research")]
 pub mod delivery;
 pub mod lane;
 mod lpc;

@@ -1,0 +1,43 @@
+// Pollo supplies the stable button names to the native media engine.
+@ontology vvf_player {
+ @cell window { id: "home"; fill: #0b1425;
+  @cell panel { id: "panel"; position_p: (0.0,0.0,0); extent_p: (0.465,1,0); fill: #e9f2fb; }
+  @cell accent { id: "mark"; position_p: (0.065,0.085,0); extent_p: (0.007,0.045,0); fill: #048570; }
+  @cell brand { id: "brand"; position_p: (0.082,0.080,0); extent_p: (0.4,0.054,0); text: "VVF   /   MEDIA PLAYER"; text-size-p: 0.51; }
+  @cell line { id: "rule"; position_p: (0.065,0.17,0); extent_p: (0.87,0.002,0); fill: #71829d; }
+  @cell title { id: "heading"; position_p: (0.065,0.23,0); extent_p: (0.38,0.11,0); text: "Library"; text-size-p: 0.80; }
+  @cell subtitle { id: "sub"; position_p: (0.065,0.36,0); extent_p: (0.39,0.065,0); text: "Video and audio on this console"; text-size-p: 0.44; }
+  @cell bar0 { id: "wave.0"; position_p: (0.065,0.525,0); extent_p: (0.006,0.020,0); fill: #068876; }
+  @cell bar1 { id: "wave.1"; position_p: (0.077,0.515,0); extent_p: (0.006,0.040,0); fill: #068876; }
+  @cell bar2 { id: "wave.2"; position_p: (0.089,0.495,0); extent_p: (0.006,0.080,0); fill: #068876; }
+  @cell bar3 { id: "wave.3"; position_p: (0.101,0.505,0); extent_p: (0.006,0.060,0); fill: #068876; }
+  @cell bar4 { id: "wave.4"; position_p: (0.113,0.520,0); extent_p: (0.006,0.030,0); fill: #068876; }
+  @cell bar5 { id: "wave.5"; position_p: (0.125,0.510,0); extent_p: (0.006,0.050,0); fill: #068876; }
+  @cell bar6 { id: "wave.6"; position_p: (0.137,0.490,0); extent_p: (0.006,0.090,0); fill: #068876; }
+  @cell bar7 { id: "wave.7"; position_p: (0.149,0.465,0); extent_p: (0.006,0.140,0); fill: #068876; }
+  @cell bar8 { id: "wave.8"; position_p: (0.161,0.495,0); extent_p: (0.006,0.080,0); fill: #068876; }
+  @cell bar9 { id: "wave.9"; position_p: (0.173,0.515,0); extent_p: (0.006,0.040,0); fill: #068876; }
+  @cell bar10 { id: "wave.10"; position_p: (0.185,0.520,0); extent_p: (0.006,0.030,0); fill: #068876; }
+  @cell bar11 { id: "wave.11"; position_p: (0.197,0.500,0); extent_p: (0.006,0.070,0); fill: #068876; }
+  @cell bar12 { id: "wave.12"; position_p: (0.209,0.485,0); extent_p: (0.006,0.100,0); fill: #068876; }
+  @cell bar13 { id: "wave.13"; position_p: (0.221,0.500,0); extent_p: (0.006,0.070,0); fill: #068876; }
+  @cell bar14 { id: "wave.14"; position_p: (0.233,0.510,0); extent_p: (0.006,0.050,0); fill: #068876; }
+  @cell bar15 { id: "wave.15"; position_p: (0.245,0.515,0); extent_p: (0.006,0.040,0); fill: #068876; }
+  @cell bar16 { id: "wave.16"; position_p: (0.257,0.500,0); extent_p: (0.006,0.070,0); fill: #068876; }
+  @cell bar17 { id: "wave.17"; position_p: (0.269,0.470,0); extent_p: (0.006,0.130,0); fill: #068876; }
+  @cell bar18 { id: "wave.18"; position_p: (0.281,0.485,0); extent_p: (0.006,0.100,0); fill: #068876; }
+  @cell bar19 { id: "wave.19"; position_p: (0.293,0.505,0); extent_p: (0.006,0.060,0); fill: #068876; }
+  @cell bar20 { id: "wave.20"; position_p: (0.305,0.520,0); extent_p: (0.006,0.030,0); fill: #068876; }
+  @cell bar21 { id: "wave.21"; position_p: (0.317,0.525,0); extent_p: (0.006,0.020,0); fill: #068876; }
+  @cell bar22 { id: "wave.22"; position_p: (0.329,0.510,0); extent_p: (0.006,0.050,0); fill: #068876; }
+  @cell bar23 { id: "wave.23"; position_p: (0.341,0.500,0); extent_p: (0.006,0.070,0); fill: #068876; }
+  @cell bar24 { id: "wave.24"; position_p: (0.353,0.515,0); extent_p: (0.006,0.040,0); fill: #068876; }
+  @cell bar25 { id: "wave.25"; position_p: (0.365,0.525,0); extent_p: (0.006,0.020,0); fill: #068876; }
+  @cell source { id: "source"; position_p: (0.065,0.68,0); extent_p: (0.4,0.05,0); text: "MEDIA FOLDER"; text-size-p: 0.45; }
+  @cell path { id: "path"; position_p: (0.065,0.73,0); extent_p: (0.4,0.07,0); text: "/data/vvf/"; text-size-p: 0.54; }
+  @button files { id: "files"; position_p: (0.51,0.245,0); extent_p: (0.42,0.16,0); fill: #52e7c4; text: "Browse files"; text-anchor: middle; text-size-p: 0.26; @iden { label: "Browse files"; } }
+  @button picture { id: "picture"; position_p: (0.51,0.44,0); extent_p: (0.42,0.16,0); fill: #bbd5f9; text: "Video demo"; text-anchor: middle; text-size-p: 0.26; @iden { label: "Video demo"; } }
+  @button sound { id: "sound"; position_p: (0.51,0.635,0); extent_p: (0.42,0.16,0); fill: #d0c4ff; text: "Sound check"; text-anchor: middle; text-size-p: 0.26; @iden { label: "Sound check"; } }
+  @cell bottom { id: "bottom"; position_p: (0.065,0.85,0); extent_p: (0.87,0.002,0); fill: #71829d; }
+ }
+}

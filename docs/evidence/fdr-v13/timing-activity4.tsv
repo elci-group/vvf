@@ -1,0 +1,12 @@
+interview-crop512.raw	v13	samples	2226139	+0.00%	1	3.72	2.71	true	2226139	+0.00%
+interview-crop512.raw	energy	energy-samples	2074832	-6.80%	1	4.59	3.29	true	2074832	-6.80%
+interview-crop512.raw	blend	blend-samples	2037303	-8.48%	1	6.86	5.26	true	2037303	-8.48%
+interview-crop512.raw	energy+blend	energy-blend-samples	1901500	-14.58%	1	6.98	5.33	true	1901500	-14.58%
+phone-crop512.raw	v13	keyed-samples	9934249	+0.00%	4	4.89	3.47	true	9858749	+0.00%
+phone-crop512.raw	energy	energy-samples	9757139	-1.78%	1	4.96	3.65	true	9757139	-1.03%
+phone-crop512.raw	blend	keyed-blend-samples	9983239	+0.49%	4	6.59	5.61	true	9896250	+0.38%
+phone-crop512.raw	energy+blend	energy-blend-samples	9719987	-2.16%	1	7.18	5.71	true	9719987	-1.41%
+held-hd-360.raw	v13	samples	13873952	+0.00%	1	4.08	3.36	true	13873952	+0.00%
+held-hd-360.raw	energy	energy-samples	13216251	-4.74%	1	4.99	3.45	true	13216251	-4.74%
+held-hd-360.raw	blend	blend-samples	13284374	-4.25%	1	7.10	5.33	true	13284374	-4.25%
+held-hd-360.raw	energy+blend	energy-blend-samples	12702664	-8.44%	1	8.10	5.25	true	12702664	-8.44%

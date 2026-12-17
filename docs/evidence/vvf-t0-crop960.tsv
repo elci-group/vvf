@@ -1,0 +1,7 @@
+path	codec	setting	bytes	wall_s	peak_rss_kib	decode_hwm_kib	encode_hwm_kib	simultaneous_rss_kib	overlap_samples	exact	rgb_psnr_pooled_db	same_bytes_as_source_encode
+archive	vvf	lossless encode	1089401	10.003	333336					True	inf	
+decode-file	vvf	decode to RGBV file	49766424	0.793	194572					True	inf	
+source-to-av1	libaom-lossless	lossless=1 cpu-used 6 gbrp	2136466	8.032	270936					True	inf	
+vvf-pipe-to-av1	libaom-lossless	lossless=1 cpu-used 6 gbrp	2136466	7.996	367276	195120	272528	367276	10	True	inf	False
+source-to-av1	svt-av1	preset 8 crf 35 yuv420p	37582	0.545	625616					False	43.4316634309258	
+vvf-pipe-to-av1	svt-av1	preset 8 crf 35 yuv420p	37582	0.664	744812	195056	625696	744812	14	False	43.4316634309258	False

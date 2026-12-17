@@ -1,0 +1,4 @@
+fixture	w	h	frames	depth	bytes	bpp	encode_s	encode_fps	decode_s	decode_fps	first_frame_s	exact
+noise	3840	2160	8	16	245941190	29.6515	155.45	0.051	24.72	0.324	2.68	yes
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 3:31.89
+	Maximum resident set size (kbytes): 680480

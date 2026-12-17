@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: MIT
 //! Closed-loop delivery stays off the normative decoder.
 //! Approximate bytes use the VVFD magic and are rejected by VVFA decode.
+//! Research only: VVF never produces lossy audio, so the module is gated.
+#![cfg(feature = "lossy-audio-research")]
 
 use vvf_container::audio::delivery::{
     decode_delivery, deliver_archive, deliver_pcm, qualifies, stability_pcm, ChannelMode, Config,

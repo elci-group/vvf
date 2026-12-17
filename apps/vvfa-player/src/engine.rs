@@ -96,11 +96,10 @@ impl Track {
             peak: 0,
         };
         if header.format == Format::I32 {
-            // Full scan: Auto keeps its quick prefix heuristic, but the
-            // global peak lets explicit scale overrides clamp to the data
-            // instead of going silent or clipping later in the track.
-            let prefix_end = u64::from(header.rate / 4).min(header.frames);
-            let mut prefix_peak = 0u64;
+            // Full scan. Auto uses the whole-track peak, so a 24-bit track
+            // with a quiet opening is never played 256x too loud and clipped
+            // (VVF does not reduce audio clarity); explicit overrides clamp
+            // to the same range.
             let mut at = 0u64;
             while at < header.frames {
                 let count = 65536u32.min((header.frames - at) as u32);
@@ -111,12 +110,9 @@ impl Track {
                     .max()
                     .unwrap_or(0);
                 track.peak = track.peak.max(chunk_peak);
-                if at < prefix_end {
-                    prefix_peak = prefix_peak.max(chunk_peak);
-                }
                 at += u64::from(count);
             }
-            track.detected = smallest_divisor(prefix_peak);
+            track.detected = smallest_divisor(track.peak);
         }
         Ok(track)
     }
@@ -481,8 +477,9 @@ fn announce(state: &mut Snapshot, title: &str, message: String, error: bool) {
 }
 
 /// Float presentation is separate from the exact integer/bit-pattern decoder.
-/// VVFA I32 has no source bit-depth field; Auto uses a prefix-based scale and
-/// explicit overrides are clamped to the track's decoded range. Non-finite
+/// VVFA I32 has no source bit-depth field; Auto uses the whole-track peak and
+/// explicit overrides are clamped to the track's decoded range. Output is f32
+/// at the source rate, so 16- and 24-bit stereo reach the sink unaltered. Non-finite
 /// floats are silenced; output is bounded.
 pub fn stereo(samples: &[i32], header: Header, divisor: f32, gain: f32) -> (Vec<u8>, bool) {
     let mut bytes = Vec::with_capacity(samples.len() / usize::from(header.channels) * 8);

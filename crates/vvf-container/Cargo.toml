@@ -13,6 +13,13 @@ microprofile = []
 layered = []
 # Retained exact segment continuations (VVF-ACR-001 research only).
 acr-research = []
+# High-bit-depth canonical samples and functional luminance prediction
+# (`coded::fdr`, VVF-FDR-001 P0/P1), research only.
+fdr-experimental = []
+# Approximate VVFA-D delivery (`audio::delivery`, AUD-004, frozen), research
+# only. VVF never produces lossy audio: no default build or shipped binary
+# enables this, and its `VVFD` bytes are rejected by the VVFA decoder.
+lossy-audio-research = []
 
 [[example]]
 name = "acr_resume_probe"
@@ -21,6 +28,22 @@ required-features = ["acr-research"]
 [[example]]
 name = "acr_delivery_probe"
 required-features = ["acr-research"]
+
+[[example]]
+name = "fdr_probe"
+required-features = ["fdr-experimental"]
+
+[[example]]
+name = "vvfa_delivery"
+required-features = ["lossy-audio-research"]
+
+[[example]]
+name = "vvfa_corpus"
+required-features = ["lossy-audio-research"]
+
+[[example]]
+name = "vvfa_structure"
+required-features = ["lossy-audio-research"]
 
 [dependencies]
 vvf-core = { workspace = true }

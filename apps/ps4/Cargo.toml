@@ -1,0 +1,19 @@
+cargo-features = ["panic-immediate-abort"]
+[package]
+name="vvf-player"
+version="0.1.0"
+edition="2021"
+license="MIT"
+[workspace]
+[lib]
+crate-type=["staticlib"]
+[dependencies]
+vvf-ps4={path="../../crates/vvf-ps4"}
+vvf-container={path="../../crates/vvf-container"}
+dlmalloc="0.2"
+[profile.release]
+panic="immediate-abort"
+lto=true
+codegen-units=1
+[dev-dependencies]
+vvf-core={path="../../crates/vvf-core"}

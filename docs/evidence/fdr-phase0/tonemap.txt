@@ -1,0 +1,15 @@
+## base 10-bit
+path	seconds	held_hdr_frames	held_hdr_bytes
+materialised	0.3467	64	25165824
+fused-per-frame	0.3447	2	786432
+base-only-sdr	0.3014	bytes 1902852 of 3567866 (53.3%)	max_err 42 mean_err 0.7404 differ 42.93%	shadow max_err 42 differ 71.46%
+## noise 10-bit
+path	seconds	held_hdr_frames	held_hdr_bytes
+materialised	0.5524	64	25165824
+fused-per-frame	0.5507	2	786432
+base-only-sdr	0.4068	bytes 3912274 of 6981132 (56.0%)	max_err 42 mean_err 0.7520 differ 43.18%	shadow max_err 42 differ 73.60%
+## base 16-bit
+path	seconds	held_hdr_frames	held_hdr_bytes
+materialised	0.4504	64	25165824
+fused-per-frame	0.4480	2	786432
+base-only-sdr	0.3001	bytes 1851526 of 9844138 (18.8%)	max_err 10 mean_err 0.7565 differ 44.70%	shadow max_err 10 differ 91.97%

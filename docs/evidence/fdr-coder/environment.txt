@@ -1,0 +1,2 @@
+# git d095f31 (+ uncommitted FDR module), rustc 1.99.0 (b940084d7 2026-09-28)
+# Model name: Intel(R) Core(TM) 5 120U, 12 threads

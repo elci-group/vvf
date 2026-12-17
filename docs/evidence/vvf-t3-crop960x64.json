@@ -1,0 +1,71 @@
+{
+  "schema": "vvf.t3/v1",
+  "directive": "VVF-T-001",
+  "date": "2026-12-15",
+  "git_head": "d095f31",
+  "binary": "/tmp/vvf-t3-bin/vvf",
+  "binary_sha256": "fa34d957a859c69695da994a44910a6f9995f54da557458d3224b47cba655795",
+  "archive": "/dev/shm/vvf-t1/archive.vvf",
+  "archive_sha256": "0c8840d04f670bc062ec19acee1624c3b79c5180d6a96ef284906069d6fbc70b",
+  "archive_bytes": 2488139,
+  "inspect_wall_s": 2.82,
+  "inspect_maxrss_kib": 249612,
+  "geometry": {
+    "width": 960,
+    "height": 540,
+    "frames": 64,
+    "pixels": 518400,
+    "pixel_ticks": 33177600
+  },
+  "container": {
+    "wire_version": 13,
+    "coded_mode": "programme",
+    "gates": 937150,
+    "constant": 585552,
+    "linear": 4239,
+    "piecewise": 0,
+    "raw": 347359
+  },
+  "compiler_scene_report": {
+    "note": "Encode stdout from report_scene on the compiler scene. Version 13 may store another scene. The export object is the container parse.",
+    "gates": 1698858,
+    "constant": 1246640,
+    "linear": 136704,
+    "piecewise": 0,
+    "raw": 315514
+  },
+  "definitions": {
+    "constant_row_run": "Maximal left-to-right pixels, all Constant, shared (start, end) sequence. Stops at the row end. Colours are not compared.",
+    "raw_row_run": "Maximal left-to-right pixels that contain a Raw gate and share (start, end, kind). Stops at the row end. Samples are not compared.",
+    "constant_row_runs_ge16": "Constant row runs of at least 16 pixels, the blocks.rs MIN_RUN header threshold.",
+    "constant_adjacent_same": "Neighbouring stored Constant gates of one colour. Not merged.",
+    "constant_adjacent_step": "Neighbouring stored Constant gates whose colour changes. Not merged.",
+    "key_intervals": "One per stored key-index entry. Programme mode has no index. No picture search."
+  },
+  "export": {
+    "constant_row_runs": 21906,
+    "constant_row_pixels": 169650,
+    "constant_row_runs_ge16": 1839,
+    "constant_longest_run": 304,
+    "constant_gates": 585552,
+    "constant_pixel_ticks": 19947230,
+    "constant_full_gates": 120276,
+    "constant_adjacent_same": 0,
+    "constant_adjacent_step": 98286,
+    "raw_row_runs": 67279,
+    "raw_row_pixels": 346868,
+    "raw_longest_run": 193,
+    "raw_gates": 347359,
+    "raw_pixel_ticks": 13080346,
+    "raw_full_gates": 117000,
+    "key_index": "absent",
+    "key_intervals": 0
+  },
+  "not_exported": {
+    "linear_gates": 4239,
+    "linear_pixel_ticks": 150024,
+    "piecewise_gates": 0,
+    "motion_caches": 0,
+    "legology": "absent"
+  }
+}

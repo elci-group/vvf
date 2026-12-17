@@ -107,9 +107,11 @@ unchanged. This is a stereo player, not a surround-device routing implementation
 VVFA's integer format stores signed i32 samples but does **not** retain the
 original WAV bit depth. A sign-extended 16-bit recording must be scaled by
 32,768, not by 2,147,483,648. **PCM scale** cycles Auto/16/24/32. Auto chooses
-16/24/32 from the peak of the first quarter-second. This is a heuristic, not
-recovered metadata; quiet 24/32-bit beginnings may require manual selection.
-Clipped output generates a notification. Float-format files use their native
+16/24/32 from the peak of the whole track, scanned once at open. This is
+inferred, not recovered metadata, but a quiet 24/32-bit opening no longer plays
+too loud and clipped. The scale never changes mid-track. Output is f32 at the
+source rate, so 16- and 24-bit stereo reach PipeWire sample for sample: VVF
+never reduces audio clarity. Clipped output generates a notification. Float-format files use their native
 floating-point scale. Auto scale is not whole-track loudness normalization.
 
 ## Build and checks

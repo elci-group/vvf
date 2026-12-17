@@ -1,0 +1,11 @@
+tiled=v12 width=3840 height=2160 frames=720 tile=256x256 window_frames=64 tiles=135 windows=12 bricks=1620 container_bytes=381254857 payload_bytes=381241833 brick_bytes_min=682 brick_bytes_max=1775479 brick_max_error=0
+candidates programme=1620/1054/1039.7s replan=135/31/47.9s samples=1620/535/6465.3s replan_skipped=1485 ranked=0 skipped_planner=0 skipped_samples=0 quota_cancelled=0/0/0
+passes=2 spill_window_frames=8 spill_bricks=12150 spill_bytes=464758410 spans=12 span_frames=64 spill_peak_bytes=60304610
+pipeline=bounded-spans overlapped_pairs=0 ram_spans=1 disk_spans=11 peak_spill_ram_bytes=14680064 max_live_spans=2 tail_lookaheads=0 tail_handovers=0
+verification=bricks+readback source_sha256=60e02026d96e893eaaca4165075c497f078b9041707b180a061828d7e8ed0277
+seconds_pass1=1357.851 seconds_pass2=1881.746 seconds_verify=1.653 frames_per_second=0.2221
+schedule=pass1 bricks=12150 concurrency=8 peak_in_flight=8 worker_busy_percent=98.5 slowest_brick_seconds=3.271 peak_pending=16 reorder_limit=16 tail_seconds=41.177 tail_idle_worker_seconds=141.098
+schedule=pass2 bricks=1620 concurrency=8 peak_in_flight=8 worker_busy_percent=98.7 slowest_brick_seconds=17.345 peak_pending=16 reorder_limit=16 tail_seconds=56.086 tail_idle_worker_seconds=167.757
+plan_reuse planned_pixels=67142784 reused_pixels=40684416
+brick_help plans=75 helper_threads=107 late_helper_threads=44
+memory_budget=536870912 ledger_peak_bytes=526271463 workers=8

@@ -1,0 +1,20 @@
+main
+memory: flexible free 426 MiB, direct 4608 MiB, malloc 384 MiB (probe stops at 4608)
+rust heap: 4078 MiB of direct memory
+core 6: game cpu mode 0x0; process affinity rc 0x0, main thread rc 0x0; new thread mask 0x7f, pinned to core 6 rc 0x0: running there
+cpu: mode 5, 4294967295 cores reported; main thread on core 0, affinity 0x7f; new threads on core 1, affinity 0x7f
+decode threads: 6 workers
+menu ready
+picture
+video 160x90 120 frames; decode progressive on 7 worker(s), 2 window(s) ahead; buffer 120 frames (4 MiB)
+play from frame 0 after 0.1 s: 120 buffered, decode ? fps
+files
+benchmark
+RVF 1920x1080, 96 frames, 11-bit tables, 0.8 MB/frame
+RVF output check: 96 frames, FNV 9f79de40139a9f9b
+RVF packed, 1 core: 5.66 fps, 177 ms/frame per core, 136 cycles/px at 1.6 GHz
+RVF packed, 6 cores: 29.87 fps, 201 ms/frame per core, 155 cycles/px at 1.6 GHz
+RVF packed, 7 cores: 31.49 fps, 222 ms/frame per core, 172 cycles/px at 1.6 GHz
+RVF split, 1 core: 5.67 fps, 176 ms/frame per core, 136 cycles/px at 1.6 GHz
+RVF split, 6 cores: 32.65 fps, 184 ms/frame per core, 142 cycles/px at 1.6 GHz
+RVF split, 7 cores: 34.68 fps, 202 ms/frame per core, 156 cycles/px at 1.6 GHz
