@@ -1,0 +1,706 @@
+{
+  "directive": "VVF-STUDIO-001",
+  "baseline": "d095f318faa3349b8795ede06c6662a48622f226",
+  "requirements": [
+    {
+      "id": "F001",
+      "title": "Multi-track video timeline",
+      "phase": "P1",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F002",
+      "title": "Multi-track audio timeline",
+      "phase": "P1",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F003",
+      "title": "Frame-accurate cutting",
+      "phase": "P0",
+      "status": "partial",
+      "evidence": "Core split and half-open trim tested on RGBV; GUI and native boundary test pending"
+    },
+    {
+      "id": "F004",
+      "title": "Ripple editing",
+      "phase": "P1",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F005",
+      "title": "Roll editing",
+      "phase": "P1",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F006",
+      "title": "Slip editing",
+      "phase": "P1",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F007",
+      "title": "Slide editing",
+      "phase": "P1",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F008",
+      "title": "Magnetic snapping",
+      "phase": "P1",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F009",
+      "title": "Nested sequences",
+      "phase": "P2",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F010",
+      "title": "Adjustment layers",
+      "phase": "P2",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F011",
+      "title": "Multi-format media import",
+      "phase": "P0",
+      "status": "partial",
+      "evidence": "RGBV local/HTTPS and unqualified VVF CLI adapters; conventional formats pending"
+    },
+    {
+      "id": "F012",
+      "title": "Local media browser",
+      "phase": "P0",
+      "status": "partial",
+      "evidence": "CLI asset registry and RGBV header inspection; visual file browser pending"
+    },
+    {
+      "id": "F013",
+      "title": "Remote media browser",
+      "phase": "P1",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F014",
+      "title": "Media bins and collections",
+      "phase": "P1",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F015",
+      "title": "Smart collections",
+      "phase": "P2",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F016",
+      "title": "Visual thumbnail scrubbing",
+      "phase": "P1",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F017",
+      "title": "Proxy generation",
+      "phase": "P1",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F018",
+      "title": "Media relinking",
+      "phase": "P1",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F019",
+      "title": "Duplicate media detection",
+      "phase": "P2",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F020",
+      "title": "Automatic scene detection",
+      "phase": "P2",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F021",
+      "title": "Real-time timeline playback",
+      "phase": "P0",
+      "status": "partial",
+      "evidence": "Frame stepping and exact frame sample inspection only; playback and scheduling gates unmet"
+    },
+    {
+      "id": "F022",
+      "title": "Reverse playback",
+      "phase": "P2",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F023",
+      "title": "Jog and shuttle controls",
+      "phase": "P1",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F024",
+      "title": "Variable-resolution preview",
+      "phase": "P1",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F025",
+      "title": "Region-of-interest playback",
+      "phase": "P2",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F026",
+      "title": "Dual source/program monitors",
+      "phase": "P1",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F027",
+      "title": "Frame comparison viewer",
+      "phase": "P2",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F028",
+      "title": "Dropped-frame monitoring",
+      "phase": "P1",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F029",
+      "title": "External reference monitor output",
+      "phase": "P3",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F030",
+      "title": "Adaptive playback quality",
+      "phase": "P2",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F031",
+      "title": "Position and anchor-point controls",
+      "phase": "P1",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F032",
+      "title": "Scaling and reframing",
+      "phase": "P1",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F033",
+      "title": "Rotation and perspective correction",
+      "phase": "P2",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F034",
+      "title": "Keyframe animation",
+      "phase": "P1",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F035",
+      "title": "Animation curve editor",
+      "phase": "P2",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F036",
+      "title": "Variable-speed retiming",
+      "phase": "P2",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F037",
+      "title": "Slow-motion interpolation",
+      "phase": "P3",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F038",
+      "title": "Freeze frames",
+      "phase": "P1",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F039",
+      "title": "Motion stabilisation",
+      "phase": "P3",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F040",
+      "title": "Multicamera editing",
+      "phase": "P2",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F041",
+      "title": "Primary colour wheels",
+      "phase": "P2",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F042",
+      "title": "Exposure adjustment",
+      "phase": "P2",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F043",
+      "title": "White balance correction",
+      "phase": "P2",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F044",
+      "title": "RGB and luminance curves",
+      "phase": "P2",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F045",
+      "title": "Selective hue and saturation",
+      "phase": "P2",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F046",
+      "title": "LUT import and export",
+      "phase": "P2",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F047",
+      "title": "Node-based grading",
+      "phase": "P2",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F048",
+      "title": "Professional video scopes",
+      "phase": "P2",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F049",
+      "title": "HDR grading and mastering",
+      "phase": "P3",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F050",
+      "title": "Shot-to-shot colour matching",
+      "phase": "P3",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F051",
+      "title": "Opacity and blend modes",
+      "phase": "P1",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F052",
+      "title": "Chroma keying",
+      "phase": "P2",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F053",
+      "title": "Animated vector masks",
+      "phase": "P2",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F054",
+      "title": "Rotoscoping",
+      "phase": "P3",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F055",
+      "title": "Object tracking",
+      "phase": "P3",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F056",
+      "title": "Planar tracking",
+      "phase": "P3",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F057",
+      "title": "Motion blur",
+      "phase": "P3",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F058",
+      "title": "Noise reduction",
+      "phase": "P3",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F059",
+      "title": "Object removal and clean plates",
+      "phase": "P3",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F060",
+      "title": "Node-based compositing",
+      "phase": "P2",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F061",
+      "title": "Audio waveform display",
+      "phase": "P1",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F062",
+      "title": "Precision audio trimming",
+      "phase": "P1",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F063",
+      "title": "Audio mixer",
+      "phase": "P2",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F064",
+      "title": "Volume automation",
+      "phase": "P2",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F065",
+      "title": "Parametric equalisation",
+      "phase": "P2",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F066",
+      "title": "Compression and limiting",
+      "phase": "P2",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F067",
+      "title": "Dialogue isolation",
+      "phase": "P3",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F068",
+      "title": "Noise removal",
+      "phase": "P3",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F069",
+      "title": "Surround and spatial audio",
+      "phase": "P3",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F070",
+      "title": "Loudness normalisation",
+      "phase": "P2",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F071",
+      "title": "Title designer",
+      "phase": "P1",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F072",
+      "title": "Lower-thirds generator",
+      "phase": "P1",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F073",
+      "title": "Motion graphics templates",
+      "phase": "P2",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F074",
+      "title": "Subtitle editor",
+      "phase": "P1",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F075",
+      "title": "Automatic transcription",
+      "phase": "P3",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F076",
+      "title": "Karaoke-style captions",
+      "phase": "P3",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F077",
+      "title": "Cross-dissolve transitions",
+      "phase": "P1",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F078",
+      "title": "Wipe and shape transitions",
+      "phase": "P2",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F079",
+      "title": "Transition designer",
+      "phase": "P3",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F080",
+      "title": "Vector graphics and logo animation",
+      "phase": "P2",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F081",
+      "title": "Non-destructive project format",
+      "phase": "P0",
+      "status": "partial",
+      "evidence": "Versioned single-track project graph with SQLite transactions; migrations/multi-track pending"
+    },
+    {
+      "id": "F082",
+      "title": "Unlimited undo and redo",
+      "phase": "P0",
+      "status": "partial",
+      "evidence": "Disk-backed state history with quota and replay tested; 10000-command gate pending"
+    },
+    {
+      "id": "F083",
+      "title": "Autosave and crash recovery",
+      "phase": "P0",
+      "status": "partial",
+      "evidence": "SQLite synchronous FULL journal and uncommitted process exit test; power/disk fault suite pending"
+    },
+    {
+      "id": "F084",
+      "title": "Project version history",
+      "phase": "P2",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F085",
+      "title": "Multi-user collaboration",
+      "phase": "P4",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F086",
+      "title": "Text-based video editing",
+      "phase": "P3",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F087",
+      "title": "Automatic silence removal",
+      "phase": "P2",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F088",
+      "title": "Intelligent reframing",
+      "phase": "P3",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F089",
+      "title": "Semantic media search",
+      "phase": "P3",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F090",
+      "title": "Timeline interchange",
+      "phase": "P2",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F091",
+      "title": "Smart rendering",
+      "phase": "P3",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F092",
+      "title": "Background render queue",
+      "phase": "P1",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F093",
+      "title": "Conventional codec export",
+      "phase": "P2",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F094",
+      "title": "Native VVF/VVFA project exports",
+      "phase": "P0/P2",
+      "status": "partial",
+      "evidence": "RGBV oracle tested; real native VVF CLI path implemented but unqualified; VVFA pending"
+    },
+    {
+      "id": "F095",
+      "title": "Broadcast delivery presets",
+      "phase": "P4",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F096",
+      "title": "Live streaming output",
+      "phase": "P4",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F097",
+      "title": "Automated quality control",
+      "phase": "P2",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F098",
+      "title": "Transparent video export",
+      "phase": "P3",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F099",
+      "title": "Distributed rendering",
+      "phase": "P4",
+      "status": "proposed",
+      "evidence": ""
+    },
+    {
+      "id": "F100",
+      "title": "Export provenance and integrity reports",
+      "phase": "P2",
+      "status": "proposed",
+      "evidence": ""
+    }
+  ]
+}

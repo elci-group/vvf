@@ -1,0 +1,60 @@
+// P0 editor scene: GY-LANG/1 native exemplar syntax. Host binding not qualified.
+// Source monitor surface, timeline projection and command actions require Goya host.
+@ontology vvf_studio_editor {
+    @cell window {
+        position: (0, 0, 0); extent: (1200, 720, 0); fill: #0b111a
+        @cell top {
+            position: (0, 0, 0); extent: (1200, 60, 0); fill: #15212c
+            @cell logo { position: (20, 12, 0); extent: (150, 36, 0); text: "VVF Studio"; text-size: 20; fill: #54e0ba }
+            @cell project_status { position: (185, 17, 0); extent: (594, 28, 0); text: "No project open"; text-size: 13; fill: #a9bacb }
+            @button open_project { position: (800, 12, 0); extent: (120, 36, 0); text: "Open project"; fill: #293b4e }
+            @button new_project { position: (930, 12, 0); extent: (120, 36, 0); text: "New project"; fill: #293b4e }
+            @button codec_workspace { position: (1060, 12, 0); extent: (120, 36, 0); text: "Codec"; fill: #235b50 }
+        }
+        @cell media {
+            position: (12, 74, 0); extent: (266, 390, 0); fill: #16212e
+            @cell media_title { position: (12, 10, 0); extent: (244, 25, 0); text: "Media"; text-size: 17; fill: #e5edf6 }
+            @button import_local { position: (12, 44, 0); extent: (242, 38, 0); text: "Import file"; fill: #235b50 }
+            @input source_url { position: (12, 94, 0); extent: (242, 35, 0); text: ""; fill: #0b111a; stroke: #425369; stroke-width: 1 }
+            @button import_url { position: (12, 138, 0); extent: (242, 36, 0); text: "Import URL"; fill: #293b4e }
+            @cell asset_0 { position: (12, 188, 0); extent: (242, 36, 0); text: ""; fill: #253344 }
+            @cell asset_1 { position: (12, 228, 0); extent: (242, 36, 0); text: ""; fill: #253344 }
+            @cell asset_2 { position: (12, 268, 0); extent: (242, 36, 0); text: ""; fill: #253344 }
+            @button append_clip { position: (12, 338, 0); extent: (242, 38, 0); text: "Append selected clip"; fill: #235b50 }
+        }
+        @cell monitor {
+            position: (290, 74, 0); extent: (598, 390, 0); fill: #16212e
+            @cell monitor_title { position: (12, 10, 0); extent: (572, 24, 0); text: "Program monitor"; text-size: 16; fill: #e5edf6 }
+            @cell monitor_surface { position: (12, 44, 0); extent: (574, 286, 0); text: "No decoded frame"; text-size: 13; fill: #06090d; text-anchor: middle }
+            @button prev_frame { position: (12, 342, 0); extent: (132, 36, 0); text: "Previous frame"; fill: #293b4e }
+            @input seek_frame { position: (154, 342, 0); extent: (132, 36, 0); text: ""; fill: #0b111a; stroke: #425369; stroke-width: 1 }
+            @button seek { position: (296, 342, 0); extent: (132, 36, 0); text: "Seek frame"; fill: #293b4e }
+            @button next_frame { position: (438, 342, 0); extent: (148, 36, 0); text: "Next frame"; fill: #293b4e }
+        }
+        @cell inspector {
+            position: (900, 74, 0); extent: (288, 390, 0); fill: #16212e
+            @cell inspector_title { position: (12, 10, 0); extent: (264, 24, 0); text: "Clip inspector"; text-size: 16; fill: #e5edf6 }
+            @cell selection { position: (12, 46, 0); extent: (264, 28, 0); text: "No clip selected"; fill: #a9bacb }
+            @cell in_label { position: (12, 90, 0); extent: (70, 28, 0); text: "Source in"; fill: #a9bacb }
+            @input clip_in { position: (100, 88, 0); extent: (176, 32, 0); text: ""; fill: #0b111a; stroke: #425369; stroke-width: 1 }
+            @cell out_label { position: (12, 134, 0); extent: (80, 28, 0); text: "Source out"; fill: #a9bacb }
+            @input clip_out { position: (100, 132, 0); extent: (176, 32, 0); text: ""; fill: #0b111a; stroke: #425369; stroke-width: 1 }
+            @button trim { position: (12, 180, 0); extent: (264, 38, 0); text: "Apply trim"; fill: #235b50 }
+            @button split { position: (12, 228, 0); extent: (264, 38, 0); text: "Split at playhead"; fill: #293b4e }
+            @button delete_clip { position: (12, 276, 0); extent: (264, 38, 0); text: "Remove clip"; fill: #633b45 }
+            @button render_master { position: (12, 336, 0); extent: (264, 38, 0); text: "Render master"; fill: #235b50 }
+        }
+        @cell timeline {
+            position: (12, 478, 0); extent: (1176, 230, 0); fill: #16212e
+            @cell timeline_title { position: (12, 10, 0); extent: (450, 28, 0); text: "Timeline / V1"; text-size: 16; fill: #e5edf6 }
+            @cell timeline_status { position: (470, 13, 0); extent: (420, 24, 0); text: "0 frames"; fill: #a9bacb }
+            @button undo { position: (920, 8, 0); extent: (116, 32, 0); text: "Undo"; fill: #293b4e }
+            @button redo { position: (1044, 8, 0); extent: (120, 32, 0); text: "Redo"; fill: #293b4e }
+            @cell timeline_ruler { position: (12, 54, 0); extent: (1152, 32, 0); fill: #0b111a; text: "" }
+            @cell clip_0 { position: (12, 92, 0); extent: (374, 76, 0); fill: #235b50; text: "" }
+            @cell clip_1 { position: (396, 92, 0); extent: (374, 76, 0); fill: #235b50; text: "" }
+            @cell clip_2 { position: (780, 92, 0); extent: (384, 76, 0); fill: #235b50; text: "" }
+            @cell operation_status { position: (12, 180, 0); extent: (1152, 38, 0); fill: #0b111a; text: "Host UI binding not qualified" }
+        }
+    }
+}

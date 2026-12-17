@@ -1,0 +1,95 @@
+// VVF Studio — GY-LANG/1 scene, based on Goya's native app exemplars.
+// Design extent: 1000 x 660 scene units. Host resolves window scale.
+// @input values, button events, labels, styles and job lifecycle are host-owned.
+// See vvf_studio_host.md. No network/codec execution is implied by this scene.
+@ontology vvf_studio {
+    @cell window {
+        position: (0, 0, 0)
+        extent: (1000, 660, 0)
+        fill: #0c1119
+
+        @cell header {
+            position: (0, 0, 0); extent: (1000, 62, 0); fill: #131c28
+            @cell wordmark { position: (24, 13, 0); extent: (105, 30, 0); text: "VVF"; text-size: 24; fill: #54e0ba }
+            @cell product { position: (128, 20, 0); extent: (430, 22, 0); text: "Studio / Encoder and decoder"; text-size: 14; fill: #d6e1ee }
+            @cell engine_status { position: (710, 20, 0); extent: (266, 22, 0); text: "Engine not connected"; text-size: 12; fill: #f0c66a; text-anchor: end }
+        }
+
+        @cell sidebar {
+            position: (0, 62, 0); extent: (184, 598, 0); fill: #101823
+            @cell nav_label { position: (16, 18, 0); extent: (152, 18, 0); text: "WORKSPACE"; text-size: 10; fill: #8293a8 }
+            @button mode_encode { position: (12, 46, 0); extent: (160, 42, 0); text: "Encode"; text-size: 14; fill: #235b50 }
+            @button mode_decode { position: (12, 96, 0); extent: (160, 42, 0); text: "Decode"; text-size: 14; fill: #263445 }
+            @cell resource_label { position: (16, 180, 0); extent: (152, 20, 0); text: "RESOURCE POLICY"; text-size: 10; fill: #8293a8 }
+            @cell cpu_status { position: (16, 214, 0); extent: (152, 22, 0); text: "CPU: --"; text-size: 11; fill: #cbd8e5 }
+            @cell ram_status { position: (16, 244, 0); extent: (152, 22, 0); text: "RAM: --"; text-size: 11; fill: #cbd8e5 }
+            @cell gpu_status { position: (16, 274, 0); extent: (152, 22, 0); text: "GPU: --"; text-size: 11; fill: #cbd8e5 }
+            @cell canonical_status { position: (16, 324, 0); extent: (152, 30, 0); text: "Local canonical"; text-size: 11; fill: #54e0ba }
+            @cell build_status { position: (16, 552, 0); extent: (152, 20, 0); text: "Build: --"; text-size: 10; fill: #8293a8 }
+        }
+
+        @cell workspace {
+            position: (204, 78, 0); extent: (776, 566, 0); fill: #0c1119
+            @cell mode_title { position: (0, 0, 0); extent: (470, 26, 0); text: "Encode to VVF"; text-size: 22; fill: #e5edf6 }
+            @cell mode_hint { position: (0, 29, 0); extent: (776, 18, 0); text: "Retrieve media, encode, verify and deliver."; text-size: 11; fill: #9aaec3 }
+
+            @cell source {
+                position: (0, 58, 0); extent: (380, 136, 0); fill: #16212e; stroke: #293a4b; stroke-width: 1
+                @cell source_title { position: (12, 10, 0); extent: (356, 22, 0); text: "01 / Source URL"; text-size: 14; fill: #e5edf6 }
+                @input source_url { position: (12, 40, 0); extent: (356, 32, 0); fill: #0c131d; stroke: #425369; stroke-width: 1; text: ""; text-size: 12 }
+                @button probe_source { position: (12, 82, 0); extent: (100, 28, 0); text: "Probe"; text-size: 11; fill: #2c465c }
+                @cell source_status { position: (122, 84, 0); extent: (246, 24, 0); text: "No source selected"; text-size: 10; fill: #9aaec3 }
+                @cell source_meta { position: (12, 114, 0); extent: (356, 16, 0); text: "HTTPS / media or RGBV"; text-size: 10; fill: #8293a8 }
+            }
+            @cell target {
+                position: (396, 58, 0); extent: (380, 136, 0); fill: #16212e; stroke: #293a4b; stroke-width: 1
+                @cell target_title { position: (12, 10, 0); extent: (356, 22, 0); text: "02 / Target endpoint"; text-size: 14; fill: #e5edf6 }
+                @input target_url { position: (12, 40, 0); extent: (356, 32, 0); fill: #0c131d; stroke: #425369; stroke-width: 1; text: ""; text-size: 12 }
+                @button probe_target { position: (12, 82, 0); extent: (100, 28, 0); text: "Check"; text-size: 11; fill: #2c465c }
+                @button target_auth { position: (122, 82, 0); extent: (100, 28, 0); text: "Credentials"; text-size: 11; fill: #263445 }
+                @cell target_status { position: (232, 84, 0); extent: (136, 24, 0); text: "Not checked"; text-size: 10; fill: #9aaec3 }
+                @cell target_meta { position: (12, 114, 0); extent: (356, 16, 0); text: "HTTPS PUT / VVF file"; text-size: 10; fill: #8293a8 }
+            }
+
+            @cell config {
+                position: (0, 208, 0); extent: (380, 224, 0); fill: #16212e; stroke: #293a4b; stroke-width: 1
+                @cell config_title { position: (12, 10, 0); extent: (356, 22, 0); text: "03 / Codec configuration"; text-size: 14; fill: #e5edf6 }
+                @cell profile_label { position: (12, 42, 0); extent: (120, 24, 0); text: "Profile"; text-size: 11; fill: #9aaec3 }
+                @button profile { position: (142, 40, 0); extent: (226, 28, 0); text: "Playback"; text-size: 11; fill: #263445 }
+                @cell fidelity_label { position: (12, 76, 0); extent: (120, 24, 0); text: "Encoder error"; text-size: 11; fill: #9aaec3 }
+                @button fidelity_down { position: (142, 74, 0); extent: (30, 28, 0); text: "-"; fill: #263445 }
+                @cell fidelity_value { position: (178, 74, 0); extent: (154, 28, 0); text: "N=0 / exact"; text-size: 11; fill: #54e0ba }
+                @button fidelity_up { position: (338, 74, 0); extent: (30, 28, 0); text: "+"; fill: #263445 }
+                @cell memory_label { position: (12, 110, 0); extent: (120, 24, 0); text: "Memory policy"; text-size: 11; fill: #9aaec3 }
+                @button memory_policy { position: (142, 108, 0); extent: (226, 28, 0); text: "Consumer"; text-size: 11; fill: #263445 }
+                @cell format_label { position: (12, 144, 0); extent: (120, 24, 0); text: "Output format"; text-size: 11; fill: #9aaec3 }
+                @button output_format { position: (142, 142, 0); extent: (226, 28, 0); text: "VVF"; text-size: 11; fill: #263445 }
+                @cell verify_policy { position: (12, 186, 0); extent: (356, 24, 0); text: "Verification required / exact source check"; text-size: 10; fill: #54e0ba }
+            }
+            @cell telemetry {
+                position: (396, 208, 0); extent: (380, 224, 0); fill: #16212e; stroke: #293a4b; stroke-width: 1
+                @cell telemetry_title { position: (12, 10, 0); extent: (356, 22, 0); text: "04 / Live telemetry"; text-size: 14; fill: #e5edf6 }
+                @cell phase { position: (12, 42, 0); extent: (356, 22, 0); text: "Idle / awaiting configuration"; text-size: 12; fill: #54e0ba }
+                @cell progress_track { position: (12, 72, 0); extent: (356, 8, 0); fill: #293a4b }
+                @cell progress_fill { position: (12, 72, 0); extent: (0, 8, 0); fill: #54e0ba }
+                @cell progress_text { position: (12, 86, 0); extent: (356, 20, 0); text: "Progress: --"; text-size: 10; fill: #9aaec3 }
+                @cell throughput { position: (12, 116, 0); extent: (170, 24, 0); text: "FPS: --"; text-size: 12; fill: #e5edf6 }
+                @cell eta { position: (192, 116, 0); extent: (176, 24, 0); text: "ETA: --"; text-size: 12; fill: #e5edf6 }
+                @cell data_in { position: (12, 148, 0); extent: (170, 24, 0); text: "Input: --"; text-size: 12; fill: #e5edf6 }
+                @cell data_out { position: (192, 148, 0); extent: (176, 24, 0); text: "Output: --"; text-size: 12; fill: #e5edf6 }
+                @cell integrity { position: (12, 188, 0); extent: (356, 22, 0); text: "Integrity: not evaluated"; text-size: 11; fill: #9aaec3 }
+            }
+
+            @cell delivery {
+                position: (0, 446, 0); extent: (776, 62, 0); fill: #16212e; stroke: #293a4b; stroke-width: 1
+                @cell delivery_title { position: (12, 8, 0); extent: (752, 18, 0); text: "05 / Delivery and diagnostics"; text-size: 12; fill: #e5edf6 }
+                @cell delivery_status { position: (12, 32, 0); extent: (566, 20, 0); text: "No data transferred"; text-size: 11; fill: #9aaec3 }
+                @button diagnostics { position: (588, 29, 0); extent: (176, 26, 0); text: "View diagnostics"; text-size: 11; fill: #263445 }
+            }
+            @button start_job { position: (0, 522, 0); extent: (238, 42, 0); text: "Start encode"; text-size: 14; fill: #235b50 }
+            @button cancel_job { position: (250, 522, 0); extent: (120, 42, 0); text: "Cancel"; text-size: 12; fill: #66363b }
+            @button reset_job { position: (382, 522, 0); extent: (120, 42, 0); text: "Reset"; text-size: 12; fill: #263445 }
+            @cell job_status { position: (514, 530, 0); extent: (262, 26, 0); text: "Not running"; text-size: 11; fill: #9aaec3 }
+        }
+    }
+}
