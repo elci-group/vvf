@@ -111,7 +111,7 @@ fn read_serial(path: &str, limits: &Limits) -> Result<Vec<u8>, Error> {
     }
     Ok(bytes)
 }
-/// Stream an RGBV source: only one raw frame is buffered while parsing, so
+/// Read RGBV directly into the destination frames so
 /// the serialized file and the parsed video are never resident together.
 /// Oversized files are refused before reading, as `read` refuses them.
 fn read_source(path: &str, limits: &Limits) -> Result<vvf_core::Video, Error> {
@@ -655,11 +655,6 @@ fn verify_windowed(
         }
         Reference::Digest(_) => {}
     }
-    // One frame of RGB24 bytes, so the digest is fed in large blocks.
-    let mut frame_bytes = Vec::new();
-    frame_bytes
-        .try_reserve_exact(pixels.checked_mul(3).ok_or(Error::Limit("pixels"))?)
-        .map_err(|_| Error::Limit("verification allocation"))?;
     let mut windows = 0;
     let mut start = 0;
     while start < count {
@@ -669,9 +664,7 @@ fn verify_windowed(
             if frame.len() != pixels {
                 return Err(Error::Invalid("decoded frame dimensions"));
             }
-            frame_bytes.clear();
-            frame_bytes.extend(frame.iter().flatten());
-            decoded_hash.update(&frame_bytes);
+            decoded_hash.update(frame.as_flattened());
             match &mut reference {
                 Reference::Stream(stream, _) => {
                     if !stream.read_frame(&mut source_frame)? {
@@ -795,12 +788,9 @@ fn decode_coded_samples(
     for n in [width, height, num, den, frames] {
         writer.write_all(&n.to_le_bytes()).map_err(io_error)?;
     }
-    let mut raw = Vec::new();
     let started = Instant::now();
     let mut emit = |_, frame: &[vvf_core::Rgb]| {
-        raw.clear();
-        raw.extend(frame.iter().flatten());
-        writer.write_all(&raw).map_err(io_error)?;
+        writer.write_all(frame.as_flattened()).map_err(io_error)?;
         // Stdout is the transcoder pipe. Flushing each frame lets a full
         // pipe stop the decoder before it reconstructs the next one.
         if path == "-" {
@@ -849,25 +839,13 @@ fn stream_stdout(decoder: &Decoder, start: u32, end: u32) -> Result<(), Error> {
             programme.timebase_den,
         )
     };
-    let pixels = (width as usize)
-        .checked_mul(height as usize)
-        .ok_or(Error::Limit("decode output size"))?;
-    let mut raw = Vec::new();
-    raw.try_reserve_exact(
-        pixels
-            .checked_mul(3)
-            .ok_or(Error::Limit("decode output size"))?,
-    )
-    .map_err(|_| Error::Limit("decode output size"))?;
     let mut writer = std::io::BufWriter::new(decode_output("-")?);
     writer.write_all(b"RGBV").map_err(io_error)?;
     for n in [width, height, num, den, end - start] {
         writer.write_all(&n.to_le_bytes()).map_err(io_error)?;
     }
     decoder.stream_sequence(start, end, |_tick, frame| {
-        raw.clear();
-        raw.extend(frame.iter().flatten());
-        writer.write_all(&raw).map_err(io_error)?;
+        writer.write_all(frame.as_flattened()).map_err(io_error)?;
         writer.flush().map_err(io_error)?;
         Ok(())
     })?;
@@ -2263,12 +2241,12 @@ fn run_observed(args: Vec<String>) -> Result<(), Error> {
             ledger.boundary("verify");
             let phase_started = Instant::now();
             // Verification holds one source frame (raw and parsed), the
-            // digest's frame buffer and the stream's reader, then the decoder's
-            // parse, then a window of decoded frames sized from what is left.
+            // stream reader and the decoder state, followed by a
+            // window of decoded frames sized from the remaining budget.
             let pixels = scene.field.width as usize * scene.field.height as usize;
             let frame_bytes = pixels * std::mem::size_of::<vvf_core::Rgb>();
             let _buffers = ledger.reserve(
-                3 * frame_bytes + STREAM_BUFFER_BYTES,
+                2 * frame_bytes + STREAM_BUFFER_BYTES,
                 "memory budget: verification buffers",
             )?;
             let reference = match (input, &resident) {

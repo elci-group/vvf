@@ -241,9 +241,7 @@ pub fn source_encode(video: &Video, limits: &Limits) -> Result<Vec<u8>, Error> {
         bytes.extend_from_slice(&n.to_le_bytes());
     }
     for frame in &video.frames {
-        for sample in frame {
-            bytes.extend_from_slice(sample);
-        }
+        bytes.extend_from_slice(frame.as_flattened());
     }
     Ok(bytes)
 }
@@ -340,7 +338,7 @@ pub fn source_parse(bytes: &[u8], limits: &Limits) -> Result<Video, Error> {
 }
 
 /// Read RGBV incrementally: the same validation and result as `source_parse`,
-/// but only one frame of raw bytes is buffered, so the serialized source and
+/// reading directly into the output frames so the serialized source and
 /// the parsed `Video` are never resident together (VVF-TD-003 Phase 0b).
 pub fn source_read<R: std::io::Read>(reader: &mut R, limits: &Limits) -> Result<Video, Error> {
     let io = |error: std::io::Error| Error::Io(error.to_string());
@@ -355,19 +353,18 @@ pub fn source_read<R: std::io::Read>(reader: &mut R, limits: &Limits) -> Result<
         return Err(Error::Limit("source bytes"));
     }
     let frame_bytes = header.pixels * 3;
-    let mut buffer = Vec::new();
-    buffer
-        .try_reserve_exact(frame_bytes)
-        .map_err(|_| Error::Limit("source allocation"))?;
-    buffer.resize(frame_bytes, 0);
     let mut frames = source_frames(&header)?;
     for _ in 0..header.count {
-        if read_full(reader, &mut buffer).map_err(io)? != frame_bytes {
+        let mut frame = Vec::new();
+        frame
+            .try_reserve_exact(header.pixels)
+            .map_err(|_| Error::Limit("source allocation"))?;
+        frame.resize(header.pixels, [0; 3]);
+        if read_full(reader, frame.as_flattened_mut()).map_err(io)? != frame_bytes {
             return Err(Error::Invalid("source length"));
         }
-        frames.push(source_frame(&buffer, header.pixels)?);
+        frames.push(frame);
     }
-    drop(buffer);
     if read_full(reader, &mut [0u8; 1]).map_err(io)? != 0 {
         return Err(Error::Invalid("source length"));
     }

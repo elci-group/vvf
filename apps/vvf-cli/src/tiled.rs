@@ -1464,9 +1464,16 @@ pub(crate) fn decode_workers(path: &str, args: &[String]) -> Result<usize, Error
 
 /// Decode windows: the file's windows, cut into `window` frames when given.
 fn decode_windows(plan: TilePlan, window: Option<u32>) -> Vec<(u32, u32)> {
+    range_windows(plan, window, 0, plan.frame_count)
+}
+
+/// Enumerate only file windows intersecting a validated nonempty request.
+fn range_windows(plan: TilePlan, window: Option<u32>, first: u32, last: u32) -> Vec<(u32, u32)> {
     let mut ranges = Vec::new();
-    for index in 0..plan.window_count() {
+    for index in first / plan.window_frames..=(last - 1) / plan.window_frames {
         let (start, end) = plan.window(index);
+        let start = start.max(first);
+        let end = end.min(last);
         let step = window.unwrap_or(end - start).max(1);
         let mut from = start;
         while from < end {
@@ -1496,18 +1503,11 @@ pub(crate) fn decode(
     let plan = decoder.plan();
     let (num, den) = decoder.source().timebase();
     let (first, last) = resolve_range(requested, plan.frame_count)?;
-    // The decode windows, cut to the requested frames.
-    let windows: Vec<(u32, u32)> = if afro_device_fps.is_some() {
+    let windows = if afro_device_fps.is_some() {
         Vec::new()
     } else {
-        decode_windows(plan, window)
-    }
-    .into_iter()
-    .filter_map(|(start, end)| {
-        let (start, end) = (start.max(first), end.min(last));
-        (start < end).then_some((start, end))
-    })
-    .collect();
+        range_windows(plan, window, first, last)
+    };
     let mut afro = afro_device_fps
         .map(|cap| {
             // Keep at least half the configured decoder allocation ceiling
@@ -1863,6 +1863,17 @@ mod async_tests {
         atomic::{AtomicUsize, Ordering},
         Condvar,
     };
+
+    #[test]
+    fn requested_windows_start_at_seek_and_respect_brick_boundaries() {
+        let plan = TilePlan::new(1, 1, 23, 1, 1, 10, &Limits::default()).unwrap();
+        assert_eq!(range_windows(plan, Some(4), 11, 19), [(11, 15), (15, 19)]);
+        assert_eq!(range_windows(plan, None, 19, 23), [(19, 20), (20, 23)]);
+        assert_eq!(
+            range_windows(plan, Some(4), 10, 20),
+            [(10, 14), (14, 18), (18, 20)]
+        );
+    }
 
     #[test]
     fn slow_head_bounds_pending_results_and_preserves_source_pixels() {
