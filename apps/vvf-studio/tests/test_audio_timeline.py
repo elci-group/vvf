@@ -2,10 +2,12 @@ from pathlib import Path
 import shutil
 import struct
 import subprocess
+import sys
 import tempfile
 import unittest
 import wave
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from studio import Project, Video
 from studio_audio import (AudioError, audio_identity, check_audio_identity, decode_audio,
                           frame_to_sample, publish_audio, render_audio, RATE)
